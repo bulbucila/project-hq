@@ -749,6 +749,8 @@ td.ac .rb{display:inline-grid;vertical-align:middle;margin-right:6px}
 .t td.pcol{max-width:none}
 .t .tn.pn{font-size:16px;line-height:1.3;letter-spacing:-.005em}
 
+.cod.pcod{display:inline-block;min-width:62px;margin-right:8px}
+
 </style>
 </head>
 <body>
@@ -1454,7 +1456,7 @@ VIEWS.panou = () => {
   <section class="card"><div class="ch"><h2>Situația proiectelor</h2><button class="lnk" data-act="go" data-v="proiecte">Toate proiectele →</button></div>
     <table class="t"><thead><tr><th>Proiect</th><th>Fază</th><th class="num">Desch.</th><th class="num">Finaliz.</th><th>Urm. termen</th><th>Progres</th><th>Situație</th><th>Termen final</th><th class="num">Zile rămase</th></tr></thead><tbody>
     ${S.proiecte.map(p => { const c = calcP(p); return `<tr class="cl ${p.faza === 'Finalizat' ? 'fin' : ''}" data-act="openP" data-id="${p.id}">
-      <td><span class="tn">${esc(p.nume)}</span> <span class="cod">${esc(p.cod)}</span></td><td class="mut">${esc(p.faza)}</td>
+      <td>${p.cod ? `<span class="cod pcod">${esc(p.cod)}</span>` : ''}<span class="tn">${esc(p.nume)}</span></td><td class="mut">${esc(p.faza)}</td>
       <td class="num">${c.desch}</td><td class="num">${c.fin}</td>
       <td class="nowrap ${c.urm && c.urm < azi() ? 'late' : ''}">${c.urm ? fmtSc(c.urm) : '<span class="mut2">—</span>'}</td>
       <td>${progres(c.prog)}</td><td>${chipSit(c.sit)}</td>
