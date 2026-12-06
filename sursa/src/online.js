@@ -153,5 +153,5 @@ async function copiiCloud() {
 let copiiCtx = [];
 function copieDescarca(el) {
   const x = copiiCtx[+el.dataset.i]; if (!x) return;
-  descarca(new Blob([x.d.data().json], { type: 'application/json' }), 'Project HQ - copie online ' + x.id + '.json');
+  descarca(new Blob([x.d.data().json], { type: 'application/json' }), 'Proiecte HH - copie online ' + x.id + '.json');
 }

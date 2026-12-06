@@ -2059,14 +2059,14 @@ function descarca(blob, nume) {
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
 async function exportXlsx() {
-  const nume = 'Project HQ - export ' + azi() + '.xlsx', blob = xlsxBlob();
+  const nume = 'Proiecte HH - export ' + azi() + '.xlsx', blob = xlsxBlob();
   if (st.perm === 'granted') {
     try { await scrie(st.dir, nume, blob); return toast('Am salvat „' + nume + '” în folderul „' + st.dir.name + '”'); }
     catch (e) { console.warn(e); }
   }
   descarca(blob, nume); toast('Am descărcat „' + nume + '”');
 }
-function exportJson() { descarca(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }), 'Project HQ - copie ' + azi() + '.json'); }
+function exportJson() { descarca(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }), 'Proiecte HH - copie ' + azi() + '.json'); }
 function importJson() {
   const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
   i.onchange = async () => {
