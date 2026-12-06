@@ -767,3 +767,20 @@ span.rb.pin:hover{color:var(--acc);background:var(--accs);border-color:rgba(249,
 .t th.pinc,.t td.pinc{width:30px;padding-right:0}
 td.pinc .rb{width:24px;height:24px}
 td.pinc .rb svg{width:13px;height:13px}
+
+/* ---------- noutăți (jurnalul modificărilor) ---------- */
+.nout{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--tx2);font-size:12.5px;text-align:left}
+.nout svg{width:15px;height:15px;color:var(--mut);flex:none}
+.nout em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;min-width:18px;padding:0 6px;border-radius:9px;background:var(--acc);color:#fff;line-height:18px;text-align:center}
+.nout.are{border-color:rgba(249,115,22,.55)} .nout.are svg{color:var(--acc)}
+.nout:hover{border-color:var(--line2);color:var(--tx)}
+.nvl{display:flex;flex-direction:column;gap:10px;max-height:58vh;overflow:auto;margin-top:12px}
+.nv{border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+.nv.nou{border-color:rgba(249,115,22,.55);background:rgba(249,115,22,.05)}
+.nv-h{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.nv-h span{color:var(--mut);font-size:11.5px}
+.nv-h i{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--acc)}
+.nv ul{margin:6px 0 0;padding-left:18px;color:var(--tx2);font-size:12.5px;line-height:1.5}
+.nv li.cl{cursor:pointer} .nv li.cl:hover{color:var(--tx);text-decoration:underline}
+.nv-perm{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-top:10px;padding:9px 12px;border-radius:9px;background:var(--panel2);font-size:12.5px}
+@media (max-width:760px){ .nout span{display:none} .nout{width:auto;padding:6px 8px} }

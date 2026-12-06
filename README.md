@@ -7,6 +7,11 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 - Se poate instala ca aplicație (Edge/Chrome → Instalează); `manifest.webmanifest` și iconițele `icon-*.png` sunt în rădăcină.
 - Editarea cere autentificare cu contul proprietarului; regulile Firestore permit scrierea doar acestui cont.
 
+## Noutăți și raportul săptămânal
+
+- La fiecare salvare online, aplicația scrie în `jurnal/` ce s-a schimbat; editorii văd modificările celorlalți la **Noutăți** (cât e deschisă aplicația, și notificare pe ecran). `citit/<uid>` ține minte ce a văzut fiecare.
+- `node sursa/raport.js <dir>` face e-mailul săptămânal (sumar + situația completă) din copia publică; îl trimite o rutină Claude duminica seara.
+
 ## Sursa
 
 `sursa/sigla-hh.png` e sigla originală; în pagină semnul HH e redesenat vectorial (SVG) după ea.

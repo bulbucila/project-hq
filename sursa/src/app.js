@@ -56,6 +56,7 @@ const COL_PRIO = {'Ridicată':'#f87171','Medie':'#fbbf24','Scăzută':'#8a8a8a'}
 const COL_STARE = {'Neînceput':'#818181','În lucru':'#ff9900','În așteptare':'#fbbf24','Finalizat':'#4ade80'};
 
 const ICON = {
+  clopotel:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.25V7a4 4 0 0 1 8 0v4.25l1.25 1.25H2.75z"/><path d="M6.5 14.25a1.6 1.6 0 0 0 3 0"/></svg>',
   pin:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M9.6 1.8l4.6 4.6-1.4.6-2.7 2.7.2 2.8-1.1 1.1-6.9-6.9 1.1-1.1 2.8.2 2.7-2.7z"/><path d="M5.6 10.4l-3.6 3.6"/></svg>',
   panou:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.75" y="1.75" width="5.5" height="5.5" rx="1.2"/><rect x="8.75" y="1.75" width="5.5" height="3.5" rx="1.2"/><rect x="8.75" y="6.75" width="5.5" height="7.5" rx="1.2"/><rect x="1.75" y="8.75" width="5.5" height="5.5" rx="1.2"/></svg>',
   proiecte:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M1.75 3.75h4.5l1.5 1.5h6.5v7.5a1 1 0 0 1-1 1h-10.5a.5.5 0 0 1-.5-.5z"/></svg>',
@@ -392,6 +393,7 @@ function stare() {
   el.className = 'stat ' + i.c; el.dataset.act = i.a || '';
   el.title = ONLINE ? i.title || '' : st.perm === 'granted' ? 'Datele se salvează automat în „' + FISIER + '”' : '';
   el.innerHTML = `<i></i><span>${esc(i.t)}<small>${esc(i.s)}</small></span>`;
+  renderNoutati();
 }
 function banner() {
   if (ONLINE) return bannerOnline();
@@ -2127,6 +2129,7 @@ const ACT = {
   fpReset: () => { ui.fp.q = ''; ui.fp.f = 'toate'; render(); },
   fp: el => { ui.fp.f = el.dataset.v; render(); },
   folder: () => alegeFolder(), permite: () => permiteAcces(),
+  noutati: () => deschideNoutati(), nvDeschide: el => nvDeschide(el), nvPermisiune: () => nvPermisiune(),
   cont: () => cont(), reincearca: () => location.reload(), copiiCloud: () => copiiCloud(), copieDescarca: el => copieDescarca(el),
   salveazaAcum: () => { if (ONLINE) { nor.err = null; nor.pending = true; return scrieCloud(); } st.err = null; st.pending = true; meta.dirty = true; scrieFisier().then(() => { if (st.perm === 'granted' && !st.err) toast('Salvat în „' + FISIER + '”'); }); },
   exportXlsx, exportJson, importJson, print: tipareste, undo: anuleaza,
