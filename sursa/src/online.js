@@ -211,7 +211,8 @@ function diferente(v, n) {
 function scrieJurnal(inainte, dupa, la) {
   if (!inainte || !nor.user) return;
   let linii;
-  try { linii = diferente(JSON.parse(inainte), JSON.parse(dupa)); } catch (e) { return console.warn('jurnal', e); }
+  // ambele în forma curentă, ca să nu apară ca modificări conversiile automate ale datelor
+  try { linii = diferente(normalizeaza(JSON.parse(inainte)), JSON.parse(dupa)); } catch (e) { return console.warn('jurnal', e); }
   if (!linii.length) return;
   nor.db.collection('jurnal').add({ la, de: nor.user.email || '', nume: numeEditor(nor.user.email), linii }).catch(e => console.warn('jurnal', e.code || e));
 }

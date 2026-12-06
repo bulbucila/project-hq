@@ -1042,7 +1042,8 @@ function diferente(v, n) {
 function scrieJurnal(inainte, dupa, la) {
   if (!inainte || !nor.user) return;
   let linii;
-  try { linii = diferente(JSON.parse(inainte), JSON.parse(dupa)); } catch (e) { return console.warn('jurnal', e); }
+  // ambele în forma curentă, ca să nu apară ca modificări conversiile automate ale datelor
+  try { linii = diferente(normalizeaza(JSON.parse(inainte)), JSON.parse(dupa)); } catch (e) { return console.warn('jurnal', e); }
   if (!linii.length) return;
   nor.db.collection('jurnal').add({ la, de: nor.user.email || '', nume: numeEditor(nor.user.email), linii }).catch(e => console.warn('jurnal', e.code || e));
 }
@@ -1144,12 +1145,12 @@ const CL_STARE = {'Neînceput':'c-gy','În lucru':'c-or','În așteptare':'c-am'
    iar starea generală (termene, culori, rapoarte) se pune singură din stadiu. */
 const FLUX = {
   aviz: { k: 'aviz', setare: 'catAvize', titlu: 'Avize și autorizații', et: 'aviz', filtru: 'avize', filtruTxt: 'Avize',
-    stadii: ['', 'în lucru', 'pregătit', 'depus', 'trimis', 'obținut', 'predat'],
-    stare: { '': 'Neînceput', 'în lucru': 'În lucru', 'pregătit': 'În lucru', 'depus': 'În așteptare', 'trimis': 'În așteptare', 'obținut': 'În lucru', 'predat': 'Finalizat' },
+    stadii: ['', 'în lucru', 'pregătit', 'depus', 'trimis', 'predat', 'obținut'],          // predat = predat beneficiarului
+    stare: { '': 'Neînceput', 'în lucru': 'În lucru', 'pregătit': 'În lucru', 'depus': 'În așteptare', 'trimis': 'În așteptare', 'predat': 'Finalizat', 'obținut': 'Finalizat' },
     dinStare: { 'Neînceput': '', 'În lucru': 'în lucru', 'În așteptare': 'depus', 'Finalizat': 'predat' },
     cl: { '': 'c-gy', 'în lucru': 'c-or', 'pregătit': 'c-bl', 'depus': 'c-am', 'trimis': 'c-am', 'obținut': 'c-tl', 'predat': 'c-gr' },
     rs: { '': 'gy', 'în lucru': 'or', 'pregătit': 'bl', 'depus': 'am', 'trimis': 'am', 'obținut': 'tl', 'predat': 'gr' },
-    gata: ['obținut', 'predat'], gataTxt: 'obținute', final: 'predat', revenire: 'obținut' },
+    gata: ['predat', 'obținut'], gataTxt: 'încheiate', final: 'predat', revenire: 'în lucru' },
   spec: { k: 'spec', setare: 'catSpec', titlu: 'Specialități', et: 'spec.', filtru: 'spec', filtruTxt: 'Specialități',
     stadii: ['', 'temă transmisă', 'în lucru', 'de verificat', 'observații', 'finalizat'],
     stare: { '': 'Neînceput', 'temă transmisă': 'În așteptare', 'în lucru': 'În așteptare', 'de verificat': 'În lucru', 'observații': 'În așteptare', 'finalizat': 'Finalizat' },
@@ -1256,6 +1257,15 @@ function normalizeaza(d) {
   for (const t of d.sarcini) { if (t.resp == null) t.resp = ''; }
   if (!Array.isArray(d.liste.responsabili)) d.liste.responsabili = [...new Set(d.sarcini.map(t => String(t.resp || '').trim()).filter(Boolean))];
   d.liste.responsabili = d.liste.responsabili.filter(x => typeof x === 'string' && x.trim());
+  if (!d.setari.avizeV2) {                  // dec. 2026: „predat” vine înaintea lui „obținut”; predat și obținut închid sarcina
+    for (const t of d.sarcini) {
+      if (fluxD(t, d) !== FLUX.aviz || !t.aviz || !FLUX.aviz.stadii.includes(t.aviz)) continue;
+      const ns = FLUX.aviz.stare[t.aviz]; if (ns === t.stare) continue;
+      if (ns === 'Finalizat') t.fin = t.fin || azi(); else delete t.fin;
+      t.stare = ns;
+    }
+    d.setari.avizeV2 = true;
+  }
   sincFluxuri(d);
   if (!d.registre || typeof d.registre !== 'object')                 // prima dată: registrele importate din Excel
     d.registre = typeof REGISTRE_INITIALE !== 'undefined' && REGISTRE_INITIALE ? JSON.parse(JSON.stringify(REGISTRE_INITIALE)) : { intrari: [], verificari: [] };
@@ -1289,8 +1299,8 @@ function setStadiu(t, v, f) {
 }
 const chipFlux = (f, v, cls) => `<span class="chip ${cls || ''} ${f.cl[v || '']}">${esc(stadiuTxt(v))}</span>`;
 const chipT = t => { const f = flux(t); return f ? chipFlux(f, t[f.k]) : chipStare(t.stare); };
-const gata = t => { const f = flux(t); return !!f && f.gata.includes(t[f.k]); };
-const obtinut = gata;
+const gata = t => { const f = flux(t); return !!f && f.gata.includes(t[f.k]); };          // stadiu care închide sarcina
+const obtinut = t => eAviz(t) && t.aviz === 'obținut';
 const procentSpec = t => t.stare === 'Finalizat' ? 100 : (t.proc !== '' && t.proc != null ? +t.proc : FLUX.spec.procent[t.spec || ''] || 0);
 const areProc = t => t.proc !== '' && t.proc != null && !isNaN(+t.proc);
 function progresAutoT(t) {                          // fără valoare manuală: după stadiu / stare
@@ -1677,7 +1687,7 @@ function panouFluxuri() {
   if (S.setari.catAvize) {
     const av = dupaTermenStabil(S.sarcini.filter(t => eAviz(t) && t.stare !== 'Finalizat'));
     carduri.push(`<section class="card"><div class="ch"><h2>Avize și autorizații</h2><span class="mut">${av.length} deschise</span><span class="sp"></span><button class="lnk" data-act="go" data-v="sarcini" data-f="avize">Toate →</button></div>
-      ${av.length ? sumar(FLUX.aviz, av, ['predat']) + av.slice(0, MAX).map(t => { const z = zileRamase(t); return `<div class="prow" data-act="openT" data-id="${t.id}">
+      ${av.length ? sumar(FLUX.aviz, av, FLUX.aviz.gata) + av.slice(0, MAX).map(t => { const z = zileRamase(t); return `<div class="prow" data-act="openT" data-id="${t.id}">
         <div class="pn"><span class="tn">${esc(t.nume)}</span><small>${esc(cod(t))}${t.termen ? ' · termen ' + fmtSc(t.termen) : ''}</small></div>${chipFlux(FLUX.aviz, t.aviz, 'xs')}<span class="pz">${zile(z)}</span></div>`; }).join('') + maiMulte(av.length, 'sarcini', 'avize')
         : '<div class="empty">Niciun aviz în lucru.</div>'}</section>`);
   }
@@ -1713,7 +1723,7 @@ function celulaSarcini(p) {
   const a = azi(), toate = dupaTermen().filter(t => t.proiect === p.id);
   const sarc = toate.filter(t => !inFlux(t));
   const av = sarciniProiect(p.id).filter(eAviz).map((t, i) => ({ t, i }))
-    .sort((x, y) => (obtinut(x.t) - obtinut(y.t)) || ((x.t.termen || '9999') < (y.t.termen || '9999') ? -1 : (x.t.termen || '9999') > (y.t.termen || '9999') ? 1 : x.i - y.i)).map(x => x.t);
+    .sort((x, y) => (gata(x.t) - gata(y.t)) || ((x.t.termen || '9999') < (y.t.termen || '9999') ? -1 : (x.t.termen || '9999') > (y.t.termen || '9999') ? 1 : x.i - y.i)).map(x => x.t);
   const termen = t => t.termen && t.stare !== 'Finalizat' ? `<span class="pt ${t.termen < a ? 'late' : ''}">${fmt(t.termen).slice(0, 5)}</span>` : '<span class="pt"></span>';
   const rand = (t, chip) => `<div class="ps-r"><span class="ps-n" title="${esc(t.nume)}">${esc(t.nume)}</span>${chip}${termen(t)}</div>`;
   const lista = (arr, chipFn) => arr.slice(0, MAX_RANDURI).map(t => rand(t, chipFn(t))).join('') + (arr.length > MAX_RANDURI ? `<div class="ps-mai">+ încă ${arr.length - MAX_RANDURI}</div>` : '');
@@ -2360,7 +2370,7 @@ function raportProiectHTML(p, intern) {
     ${p.obs ? `<div class="robs"><span>Observații</span>${esc(p.obs)}</div>` : ''}
     ${av.length ? `<h2>Avize și autorizații (${av.filter(obtinut).length} din ${av.length} obținute)</h2>
     <table class="r"><thead><tr><th>Aviz</th><th class="c">Stadiu</th><th class="c">Termen</th><th class="c">Zile</th><th>Observații</th></tr></thead><tbody>
-    ${av.map(t => { const z = obtinut(t) ? null : zileRamase(t); return `<tr data-t="${t.id}"><td class="b">${obtinut(t) ? '✓' : '○'} ${esc(t.nume)}</td><td class="c"><span class="rs rs-${FLUX.aviz.rs[t.aviz || '']}">${stadiuTxt(t.aviz)}</span></td>
+    ${av.map(t => { const z = gata(t) ? null : zileRamase(t); return `<tr data-t="${t.id}"><td class="b">${gata(t) ? '✓' : '○'} ${esc(t.nume)}</td><td class="c"><span class="rs rs-${FLUX.aviz.rs[t.aviz || '']}">${stadiuTxt(t.aviz)}</span></td>
       <td class="c">${t.termen ? fmtSc(t.termen) : '—'}</td><td class="c ${z != null && z < 0 ? 'rz-rd' : z != null && z <= 7 ? 'rz-am' : ''}">${z == null ? '' : z}</td><td class="o">${esc(t.obs)}</td></tr>`; }).join('')}
     </tbody></table>` : ''}
     ${sp.length ? `<h2>Specialități (${sp.filter(gata).length} din ${sp.length} finalizate · progres ${procentSpecii(sp)}%)</h2>
@@ -2818,7 +2828,7 @@ function deschideSarcina(id, implicit) {
       <label>Responsabil</label><select class="in" name="resp" data-prev="${esc(t.resp || '')}">${optiuniResp(t.resp || '', t.nume)}</select>
       <div id="blocStare" ${inFlux(t) ? 'hidden' : ''}><label>Stare</label><div class="stseg">${STARI.map(s => `<label><input type="radio" name="stare" value="${s}" ${s === t.stare ? 'checked' : ''}><span class="${CL_STARE[s]}">${s}</span></label>`).join('')}</div></div>
       ${FLUXURI.map(f => `<div id="bloc-${f.k}" class="blocflux" ${flux(t) === f ? '' : 'hidden'}><label>Stadiu ${f === FLUX.aviz ? 'aviz' : 'specialitate'}</label><div class="stseg av">${f.stadii.map(v => `<label><input type="radio" name="${f.k}" value="${v}" ${v === (f.stadii.includes(t[f.k]) ? t[f.k] : f.dinStare[t.stare]) ? 'checked' : ''}><span class="${f.cl[v]}">${stadiuTxt(v)}</span></label>`).join('')}</div>
-        <p class="hint">${f === FLUX.aviz ? 'Starea sarcinii se pune singură: depus / trimis = în așteptare, predat = finalizată, restul = în lucru.' : 'Starea sarcinii se pune singură: temă transmisă / în lucru / observații = în așteptare (la specialist), de verificat = în lucru (la tine), finalizat = finalizată.'}</p></div>`).join('')}
+        <p class="hint">${f === FLUX.aviz ? 'Starea sarcinii se pune singură: depus / trimis = în așteptare; predat (beneficiarului) și obținut = încheiată, nu mai e deschisă; restul = în lucru.' : 'Starea sarcinii se pune singură: temă transmisă / în lucru / observații = în așteptare (la specialist), de verificat = în lucru (la tine), finalizat = finalizată.'}</p></div>`).join('')}
       <div id="blocProc" class="procw"><label>Progres <b id="procVal"></b><small id="procMod"></small><button type="button" class="lnk" id="procAuto" data-act="procAuto" hidden>↺ înapoi la automat</button></label>
         <input type="range" class="prange" name="procR" min="0" max="100" step="5" value="${progresT(t)}">
         <div class="procticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>
@@ -2886,7 +2896,7 @@ function toggleFinalizat(id) {
   modifica(S => {
     const t = S.sarcini.find(x => x.id === id); if (!t) return;
     const f = flux(t);
-    if (f) { const ant = t[f.k + 'Ant']; if (t.stare === 'Finalizat') setStadiu(t, ant && ant !== f.final ? ant : f.revenire, f); else { t[f.k + 'Ant'] = t[f.k]; setStadiu(t, f.final, f); } return; }
+    if (f) { const ant = t[f.k + 'Ant']; if (t.stare === 'Finalizat') setStadiu(t, ant && f.stare[ant] !== 'Finalizat' ? ant : f.revenire, f); else { t[f.k + 'Ant'] = t[f.k]; setStadiu(t, f.final, f); } return; }
     if (t.stare === 'Finalizat') { t.stare = t.stareAnt && t.stareAnt !== 'Finalizat' ? t.stareAnt : 'În lucru'; delete t.fin; }
     else { t.stareAnt = t.stare; t.stare = 'Finalizat'; t.fin = azi(); }
   });
@@ -2972,7 +2982,7 @@ function textWA(p, o) {
   if (av.length) {
     L.push(''); L.push(`*Avize și autorizații (${av.filter(obtinut).length} din ${av.length} obținute):*`);
     for (const t of av) {
-      L.push(`${obtinut(t) ? '✓' : '•'} ${t.nume} — ${stadiuTxt(t.aviz)}${!obtinut(t) && t.termen ? `, termen ${fmt(t.termen)} (${zileText(dif(a, t.termen))})` : ''}`);
+      L.push(`${gata(t) ? '✓' : '•'} ${t.nume} — ${stadiuTxt(t.aviz)}${!gata(t) && t.termen ? `, termen ${fmt(t.termen)} (${zileText(dif(a, t.termen))})` : ''}`);
       if (o.obsT && t.obs) L.push(`   _${curat(t.obs)}_`);
     }
   }
