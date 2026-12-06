@@ -58,6 +58,7 @@ const CL_PRIO = {'Urgent':'p-urg','Ridicată':'p-rid','Medie':'p-med','Scăzută
 const COL_STARE = {'Neînceput':'#818181','În lucru':'#ff9900','În așteptare':'#fbbf24','Finalizat':'#4ade80'};
 
 const ICON = {
+  edit:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.1 2.4l2.5 2.5-8.1 8.1-3.1.6.6-3.1z"/><path d="M9.6 3.9l2.5 2.5"/></svg>',
   clopotel:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.25V7a4 4 0 0 1 8 0v4.25l1.25 1.25H2.75z"/><path d="M6.5 14.25a1.6 1.6 0 0 0 3 0"/></svg>',
   pin:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M9.6 1.8l4.6 4.6-1.4.6-2.7 2.7.2 2.8-1.1 1.1-6.9-6.9 1.1-1.1 2.8.2 2.7-2.7z"/><path d="M5.6 10.4l-3.6 3.6"/></svg>',
   panou:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.75" y="1.75" width="5.5" height="5.5" rx="1.2"/><rect x="8.75" y="1.75" width="5.5" height="3.5" rx="1.2"/><rect x="8.75" y="6.75" width="5.5" height="7.5" rx="1.2"/><rect x="1.75" y="8.75" width="5.5" height="5.5" rx="1.2"/></svg>',
@@ -658,7 +659,7 @@ VIEWS.proiecte = () => {
     <td class="tmc">${p.termen ? `<span class="${c.zr < 0 && !fin ? 'late' : ''}">${dataScurta(p.termen)}</span>${zl(c.zr, fin)}` : '<span class="mut2">—</span>'}</td>
     <td>${chipSit(c.sit)}</td>
     <td class="obc"><div class="obs" ${p.obs ? `title="${esc(p.obs)}"` : ''}>${esc(p.obs)}</div></td>
-    <td class="acr"><button class="rb" data-act="fisaP" data-id="${p.id}" title="Raportul proiectului">${ICON.raport}</button>${butonFix('p', p)}</td></tr>
+    <td class="acr">${RO ? '' : `<button class="rb" data-act="openP" data-id="${p.id}" title="Editează proiectul">${ICON.edit}</button>`}${butonFix('p', p)}</td></tr>
     ${d ? `<tr class="pdet"><td></td><td colspan="${nCol - 1}">${detaliiProiect(p)}</td></tr>` : ''}`;
   };
   return `
@@ -674,7 +675,7 @@ VIEWS.proiecte = () => {
     ${th('proiecte', 'nume', 'Proiect', 'w-p')}${th('proiecte', 'prio', 'Prioritate', 'w-pr')}${th('proiecte', 'prog', 'Progres', 'w-pg')}<th class="w-av">Avize · spec.</th>${th('proiecte', 'termen', 'Termen final', 'w-tm')}${th('proiecte', 'sit', 'Situație', 'w-si')}<th class="w-o">Observații</th><th class="w-acr"></th></tr></thead><tbody>
   ${lista.map(rand).join('') || `<tr><td colspan="${nCol}" class="empty">${S.proiecte.length ? 'Niciun proiect nu se potrivește filtrului.' : 'Niciun proiect încă — apasă „+ Proiect nou”.'}</td></tr>`}
   </tbody></table></div>
-  <p class="hint">Click pe un rând ca să editezi proiectul; săgeata din stânga arată sarcinile, avizele și specialitățile lui. Scurtătură: <kbd>N</kbd> = proiect nou.</p>`;
+  <p class="hint">Click pe un rând deschide fișa proiectului; creionul din dreapta (la trecerea cu mouse-ul) îl editează; săgeata din stânga arată sarcinile, avizele și specialitățile lui. Scurtătură: <kbd>N</kbd> = proiect nou.</p>`;
 };
 
 /* ---------- SARCINI ---------- */
@@ -704,7 +705,7 @@ function randSarcina(t, cuProiect) {
       ${!fin && pr > 0 ? `<div class="mbar" title="Progres ${pr}% · ${progresDin(t)}"><i style="width:${pr}%"></i></div>` : ''}</td>
     <td class="tmc">${t.termen ? `<span class="${!fin && z < 0 ? 'late' : ''}">${dataScurta(t.termen)}</span>${zl}` : '<span class="mut2">—</span>'}</td>
     <td class="obc"><div class="obs" ${t.obs ? `title="${esc(t.obs)}"` : ''}>${esc(t.obs)}</div></td>
-    <td class="acr"><button class="rb" data-act="fisaT" data-id="${t.id}" title="Fișa sarcinii">${ICON.raport}</button>${butonFix('t', t)}</td></tr>`;
+    <td class="acr">${RO ? '' : `<button class="rb" data-act="openT" data-id="${t.id}" title="Editează sarcina">${ICON.edit}</button>`}${butonFix('t', t)}</td></tr>`;
 }
 VIEWS.sarcini = () => {
   const a = azi(), q = ui.fs.q.trim().toLowerCase(), fp = ui.fs.proiect, f = ui.fs.stare, gr = !!ui.fs.grupat;
@@ -2216,6 +2217,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (!el || !el.dataset.act) return;
   let a = el.dataset.act;
+  if (!RO && (a === 'openT' || a === 'openP') && el.tagName !== 'BUTTON' && el.closest('#main')) a = a === 'openT' ? 'fisaT' : 'fisaP';   // rândul deschide fișa
   if (RO) { a = ({ openT: 'fisaT', openP: 'fisaP' })[a] || a; if (!ACT_VIZUALIZARE.includes(a)) return; }
   const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); f(el); }
 });
