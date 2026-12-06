@@ -1,0 +1,2327 @@
+'use strict';
+/* =====================================================================
+   Project HQ — aplicație offline (un singur fișier HTML)
+   Datele: fișierul „Project HQ - date.json” din folderul ales + copie în browser.
+   ===================================================================== */
+
+const STARI = ['Neînceput', 'În lucru', 'În așteptare', 'Finalizat'];
+const PRIORITATI = ['Ridicată', 'Medie', 'Scăzută'];
+const FAZE_SPECIALE = ['Finalizat', 'Suspendat'];
+const LUNI = ['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
+const LUNI_SC = ['ian.','feb.','mar.','apr.','mai','iun.','iul.','aug.','sept.','oct.','nov.','dec.'];
+const ZILE_L = ['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'];
+const FISIER = 'Project HQ - date.json';
+const LS_DATE = 'projecthq.date', LS_META = 'projecthq.meta', LS_UI = 'projecthq.ui';
+const ONLINE = typeof FIREBASE_CONFIG !== 'undefined' && !!FIREBASE_CONFIG;   // varianta online (Firebase)
+let RO = false;                                                                  // doar vizualizare (vizitatori neautentificați)
+const NR_ZILE = 63;
+const SABLON_IMPLICIT = [
+  { nume: 'Documentație avize', cat: 'Avize și autorizații' },
+  { nume: 'Planșe', cat: 'Avize și autorizații' },
+  { nume: 'Memoriu tehnic', cat: 'PAC' },
+  { nume: 'Planșe', cat: 'PAC' },
+  { nume: 'Memoriu de arhitectură', cat: 'PTE' }
+];
+
+const CL_STARE = {'Neînceput':'c-gy','În lucru':'c-or','În așteptare':'c-am','Finalizat':'c-gr'};
+/* Fluxuri cu stadii: sarcinile din categoria avizelor / a specialităților au un stadiu propriu,
+   iar starea generală (termene, culori, rapoarte) se pune singură din stadiu. */
+const FLUX = {
+  aviz: { k: 'aviz', setare: 'catAvize', titlu: 'Avize și autorizații', et: 'aviz', filtru: 'avize', filtruTxt: 'Avize',
+    stadii: ['', 'în lucru', 'pregătit', 'depus', 'trimis', 'obținut', 'predat'],
+    stare: { '': 'Neînceput', 'în lucru': 'În lucru', 'pregătit': 'În lucru', 'depus': 'În așteptare', 'trimis': 'În așteptare', 'obținut': 'În lucru', 'predat': 'Finalizat' },
+    dinStare: { 'Neînceput': '', 'În lucru': 'în lucru', 'În așteptare': 'depus', 'Finalizat': 'predat' },
+    cl: { '': 'c-gy', 'în lucru': 'c-or', 'pregătit': 'c-bl', 'depus': 'c-am', 'trimis': 'c-am', 'obținut': 'c-tl', 'predat': 'c-gr' },
+    rs: { '': 'gy', 'în lucru': 'or', 'pregătit': 'bl', 'depus': 'am', 'trimis': 'am', 'obținut': 'tl', 'predat': 'gr' },
+    gata: ['obținut', 'predat'], gataTxt: 'obținute', final: 'predat', revenire: 'obținut' },
+  spec: { k: 'spec', setare: 'catSpec', titlu: 'Specialități', et: 'spec.', filtru: 'spec', filtruTxt: 'Specialități',
+    stadii: ['', 'temă transmisă', 'în lucru', 'de verificat', 'observații', 'finalizat'],
+    stare: { '': 'Neînceput', 'temă transmisă': 'În așteptare', 'în lucru': 'În așteptare', 'de verificat': 'În lucru', 'observații': 'În așteptare', 'finalizat': 'Finalizat' },
+    dinStare: { 'Neînceput': '', 'În lucru': 'de verificat', 'În așteptare': 'în lucru', 'Finalizat': 'finalizat' },
+    cl: { '': 'c-gy', 'temă transmisă': 'c-bl', 'în lucru': 'c-am', 'de verificat': 'c-or', 'observații': 'c-vi', 'finalizat': 'c-gr' },
+    rs: { '': 'gy', 'temă transmisă': 'bl', 'în lucru': 'am', 'de verificat': 'or', 'observații': 'vi', 'finalizat': 'gr' },
+    procent: { '': 0, 'temă transmisă': 10, 'în lucru': 40, 'de verificat': 70, 'observații': 80, 'finalizat': 100 },
+    gata: ['finalizat'], gataTxt: 'finalizate', final: 'finalizat', revenire: 'de verificat' }
+};
+const FLUXURI = [FLUX.aviz, FLUX.spec];
+const SPECIALITATI_IMPLICITE = ['Topografie', 'Studiu geotehnic', 'Rezistență', 'Instalații sanitare', 'Instalații termice și ventilare', 'Instalații electrice', 'Instalații gaze naturale'];
+const stadiuTxt = v => v || 'neînceput';
+/* registrele de proiecte: Ideal Proiect și HH Architects au numerotare comună; Arhis Design are numerotarea ei */
+const REGISTRE = { HH: { titlu: 'HH Architects', pref: 'HH' }, IP: { titlu: 'Ideal Proiect', pref: 'IP' }, AD: { titlu: 'Arhis Design', pref: 'AD' } };
+const familie = reg => reg === 'AD' ? 'AD' : 'HH';
+const nrVal = s => { const m = String(s || '').match(/^(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : null; };
+const CL_SIT = {'În grafic':'c-gr','La risc':'c-am','Depășit':'c-rd','Finalizat':'c-fin','Suspendat':'c-gy'};
+const CL_SEMNAL = {'Întârziat':'c-rd','Azi':'c-or','În 7 zile':'c-am','Finalizat':'c-gr'};
+const COL_PRIO = {'Ridicată':'#f87171','Medie':'#fbbf24','Scăzută':'#8a8a8a'};
+const COL_STARE = {'Neînceput':'#818181','În lucru':'#ff9900','În așteptare':'#fbbf24','Finalizat':'#4ade80'};
+
+const ICON = {
+  panou:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.75" y="1.75" width="5.5" height="5.5" rx="1.2"/><rect x="8.75" y="1.75" width="5.5" height="3.5" rx="1.2"/><rect x="8.75" y="6.75" width="5.5" height="7.5" rx="1.2"/><rect x="1.75" y="8.75" width="5.5" height="5.5" rx="1.2"/></svg>',
+  proiecte:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M1.75 3.75h4.5l1.5 1.5h6.5v7.5a1 1 0 0 1-1 1h-10.5a.5.5 0 0 1-.5-.5z"/></svg>',
+  sarcini:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1.75" y="1.75" width="12.5" height="12.5" rx="2.5"/><path d="M5 8.2l2 2 4-4.2"/></svg>',
+  program:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 3.5h7M5 8h9M3.5 12.5h5"/></svg>',
+  raport:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3.25 1.75h6.5l3 3v9.5h-9.5z"/><path d="M9.5 1.75v3.25h3.25M5.75 8.5h4.5M5.75 11h4.5"/></svg>',
+  wa:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 1.9a6.1 6.1 0 0 0-5.3 9.1L1.9 14.1l3.2-.8A6.1 6.1 0 1 0 8 1.9z"/><path d="M5.9 5.4c.2-.4.6-.4.8 0l.5 1.1c.1.2 0 .4-.1.6l-.4.4c.3.7.9 1.3 1.6 1.6l.4-.4c.2-.1.4-.2.6-.1l1.1.5c.4.2.4.6 0 .8-.5.4-1.2.6-1.9.3A5.2 5.2 0 0 1 5.6 7.3c-.3-.7-.1-1.4.3-1.9z" fill="currentColor" stroke="none"/></svg>',
+  registre:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 2.5h8.5a1.5 1.5 0 0 1 1.5 1.5v9.5H4.5A1.5 1.5 0 0 1 3 12z"/><path d="M3 12a1.5 1.5 0 0 1 1.5-1.5H13M6 5.5h4M6 7.5h4"/></svg>',
+  liste:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.6" fill="#1b1b1b"/><circle cx="10.5" cy="8" r="1.6" fill="#1b1b1b"/><circle cx="6.5" cy="12" r="1.6" fill="#1b1b1b"/></svg>',
+  cal:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>',
+  cos:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.2c0 .7.6 1.3 1.3 1.3h4c.7 0 1.3-.6 1.3-1.3L12 4M6.8 6.8v4.7M9.2 6.8v4.7"/></svg>',
+  cauta:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3.5 3.5"/></svg>'
+};
+
+/* ---------------- utilitare ---------------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => s == null ? '' : String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const pad = n => String(n).padStart(2, '0');
+const pct = x => x == null ? '' : Math.round(x * 100) + '%';
+const acum = () => new Date().toISOString();
+
+function azi() { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function utc(s) { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); }
+function dif(a, b) { return Math.round((utc(b) - utc(a)) / 864e5); }          // b − a, în zile
+function plus(s, n) { const t = new Date(utc(s) + n * 864e5); return t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate()); }
+function plusLuni(s, n) {                                                      // aceeași zi peste n luni (31 ian. + 1 lună = 28/29 feb.)
+  const [y, m, d] = s.split('-').map(Number), t = m - 1 + n, ny = y + Math.floor(t / 12), nm = ((t % 12) + 12) % 12 + 1;
+  return ny + '-' + pad(nm) + '-' + pad(Math.min(d, new Date(Date.UTC(ny, nm, 0)).getUTCDate()));
+}
+function zs(s) { return new Date(utc(s)).getUTCDay(); }                        // 0 = duminică
+function fmt(s) { if (!s) return ''; const [y, m, d] = s.split('-'); return d + '.' + m + '.' + y; }
+function fmtSc(s) { if (!s) return ''; const [y, m, d] = s.split('-').map(Number); return d + ' ' + LUNI_SC[m - 1] + ' ' + y; }
+function fmtL(s) { const [y, m, d] = s.split('-').map(Number); return ZILE_L[zs(s)] + ', ' + d + ' ' + LUNI[m - 1] + ' ' + y; }
+function valid(y, m, d) {
+  const t = new Date(Date.UTC(y, m - 1, d));
+  if (t.getUTCFullYear() !== y || t.getUTCMonth() !== m - 1 || t.getUTCDate() !== d) return null;
+  return y + '-' + pad(m) + '-' + pad(d);
+}
+/* '' = gol, null = nevalid */
+function parseData(txt) {
+  txt = (txt || '').trim().toLowerCase();
+  if (!txt) return '';
+  if (txt === 'azi') return azi();
+  if (txt === 'mâine' || txt === 'maine') return plus(azi(), 1);
+  let m = txt.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (m) return valid(+m[1], +m[2], +m[3]);
+  m = txt.match(/^(\d{1,2})[.\/\-\s](\d{1,2})(?:[.\/\-\s](\d{2,4}))?\.?$/);
+  if (m) { let y = m[3] ? +m[3] : new Date().getFullYear(); if (y < 100) y += 2000; return valid(y, +m[2], +m[1]); }
+  return null;
+}
+
+/* ---------------- stare ---------------- */
+let S = null;
+let meta = { sync: false, dirty: false, versiuneFisier: null, ultimaSalvare: null, ziBackup: null };
+let ui = { view: 'panou', fs: { q: '', proiect: '', stare: 'toate' }, fp: { q: '', f: 'toate' }, sort: {}, drawer: null, raportP: '', reg: 'HH', fr: { q: '', an: '' }, fv: { q: '', an: '', ver: '', neach: false }, vsel: [], vdata: '' };
+const istoric = [];
+
+function normalizeaza(d) {
+  if (!d || typeof d !== 'object' || !Array.isArray(d.proiecte) || !Array.isArray(d.sarcini)) throw new Error('fișierul nu conține date Project HQ');
+  d.versiune = d.versiune || 1;
+  d.liste = Object.assign({ faze: [], categorii: [] }, d.liste || {});
+  for (const f of FAZE_SPECIALE) if (!d.liste.faze.includes(f)) d.liste.faze.push(f);
+  if (!Array.isArray(d.liste.sablon)) d.liste.sablon = SABLON_IMPLICIT.map(x => Object.assign({}, x));
+  d.liste.sablon = d.liste.sablon.filter(x => x && typeof x.nume === 'string').map(x => ({ nume: x.nume, cat: x.cat || '' }));
+  d.setari = Object.assign({ autor: '', firma: '', programStart: null, ascundeFinalizate: false, doarCuDate: false, waMod: 'app', raportSarcini: true, raportFinalizate: true, sablonLuni: 1 }, d.setari || {});
+  for (const p of d.proiecte) { p.id = p.id || uid('p'); for (const k of ['cod','nume','loc','benef','tel','faza','prio','inceput','termen','obs']) if (p[k] == null) p[k] = ''; }
+  for (const t of d.sarcini) {
+    t.id = t.id || uid('t');
+    for (const k of ['nume','proiect','cat','prio','inceput','termen','ore','obs']) if (t[k] == null) t[k] = '';
+    if (!STARI.includes(t.stare)) t.stare = 'Neînceput';
+  }
+  if (d.setari.catAvize === undefined) d.setari.catAvize = d.liste.categorii.find(c => /aviz/i.test(c)) || '';
+  if (d.setari.catSpec === undefined) {                       // prima dată: categoria Specialități + specialitățile uzuale în șablon
+    let c = d.liste.categorii.find(x => /speciali/i.test(x));
+    if (!c) { c = 'Specialități'; d.liste.categorii.push(c); }
+    d.setari.catSpec = c;
+    for (const n of SPECIALITATI_IMPLICITE) if (!d.liste.sablon.some(x => x.nume === n && x.cat === c)) d.liste.sablon.push({ nume: n, cat: c });
+  }
+  for (const t of d.sarcini) { if (t.resp == null) t.resp = ''; }
+  if (!Array.isArray(d.liste.responsabili)) d.liste.responsabili = [...new Set(d.sarcini.map(t => String(t.resp || '').trim()).filter(Boolean))];
+  d.liste.responsabili = d.liste.responsabili.filter(x => typeof x === 'string' && x.trim());
+  sincFluxuri(d);
+  if (!d.registre || typeof d.registre !== 'object')                 // prima dată: registrele importate din Excel
+    d.registre = typeof REGISTRE_INITIALE !== 'undefined' && REGISTRE_INITIALE ? JSON.parse(JSON.stringify(REGISTRE_INITIALE)) : { intrari: [], verificari: [] };
+  if (!Array.isArray(d.registre.intrari)) d.registre.intrari = [];
+  if (!Array.isArray(d.registre.verificari)) d.registre.verificari = [];
+  for (const e of d.registre.intrari) { e.id = e.id || uid('r'); for (const k of ['reg','nr','data','dataTxt','contract','denumire','benef','ampl','faza','obs','oar','pv','dataPred']) if (e[k] == null) e[k] = ''; if (!REGISTRE[e.reg]) e.reg = 'HH'; }
+  for (const v of d.registre.verificari) { v.id = v.id || uid('v'); for (const k of ['verificator','prefix','nr','den','ben','referat','data','faza','det','achitat','dataAchitare','obs','intrare']) if (v[k] == null) v[k] = ''; }
+  d.modificat = d.modificat || acum();
+  return d;
+}
+
+/* ---------------- fluxuri cu stadii (avize, specialități) ---------------- */
+function fluxD(t, d) { for (const f of FLUXURI) { const c = d.setari[f.setare]; if (c && t.cat === c) return f; } return null; }
+const flux = t => fluxD(t, S);
+const eAviz = t => flux(t) === FLUX.aviz;
+const eSpec = t => flux(t) === FLUX.spec;
+const inFlux = t => !!flux(t);
+function sincFluxuri(d) {                  // stadiul există doar la sarcinile din flux; starea urmează stadiul
+  for (const t of d.sarcini) {
+    const f = fluxD(t, d);
+    for (const g of FLUXURI) if (g !== f && d.setari[g.setare] && g.k in t) { delete t[g.k]; delete t[g.k + 'Ant']; }
+    if (f && (!f.stadii.includes(t[f.k]) || f.stare[t[f.k]] !== t.stare)) t[f.k] = f.dinStare[t.stare] || '';
+  }
+}
+function setStadiu(t, v, f) {
+  f = f || flux(t); if (!f) return;
+  t[f.k] = v; const ns = f.stare[v];
+  if (ns === 'Finalizat' && t.stare !== 'Finalizat') t.fin = azi();
+  if (ns !== 'Finalizat') delete t.fin;
+  t.stare = ns;
+}
+const chipFlux = (f, v, cls) => `<span class="chip ${cls || ''} ${f.cl[v || '']}">${esc(stadiuTxt(v))}</span>`;
+const chipT = t => { const f = flux(t); return f ? chipFlux(f, t[f.k]) : chipStare(t.stare); };
+const gata = t => { const f = flux(t); return !!f && f.gata.includes(t[f.k]); };
+const obtinut = gata;
+const procentSpec = t => t.stare === 'Finalizat' ? 100 : (t.proc !== '' && t.proc != null ? +t.proc : FLUX.spec.procent[t.spec || ''] || 0);
+const areProc = t => t.proc !== '' && t.proc != null && !isNaN(+t.proc);
+function progresAutoT(t) {                          // fără valoare manuală: după stadiu / stare
+  const f = flux(t);
+  if (t.stare === 'Finalizat') return 100;
+  if (f === FLUX.spec) return FLUX.spec.procent[t.spec || ''] || 0;
+  if (f) return Math.round(Math.max(0, f.stadii.indexOf(t[f.k] || '')) / (f.stadii.length - 1) * 100);
+  return { 'Neînceput': 0, 'În lucru': 50, 'În așteptare': 50 }[t.stare] || 0;
+}
+const progresT = t => t.stare === 'Finalizat' ? 100 : areProc(t) ? Math.round(+t.proc) : progresAutoT(t);
+const progresDin = t => t.stare === 'Finalizat' ? 'sarcină finalizată' : areProc(t) ? 'setat manual' : inFlux(t) ? 'automat, după stadiu' : 'automat, după stare';
+const celulaProgres = t => (v => `<div class="pbar ${t.stare === 'Finalizat' ? 'fin' : areProc(t) ? '' : 'auto'}" title="${v}% · ${progresDin(t)}"><i style="width:${v}%"></i></div><span class="pnum ${t.stare === 'Finalizat' || areProc(t) ? '' : 'auto'}">${v}%</span>`)(progresT(t));
+const procentSpecii = arr => arr.length ? Math.round(arr.reduce((s, t) => s + procentSpec(t), 0) / arr.length) : 0;
+const numeScurtSpec = n => { const x = n.replace(/^instalații\s+(de\s+)?/i, '').replace(/^studiu\s+/i, '').trim(); return x.charAt(0).toUpperCase() + x.slice(1); };
+const dupaTermenStabil = arr => arr.map((t, i) => ({ t, i })).sort((x, y) => (x.t.termen || '9999') < (y.t.termen || '9999') ? -1 : (x.t.termen || '9999') > (y.t.termen || '9999') ? 1 : x.i - y.i).map(x => x.t);
+
+/* ---------------- calcule (aceleași reguli ca în Excel) ---------------- */
+const deschisa = t => t.stare !== 'Finalizat';
+const proiectDupaId = id => S.proiecte.find(p => p.id === id);
+const numeProiect = id => { const p = proiectDupaId(id); return p ? p.nume : ''; };
+const sarciniProiect = id => S.sarcini.filter(t => t.proiect === id);
+function zileRamase(t) { return (!t.termen || t.stare === 'Finalizat') ? null : dif(azi(), t.termen); }
+function semnal(t) {
+  if (t.stare === 'Finalizat') return 'Finalizat';
+  if (!t.termen) return '';
+  const z = dif(azi(), t.termen);
+  return z < 0 ? 'Întârziat' : z === 0 ? 'Azi' : z <= 7 ? 'În 7 zile' : '';
+}
+function calcP(p) {
+  const ts = sarciniProiect(p.id), desch = ts.filter(deschisa), fin = ts.length - desch.length, a = azi();
+  const prog = ts.length ? ts.reduce((x, t) => x + progresT(t), 0) / ts.length / 100 : null;   // media progresului sarcinilor
+  const urm = desch.filter(t => t.termen).map(t => t.termen).sort()[0] || '';
+  const zr = p.termen ? dif(a, p.termen) : null;
+  let sit;
+  if (p.faza === 'Finalizat') sit = 'Finalizat';
+  else if (p.faza === 'Suspendat') sit = 'Suspendat';
+  else if (p.termen && zr < 0) sit = 'Depășit';
+  else if (desch.some(t => t.termen && t.termen < a)) sit = 'La risc';
+  else if (p.termen && zr <= 14 && (prog || 0) < 0.75) sit = 'La risc';
+  else sit = 'În grafic';
+  return { desch: desch.length, fin, prog, urm, zr, sit, lista: desch };
+}
+function kpi() {
+  const t = S.sarcini, a = azi(), a7 = plus(a, 7), d = t.filter(deschisa);
+  return {
+    pa: S.proiecte.filter(p => p.faza !== 'Finalizat').length, pt: S.proiecte.length,
+    desch: d.length, lucru: t.filter(x => x.stare === 'În lucru').length,
+    ore: d.reduce((s, x) => s + (parseFloat(x.ore) || 0), 0),
+    intarz: d.filter(x => x.termen && x.termen < a).length,
+    s7: d.filter(x => x.termen && x.termen >= a && x.termen <= a7).length,
+    azi: d.filter(x => x.termen === a).length,
+    fin: t.length - d.length, tot: t.length, proc: t.length ? (t.length - d.length) / t.length : 0
+  };
+}
+function dupaTermen() {
+  return S.sarcini.map((t, i) => ({ t, i })).filter(x => deschisa(x.t))
+    .sort((a, b) => { const x = a.t.termen || '9999', y = b.t.termen || '9999'; return x < y ? -1 : x > y ? 1 : a.i - b.i; })
+    .map(x => x.t);
+}
+
+/* ---------------- modificări + anulare ---------------- */
+function modifica(fn) {
+  if (RO) { toast('Doar vizualizare. Autentifică-te ca să poți modifica.'); render(); return; }
+  istoric.push(JSON.stringify(S)); if (istoric.length > 30) istoric.shift();
+  fn(S); sincFluxuri(S); S.modificat = acum(); salveaza(); render();
+}
+function anuleaza() {
+  if (RO) return;
+  if (!istoric.length) return toast('Nu mai am ce anula');
+  S = JSON.parse(istoric.pop()); S.modificat = acum(); ui.lsel = {}; ui.vsel = []; salveaza(); render();
+  if (ui.drawer) inchideDrawer(true);
+  toast('Am anulat ultima modificare');
+}
+function setare(k, v) {
+  if (RO) { if (SETARI_VIZUALIZARE.includes(k)) { S.setari[k] = v; render(); } return; }    // vizitatorii schimbă doar vederea, local
+  S.setari[k] = v; S.modificat = acum(); salveaza(); render();
+}
+const SETARI_VIZUALIZARE = ['programStart', 'ascundeFinalizate', 'doarCuDate', 'raportSarcini', 'raportFinalizate'];
+
+/* =====================================================================
+   SALVARE: copie în browser (imediat) + fișier JSON în folderul ales
+   ===================================================================== */
+const st = { dir: null, perm: 'none', saving: false, pending: false, err: null };
+const suportFS = () => typeof window.showDirectoryPicker === 'function';
+
+function idb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('projecthq', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function idbGet(k) { const db = await idb(); return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function idbSet(k, v) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+
+function salveazaLocal() {
+  try { localStorage.setItem(LS_DATE, JSON.stringify(S)); localStorage.setItem(LS_META, JSON.stringify(meta)); }
+  catch (e) { console.warn('localStorage', e); }
+}
+let tSalv = null;
+function salveaza() {
+  if (ONLINE) return salveazaOnline();
+  meta.dirty = true; salveazaLocal();
+  if (st.perm === 'granted') { st.pending = true; clearTimeout(tSalv); tSalv = setTimeout(scrieFisier, 350); }
+  stare();
+}
+async function citeste(dir, nume) {
+  try { const fh = await dir.getFileHandle(nume); const f = await fh.getFile(); return await f.text(); }
+  catch (e) { if (e.name === 'NotFoundError') return null; throw e; }
+}
+async function scrie(dir, nume, continut) {
+  const fh = await dir.getFileHandle(nume, { create: true });
+  const w = await fh.createWritable(); await w.write(continut); await w.close();
+}
+async function scrieBackup(nume, text) {
+  const bd = await st.dir.getDirectoryHandle('backup', { create: true });
+  await scrie(bd, nume, text);
+}
+let lant = Promise.resolve();
+function scrieFisier() { clearTimeout(tSalv); lant = lant.then(scrieAcum, scrieAcum); return lant; }
+async function scrieAcum() {
+  if (!st.dir || st.perm !== 'granted' || !st.pending && !meta.dirty) return;
+  st.pending = false; st.saving = true; stare();
+  try {
+    const zi = azi();
+    if (meta.ziBackup !== zi) {                       // o copie pe zi a versiunii anterioare
+      const vechi = await citeste(st.dir, FISIER);
+      if (vechi) await scrieBackup('Project HQ - date ' + zi + ' (inainte).json', vechi);
+      meta.ziBackup = zi;
+    }
+    const v = S.modificat;
+    await scrie(st.dir, FISIER, JSON.stringify(S, null, 1));
+    meta.sync = true; meta.versiuneFisier = v; meta.ultimaSalvare = acum();
+    if (S.modificat === v) meta.dirty = false;
+    st.err = null; salveazaLocal();
+  } catch (e) {
+    console.error(e);
+    if (e.name === 'NotAllowedError' || e.name === 'SecurityError') { st.perm = 'prompt'; st.err = null; }
+    else st.err = e.message || String(e);
+    st.pending = true;
+  }
+  st.saving = false; stare(); if (st.perm !== 'granted' || st.err) render();
+}
+async function initStocare() {
+  if (!suportFS()) { st.perm = 'unsupported'; return; }
+  try {
+    const dir = await idbGet('dir');
+    if (!dir) { st.perm = 'none'; return; }
+    st.dir = dir;
+    const p = await dir.queryPermission({ mode: 'readwrite' });
+    if (p === 'granted') { st.perm = 'granted'; await sincronizeaza(); }
+    else st.perm = 'prompt';
+  } catch (e) { console.warn(e); st.perm = 'none'; }
+}
+async function alegeFolder() {
+  if (!suportFS()) return mesaj('Browserul nu poate salva fișiere', '<p>Deschide aplicația cu <b>Microsoft Edge</b> sau <b>Google Chrome</b> (de exemplu cu „Pornește Project HQ.cmd”). Până atunci, datele rămân doar în acest browser; poți descărca oricând o copie din <b>Liste și setări</b>.</p>');
+  let dir;
+  try { dir = await window.showDirectoryPicker({ id: 'projecthq', mode: 'readwrite', startIn: 'documents' }); }
+  catch (e) { if (e.name !== 'AbortError') toast('Nu am putut deschide folderul: ' + e.message, 'err'); return; }
+  st.dir = dir; st.perm = 'granted'; st.err = null;
+  try { await idbSet('dir', dir); } catch (e) { console.warn(e); }
+  await sincronizeaza(true);
+}
+async function permiteAcces() {
+  if (!st.dir) return alegeFolder();
+  try {
+    const p = await st.dir.requestPermission({ mode: 'readwrite' });
+    st.perm = p === 'granted' ? 'granted' : 'prompt';
+    if (p === 'granted') await sincronizeaza();
+  } catch (e) { toast('Accesul nu a fost acordat: ' + e.message, 'err'); }
+  stare(); render();
+}
+async function sincronizeaza(alesAcum) {
+  let txt;
+  try { txt = await citeste(st.dir, FISIER); }
+  catch (e) { st.err = e.message; stare(); return; }
+  if (txt == null) {
+    meta.dirty = true; st.pending = true; await scrieFisier();
+    toast('Am creat „' + FISIER + '” în folderul „' + st.dir.name + '”');
+    return;
+  }
+  let fis;
+  try { fis = normalizeaza(JSON.parse(txt)); }
+  catch (e) {
+    st.perm = 'none'; st.dir = null;
+    return mesaj('Fișierul de date nu poate fi citit', `<p>„${esc(FISIER)}” din folderul ales pare deteriorat (${esc(e.message)}). Nu l-am modificat.</p><p>Alege alt folder sau înlocuiește fișierul cu o copie din subfolderul <b>backup</b>.</p>`);
+  }
+  if (meta.sync && fis.modificat === meta.versiuneFisier) {
+    // fișierul n-a fost schimbat din altă parte: scriu modificările făcute între timp în browser
+    if (meta.dirty) { st.pending = true; await scrieFisier(); }
+  } else {
+    if (meta.dirty) {
+      // modificări în browser care nu ajunseseră în fișier → le păstrez ca backup, apoi încarc fișierul
+      const stamp = azi() + ' ' + new Date().toTimeString().slice(0, 5).replace(':', '');
+      try { await scrieBackup('Project HQ - din browser ' + stamp + '.json', JSON.stringify(S, null, 1)); } catch (e) { console.warn(e); }
+      toast('Am încărcat datele din fișier. Modificările din browser care nu ajunseseră în el sunt păstrate în folderul „backup”.');
+    }
+    S = fis; meta.sync = true; meta.dirty = false; meta.versiuneFisier = fis.modificat; meta.ultimaSalvare = acum();
+    salveazaLocal(); istoric.length = 0;
+    if (alesAcum) toast('Lucrezi acum pe „' + FISIER + '” din „' + st.dir.name + '”');
+  }
+  stare(); render();
+}
+function ora(iso) { if (!iso) return ''; const d = new Date(iso); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function infoStare() {
+  if (ONLINE) return infoStareOnline();
+  if (st.perm === 'unsupported') return { c: 'warn', t: 'Date doar în browser', s: 'Deschide cu Edge sau Chrome', a: 'folder' };
+  if (st.perm === 'none') return { c: 'warn', t: 'Date doar în browser', s: 'Alege folderul de date', a: 'folder' };
+  if (st.perm === 'prompt') return { c: 'warn', t: 'Fișierul așteaptă acces', s: 'Apasă aici → Permite', a: 'permite' };
+  if (st.err) return { c: 'err', t: 'Eroare la salvare', s: st.err.slice(0, 60), a: 'salveazaAcum' };
+  if (st.saving || st.pending) return { c: 'busy', t: 'Se salvează…', s: st.dir ? st.dir.name : '' };
+  return { c: 'ok', t: 'Salvat în fișier' + (meta.ultimaSalvare ? ' · ' + ora(meta.ultimaSalvare) : ''), s: 'Folder: ' + (st.dir ? st.dir.name : '') };
+}
+function stare() {
+  const el = $('#stat'); if (!el) return;
+  const i = infoStare();
+  el.className = 'stat ' + i.c; el.dataset.act = i.a || '';
+  el.title = ONLINE ? i.title || '' : st.perm === 'granted' ? 'Datele se salvează automat în „' + FISIER + '”' : '';
+  el.innerHTML = `<i></i><span>${esc(i.t)}<small>${esc(i.s)}</small></span>`;
+}
+function banner() {
+  if (ONLINE) return bannerOnline();
+  if (st.perm === 'prompt') return `<div class="banner noprint"><span>Ca aplicația să salveze în „${esc(FISIER)}”${st.dir ? ' din folderul „' + esc(st.dir.name) + '”' : ''}, trebuie să-i dai acces o dată la fiecare pornire.</span><button class="btn pri" data-act="permite">Permite accesul</button></div>`;
+  if (st.perm === 'none') return `<div class="banner noprint"><span>Datele sunt deocamdată doar în browser. Alege folderul în care să le salvez (recomandat: <b>C:\\Claude\\- Status proiecte</b>).</span><button class="btn pri" data-act="folder">Alege folderul</button></div>`;
+  if (st.perm === 'unsupported') return `<div class="banner noprint">Browserul acesta nu poate salva în fișiere. Deschide aplicația cu Microsoft Edge sau Google Chrome.</div>`;
+  if (st.err) return `<div class="banner err noprint"><span>Nu am putut salva în fișier: ${esc(st.err)}</span><button class="btn" data-act="salveazaAcum">Încearcă din nou</button></div>`;
+  return '';
+}
+
+/* =====================================================================
+   RANDARE
+   ===================================================================== */
+function render() {
+  if (!S) return;
+  if (RO && ui.view === 'liste') ui.view = 'panou';
+  document.body.classList.toggle('ro', RO);
+  const m = $('#main');
+  const act = document.activeElement, idA = act && act.id, selA = act && act.selectionStart, selB = act && act.selectionEnd;
+  const sy = m.scrollTop, gw = $('.gw'), gx = gw ? gw.scrollLeft : null, gy = gw ? gw.scrollTop : null;
+  renderNav();
+  const v = VIEWS[ui.view] || VIEWS.panou;
+  m.innerHTML = banner() + v();
+  if (ui.view === 'fisaP' && ui.fisaT) { const r = $(`.dark-r tr[data-t="${ui.fisaT}"]`); if (r) r.classList.add('hl'); }
+  m.scrollTop = sy;
+  const g2 = $('.gw'); if (g2 && gx != null) { g2.scrollLeft = gx; g2.scrollTop = gy; }
+  else if (g2 && ui.view === 'program') g2.scrollLeft = 0;
+  if (idA) { const e = document.getElementById(idA); if (e && e !== document.activeElement) { e.focus(); try { e.setSelectionRange(selA, selB); } catch (_) {} } }
+  if (ui.drawer && ui.drawer.tip === 'proiect' && !ui.drawer.nou) { const l = $('#dsarcini'); if (l) l.innerHTML = listaSarciniProiect(ui.drawer.id); }
+  try { localStorage.setItem(LS_UI, JSON.stringify({ view: ui.view, fs: ui.fs, fp: ui.fp, sort: ui.sort, raportP: ui.raportP, restranse: ui.restranse || {}, reg: ui.reg })); } catch (_) {}
+}
+function renderNav() {
+  const k = kpi();
+  const it = [['panou','Panou'],['proiecte','Proiecte',S.proiecte.length],['sarcini','Sarcini',k.desch, k.intarz],['program','Program'],['registre','Registre'],['raport','Raport PDF'],['liste','Liste și setări']];
+  $('#navl').innerHTML = it.filter(([v]) => !(RO && v === 'liste')).map(([v, t, n, r]) => `<button class="nb ${ui.view === v || ((ui.view === 'fisaP' || ui.view === 'fisaT') && v === ((ui.fisaDin || {}).v || (ui.view === 'fisaT' ? 'sarcini' : 'proiecte'))) ? 'on' : ''}" data-act="go" data-v="${v}">${ICON[v]}<span>${t}</span>${r ? `<span class="bd rd" title="întârziate">${r}</span>` : n != null ? `<span class="bd">${n}</span>` : ''}</button>`).join('');
+  $('#brand-sub').textContent = S.setari.firma || 'proiecte și sarcini';
+  stare();
+}
+const VIEWS = {};
+
+/* ---------- elemente comune ---------- */
+const chip = (t, cls) => t ? `<span class="chip ${cls || ''}">${esc(t)}</span>` : '';
+const chipStare = s => chip(s, CL_STARE[s]);
+const chipSit = s => chip(s, CL_SIT[s]);
+const chipSemnal = s => chip(s, CL_SEMNAL[s]);
+const prio = p => p ? `<span class="pr"><i style="background:${COL_PRIO[p] || '#777'}"></i>${esc(p)}</span>` : '';
+function zile(z) {
+  if (z == null || z === '') return '';
+  const c = z < 0 ? 'z-rd' : z === 0 ? 'z-or' : z <= 7 ? 'z-am' : '';
+  return `<span class="z ${c}">${z}</span>`;
+}
+function progres(x) {
+  if (x == null) return '<span class="mut2">fără sarcini</span>';
+  return `<div class="prog"><div class="tr"><i style="width:${Math.round(x * 100)}%"></i></div><span>${pct(x)}</span></div>`;
+}
+function dataIn(name, val, extra) {
+  return `<span class="dw ${extra || ''}"><input class="in datein" name="${name}" ${extra === 'inl' ? `id="${name}"` : ''} value="${fmt(val)}" placeholder="zz.ll.aaaa" autocomplete="off"><button type="button" class="db" data-act="cal" tabindex="-1" title="Calendar">${ICON.cal}</button></span>`;
+}
+function optiuni(lista, val, gol) {
+  let h = gol != null ? `<option value="">${esc(gol)}</option>` : '';
+  const l = val && !lista.includes(val) ? [...lista, val] : lista;
+  return h + l.map(x => `<option ${x === val ? 'selected' : ''}>${esc(x)}</option>`).join('');
+}
+function optiuniResp(val, numeT, gol) {
+  const L = S.liste.responsabili, k = cheieText(numeT || '');
+  const lucrat = k ? L.filter(r => S.sarcini.some(t => t.resp === r && cheieText(t.nume) === k)) : [];   // au mai avut specialitatea asta
+  const rest = L.filter(r => !lucrat.includes(r));
+  const o = r => `<option value="${esc(r)}" ${r === val ? 'selected' : ''}>${esc(r)}</option>`;
+  let h = `<option value="">${gol || '— nealocat —'}</option>`;
+  if (val && !L.includes(val)) h += `<option value="${esc(val)}" selected>${esc(val)} (nu e în listă)</option>`;
+  h += lucrat.length ? `<optgroup label="Au mai lucrat la ${esc(numeT)}">${lucrat.map(o).join('')}</optgroup>${rest.length ? `<optgroup label="Ceilalți">${rest.map(o).join('')}</optgroup>` : ''}` : rest.map(o).join('');
+  return h + '<option value="__nou">+ Adaugă un nume nou…</option>';
+}
+async function respNou() {
+  setTimeout(() => { const i = $('#respNume'); if (i) i.focus(); }, 30);
+  const r = await intreaba('Responsabil nou', `<form class="f" onsubmit="return false"><label>Nume</label><input class="in" id="respNume" data-enter="ok" placeholder="ex. ing. Ionescu (rezistență)"></form><p class="note">Se adaugă și în lista „Responsabili specialități” din Liste și setări.</p>`, [['ok', 'Adaugă', 'pri'], ['nu', 'Renunță']]);
+  const v = r === 'ok' && $('#respNume') ? $('#respNume').value.trim().replace(/\s+/g, ' ') : '';
+  if (!v) return '';
+  const ex = S.liste.responsabili.find(x => cheieText(x) === cheieText(v));
+  if (ex) return ex;
+  modifica(S => S.liste.responsabili.push(v));
+  return v;
+}
+function optiuniProiecte(val) {
+  return `<option value="">— fără proiect —</option>` + S.proiecte.map(p => `<option value="${p.id}" ${p.id === val ? 'selected' : ''}>${esc(p.nume)}${p.cod ? ' · ' + esc(p.cod) : ''}</option>`).join('');
+}
+function th(view, k, t, cls) {
+  const s = ui.sort[view];
+  const ar = s && s.k === k ? `<span class="ar">${s.d > 0 ? '▲' : '▼'}</span>` : '';
+  return `<th class="s ${cls || ''}" data-act="sort" data-view="${view}" data-k="${k}">${t}${ar}</th>`;
+}
+function sorteaza(view, arr, getters) {
+  const s = ui.sort[view]; if (!s || !getters[s.k]) return arr;
+  const g = getters[s.k];
+  return arr.map((x, i) => ({ x, i, v: g(x) })).sort((a, b) => {
+    const ea = a.v == null || a.v === '', eb = b.v == null || b.v === '';
+    if (ea || eb) return ea && eb ? a.i - b.i : ea ? 1 : -1;
+    const r = typeof a.v === 'number' && typeof b.v === 'number' ? a.v - b.v : String(a.v).localeCompare(String(b.v), 'ro');
+    return r ? r * s.d : a.i - b.i;
+  }).map(o => o.x);
+}
+
+/* ---------- PANOU ---------- */
+VIEWS.panou = () => {
+  const k = kpi(), a = azi();
+  const top = dupaTermen().slice(0, 10);
+  const stari = STARI.map(s => ({ s, n: S.sarcini.filter(t => t.stare === s).length }));
+  const max = Math.max(1, ...stari.map(x => x.n));
+  const kc = (l, v, s, col, f, vcol) => `<button class="kpi" style="--k:${col}${vcol ? ';--kv:' + vcol : ''}" data-act="go" data-v="${f[0]}" ${f[1] ? `data-f="${f[1]}"` : ''}><div class="l">${l}</div><div class="v">${v}</div><div class="s">${esc(s)}</div></button>`;
+  return `<div class="panou">
+  <header class="ph"><div><h1>Panou de proiecte</h1><div class="sub">${esc([S.setari.autor, S.setari.firma].filter(Boolean).join(' · '))} — proiecte, sarcini și program</div></div>
+    <div class="azi"><b>${fmtL(a)}</b>se actualizează automat</div></header>
+  <section class="kpis">
+    ${kc('Proiecte active', k.pa, k.pt + ' proiecte în total', 'var(--acc)', ['proiecte'])}
+    ${kc('Sarcini deschise', k.desch, k.lucru + ' în lucru' + (k.ore ? ' · ' + k.ore + ' ore estimate' : ''), 'var(--or)', ['sarcini', 'deschise'])}
+    ${kc('Întârziate', k.intarz, k.intarz ? 'sarcini cu termenul depășit' : 'nimic întârziat — bravo', k.intarz ? 'var(--rd)' : 'var(--gr)', ['sarcini', 'intarziate'], k.intarz ? 'var(--rdtx)' : '')}
+    ${kc('Scadente în 7 zile', k.s7, k.azi + ' cu termen azi', 'var(--am)', ['sarcini', '7zile'])}
+    ${kc('Sarcini finalizate', pct(k.proc), k.fin + ' din ' + k.tot + ' sarcini finalizate', 'var(--gr)', ['sarcini', 'Finalizat'])}
+  </section>
+  <section class="card"><div class="ch"><h2>Situația proiectelor</h2><button class="lnk" data-act="go" data-v="proiecte">Toate proiectele →</button></div>
+    <table class="t"><thead><tr><th>Proiect</th><th>Fază</th><th class="num">Desch.</th><th class="num">Finaliz.</th><th>Urm. termen</th><th>Progres</th><th>Situație</th><th>Termen final</th><th class="num">Zile rămase</th></tr></thead><tbody>
+    ${S.proiecte.map(p => { const c = calcP(p); return `<tr class="cl ${p.faza === 'Finalizat' ? 'fin' : ''}" data-act="openP" data-id="${p.id}">
+      <td>${p.cod ? `<span class="cod pcod">${esc(p.cod)}</span>` : ''}<span class="tn">${esc(p.nume)}</span></td><td class="mut">${esc(p.faza)}</td>
+      <td class="num">${c.desch}</td><td class="num">${c.fin}</td>
+      <td class="nowrap ${c.urm && c.urm < azi() ? 'late' : ''}">${c.urm ? fmtSc(c.urm) : '<span class="mut2">—</span>'}</td>
+      <td>${progres(c.prog)}</td><td>${chipSit(c.sit)}</td>
+      <td class="nowrap">${p.termen ? fmtSc(p.termen) : '<span class="mut2">—</span>'}</td><td class="num">${c.zr == null ? '' : zile(c.zr)}</td></tr>`; }).join('') || '<tr><td colspan="9" class="empty">Niciun proiect încă.</td></tr>'}
+    </tbody></table>
+  </section>
+  <div class="grid2">
+    <section class="card"><div class="ch"><h2>Sarcini deschise, după termen</h2><button class="lnk" data-act="go" data-v="sarcini" data-f="deschise">Toate sarcinile deschise →</button></div>
+      ${top.length ? `<table class="t"><thead><tr><th>Termen</th><th>Sarcină</th><th>Proiect</th><th>Stare</th><th class="w-pg">Progres</th><th class="num">Zile</th></tr></thead><tbody>
+      ${top.map(t => { const z = zileRamase(t); return `<tr class="cl" data-act="openT" data-id="${t.id}">
+        <td class="nowrap ${z != null && z < 0 ? 'late' : ''}">${t.termen ? fmtSc(t.termen) : '<span class="mut2">fără termen</span>'}</td>
+        <td><span class="tn">${esc(t.nume)}</span></td><td class="mut">${esc(numeProiect(t.proiect))}</td>
+        <td>${chipT(t)}</td><td class="nowrap">${celulaProgres(t)}</td><td class="num">${zile(z)}</td></tr>`; }).join('')}
+      </tbody></table>` : '<div class="empty">Totul e la zi — nicio sarcină deschisă.</div>'}
+    </section>
+    <section class="card"><h2>Sarcini după stare</h2>
+      ${stari.map(x => `<div class="sbar"><span>${x.s}</span><div class="tr"><i style="width:${x.n / max * 100}%;background:${COL_STARE[x.s]}"></i></div><b>${x.n}</b></div>`).join('')}
+      <div class="donut"><b>${k.tot}</b> sarcini în total · ${k.desch} deschise</div>
+    </section>
+  </div>
+  ${panouFluxuri()}
+</div>`;
+};
+
+/* Panou: avize, specialități, responsabili */
+function panouFluxuri() {
+  const MAX = 7, a = azi();
+  const cod = t => { const p = proiectDupaId(t.proiect); return p ? (p.cod || p.nume) : 'fără proiect'; };
+  const sumar = (f, ts, fara) => `<div class="psum">${f.stadii.filter(v => !fara.includes(v)).map(v => [v, ts.filter(t => (t[f.k] || '') === v).length]).filter(([, n]) => n)
+    .map(([v, n]) => `<span class="chip xs ${f.cl[v]}">${esc(stadiuTxt(v))} <b>${n}</b></span>`).join('')}</div>`;
+  const maiMulte = (n, v, f) => n > MAX ? `<button class="lnk pmore" data-act="go" data-v="${v}" data-f="${f}">+ încă ${n - MAX}</button>` : '';
+  const carduri = [];
+  if (S.setari.catAvize) {
+    const av = dupaTermenStabil(S.sarcini.filter(t => eAviz(t) && t.stare !== 'Finalizat'));
+    carduri.push(`<section class="card"><div class="ch"><h2>Avize și autorizații</h2><span class="mut">${av.length} deschise</span><span class="sp"></span><button class="lnk" data-act="go" data-v="sarcini" data-f="avize">Toate →</button></div>
+      ${av.length ? sumar(FLUX.aviz, av, ['predat']) + av.slice(0, MAX).map(t => { const z = zileRamase(t); return `<div class="prow" data-act="openT" data-id="${t.id}">
+        <div class="pn"><span class="tn">${esc(t.nume)}</span><small>${esc(cod(t))}${t.termen ? ' · termen ' + fmtSc(t.termen) : ''}</small></div>${chipFlux(FLUX.aviz, t.aviz, 'xs')}<span class="pz">${zile(z)}</span></div>`; }).join('') + maiMulte(av.length, 'sarcini', 'avize')
+        : '<div class="empty">Niciun aviz în lucru.</div>'}</section>`);
+  }
+  if (S.setari.catSpec) {
+    const rang = t => ({ 'de verificat': 0, 'observații': 1 })[t.spec] ?? 2;
+    const sp = dupaTermenStabil(S.sarcini.filter(t => eSpec(t) && t.stare !== 'Finalizat')).map((t, i) => ({ t, i })).sort((x, y) => rang(x.t) - rang(y.t) || x.i - y.i).map(x => x.t);
+    const med = sp.length ? Math.round(sp.reduce((x, t) => x + progresT(t), 0) / sp.length) : 0;
+    carduri.push(`<section class="card"><div class="ch"><h2>Specialități</h2><span class="mut">${sp.length ? `${sp.length} deschise · progres mediu ${med}%` : ''}</span><span class="sp"></span><button class="lnk" data-act="go" data-v="sarcini" data-f="spec">Toate →</button></div>
+      ${sp.length ? sumar(FLUX.spec, sp, ['finalizat']) + sp.slice(0, MAX).map(t => `<div class="prow" data-act="openT" data-id="${t.id}">
+        <div class="pn"><span class="tn">${esc(t.nume)}</span><small>${esc(cod(t))} · ${t.resp ? esc(t.resp) : '<i>fără responsabil</i>'}</small></div>${chipFlux(FLUX.spec, t.spec, 'xs')}<span class="pp">${progresT(t)}%</span></div>`).join('') + maiMulte(sp.length, 'sarcini', 'spec')
+        : '<div class="empty">Nicio specialitate în lucru.</div>'}</section>`);
+  }
+  // responsabili: sarcinile deschise ale fiecăruia
+  const desch = S.sarcini.filter(t => t.stare !== 'Finalizat' && t.resp);
+  const nume = [...S.liste.responsabili, ...new Set(desch.map(t => t.resp).filter(r => !S.liste.responsabili.includes(r)))];
+  const rand = nume.map(n => { const ts = dupaTermenStabil(desch.filter(t => t.resp === n)); return { n, ts, intarz: ts.filter(t => t.termen && t.termen < a).length, urm: ts.find(t => t.termen), med: ts.length ? Math.round(ts.reduce((x, t) => x + progresT(t), 0) / ts.length) : 0 }; });
+  const cu = rand.filter(x => x.ts.length).sort((x, y) => y.intarz - x.intarz || (x.urm ? x.urm.termen : '9') .localeCompare(y.urm ? y.urm.termen : '9')), fara = rand.filter(x => !x.ts.length);
+  const nealoc = S.setari.catSpec ? S.sarcini.filter(t => eSpec(t) && t.stare !== 'Finalizat' && !t.resp).length : 0;
+  carduri.push(`<section class="card"><div class="ch"><h2>Responsabili</h2><span class="mut">${cu.length ? `${cu.length} cu sarcini deschise` : ''}</span><span class="sp"></span><button class="lnk" data-act="go" data-v="liste">Lista →</button></div>
+    ${cu.length ? cu.slice(0, MAX).map(x => `<div class="prow" data-act="go" data-v="sarcini" data-f="deschise" data-q="${esc(x.n)}" title="Arată sarcinile deschise ale lui ${esc(x.n)}">
+      <div class="pn"><span class="tn">${esc(x.n)}</span><small>${x.ts.length} ${x.ts.length === 1 ? 'sarcină deschisă' : 'sarcini deschise'}${x.urm ? ` · următorul termen ${fmtSc(x.urm.termen)} (${esc(x.urm.nume)}, ${esc(cod(x.urm))})` : ''}</small></div>
+      ${x.intarz ? `<span class="chip xs z-rd">${x.intarz} întârziat${x.intarz === 1 ? 'ă' : 'e'}</span>` : '<span></span>'}<span class="pp" title="progres mediu">${x.med}%</span></div>`).join('')
+      : `<div class="empty">${nume.length ? 'Niciun responsabil nu are sarcini deschise.' : 'Adaugă responsabilii în Liste și setări, apoi alege-i la sarcini.'}</div>`}
+    ${fara.length ? `<p class="pnote">Fără sarcini deschise: ${fara.map(x => esc(x.n)).join(', ')}</p>` : ''}
+    ${nealoc ? `<p class="pnote"><button class="lnk" data-act="go" data-v="sarcini" data-f="spec">${nealoc} ${nealoc === 1 ? 'specialitate deschisă nu are' : 'specialități deschise nu au'} responsabil →</button></p>` : ''}</section>`);
+  return `<div class="grid3">${carduri.join('')}</div>`;
+}
+
+/* ---------- PROIECTE ---------- */
+/* coloana „Sarcini și avize”: sarcinile deschise cu starea lor, apoi avizele cu stadiul lor */
+const MAX_RANDURI = 8;
+function celulaSarcini(p) {
+  const a = azi(), toate = dupaTermen().filter(t => t.proiect === p.id);
+  const sarc = toate.filter(t => !inFlux(t));
+  const av = sarciniProiect(p.id).filter(eAviz).map((t, i) => ({ t, i }))
+    .sort((x, y) => (obtinut(x.t) - obtinut(y.t)) || ((x.t.termen || '9999') < (y.t.termen || '9999') ? -1 : (x.t.termen || '9999') > (y.t.termen || '9999') ? 1 : x.i - y.i)).map(x => x.t);
+  const termen = t => t.termen && t.stare !== 'Finalizat' ? `<span class="pt ${t.termen < a ? 'late' : ''}">${fmt(t.termen).slice(0, 5)}</span>` : '<span class="pt"></span>';
+  const rand = (t, chip) => `<div class="ps-r"><span class="ps-n" title="${esc(t.nume)}">${esc(t.nume)}</span>${chip}${termen(t)}</div>`;
+  const lista = (arr, chipFn) => arr.slice(0, MAX_RANDURI).map(t => rand(t, chipFn(t))).join('') + (arr.length > MAX_RANDURI ? `<div class="ps-mai">+ încă ${arr.length - MAX_RANDURI}</div>` : '');
+  const sp = sarciniProiect(p.id).filter(eSpec);
+  if (!sarc.length && !av.length && !sp.length) return '<span class="mut2">—</span>';
+  return `<div class="ps">
+    ${sarc.length ? lista(sarc, t => `<span class="chip xs ${CL_STARE[t.stare]}">${esc(t.stare)}</span>`) : '<div class="ps-gol">nicio sarcină deschisă</div>'}
+    ${av.length ? `<div class="ps-h">Avize · ${av.filter(obtinut).length} din ${av.length} obținute</div>${lista(av, t => chipFlux(FLUX.aviz, t.aviz, 'xs'))}` : ''}
+    ${sp.length ? `<div class="ps-h">Specialități · ${sp.filter(gata).length} din ${sp.length} finalizate · ${procentSpecii(sp)}%</div>
+      <div class="spp-w">${sp.map(t => { const pr = procentSpec(t); return `<span class="spp ${FLUX.spec.cl[t.spec || '']}" title="${esc(t.nume)} — ${esc(stadiuTxt(t.spec))}, ${pr}%${t.resp ? ' · ' + esc(t.resp) : ''}${t.termen && t.stare !== 'Finalizat' ? ' · termen ' + fmt(t.termen) : ''}">${esc(numeScurtSpec(t.nume))}<b>${t.stare === 'Finalizat' ? '✓' : pr + '%'}</b></span>`; }).join('')}</div>` : ''}
+  </div>`;
+}
+VIEWS.proiecte = () => {
+  const q = ui.fp.q.trim().toLowerCase(), f = ui.fp.f;
+  let lista = S.proiecte.map(p => ({ p, c: calcP(p) }));
+  const n = { toate: lista.length, active: 0, risc: 0, inchise: 0 };
+  lista.forEach(({ p, c }) => { if (['Finalizat', 'Suspendat'].includes(p.faza)) n.inchise++; else n.active++; if (['La risc', 'Depășit'].includes(c.sit)) n.risc++; });
+  lista = lista.filter(({ p, c }) => {
+    if (f === 'active' && ['Finalizat', 'Suspendat'].includes(p.faza)) return false;
+    if (f === 'risc' && !['La risc', 'Depășit'].includes(c.sit)) return false;
+    if (f === 'inchise' && !['Finalizat', 'Suspendat'].includes(p.faza)) return false;
+    if (q && ![p.cod, p.nume, p.loc, p.benef, p.faza, p.obs].join(' ').toLowerCase().includes(q)) return false;
+    return true;
+  });
+  lista = sorteaza('proiecte', lista, {
+    cod: x => x.p.cod, nume: x => x.p.nume, benef: x => x.p.benef, faza: x => x.p.faza, prio: x => x.p.prio ? PRIORITATI.indexOf(x.p.prio) : null,
+    termen: x => x.p.termen, zile: x => x.c.zr, desch: x => x.c.desch, prog: x => x.c.prog, urm: x => x.c.urm,
+    sit: x => ['Depășit', 'La risc', 'În grafic', 'Suspendat', 'Finalizat'].indexOf(x.c.sit)
+  });
+  const segb = (v, t, c) => `<button class="${f === v ? 'on' : ''}" data-act="fp" data-v="${v}">${t}<em>${c}</em></button>`;
+  return `
+  <header class="ph"><div><h1>Proiecte</h1><div class="sub">Un rând pe proiect. Coloanele cu sarcini, progres, termene și situație se calculează singure.</div></div>
+    <button class="btn pri" data-act="nouP">+ Proiect nou</button></header>
+  <div class="tb">
+    <label class="srch">${ICON.cauta}<input class="in" id="qp" placeholder="Caută proiect, cod, localitate…" value="${esc(ui.fp.q)}"></label>
+    <div class="seg">${segb('toate', 'Toate', n.toate)}${segb('active', 'Active', n.active)}${segb('risc', 'La risc / depășite', n.risc)}${segb('inchise', 'Finalizate / suspendate', n.inchise)}</div>
+  </div>
+  ${f !== 'toate' || q ? `<div class="fbar"><span>Afișez <b>${lista.length}</b> din ${S.proiecte.length} proiecte · filtre active</span><button class="btn sm" data-act="fpReset">✕ Arată toate proiectele</button></div>` : ''}
+  <div class="tw"><table class="t"><thead><tr>
+    <th class="w-rb"></th>${th('proiecte', 'cod', 'Cod', 'w-cod')}${th('proiecte', 'nume', 'Proiect', 'w-p')}<th class="w-l">Sarcini · avize · specialități</th>${th('proiecte', 'faza', 'Fază', 'w-f')}${th('proiecte', 'prio', 'Prioritate')}
+    ${th('proiecte', 'prog', 'Progres')}${th('proiecte', 'urm', 'Urm. termen')}${th('proiecte', 'termen', 'Termen final')}${th('proiecte', 'sit', 'Situație')}<th class="w-o">Observații</th></tr></thead><tbody>
+  ${lista.map(({ p, c }) => `<tr class="cl ${p.faza === 'Finalizat' ? 'fin' : ''}" data-act="openP" data-id="${p.id}">
+    <td class="rbcol"><button class="rb" data-act="fisaP" data-id="${p.id}" title="Raportul proiectului">${ICON.raport}</button></td>
+    <td class="ccol"><span class="cod">${esc(p.cod)}</span></td>
+    <td class="pcol"><span class="tn pn">${esc(p.nume)}</span>${p.loc ? `<div class="sub2">${esc(p.loc)}</div>` : ''}${p.benef ? `<div class="sub2 bnf">Beneficiar: ${esc(p.benef)}</div>` : ''}</td>
+    <td>${celulaSarcini(p)}</td>
+    <td class="mut fcol">${esc(p.faza)}</td><td>${prio(p.prio)}</td>
+    <td>${progres(c.prog)}${c.desch + c.fin ? `<div class="sub2 nowrap">${c.fin} din ${c.desch + c.fin} finalizate</div>` : ''}</td>
+    <td class="nowrap ${c.urm && c.urm < azi() ? 'late' : ''}">${c.urm ? fmt(c.urm) : '<span class="mut2">—</span>'}</td>
+    <td class="nowrap">${p.termen ? fmt(p.termen) + ' ' + zile(c.zr) : '<span class="mut2">—</span>'}</td>
+    <td>${chipSit(c.sit)}</td><td><div class="obs">${esc(p.obs)}</div></td></tr>`).join('') || `<tr><td colspan="11" class="empty">${S.proiecte.length ? 'Niciun proiect nu se potrivește filtrului.' : 'Niciun proiect încă — apasă „+ Proiect nou”.'}</td></tr>`}
+  </tbody></table></div>
+  <p class="hint">Click pe un rând ca să editezi proiectul și sarcinile lui. Scurtătură: <kbd>N</kbd> = proiect nou.</p>`;
+};
+
+/* ---------- SARCINI ---------- */
+function filtruSarcini(t, f, a) {
+  switch (f) {
+    case 'deschise': return deschisa(t);
+    case 'intarziate': return deschisa(t) && t.termen && t.termen < a;
+    case '7zile': return deschisa(t) && t.termen && t.termen >= a && t.termen <= plus(a, 7);
+    case 'toate': return true;
+    case 'avize': return eAviz(t);
+    case 'spec': return eSpec(t);
+    default: return t.stare === f;
+  }
+}
+function randSarcina(t, cuProiect, areOre) {
+  return `<tr class="cl ${t.stare === 'Finalizat' ? 'fin' : ''}" data-act="openT" data-id="${t.id}">
+    <td class="ac"><button class="rb" data-act="fisaT" data-id="${t.id}" title="Fișa sarcinii">${ICON.raport}</button><button class="ck ${t.stare === 'Finalizat' ? 'on' : ''}" data-act="toggleFin" data-id="${t.id}" title="${t.stare === 'Finalizat' ? 'Redeschide' : 'Marchează finalizată'}">✓</button></td>
+    <td><span class="tn">${esc(t.nume)}</span></td>
+    ${cuProiect ? `<td class="mut">${t.proiect ? esc(numeProiect(t.proiect)) : '<span class="mut2">— fără proiect —</span>'}</td>` : ''}
+    <td class="mut">${esc(t.cat)}</td>
+    <td><select class="rsel ${t.resp ? '' : 'gol'}" data-act="stop" data-chg="resp" data-id="${t.id}" title="Responsabil">${optiuniResp(t.resp || '', t.nume, '—')}</select></td>
+    <td>${prio(t.prio)}</td>
+    <td>${flux(t)
+      ? (f => `<select class="chs ${f.cl[t[f.k] || '']}" data-act="stop" data-chg="stadiu" data-id="${t.id}" title="Stadiu ${f.et}">${f.stadii.map(v => `<option value="${v}" ${v === (t[f.k] || '') ? 'selected' : ''}>${f.et}: ${stadiuTxt(v)}</option>`).join('')}</select>`)(flux(t))
+      : `<select class="chs ${CL_STARE[t.stare]}" data-act="stop" data-chg="stare" data-id="${t.id}">${STARI.map(s => `<option ${s === t.stare ? 'selected' : ''}>${s}</option>`).join('')}</select>`}</td>
+    <td class="nowrap">${celulaProgres(t)}</td>
+    <td class="nowrap">${fmt(t.inceput)}</td>
+    <td class="nowrap ${semnal(t) === 'Întârziat' ? 'late' : ''}">${fmt(t.termen)}</td>
+    <td class="num">${zile(zileRamase(t))}</td>${areOre ? `<td class="num">${esc(t.ore)}</td>` : ''}
+    <td><div class="obs">${esc(t.obs)}</div></td></tr>`;
+}
+VIEWS.sarcini = () => {
+  const a = azi(), q = ui.fs.q.trim().toLowerCase(), fp = ui.fs.proiect, f = ui.fs.stare, gr = !!ui.fs.grupat;
+  const baza = S.sarcini.filter(t => !fp || (fp === '-' ? !t.proiect : t.proiect === fp));
+  const cnt = v => baza.filter(t => filtruSarcini(t, v, a)).length;
+  let lista = baza.filter(t => filtruSarcini(t, f, a) && (!q || [t.nume, numeProiect(t.proiect), t.cat, t.obs, t.resp].join(' ').toLowerCase().includes(q)));
+  lista = sorteaza('sarcini', lista, {
+    nume: t => t.nume, proiect: t => numeProiect(t.proiect), cat: t => t.cat, resp: t => t.resp || null, prio: t => t.prio ? PRIORITATI.indexOf(t.prio) : null,
+    stare: t => STARI.indexOf(t.stare), prog: t => progresT(t), inceput: t => t.inceput, termen: t => t.termen, zile: t => zileRamase(t),
+    ore: t => t.ore === '' ? null : +t.ore, semnal: t => ['Întârziat', 'Azi', 'În 7 zile', 'Finalizat'].indexOf(semnal(t)) + 1 || null
+  });
+  const areOre = S.sarcini.some(t => t.ore !== '' && t.ore != null);
+  const nCol = (gr ? 11 : 12) + (areOre ? 1 : 0);
+  const segb = (v, t) => `<button class="${f === v ? 'on' : ''}" data-act="fs" data-v="${v}">${t}<em>${cnt(v)}</em></button>`;
+  let corp;
+  if (!lista.length) corp = `<tr><td colspan="${nCol}" class="empty">${S.sarcini.length ? 'Nicio sarcină nu se potrivește filtrului.' : 'Nicio sarcină încă.'}</td></tr>`;
+  else if (!gr) corp = lista.map(t => randSarcina(t, true, areOre)).join('');
+  else {
+    const rs = ui.restranse || {};
+    const grupuri = [...S.proiecte.map(p => ({ id: p.id, p })), { id: '', p: null }];
+    corp = grupuri.map(g => {
+      const ts = lista.filter(t => g.p ? t.proiect === g.id : !proiectDupaId(t.proiect));
+      if (!ts.length) return '';
+      const toate = g.p ? sarciniProiect(g.id) : S.sarcini.filter(t => !proiectDupaId(t.proiect));
+      const desch = toate.filter(deschisa).length, inchis = !!rs[g.id || '-'];
+      return `<tr class="grp ${inchis ? 'inchis' : ''}"><td colspan="${nCol}"><div class="gh">
+        <button class="gt" data-act="grupToggle" data-g="${g.id || '-'}" title="${inchis ? 'Arată sarcinile' : 'Ascunde sarcinile'}">${inchis ? '▸' : '▾'}</button>
+        ${g.p ? `<span class="cod">${esc(g.p.cod)}</span><span class="gn" data-act="openP" data-id="${g.id}">${esc(g.p.nume)}</span>${g.p.loc ? `<span class="mut2">${esc(g.p.loc)}</span>` : ''}` : '<span class="gn mut">Fără proiect</span>'}
+        <span class="gc">${ts.length !== toate.length ? `${ts.length} afișate din ${toate.length}` : `${toate.length} ${toate.length === 1 ? 'sarcină' : 'sarcini'}`} · ${desch} ${desch === 1 ? 'deschisă' : 'deschise'}</span>
+        <span class="sp"></span>${g.p ? `<button class="btn sm ghost" data-act="nouT" data-p="${g.id}">+ Sarcină</button>` : ''}</div></td></tr>
+        ${inchis ? '' : ts.map(t => randSarcina(t, false, areOre)).join('')}`;
+    }).join('');
+  }
+  return `
+  <header class="ph"><div><h1>Sarcini</h1><div class="sub">${RO ? 'Sarcinile proiectelor. Iconița din stânga deschide fișa sarcinii.' : 'Bifează cercul ca să marchezi o sarcină finalizată; schimbă starea direct din tabel.'}</div></div>
+    <div style="display:flex;gap:8px"><button class="btn" data-act="bulk">+ Mai multe deodată</button><button class="btn pri" data-act="nouT">+ Sarcină nouă</button></div></header>
+  <div class="tb">
+    <label class="srch">${ICON.cauta}<input class="in" id="qs" placeholder="Caută sarcină, proiect, observații…" value="${esc(ui.fs.q)}"></label>
+    <select class="in" id="fpr" data-chg="fproiect" style="max-width:240px"><option value="">Toate proiectele</option><option value="-" ${fp === '-' ? 'selected' : ''}>— fără proiect —</option>${S.proiecte.map(p => `<option value="${p.id}" ${p.id === fp ? 'selected' : ''}>${esc(p.nume)}</option>`).join('')}</select>
+    <label class="tgl"><input type="checkbox" data-chg="grupat" ${gr ? 'checked' : ''}>Grupează pe proiecte</label>
+    ${gr ? `<button class="btn sm ghost" data-act="grupTot" data-v="1">Restrânge tot</button><button class="btn sm ghost" data-act="grupTot" data-v="0">Extinde tot</button>` : ''}
+  </div>
+  <div class="tb"><div class="seg">${segb('toate', 'Toate')}${segb('deschise', 'Deschise')}${segb('intarziate', 'Întârziate')}${segb('7zile', 'În 7 zile')}${STARI.map(s => segb(s, s)).join('')}${S.setari.catAvize ? segb('avize', 'Avize') : ''}${S.setari.catSpec ? segb('spec', 'Specialități') : ''}</div></div>
+  ${(() => {
+    const fl = [];
+    if (fp) fl.push(fp === '-' ? 'fără proiect' : 'proiect „' + esc(numeProiect(fp)) + '”');
+    if (f !== 'toate') fl.push('„' + esc({ deschise: 'Deschise', intarziate: 'Întârziate', '7zile': 'În 7 zile', avize: 'Avize', spec: 'Specialități' }[f] || f) + '”');
+    if (q) fl.push('căutare „' + esc(ui.fs.q.trim()) + '”');
+    return fl.length ? `<div class="fbar"><span>Afișez <b>${lista.length}</b> din ${S.sarcini.length} sarcini · filtre active: ${fl.join(', ')}</span><button class="btn sm" data-act="fsReset">✕ Arată toate sarcinile</button></div>` : '';
+  })()}
+  <div class="tw"><table class="t ${gr ? 'grupat' : ''}"><thead><tr><th style="width:66px"></th>
+    ${th('sarcini', 'nume', 'Sarcină', 'w-s')}${gr ? '' : th('sarcini', 'proiect', 'Proiect', 'w-pp')}${th('sarcini', 'cat', 'Categorie', 'w-c')}${th('sarcini', 'resp', 'Responsabil', 'w-rs')}${th('sarcini', 'prio', 'Prioritate')}${th('sarcini', 'stare', 'Stare')}${th('sarcini', 'prog', 'Progres', 'w-pg')}
+    ${th('sarcini', 'inceput', 'Început')}${th('sarcini', 'termen', 'Termen')}${th('sarcini', 'zile', 'Zile', 'num')}${areOre ? th('sarcini', 'ore', 'Ore', 'num') : ''}<th class="w-o">Observații</th></tr></thead><tbody>
+  ${corp}
+  </tbody></table></div>
+  <p class="hint">Scurtături: <kbd>N</kbd> sarcină nouă · <kbd>/</kbd> căutare · <kbd>Ctrl</kbd>+<kbd>Z</kbd> anulează ultima modificare (și o ștergere).${gr ? ' Sortarea după coloane se aplică în interiorul fiecărui proiect.' : ''}</p>`;
+};
+
+/* ---------- PROGRAM (Gantt) ---------- */
+function startImplicit() { const a = azi(); return plus(a, -((zs(a) + 6) % 7) - 7); }   // lunea săptămânii trecute
+function startProgram() { return S.setari.programStart || startImplicit(); }
+VIEWS.program = () => {
+  const s0 = startProgram(), a = azi(), zile_ = [];
+  for (let i = 0; i < NR_ZILE; i++) zile_.push(plus(s0, i));
+  const fin_ = zile_[NR_ZILE - 1];
+  const ascF = S.setari.ascundeFinalizate, doarD = S.setari.doarCuDate;
+  const grup = [...S.proiecte.map(p => ({ p, id: p.id })), { p: null, id: '' }];
+  const interval = t => { let e = t.inceput || t.termen, f = t.termen || t.inceput; if (e && f && e > f) [e, f] = [f, e]; return [e, f]; };
+  const culoare = (t, f) => t.stare === 'Finalizat' ? 'gr' : f < a ? 'rd' : t.stare === 'În lucru' ? 'or' : t.stare === 'În așteptare' ? 'am' : 'gy';
+  const celule = (t) => {
+    const [e, f] = t ? interval(t) : [null, null];
+    return zile_.map((d, i) => {
+      const cls = ['d']; const w = zs(d);
+      if (w === 0 || w === 6) cls.push('we'); if (w === 1) cls.push('mo'); if (d === a) cls.push('td');
+      let in_ = '';
+      if (e && d >= e && d <= f) { const b = ['b-' + culoare(t, f)]; if (d === e) b.push('bs'); if (d === f) b.push('be'); in_ = `<i class="${b.join(' ')}"></i>`; }
+      return `<td class="${cls.join(' ')}">${in_}</td>`;
+    }).join('');
+  };
+  let rows = '', nrT = 0;
+  for (const g of grup) {
+    let ts = S.sarcini.filter(t => t.proiect === g.id || (!g.p && t.proiect && !proiectDupaId(t.proiect)));
+    if (ascF) ts = ts.filter(deschisa);
+    if (doarD) ts = ts.filter(t => t.inceput || t.termen);
+    if (!ts.length && !(g.p && g.p.termen && g.p.termen >= s0 && g.p.termen <= fin_ && !doarD)) continue;
+    ts.sort((x, y) => ((interval(x)[0] || '9999') < (interval(y)[0] || '9999') ? -1 : (interval(x)[0] || '9999') > (interval(y)[0] || '9999') ? 1 : 0));
+    const pt = g.p && g.p.termen;
+    rows += `<tr class="gp"><td class="L"><div class="gn" ${g.p ? `data-act="openP" data-id="${g.p.id}"` : ''}>${g.p ? `<span class="cod">${esc(g.p.cod)}</span><span class="tn">${esc(g.p.nume)}</span>` : '<span class="mut">Fără proiect</span>'}${pt ? `<span class="mut2" style="font-weight:400;font-size:11.5px">· termen ${fmt(pt)}</span>` : ''}</div></td>
+      ${zile_.map(d => { const w = zs(d); const cls = ['d']; if (w === 0 || w === 6) cls.push('we'); if (w === 1) cls.push('mo'); if (d === a) cls.push('td'); return `<td class="${cls.join(' ')}">${pt === d ? '<span class="dl" title="Termen final proiect">◆</span>' : ''}</td>`; }).join('')}</tr>`;
+    for (const t of ts) {
+      nrT++;
+      const [e, f] = interval(t);
+      rows += `<tr class="tk ${t.stare === 'Finalizat' ? 'fin' : ''}" data-act="openT" data-id="${t.id}"><td class="L"><div class="li">
+        <span class="tn" title="${esc(t.nume)}">${esc(t.nume)}</span><span>${chipT(t)}</span>
+        <span class="mut">${fmt(e).slice(0, 6) || '—'}</span><span class="${f && f < a && t.stare !== 'Finalizat' ? 'late' : 'mut'}">${f ? fmt(f).slice(0, 6) : '—'}</span></div></td>${celule(t)}</tr>`;
+    }
+  }
+  // antet: săptămâni, zile, inițiale
+  let h1 = '', h2 = '', h3 = '';
+  for (let i = 0; i < NR_ZILE; i += 7) h1 += `<th class="wk" colspan="${Math.min(7, NR_ZILE - i)}">${fmtSc(zile_[i]).replace(/ \d{4}$/, '')}</th>`;
+  zile_.forEach(d => { const w = zs(d); const c = `dn ${w === 0 || w === 6 ? 'we' : ''} ${d === a ? 'td' : ''}`; h2 += `<th class="${c}">${+d.slice(8)}</th>`; h3 += `<th class="${c}">${'DLMMJVS'[w]}</th>`; });
+  return `
+  <header class="ph"><div><h1>Program</h1><div class="sub">Calendarul sarcinilor, de la data de început la termen. Click pe o bară ca să modifici sarcina.</div></div></header>
+  <div class="tb">
+    <span class="mut">Începe de la:</span>${dataIn('progstart', s0, 'inl')}
+    <button class="btn sm" data-act="progMuta" data-n="-7">◄ o săptămână</button><button class="btn sm" data-act="progMuta" data-n="7">o săptămână ►</button>
+    <button class="btn sm ghost" data-act="progImplicit" ${S.setari.programStart ? '' : 'disabled'}>Implicit (lunea trecută)</button>
+    <span class="sp"></span>
+    <label class="tgl"><input type="checkbox" data-chg="setareBool" data-k="ascundeFinalizate" ${ascF ? 'checked' : ''}>Ascunde finalizate</label>
+    <label class="tgl"><input type="checkbox" data-chg="setareBool" data-k="doarCuDate" ${doarD ? 'checked' : ''}>Doar sarcinile cu date</label>
+  </div>
+  <div class="tb leg"><span><i style="background:var(--gy)"></i>Neînceput</span><span><i style="background:var(--or)"></i>În lucru</span><span><i style="background:var(--am)"></i>În așteptare</span><span><i style="background:var(--gr)"></i>Finalizat</span><span><i style="background:var(--rd)"></i>Întârziat</span><span><i style="background:var(--acc2)"></i>Azi</span><span style="color:var(--rd)">◆</span><span style="margin-left:-8px">termen final proiect</span></div>
+  ${nrT || rows ? `<div class="gw"><table class="g"><thead>
+    <tr><th class="L" rowspan="3"><div class="li"><span>Sarcină</span><span>Stare</span><span>Început</span><span>Termen</span></div></th>${h1}</tr><tr>${h2}</tr><tr>${h3}</tr></thead>
+    <tbody>${rows}</tbody></table></div>` : '<div class="card empty">Nicio sarcină de afișat cu filtrele alese.</div>'}
+  <p class="hint">Sarcinile fără nicio dată apar ca rânduri goale. Dacă o sarcină are doar termen (sau doar început), bara ocupă o singură zi.</p>`;
+};
+
+/* ---------- REGISTRE (Ideal Proiect / HH Architects, Arhis Design) + VERIFICĂRI ---------- */
+const intrariReg = reg => S.registre.intrari.filter(e => e.reg === reg);
+const intrareDupaId = id => S.registre.intrari.find(e => e.id === id);
+const verifIntrare = id => S.registre.verificari.filter(v => v.intrare === id);
+const verScurt = n => { const p = String(n || '').trim().split(/\s+/); return p[p.length - 1] || n; };
+const anDin = e => (e.data || '').slice(0, 4) || ((e.dataTxt || '').match(/(19|20)\d\d/) || [''])[0];
+function codIntrare(e) { return REGISTRE[e.reg].pref + ' ' + e.nr; }
+function proiectLegat(e) {
+  if (!e.nr) return null;
+  const fam = familie(e.reg);
+  return S.proiecte.find(p => { const m = String(p.cod || '').match(/^(HH|IP|AD)\s*([\d.]+)/i); return m && familie(m[1].toUpperCase()) === fam && m[2] === e.nr; }) || null;
+}
+function nrUrmator(reg) {
+  const fam = familie(reg), max = Math.max(0, ...S.registre.intrari.filter(e => familie(e.reg) === fam).map(e => Math.floor(nrVal(e.nr) || 0)));
+  return String(max + 1);
+}
+function legaVerificare(v) {                     // găsește înregistrarea după prefix + număr (cea mai recentă dinaintea verificării)
+  const fam = familie(v.prefix), cand = S.registre.intrari.filter(e => familie(e.reg) === fam && e.nr === v.nr);
+  if (!cand.length) return '';
+  const inainte = cand.filter(e => e.data && v.data && e.data <= v.data).sort((a, b) => a.data < b.data ? 1 : -1);
+  return (inainte[0] || cand[cand.length - 1]).id;
+}
+const CL_OBS = [[/^predat|^terminat/i, 'o-gr'], [/^obținut|^obtinut/i, 'o-tl'], [/^în lucru|^in lucru/i, 'o-or'], [/^depus/i, 'o-am'], [/^reziliat|^anulat/i, 'o-gy']];
+const obsCls = t => { for (const [re, c] of CL_OBS) if (re.test(t || '')) return c; return ''; };
+const achitat = v => v.achitat === 'DA';
+const neachitat = v => v.achitat === 'NU' || !v.achitat;                 // necompletat se socotește tot neachitat
+const achTxt = v => v.achitat === 'DA' ? 'achitat' : v.achitat === 'NU' ? 'neachitat' : v.achitat === 'N.A.' ? 'n.a.' : v.achitat ? v.achitat.toLowerCase() : '—';
+const achCls = v => v.achitat === 'DA' ? 'c-gr' : v.achitat === 'NU' ? 'c-am' : !v.achitat || v.achitat === 'N.A.' ? 'c-gy' : 'c-bl';
+const chipAch = v => `<span class="chip xs ${achCls(v)}" title="${v.achitat && !['DA', 'NU'].includes(v.achitat) ? 'altă stare' : ''}">${esc(achTxt(v))}</span>`;
+const alteStari = () => [...new Set(S.registre.verificari.map(v => v.achitat).filter(a => a && !['DA', 'NU', 'N.A.'].includes(a)))].sort((a, b) => a.localeCompare(b, 'ro'));
+function chipVerif(v) {
+  const t = `${v.verificator} · ref. ${v.referat || '—'} · ${v.data ? fmt(v.data) : '—'}${v.faza ? ' · ' + v.faza : ''} · ${achitat(v) ? 'achitat' + (v.dataAchitare ? ' ' + (v.dataAchitare.match(/^\d{4}-/) ? fmt(v.dataAchitare) : v.dataAchitare) : '') : achTxt(v)}`;
+  return `<span class="vchip ${achitat(v) ? 'ok' : neachitat(v) ? 'no' : v.achitat === 'N.A.' ? 'na' : 'alt'}" title="${esc(t)}" data-act="openV" data-id="${v.id}">${esc(verScurt(v.verificator))}${v.faza ? ` · ${esc(v.faza)}` : ''}${achitat(v) ? ' ✓' : ''}</span>`;
+}
+VIEWS.registre = () => {
+  const tab = RO && ui.reg === 'VER' ? 'HH' : ui.reg || 'HH';
+  const nNeach = S.registre.verificari.filter(neachitat).length;
+  const segb = (v, t, c, x) => `<button class="${tab === v ? 'on' : ''}" data-act="regTab" data-v="${v}">${t}<em>${c}</em>${x || ''}</button>`;
+  const cap = `<header class="ph"><div><h1>Registre</h1><div class="sub">${RO ? 'Registrele de proiecte ale birourilor.' : 'Registrele de proiecte ale birourilor, cu verificările fiecărui proiect.'}</div></div>
+    ${tab === 'VER' ? '<button class="btn pri" data-act="nouV">+ Verificare</button>' : `<button class="btn pri" data-act="nouR">+ Înregistrare nouă · nr. ${esc(nrUrmator(tab))}</button>`}</header>
+    <div class="tb"><div class="seg">${segb('HH', 'HH Architects', intrariReg('HH').length)}${segb('IP', 'Ideal Proiect', intrariReg('IP').length)}${segb('AD', 'Arhis Design', intrariReg('AD').length)}${RO ? '' : segb('VER', 'Verificări', S.registre.verificari.length, nNeach ? `<span class="bd rd" title="neachitate">${nNeach}</span>` : '')}</div></div>`;
+  return cap + (tab === 'VER' ? vVerificari() : vRegistru(tab));
+};
+function vRegistru(reg) {
+  const q = ui.fr.q.trim().toLowerCase(), an = ui.fr.an, toate = intrariReg(reg);
+  const ani = [...new Set(toate.map(anDin).filter(Boolean))].sort().reverse();
+  let lista = toate.filter(e => (!an || anDin(e) === an) && (!q || [e.nr, e.contract, e.denumire, e.benef, e.ampl, e.faza, e.obs, e.oar, e.pv].join(' ').toLowerCase().includes(q)));
+  const g = { nr: e => nrVal(e.nr), data: e => e.data || null, denumire: e => e.denumire, benef: e => e.benef, ampl: e => e.ampl, faza: e => e.faza, obs: e => e.obs, ver: e => verifIntrare(e.id).length || null };
+  lista = ui.sort.registre ? sorteaza('registre', lista, g) : lista.map((e, i) => ({ e, i })).sort((a, b) => ((nrVal(b.e.nr) || 0) - (nrVal(a.e.nr) || 0)) || ((b.e.data || '') < (a.e.data || '') ? -1 : (b.e.data || '') > (a.e.data || '') ? 1 : b.i - a.i)).map(x => x.e);
+  const ad = reg === 'AD', nCol = (ad ? 12 : 10) - (RO ? 1 : 0);
+  const MAX = 300, arata = lista.slice(0, MAX);
+  const dataC = e => e.data ? fmt(e.data) : `<span class="mut2">${esc(e.dataTxt)}</span>`;
+  const rand = e => { const pl = proiectLegat(e), vs = verifIntrare(e.id); return `<tr class="cl" data-act="openR" data-id="${e.id}">
+    <td class="rbcol">${pl ? `<button class="rb" data-act="fisaP" data-id="${pl.id}" title="Proiect activ: ${esc(pl.nume)}">${ICON.proiecte}</button>` : ''}</td>
+    <td class="nowrap"><span class="cod">${esc(e.nr) || '—'}</span></td>
+    ${ad ? `<td class="nowrap mut">${esc(e.contract)}</td><td class="nowrap">${dataC(e)}</td>` : `<td class="nowrap">${dataC(e)}</td><td class="nowrap mut">${esc(e.contract)}</td>`}
+    <td class="rden"><span class="tn">${esc(e.denumire)}</span></td><td class="mut">${esc(e.benef)}</td><td class="mut">${esc(e.ampl)}</td>
+    ${ad ? '' : `<td class="mut nowrap">${esc(e.faza)}</td>`}
+    <td>${e.obs ? `<span class="robs2 ${obsCls(e.obs)}">${esc(e.obs)}</span>` : ''}</td>
+    ${ad ? `<td class="mut">${esc(e.oar)}</td><td class="mut nowrap">${esc(e.pv)}</td><td class="mut nowrap">${e.dataPred && /^\d{4}-/.test(e.dataPred) ? fmt(e.dataPred) : esc(e.dataPred)}</td>` : ''}
+    ${RO ? '' : `<td class="vcol">${vs.map(chipVerif).join('')}</td>`}</tr>`; };
+  const fl = [];
+  if (q) fl.push('căutare „' + esc(ui.fr.q.trim()) + '”'); if (an) fl.push('anul ' + an);
+  return `<div class="tb">
+      <label class="srch">${ICON.cauta}<input class="in" id="qr" placeholder="Caută nr., proiect, beneficiar, localitate…" value="${esc(ui.fr.q)}"></label>
+      <select class="in" data-chg="regAn" style="width:auto"><option value="">Toți anii</option>${ani.map(a => `<option ${a === an ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
+    ${fl.length ? `<div class="fbar"><span>Afișez <b>${lista.length}</b> din ${toate.length} înregistrări · filtre active: ${fl.join(', ')}</span><button class="btn sm" data-act="frReset">✕ Arată toate</button></div>` : ''}
+    <div class="tw"><table class="t treg"><thead><tr><th class="w-rb"></th>
+      ${th('registre', 'nr', 'Nr.')}${ad ? `<th>Nr. contract</th>${th('registre', 'data', 'Data')}` : `${th('registre', 'data', 'Data')}<th>Nr. contract</th>`}
+      ${th('registre', 'denumire', 'Denumire proiect', 'w-rd')}${th('registre', 'benef', 'Beneficiar')}${th('registre', 'ampl', ad ? 'Localitate' : 'Amplasament')}${ad ? '' : th('registre', 'faza', 'Fază')}
+      ${th('registre', 'obs', 'Observații')}${ad ? '<th>Dovadă OAR</th><th>Nr. P.V.</th><th>Data predării</th>' : ''}${RO ? '' : th('registre', 'ver', 'Verificări')}</tr></thead><tbody>
+    ${arata.map(rand).join('') || `<tr><td colspan="${nCol}" class="empty">Nicio înregistrare${toate.length ? ' pentru filtrele alese' : ''}.</td></tr>`}
+    ${lista.length > MAX ? `<tr><td colspan="${nCol}" class="empty">Afișez primele ${MAX} din ${lista.length}. Restrânge căutarea sau alege un an.</td></tr>` : ''}
+    </tbody></table></div>
+    <p class="hint">${RO ? 'Iconița din stânga deschide proiectul activ cu același cod.' : 'Click pe un rând ca să editezi înregistrarea și verificările ei. Iconița din stânga deschide proiectul activ cu același cod din Proiecte.'}</p>`;
+}
+function vVerificari() {
+  const f = ui.fv, q = f.q.trim().toLowerCase(), toate = S.registre.verificari;
+  const verificatori = [...new Set(toate.map(v => v.verificator).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ro'));
+  const ani = [...new Set(toate.map(v => (v.data || '').slice(0, 4)).filter(Boolean))].sort().reverse();
+  const info = v => { const e = intrareDupaId(v.intrare); return { e, den: e ? e.denumire : v.den, ben: e ? e.benef : v.ben }; };
+  let lista = toate.filter(v => (!f.ver || v.verificator === f.ver) && (!f.neach || neachitat(v)) && (!f.an || (v.data || '').startsWith(f.an))
+    && (!q || [v.prefix + ' ' + v.nr, info(v).den, info(v).ben, v.referat, v.faza, v.det, v.obs, v.verificator].join(' ').toLowerCase().includes(q)));
+  lista = ui.sort.verificari ? sorteaza('verificari', lista, { ver: v => v.verificator, nr: v => nrVal(v.nr), data: v => v.data || null, ach: v => achitat(v) ? 0 : v.achitat === 'NU' ? 1 : !v.achitat ? 2 : v.achitat === 'N.A.' ? 3 : 4, referat: v => +v.referat || null })
+    : lista.slice().sort((a, b) => (b.data || '') < (a.data || '') ? -1 : (b.data || '') > (a.data || '') ? 1 : 0);
+  const vizibile = lista.map(v => v.id);
+  ui.vsel = ui.vsel.filter(id => vizibile.includes(id));              // bifele rămân doar pe rândurile afișate
+  vOrdine = vizibile;
+  const bifata = id => ui.vsel.includes(id), neachViz = lista.filter(neachitat);
+  const toateBifate = neachViz.length > 0 && neachViz.every(v => bifata(v.id));
+  const sum = verificatori.map(n => { const vs = toate.filter(v => v.verificator === n); return { n, tot: vs.length, na: vs.filter(neachitat).length }; });
+  const fl = [];
+  if (f.ver) fl.push('verificator ' + esc(f.ver)); if (f.neach) fl.push('neachitate'); if (f.an) fl.push('anul ' + f.an); if (q) fl.push('căutare „' + esc(f.q.trim()) + '”');
+  return `<div class="vsum">${sum.map(x => `<button class="vcard ${f.ver === x.n ? 'on' : ''}" data-act="verFiltru" data-v="${esc(x.n)}"><b>${esc(x.n)}</b><span>${x.tot} verificări</span>${x.na ? `<span class="na">${x.na} neachitate</span>` : '<span class="ok">toate achitate</span>'}</button>`).join('')}</div>
+    <div class="tb">
+      <label class="srch">${ICON.cauta}<input class="in" id="qv" placeholder="Caută proiect, referat, beneficiar…" value="${esc(f.q)}"></label>
+      <select class="in" data-chg="verVer" style="width:auto"><option value="">Toți verificatorii</option>${verificatori.map(n => `<option ${n === f.ver ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+      <select class="in" data-chg="verAn" style="width:auto"><option value="">Toți anii</option>${ani.map(a => `<option ${a === f.an ? 'selected' : ''}>${a}</option>`).join('')}</select>
+      <label class="tgl"><input type="checkbox" data-chg="verNeach" ${f.neach ? 'checked' : ''}>Doar neachitate</label></div>
+    ${fl.length ? `<div class="fbar"><span>Afișez <b>${lista.length}</b> din ${toate.length} verificări · filtre active: ${fl.join(', ')}</span><button class="btn sm" data-act="fvReset">✕ Arată toate</button></div>` : ''}
+    ${barAchitare(lista, neachViz)}
+    <div class="tw"><table class="t tver"><thead><tr>${th('verificari', 'ver', 'Verificator')}${th('verificari', 'nr', 'Proiect')}<th class="w-rd">Denumire</th><th>Beneficiar</th>
+      ${th('verificari', 'referat', 'Nr. referat')}${th('verificari', 'data', 'Data verificării')}<th>Fază</th><th>Cerințe / amplasament</th>${th('verificari', 'ach', `<label class="vck" data-act="stop" title="Bifează / debifează toate neachitatele afișate"><input type="checkbox" class="vselAll" ${toateBifate ? 'checked' : ''} ${neachViz.length ? '' : 'disabled'}></label>Achitat`, 'w-ach')}<th>Data achitării</th><th>Observații</th></tr></thead><tbody>
+    ${lista.map(v => { const i = info(v); return `<tr class="cl${bifata(v.id) ? ' sel' : ''}" data-act="openV" data-id="${v.id}">
+      <td class="nowrap">${esc(v.verificator)}</td>
+      <td class="nowrap">${i.e ? `<button class="lnk" data-act="openR" data-id="${i.e.id}" title="Deschide înregistrarea din registru">${esc(v.prefix)} ${esc(v.nr)}</button>` : `<span class="cod">${esc(v.prefix)} ${esc(v.nr)}</span> <span class="late" title="Nu am găsit numărul în registru">?</span>`}</td>
+      <td class="rden"><span class="tn">${esc(i.den)}</span></td><td class="mut">${esc(i.ben)}</td><td class="nowrap">${esc(v.referat)}</td>
+      <td class="nowrap">${v.data ? fmt(v.data) : ''}</td><td class="mut nowrap">${esc(v.faza)}</td><td class="mut">${esc(v.det)}</td>
+      <td class="ach"><label class="vck" data-act="stop" title="Bifează ca s-o achiți împreună cu altele (Shift+click = interval)"><input type="checkbox" class="vsel" data-id="${v.id}" ${bifata(v.id) ? 'checked' : ''}></label>${chipAch(v)}</td>
+      <td class="nowrap mut">${/^\d{4}-/.test(v.dataAchitare) ? fmt(v.dataAchitare) : esc(v.dataAchitare)}</td><td><div class="obs">${esc(v.obs)}</div></td></tr>`; }).join('') || '<tr><td colspan="11" class="empty">Nicio verificare pentru filtrele alese.</td></tr>'}
+    </tbody></table></div>
+    <p class="hint">Verificările apar și în registre, la proiectul lor (coloana Verificări). Un „?” lângă număr înseamnă că numărul nu există în registru; deschide verificarea și corectează-l.</p>`;
+}
+/* achitarea mai multor verificări deodată */
+let vOrdine = [], ultimaBifaV = null;
+function barAchitare(lista, neachViz) {
+  const sel = lista.filter(v => ui.vsel.includes(v.id));
+  if (!sel.length) return `<div class="lbar gol"><span>Când achiți mai multe verificări deodată, bifează-le în coloana <b>Achitat</b> (Shift+click pentru un interval), alege data și apasă „Marchează achitate”.</span>${neachViz.length ? `<button class="lnk" data-act="vBifeazaNeach">Bifează toate neachitatele afișate (${neachViz.length})</button>` : ''}</div>`;
+  const pe = {}; sel.forEach(v => { pe[v.verificator] = (pe[v.verificator] || 0) + 1; });
+  const dejaAch = sel.filter(achitat).length;
+  return `<div class="lbar vbar"><b>${sel.length} ${sel.length === 1 ? 'verificare bifată' : 'verificări bifate'}</b>
+    <span class="mut">${Object.entries(pe).map(([n, k]) => `${esc(n)} × ${k}`).join(' · ')}${dejaAch ? ` · ${dejaAch} deja ${dejaAch === 1 ? 'achitată' : 'achitate'}` : ''}</span>
+    <span class="sp"></span><span class="lbl">Data achitării</span>${dataIn('vDataAch', parseData(ui.vdata) || azi(), 'inl')}
+    <button class="btn sm pri" data-act="vAchita">✓ Marchează achitate</button>
+    <button class="btn sm" data-act="vNeachita" title="Pentru o achitare trecută din greșeală">Marchează neachitate</button>
+    <select class="in sm vsta" data-chg="vAltaStare" title="Altă stare pentru verificările bifate"><option value="">Altă stare…</option><option value="N.A.">n.a.</option>${alteStari().map(a => `<option value="${esc(a)}">${esc(a.toLowerCase())}</option>`).join('')}<option value="__alt">scriu altă stare…</option></select>
+    <button class="btn sm ghost" data-act="vDesel">Renunță</button></div>`;
+}
+function bifeazaV(el, shift) {
+  const id = el.dataset.id, set = new Set(ui.vsel);
+  if (shift && ultimaBifaV && vOrdine.includes(ultimaBifaV)) {
+    const [a, b] = [vOrdine.indexOf(ultimaBifaV), vOrdine.indexOf(id)].sort((x, y) => x - y);
+    for (let k = a; k <= b; k++) { if (el.checked) set.add(vOrdine[k]); else set.delete(vOrdine[k]); }
+  } else if (el.checked) set.add(id); else set.delete(id);
+  ultimaBifaV = id; ui.vsel = [...set]; render();
+}
+function bifeazaNeach(bifeaza) {
+  const neach = vOrdine.filter(id => { const v = S.registre.verificari.find(x => x.id === id); return v && neachitat(v); });
+  ui.vsel = bifeaza ? [...new Set([...ui.vsel, ...neach])] : ui.vsel.filter(id => !neach.includes(id)); render();
+}
+async function altaStareBifate(el) {
+  let v = el.value; el.value = ''; if (!v) return;
+  if (v === '__alt') {
+    setTimeout(() => { const i = $('#altSt'); if (i) i.focus(); }, 30);
+    const r = await intreaba('Altă stare', `<form class="f" onsubmit="return false"><label>Starea plății</label><input class="in" id="altSt" data-enter="ok" placeholder="ex. contract separat, bonus, netransmis"></form>`, [['ok', 'Aplică', 'pri'], ['nu', 'Renunță']]);
+    v = r === 'ok' && $('#altSt') ? $('#altSt').value.trim().toUpperCase() : '';
+    if (!v) return;
+  }
+  const ids = ui.vsel.slice(); if (!ids.length) return;
+  modifica(S => { for (const x of S.registre.verificari) if (ids.includes(x.id)) { x.achitat = v; x.dataAchitare = ''; } });
+  ui.vsel = []; render();
+  toast(`${ids.length} ${ids.length === 1 ? 'verificare trecută' : 'verificări trecute'} la „${v === 'N.A.' ? 'n.a.' : v.toLowerCase()}”`, '', ['Anulează', anuleaza]);
+}
+function achitaBifate(da) {
+  const ids = ui.vsel.slice(); if (!ids.length) return;
+  let d = '';
+  if (da) {
+    const inp = $('#vDataAch'); d = parseData(inp ? inp.value : ui.vdata);
+    if (d === null) { if (inp) inp.classList.add('bad'); return toast('Data achitării nu e validă.', 'err'); }
+  }
+  modifica(S => { for (const v of S.registre.verificari) if (ids.includes(v.id)) { v.achitat = da ? 'DA' : 'NU'; v.dataAchitare = da ? d : ''; } });
+  ui.vsel = []; ui.vdata = da ? fmt(d) : ui.vdata; render();
+  toast(da ? `Am marcat ${ids.length} ${ids.length === 1 ? 'verificare achitată' : 'verificări achitate'}${d ? ' la ' + fmt(d) : ''}` : `${ids.length} ${ids.length === 1 ? 'verificare trecută' : 'verificări trecute'} ca neachitate`, '', ['Anulează', anuleaza]);
+}
+
+/* fișa unei înregistrări din registru */
+function deschideIntrare(id, reg) {
+  if (RO) return;
+  const nou = !id, e = id ? intrareDupaId(id) : { reg: reg || 'HH', nr: nrUrmator(reg || 'HH'), data: azi(), dataTxt: '', contract: '', denumire: '', benef: '', ampl: '', faza: '', obs: '', oar: '', pv: '', dataPred: '' };
+  if (!e) return;
+  if (nou) e.contract = e.nr + ' / ' + fmt(e.data);
+  ui.drawer = { tip: 'intrare', id, nou, dirty: false, contractAuto: nou };
+  const ad = e.reg === 'AD', pl = !nou && proiectLegat(e), vs = nou ? [] : verifIntrare(e.id);
+  const obsUzuale = ['Predat', 'În lucru', 'Neînceput', 'Depus', 'Obținut', 'Terminat', 'Reziliat', 'Anulat', 'n.a.'];
+  deschideDrawer(`
+    <div class="dh"><div><div class="dk">${nou ? 'Înregistrare nouă' : 'Registru ' + REGISTRE[e.reg].titlu}</div><h2>${esc(e.denumire || (nou ? 'Proiect nou în registru' : codIntrare(e)))}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
+    ${nou ? '' : `<div class="dacts">${pl ? `<button class="btn sm" data-act="fisaP" data-id="${pl.id}">${ICON.proiecte}Proiectul activ: ${esc(pl.cod)}</button>` : `<button class="btn sm" data-act="proiectDinRegistru" data-id="${e.id}" title="Creează proiectul în pagina Proiecte, cu datele din registru">${ICON.proiecte}Creează în Proiecte</button>`}</div>`}
+    <div class="db-body"><form class="f" id="frm" autocomplete="off" onsubmit="return false">
+      <div class="r3"><div><label>Registru</label>${ad ? '<input class="in" value="Arhis Design" disabled><input type="hidden" name="reg" value="AD">' : `<select class="in" name="reg">${['HH', 'IP'].map(r => `<option value="${r}" ${r === e.reg ? 'selected' : ''}>${REGISTRE[r].titlu}</option>`).join('')}</select>`}</div>
+        <div><label>Nr. proiect</label><input class="in" name="nr" value="${esc(e.nr)}"></div>
+        <div><label>Data</label>${dataIn('data', e.data)}${e.dataTxt ? `<div class="hint">în Excel: „${esc(e.dataTxt)}”</div>` : ''}</div></div>
+      <label>Nr. contract / data</label><input class="in" name="contract" value="${esc(e.contract)}">
+      <label>Denumire proiect</label><textarea class="in" name="denumire" rows="2">${esc(e.denumire)}</textarea>
+      <div class="r2"><div><label>Beneficiar</label><input class="in" name="benef" value="${esc(e.benef)}"></div>
+        <div><label>${ad ? 'Localitate' : 'Amplasament'}</label><input class="in" name="ampl" value="${esc(e.ampl)}"></div></div>
+      <div class="r2">${ad ? '' : `<div><label>Fază</label><input class="in" name="faza" value="${esc(e.faza)}" list="dlFaze"></div>`}
+        <div><label>Observații / stare</label><input class="in" name="obs" value="${esc(e.obs)}" list="dlObs"></div></div>
+      ${ad ? `<div class="r3"><div><label>Dovadă OAR</label><input class="in" name="oar" value="${esc(e.oar)}"></div><div><label>Nr. P.V.</label><input class="in" name="pv" value="${esc(e.pv)}"></div>
+        <div><label>Data predării</label><input class="in" name="dataPred" value="${esc(/^\d{4}-/.test(e.dataPred) ? fmt(e.dataPred) : e.dataPred)}" placeholder="zz.ll.aaaa"></div></div>` : ''}
+      <datalist id="dlObs">${obsUzuale.map(x => `<option value="${x}">`).join('')}</datalist>
+      <datalist id="dlFaze">${['D.T.A.C.', 'P.Th.', 'D.T.A.C. + P.Th.', 'P.T.E.', 'S.F.', 'D.A.L.I.', 'P.U.Z.', 'P.U.D.', 'D.T.A.D.', 'Releveu', 'Amenajare'].map(x => `<option value="${x}">`).join('')}</datalist>
+    </form>
+    ${nou ? '<p class="hint">Numărul următor și contractul se completează automat; le poți schimba.</p>' : `<div class="ds"><div class="dsh"><h3>Verificări</h3><span class="mut">${vs.length ? `${vs.length} · ${vs.filter(achitat).length} achitate` : ''}</span><span class="sp"></span><button class="btn sm" data-act="nouV" data-intrare="${e.id}">+ Verificare</button></div>
+      ${vs.map(v => `<div class="tl vl" data-act="openV" data-id="${v.id}"><span class="tn">${esc(v.verificator)}<small class="tc">ref. ${esc(v.referat || '—')} · ${v.data ? fmt(v.data) : '—'}${v.faza ? ' · ' + esc(v.faza) : ''}${v.det ? ' · ' + esc(v.det) : ''}</small></span>${chipAch(v)}</div>`).join('') || '<p class="mut" style="margin:6px 0">Nicio verificare.</p>'}</div>`}
+    </div>
+    <div class="df"><button class="btn pri" data-act="salveaza">Salvează</button><button class="btn" data-act="inchide">Anulează</button><span class="sp"></span>
+      ${nou ? '' : '<button class="btn danger" data-act="stergeIntrare">Șterge</button>'}</div>`);
+}
+function salveazaIntrare(d, o) {
+  if (!o.nr) { toast('Completează numărul proiectului.', 'err'); return false; }
+  if (o.dataPred) { const dp = parseData(o.dataPred); if (dp) o.dataPred = dp; }
+  const dub = S.registre.intrari.find(e => e.id !== d.id && familie(e.reg) === familie(o.reg) && e.nr === o.nr);
+  if (dub && d.nou) toast(`Atenție: nr. ${o.nr} există deja („${dub.denumire.slice(0, 40)}”).`, 'err');
+  modifica(S => {
+    if (d.nou) S.registre.intrari.push(Object.assign({ id: uid('r'), dataTxt: '', oar: '', pv: '', dataPred: '', faza: '' }, o));
+    else { const e = S.registre.intrari.find(x => x.id === d.id); if (o.data) o.dataTxt = ''; Object.assign(e, o); }
+  });
+  if (d.nou) ui.reg = o.reg;
+  toast(d.nou ? `Am adăugat nr. ${o.nr} în registrul ${REGISTRE[o.reg].titlu}` : 'Înregistrare salvată');
+  return true;
+}
+async function stergeIntrare() {
+  const d = ui.drawer, e = intrareDupaId(d.id); if (!e) return;
+  const vs = verifIntrare(e.id);
+  if (vs.length) { const r = await intreaba(`Ștergi nr. ${e.nr} din registru?`, `<p>Are ${vs.length} ${vs.length === 1 ? 'verificare' : 'verificări'}. Le șterg și pe ele?</p>`, [['tot', 'Șterge tot', 'danger'], ['nu', 'Renunță']]); if (r !== 'tot') return; }
+  modifica(S => { S.registre.intrari = S.registre.intrari.filter(x => x.id !== e.id); S.registre.verificari = S.registre.verificari.filter(v => v.intrare !== e.id); });
+  inchideDrawer(true); toast(`Am șters nr. ${e.nr} din registru`, '', ['Anulează', anuleaza]);
+}
+function proiectDinRegistru(el) {
+  const e = intrareDupaId(el.dataset.id); if (!e) return;
+  if (ui.drawer && ui.drawer.dirty) return toast('Salvează întâi modificările.', 'err');
+  const cod = codIntrare(e).replace(/^IP /, 'HH ');
+  if (S.proiecte.some(p => p.nume.toLowerCase() === (e.denumire || cod).toLowerCase())) return toast('Există deja un proiect cu această denumire.', 'err');
+  const nid = uid('p');
+  modifica(S => S.proiecte.push({ id: nid, cod, nume: e.denumire || cod, loc: e.ampl, benef: e.benef, tel: '', faza: '', prio: 'Medie', inceput: e.data, termen: '', obs: '' }));
+  inchideDrawer(true); toast(`Am creat proiectul ${cod} în Proiecte`);
+  ui.view = 'proiecte'; render(); deschideProiect(nid);
+}
+/* fereastra unei verificări */
+let verCtx = null;
+function deschideVerif(id, intrareId) {
+  if (RO) return;
+  const v = id ? S.registre.verificari.find(x => x.id === id) : null;
+  const e = v ? intrareDupaId(v.intrare) : intrareId ? intrareDupaId(intrareId) : null;
+  const o = v || { verificator: '', prefix: e ? (e.reg === 'AD' ? 'AD' : e.reg === 'IP' ? 'IP' : 'HH') : 'HH', nr: e ? e.nr : '', referat: '', data: azi(), faza: e ? e.faza : '', det: '', achitat: 'NU', dataAchitare: '', obs: '' };
+  verCtx = { id, intrare: v ? v.intrare : intrareId || '', dinFisa: ui.drawer && ui.drawer.tip === 'intrare' ? ui.drawer.id : null };
+  const verificatori = [...new Set(S.registre.verificari.map(x => x.verificator).filter(Boolean))];
+  intreaba(id ? 'Verificare' : 'Verificare nouă', `
+    ${e ? `<p class="mut">${esc(codIntrare(e))} · ${esc(e.denumire)}${e.benef ? ' · ' + esc(e.benef) : ''}</p>` : ''}
+    <form class="f" id="vfrm" autocomplete="off" onsubmit="return false">
+      <div class="r2"><div><label>Verificator</label><input class="in" name="verificator" value="${esc(o.verificator)}" list="dlVer" placeholder="ex. M. Cloșcă"><datalist id="dlVer">${verificatori.map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
+        <div><label>Nr. proiect</label><div class="vnr"><select class="in" name="prefix">${['HH', 'IP', 'AD'].map(p => `<option ${p === o.prefix ? 'selected' : ''}>${p}</option>`).join('')}</select><input class="in" name="nr" value="${esc(o.nr)}"></div></div></div>
+      <div class="r3"><div><label>Nr. referat</label><input class="in" name="referat" value="${esc(o.referat)}"></div><div><label>Data verificării</label>${dataIn('data', o.data)}</div>
+        <div><label>Fază</label><input class="in" name="faza" value="${esc(o.faza)}" list="dlFazeV"><datalist id="dlFazeV">${['D.T.A.C.', 'P.Th.', 'D.T.A.C. + P.Th.', 'D.T.A.D.', 'P.T.E.'].map(x => `<option value="${x}">`).join('')}</datalist></div></div>
+      <label>Cerințe / amplasament</label><input class="in" name="det" value="${esc(o.det)}" placeholder="ex. BDEF">
+      ${(() => { const alt = o.achitat && !['DA', 'NU', 'N.A.'].includes(o.achitat); const sel = alt ? 'ALT' : o.achitat;
+        return `<label>Plata</label><div class="stseg ach4">${[['DA', 'achitat', 'c-gr'], ['NU', 'neachitat', 'c-am'], ['N.A.', 'n.a.', 'c-gy'], ['ALT', 'altele', 'c-bl']].map(([v2, t, c]) => `<label><input type="radio" name="achitatSel" value="${v2}" ${sel === v2 ? 'checked' : ''}><span class="${c}">${t}</span></label>`).join('')}</div>
+        <div id="altW" ${alt ? '' : 'hidden'}><input class="in" name="achitatAlt" value="${alt ? esc(o.achitat) : ''}" list="dlAlt" placeholder="scrie starea, ex. contract separat"><datalist id="dlAlt">${alteStari().map(a => `<option value="${esc(a)}">`).join('')}</datalist></div>`; })()}
+      <div class="r2"><div><label>Data achitării</label><input class="in" name="dataAchitare" value="${esc(/^\d{4}-/.test(o.dataAchitare) ? fmt(o.dataAchitare) : o.dataAchitare)}" placeholder="zz.ll.aaaa"></div><div></div></div>
+      <label>Observații</label><textarea class="in" name="obs" rows="2">${esc(o.obs)}</textarea>
+    </form>
+    <div class="acts"><button class="btn pri" data-act="verSalveaza">Salvează</button><button class="btn" data-modal="nu">Închide</button><span class="sp"></span>${id ? '<button class="btn danger" data-act="verSterge">Șterge</button>' : ''}</div>`, [], 'lat');
+  setTimeout(() => { const i = $('#vfrm [name="verificator"]'); if (i && !id) i.focus(); }, 30);
+}
+function verSalveaza() {
+  if (!verCtx) return;
+  const f = $('#vfrm'), o = {};
+  for (const el of f.elements) { if (!el.name) continue; if (el.type === 'radio') { if (el.checked) o[el.name] = el.value; continue; } o[el.name] = el.value.trim(); }
+  o.achitat = o.achitatSel === 'ALT' ? (o.achitatAlt || '').toUpperCase() : o.achitatSel || '';
+  if (o.achitatSel === 'ALT' && !o.achitat) { f.elements.achitatAlt.classList.add('bad'); return toast('Scrie starea plății (de exemplu „contract separat”).', 'err'); }
+  delete o.achitatSel; delete o.achitatAlt;
+  if (!o.verificator) { f.elements.verificator.classList.add('bad'); return toast('Completează verificatorul.', 'err'); }
+  if (!o.nr) { f.elements.nr.classList.add('bad'); return toast('Completează numărul proiectului.', 'err'); }
+  const d = parseData(o.data); if (d === null) { f.elements.data.classList.add('bad'); return toast('Data verificării nu e validă.', 'err'); } o.data = d;
+  const da = parseData(o.dataAchitare); if (da) o.dataAchitare = da;
+  const ctx = verCtx, ex = ctx.id ? S.registre.verificari.find(x => x.id === ctx.id) : null;
+  const legat = ctx.intrare && (() => { const e = intrareDupaId(ctx.intrare); return e && familie(e.reg) === familie(o.prefix) && e.nr === o.nr; })();
+  o.intrare = legat ? ctx.intrare : legaVerificare(o);
+  if (!o.intrare) toast(`Nu am găsit ${o.prefix} ${o.nr} în registru; verificarea rămâne nelegată.`, 'err');
+  const e = intrareDupaId(o.intrare); if (e) { o.den = e.denumire; o.ben = e.benef; }
+  inchideModal('ok'); verCtx = null;
+  modifica(S => { if (ex) Object.assign(S.registre.verificari.find(x => x.id === ex.id), o); else S.registre.verificari.push(Object.assign({ id: uid('v'), den: '', ben: '' }, o)); });
+  toast(ex ? 'Verificare salvată' : 'Verificare adăugată');
+  if (ctx.dinFisa && intrareDupaId(ctx.dinFisa)) { ui.drawer = null; deschideIntrare(ctx.dinFisa); }
+}
+function verSterge() {
+  if (!verCtx || !verCtx.id) return;
+  const ctx = verCtx; inchideModal('ok'); verCtx = null;
+  modifica(S => { S.registre.verificari = S.registre.verificari.filter(v => v.id !== ctx.id); });
+  toast('Verificare ștearsă', '', ['Anulează', anuleaza]);
+  if (ctx.dinFisa && intrareDupaId(ctx.dinFisa)) { ui.drawer = null; deschideIntrare(ctx.dinFisa); }
+}
+
+/* pagina de raport a proiectului, deschisă din Proiecte, Sarcini (cu sarcina evidențiată) sau Registre */
+function deschideFisa(pid, tid) {
+  if (ui.drawer) { if (ui.drawer.dirty) return inchideDrawer(); inchideDrawer(true); }
+  if (ui.view !== 'fisaP' && ui.view !== 'fisaT') ui.fisaDin = { v: ui.view, scroll: $('#main').scrollTop };
+  ui.fisaP = ui.raportP = pid; ui.fisaT = tid; ui.view = 'fisaP'; render();
+  const r = tid && $(`.dark-r tr[data-t="${tid}"]`);
+  if (r) r.scrollIntoView({ block: 'center' }); else $('#main').scrollTop = 0;
+}
+
+/* ---------- FIȘA UNEI SARCINI (doar sarcina: stare, stadiu, responsabil, termene, progres) ---------- */
+function deschideFisaT(tid) {
+  if (!S.sarcini.some(t => t.id === tid)) return;
+  if (ui.drawer) { if (ui.drawer.dirty) return inchideDrawer(); inchideDrawer(true); }
+  if (ui.view !== 'fisaP' && ui.view !== 'fisaT') ui.fisaDin = { v: ui.view, scroll: $('#main').scrollTop };
+  if (ui.view === 'sarcini') ui.fisaLista = $$('#main tbody tr[data-act="openT"]').map(r => r.dataset.id);
+  if (!(ui.fisaLista || []).includes(tid)) ui.fisaLista = [tid];
+  ui.fisaT = tid; ui.view = 'fisaT'; render(); $('#main').scrollTop = 0;
+}
+const progresSarcina = t => ({ p: progresT(t), din: progresDin(t) });
+const CUL_STARE = { 'Neînceput': 'gy', 'În lucru': 'or', 'În așteptare': 'am', 'Finalizat': 'gr' };
+VIEWS.fisaT = () => {
+  const t = S.sarcini.find(x => x.id === ui.fisaT);
+  if (!t) { const d = ui.fisaDin || { v: 'sarcini' }; ui.view = d.v; ui.fisaDin = null; return (VIEWS[ui.view] || VIEWS.sarcini)(); }
+  const p = proiectDupaId(t.proiect), f = flux(t), a = azi(), fin = t.stare === 'Finalizat';
+  const l = ui.fisaLista || [t.id], i = l.indexOf(t.id);
+  const z = zileRamase(t), sem = semnal(t), pr = progresSarcina(t), cs = CUL_STARE[t.stare] || 'gy';
+  const inapoi = ({ proiecte: 'Proiecte', sarcini: 'Sarcini', registre: 'Registre', panou: 'Panou' })[(ui.fisaDin || {}).v] || 'Sarcini';
+  // timpul scurs între început și termen
+  let timp = '';
+  if (t.inceput && t.termen && t.termen >= t.inceput) {
+    const tot = Math.max(1, dif(t.inceput, t.termen)), pana = fin && t.fin ? t.fin : a, sc = dif(t.inceput, pana);
+    const proc = Math.max(0, Math.min(100, Math.round(sc / tot * 100)));
+    const txt = sc < 0 ? `începe ${sc === -1 ? 'mâine' : 'în ' + -sc + ' zile'}` : fin ? `finalizată în ${sc} din ${tot} ${tot === 1 ? 'zi' : 'zile'}` : sc > tot ? `termen depășit cu ${sc - tot} ${sc - tot === 1 ? 'zi' : 'zile'}` : `${sc} din ${tot} ${tot === 1 ? 'zi' : 'zile'}`;
+    timp = `<div class="tf-row tf-timp"><span>Timp scurs</span><div class="tf-bar sub ${!fin && sc > tot ? 'rd' : ''}"><i style="width:${proc}%"></i></div><b class="${!fin && sc > tot ? 'rd' : ''}">${txt}</b></div>`;
+  }
+  // stadiile (avize / specialități)
+  const pas = f ? (() => { const k = f.stadii.indexOf(t[f.k] || ''); return `<div class="tf-sec"><h2>Stadiu ${f === FLUX.aviz ? 'aviz' : 'specialitate'}</h2><div class="tf-steps">${f.stadii.map((v, j) =>
+    `<div class="tf-step ${j < k ? 'gata' : j === k ? 'cur' : ''}"><i class="${j === k ? f.cl[v] : ''}">${j < k ? '✓' : j + 1}</i><span>${esc(stadiuTxt(v))}${f.procent ? `<small>${f.procent[v]}%</small>` : ''}</span></div>`).join('')}</div></div>`; })() : '';
+  const cel = (k, v, cls) => `<div class="${cls || ''}"><span>${k}</span><b>${v || '<em>—</em>'}</b></div>`;
+  return `
+  <div class="rtools noprint">
+    <button class="btn ghost" data-act="fisaInapoi">← ${inapoi}</button>
+    ${l.length > 1 ? `<button class="btn sm" data-act="fisaNavT" data-n="-1" ${i > 0 ? '' : 'disabled'} title="Sarcina anterioară din listă">◄</button><span class="mut">${i + 1} / ${l.length}</span>
+    <button class="btn sm" data-act="fisaNavT" data-n="1" ${i < l.length - 1 ? '' : 'disabled'} title="Sarcina următoare din listă">►</button>` : ''}
+    <span class="sp"></span>
+    <button class="btn" data-act="toggleFin" data-id="${t.id}">${fin ? '↺ Redeschide' : '✓ Marchează finalizată'}</button>
+    <button class="btn pri" data-act="openT" data-id="${t.id}">Editează sarcina</button></div>
+  <div class="tf tf-${cs}">
+    <div class="tf-h"><div class="tf-tit">
+        <div class="tf-kick">${f === FLUX.aviz ? 'Aviz' : f === FLUX.spec ? 'Specialitate' : 'Sarcină'}${t.cat ? ' · ' + esc(t.cat) : ''}</div>
+        <h1>${esc(t.nume) || '<em>fără nume</em>'}</h1>
+        <div class="tf-pr">${p ? `${p.cod ? `<span class="cod">${esc(p.cod)}</span>` : ''}${esc(p.nume)}` : '<span class="mut2">— fără proiect —</span>'}</div></div>
+      <div class="tf-st"><div class="tf-stl"><span class="tf-lbl">Stadiu sarcină:</span><span class="tf-stare tf-${cs}">${esc(t.stare)}</span></div>
+        ${f ? `<div class="tf-stl"><span class="tf-lbl">Stadiu ${f === FLUX.aviz ? 'aviz' : 'specialitate'}:</span><span class="chip tf-flux ${f.cl[t[f.k] || '']}">${esc(stadiuTxt(t[f.k]))}</span></div>` : ''}
+        ${sem && sem !== 'Finalizat' ? `<span class="tf-sem ${sem === 'Întârziat' ? 'rd' : 'am'}">${sem === 'Întârziat' ? `întârziată ${-z} ${-z === 1 ? 'zi' : 'zile'}` : sem === 'Azi' ? 'termen azi' : `termen în ${z} ${z === 1 ? 'zi' : 'zile'}`}</span>` : ''}</div></div>
+    <div class="tf-prog">
+      <div class="tf-row"><span>Progres</span><div class="tf-bar"><i style="width:${pr.p}%"></i></div><b class="tf-pct">${pr.p}%</b></div>
+      <div class="tf-din">${pr.din}</div>
+      ${timp}
+    </div>
+    ${pas}
+    <div class="tf-grid">
+      ${cel('Responsabil', esc(t.resp))}
+      ${cel('Prioritate', prio(t.prio))}
+      ${cel('Început', t.inceput ? fmtSc(t.inceput) : '')}
+      ${cel('Termen', t.termen ? fmtSc(t.termen) : '', !fin && z != null && z < 0 ? 'rd' : '')}
+      ${cel(fin ? 'Finalizată' : z != null && z < 0 ? 'Întârziere' : 'Zile rămase', fin ? (t.fin ? fmtSc(t.fin) : '') : z == null ? '' : z < 0 ? `${-z} ${-z === 1 ? 'zi' : 'zile'}` : z === 0 ? 'termen azi' : `${z} ${z === 1 ? 'zi' : 'zile'}`, !fin && z != null && z < 0 ? 'rd' : '')}
+      ${cel('Ore estimate', t.ore !== '' && t.ore != null ? esc(t.ore) : '')}
+    </div>
+    ${t.obs ? `<div class="tf-obs"><span>Observații</span>${esc(t.obs)}</div>` : ''}
+  </div>`;
+};
+
+/* ---------- RAPORT ---------- */
+function raportHTML() {
+  const k = kpi(), a = azi();
+  const rs = s => `<span class="rs rs-${{ 'În grafic': 'gr', 'La risc': 'am', 'Depășit': 'rd', 'Finalizat': 'gy', 'Suspendat': 'gy' }[s]}">${s}</span>`;
+  const rst0 = s => `<span class="rs rs-${{ 'Neînceput': 'gy', 'În lucru': 'or', 'În așteptare': 'am', 'Finalizat': 'gr' }[s]}">${s}</span>`;
+  const rst = (s, t) => { const f = t && flux(t); return f ? `<span class="rs rs-${f.rs[t[f.k] || '']}">${f.et}: ${stadiuTxt(t[f.k])}</span>` : rst0(s); };
+  const desch = dupaTermen();
+  const cuS = S.setari.raportSarcini !== false, cuF = S.setari.raportFinalizate !== false;
+  return `<div class="paper" id="raport">
+    <div class="rh"><div><h1>Raport status proiecte și sarcini</h1><div class="s">${esc([S.setari.firma, S.setari.autor].filter(Boolean).join(' · '))}</div></div>
+      <div class="gen">Generat: <b>${fmtL(a)}</b></div></div>
+    <div class="rk"><div><span>Proiecte active</span><b>${k.pa}</b></div><div><span>Sarcini deschise</span><b>${k.desch}</b></div>
+      <div><span>Întârziate</span><b class="${k.intarz ? 'rd' : ''}">${k.intarz}</b></div><div><span>Scadente în 7 zile</span><b>${k.s7}</b></div><div><span>Sarcini finalizate</span><b>${pct(k.proc)}</b></div></div>
+    <h2>Proiecte</h2>
+    <table class="r ${cuS ? 'rp-t' : ''}"><thead><tr><th>Proiect</th><th>Localitate</th><th>Fază</th><th class="c">Deschise</th><th class="c">Finalizate</th><th>Progres</th><th class="c">Urm. termen</th><th class="c">Termen final</th><th class="c">Situație</th><th>Observații</th></tr></thead>
+    ${S.proiecte.map(p => { const c = calcP(p); return `<tbody class="pg"><tr class="pr-row"><td class="b">${esc(p.nume)}${p.benef ? `<div class="rbn">Beneficiar: ${esc(p.benef)}</div>` : ''}</td><td class="m">${esc(p.loc)}</td><td>${esc(p.faza)}</td><td class="c">${c.desch}</td><td class="c">${c.fin}</td>
+      <td>${c.prog == null ? '' : `<div class="rp"><i style="width:${Math.max(3, Math.round(c.prog * 50))}px"></i>${pct(c.prog)}</div>`}</td>
+      <td class="c">${c.urm ? fmtSc(c.urm) : '—'}</td><td class="c">${p.termen ? fmtSc(p.termen) : '—'}</td><td class="c">${rs(c.sit)}</td><td class="o">${esc(p.obs)}</td></tr>
+      ${cuS ? `<tr class="pr-sub"><td colspan="10">${sarciniRaport(p, cuF, rst)}</td></tr>` : ''}</tbody>`; }).join('') || '<tbody><tr><td colspan="10">Niciun proiect.</td></tr></tbody>'}
+    </table>
+    <h2>Sarcini deschise — după termen (cele fără termen la final)</h2>
+    <table class="r"><thead><tr><th>Sarcină</th><th class="c">Termen</th><th>Proiect</th><th class="c">Stare</th><th class="c">Zile</th><th>Categorie</th><th>Prioritate</th><th>Observații</th></tr></thead><tbody>
+    ${desch.map(t => { const z = zileRamase(t); return `<tr><td class="b">${esc(t.nume)}</td><td class="c">${t.termen ? fmtSc(t.termen) : '<span class="m">fără termen</span>'}</td><td>${esc(numeProiect(t.proiect))}</td><td class="c">${rst(t.stare, t)}</td>
+      <td class="c ${z != null && z < 0 ? 'rz-rd' : z != null && z <= 7 ? 'rz-am' : ''}">${z == null ? '' : z}</td><td class="m">${esc(t.cat)}</td><td>${esc(t.prio)}</td><td class="o">${esc(t.obs)}</td></tr>`; }).join('') || '<tr><td colspan="8">Nicio sarcină deschisă — totul e la zi.</td></tr>'}
+    </tbody></table></div>`;
+}
+VIEWS.fisaP = () => {
+  const p = proiectDupaId(ui.fisaP);
+  if (!p) { ui.view = 'proiecte'; return VIEWS.proiecte(); }
+  const i = S.proiecte.indexOf(p), n = S.proiecte.length;
+  return `
+  <div class="rtools noprint">
+    <button class="btn ghost" data-act="fisaInapoi">← ${({ proiecte: 'Proiecte', sarcini: 'Sarcini', registre: 'Registre', panou: 'Panou' })[(ui.fisaDin || {}).v] || 'Proiecte'}</button>
+    <button class="btn sm" data-act="fisaNav" data-n="-1" ${i > 0 ? '' : 'disabled'} title="Proiectul anterior">◄</button>
+    <span class="mut">${i + 1} / ${n}</span>
+    <button class="btn sm" data-act="fisaNav" data-n="1" ${i < n - 1 ? '' : 'disabled'} title="Proiectul următor">►</button>
+    <span class="sp"></span>
+    <button class="btn" data-act="openP" data-id="${p.id}">Editează proiectul</button>
+    <button class="btn wa" data-act="waP" data-id="${p.id}">${ICON.wa}WhatsApp</button>
+    <button class="btn pri" data-act="raportP" data-id="${p.id}" title="Varianta albă, pentru tipărire">${ICON.raport}Raport PDF</button></div>
+  <div class="dark-r">${raportProiectHTML(p, true)}</div>`;
+};
+VIEWS.raport = () => {
+  const p = ui.raportP ? proiectDupaId(ui.raportP) : null;
+  if (ui.raportP && !p) ui.raportP = '';
+  return `
+  <div class="rtools noprint"><div><h1 style="font-size:22px">Raport PDF</h1><div class="sub mut">Previzualizare A4 orizontal. „Salvează PDF” deschide fereastra de tipărire: alege <b>Salvare ca PDF</b>.</div></div>
+    <span class="sp"></span>
+    <select class="in" id="rsel" data-chg="raportP" style="width:auto;max-width:320px"><option value="">Raport general — toate proiectele</option>
+      ${S.proiecte.map(x => `<option value="${x.id}" ${p && x.id === p.id ? 'selected' : ''}>Proiect: ${esc(x.nume)}${x.cod ? ' · ' + esc(x.cod) : ''}</option>`).join('')}</select>
+    ${p ? `<button class="btn wa" data-act="waP" data-id="${p.id}">${ICON.wa}Trimite pe WhatsApp</button>` : `
+    <label class="tgl"><input type="checkbox" data-chg="setareBool" data-k="raportSarcini" ${S.setari.raportSarcini !== false ? 'checked' : ''}>Sarcinile la fiecare proiect</label>
+    <label class="tgl" ${S.setari.raportSarcini === false ? 'style="opacity:.45"' : ''}><input type="checkbox" data-chg="setareBool" data-k="raportFinalizate" ${S.setari.raportFinalizate !== false ? 'checked' : ''} ${S.setari.raportSarcini === false ? 'disabled' : ''}>inclusiv finalizate</label>`}
+    <button class="btn pri" data-act="print">Salvează PDF</button></div>
+  ${p ? raportProiectHTML(p) : raportHTML()}`;
+};
+/* sarcinile unui proiect, sub rândul lui din raportul general: deschise după termen, apoi finalizate */
+function sarciniRaport(p, cuF, rst) {
+  const a = azi(), toate = sarciniProiect(p.id);
+  const desch = dupaTermen().filter(t => t.proiect === p.id), fin = cuF ? toate.filter(t => t.stare === 'Finalizat') : [];
+  if (!desch.length && !fin.length) return `<div class="rt-gol">${toate.length ? 'Toate sarcinile sunt finalizate.' : 'Nicio sarcină.'}</div>`;
+  return `<table class="rt">${[...desch, ...fin].map(t => {
+    const f = t.stare === 'Finalizat', z = f || !t.termen ? null : dif(a, t.termen);
+    const cz = z == null ? '' : z < 0 ? 'rz-rd' : z <= 7 ? 'rz-am' : '';
+    const data = f ? (t.fin ? 'finalizată ' + fmtSc(t.fin) : '') : t.termen ? 'termen ' + fmtSc(t.termen) : 'fără termen';
+    return `<tr class="${f ? 'f' : ''}"><td class="rt-n">${f ? '✓' : '○'} ${esc(t.nume)}</td><td class="rt-s">${rst(t.stare, t)}</td><td class="rt-d">${data}</td><td class="rt-z ${cz}">${z == null ? '' : zileText(z)}</td><td class="rt-c">${esc(t.cat)}</td></tr>`;
+  }).join('')}</table>`;
+}
+function raportProiectHTML(p, intern) {
+  const c = calcP(p), a = azi(), ts = sarciniProiect(p.id);
+  const desch = dupaTermen().filter(t => t.proiect === p.id && !inFlux(t)), fin = ts.filter(t => t.stare === 'Finalizat' && !inFlux(t));
+  const av = dupaTermenStabil(ts.filter(eAviz)), sp = ts.filter(eSpec);
+  const rs = s => `<span class="rs rs-${{ 'În grafic': 'gr', 'La risc': 'am', 'Depășit': 'rd', 'Finalizat': 'gy', 'Suspendat': 'gy' }[s]}">${s}</span>`;
+  const rst = s => `<span class="rs rs-${{ 'Neînceput': 'gy', 'În lucru': 'or', 'În așteptare': 'am', 'Finalizat': 'gr' }[s]}">${s}</span>`;
+  const termenFinal = p.termen ? fmtSc(p.termen) + (c.zr < 0 ? ` <small class="rz-rd">depășit cu ${-c.zr} ${-c.zr === 1 ? 'zi' : 'zile'}</small>` : ` <small>${c.zr === 0 ? 'azi' : 'în ' + c.zr + (c.zr === 1 ? ' zi' : ' zile')}</small>`) : '—';
+  const info = [['Cod', p.cod], ['Localitate', p.loc], ['Beneficiar', p.benef], intern ? ['Telefon', p.tel] : null, ['Prioritate', p.prio], ['Început', p.inceput ? fmtSc(p.inceput) : '']].filter(x => x && x[1]);
+  const cuResp = desch.some(t => t.resp);
+  return `<div class="paper" id="raport">
+    <div class="rh"><div><div class="rkick">Raport proiect</div><h1>${esc(p.nume)}</h1>
+      <div class="s">${info.map(([k, v]) => `${k}: <b>${esc(v)}</b>`).join(' &nbsp;·&nbsp; ')}</div></div>
+      <div class="gen">Generat: <b>${fmtL(a)}</b><div>${esc([S.setari.firma, S.setari.autor].filter(Boolean).join(' · '))}</div></div></div>
+    <div class="rk txt"><div><span>Fază</span><b>${esc(p.faza) || '—'}</b></div><div><span>Situație</span><b>${rs(c.sit)}</b></div>
+      <div><span>Progres</span><b>${c.prog == null ? 'fără sarcini' : `${pct(c.prog)} <small>· ${c.fin} din ${c.fin + c.desch} sarcini finalizate</small>`}</b></div>
+      <div><span>Termen final</span><b>${termenFinal}</b></div><div><span>Următorul termen</span><b>${c.urm ? fmtSc(c.urm) : '—'}</b></div></div>
+    ${p.obs ? `<div class="robs"><span>Observații</span>${esc(p.obs)}</div>` : ''}
+    ${av.length ? `<h2>Avize și autorizații (${av.filter(obtinut).length} din ${av.length} obținute)</h2>
+    <table class="r"><thead><tr><th>Aviz</th><th class="c">Stadiu</th><th class="c">Termen</th><th class="c">Zile</th><th>Observații</th></tr></thead><tbody>
+    ${av.map(t => { const z = obtinut(t) ? null : zileRamase(t); return `<tr data-t="${t.id}"><td class="b">${obtinut(t) ? '✓' : '○'} ${esc(t.nume)}</td><td class="c"><span class="rs rs-${FLUX.aviz.rs[t.aviz || '']}">${stadiuTxt(t.aviz)}</span></td>
+      <td class="c">${t.termen ? fmtSc(t.termen) : '—'}</td><td class="c ${z != null && z < 0 ? 'rz-rd' : z != null && z <= 7 ? 'rz-am' : ''}">${z == null ? '' : z}</td><td class="o">${esc(t.obs)}</td></tr>`; }).join('')}
+    </tbody></table>` : ''}
+    ${sp.length ? `<h2>Specialități (${sp.filter(gata).length} din ${sp.length} finalizate · progres ${procentSpecii(sp)}%)</h2>
+    <table class="r"><thead><tr><th>Specialitate</th><th>Responsabil</th><th class="c">Stadiu</th><th>Progres</th><th class="c">Termen</th><th class="c">Zile</th><th>Observații</th></tr></thead><tbody>
+    ${sp.map(t => { const pr = procentSpec(t), z = gata(t) ? null : zileRamase(t); return `<tr data-t="${t.id}"><td class="b">${gata(t) ? '✓' : '○'} ${esc(t.nume)}</td><td>${esc(t.resp)}</td>
+      <td class="c"><span class="rs rs-${FLUX.spec.rs[t.spec || '']}">${stadiuTxt(t.spec)}</span></td>
+      <td><div class="rp"><i style="width:${Math.max(3, Math.round(pr * 0.5))}px"></i>${pr}%</div></td>
+      <td class="c">${t.termen ? fmtSc(t.termen) : '—'}</td><td class="c ${z != null && z < 0 ? 'rz-rd' : z != null && z <= 7 ? 'rz-am' : ''}">${z == null ? '' : z}</td><td class="o">${esc(t.obs)}</td></tr>`; }).join('')}
+    </tbody></table>` : ''}
+    <h2>Sarcini deschise (${desch.length})</h2>
+    ${desch.length ? `<table class="r"><thead><tr><th>Sarcină</th><th>Categorie</th>${cuResp ? '<th>Responsabil</th>' : ''}<th class="c">Stare</th><th class="c">Început</th><th class="c">Termen</th><th class="c">Zile</th><th>Prioritate</th><th class="c">Ore est.</th><th>Observații</th></tr></thead><tbody>
+    ${desch.map(t => { const z = zileRamase(t); return `<tr data-t="${t.id}"><td class="b">${esc(t.nume)}</td><td class="m">${esc(t.cat)}</td>${cuResp ? `<td>${esc(t.resp)}</td>` : ''}<td class="c">${rst(t.stare)}</td>
+      <td class="c">${t.inceput ? fmtSc(t.inceput) : '—'}</td><td class="c">${t.termen ? fmtSc(t.termen) : '<span class="m">fără termen</span>'}</td>
+      <td class="c ${z != null && z < 0 ? 'rz-rd' : z != null && z <= 7 ? 'rz-am' : ''}">${z == null ? '' : z}</td><td>${esc(t.prio)}</td><td class="c">${esc(t.ore)}</td><td class="o">${esc(t.obs)}</td></tr>`; }).join('')}
+    </tbody></table>` : '<p class="rgol">Nicio sarcină deschisă.</p>'}
+    ${fin.length ? `<h2>Sarcini finalizate (${fin.length})</h2>
+    <table class="r"><thead><tr><th>Sarcină</th><th>Categorie</th><th class="c">Finalizată</th><th>Observații</th></tr></thead><tbody>
+    ${fin.map(t => `<tr data-t="${t.id}"><td class="b">✓ ${esc(t.nume)}</td><td class="m">${esc(t.cat)}</td><td class="c">${t.fin ? fmtSc(t.fin) : '—'}</td><td class="o">${esc(t.obs)}</td></tr>`).join('')}
+    </tbody></table>` : ''}
+  </div>`;
+}
+
+/* ---------- LISTE ȘI SETĂRI ---------- */
+function editorLista(cheie, titlu, folosire) {
+  const l = S.liste[cheie];
+  return `<section class="card"><h2>${titlu}</h2>${barLista(cheie)}
+    <div class="lst" data-l="${cheie}">${l.map((x, i) => { const sp = cheie === 'faze' && FAZE_SPECIALE.includes(x); const n = folosire(x); return `<div class="lr ${selectata(cheie, i) ? 'sel' : ''}" data-i="${i}">
+      ${capRand(cheie, i)}
+      <input class="in" value="${esc(x)}" data-chg="redenumeste" data-l="${cheie}" data-i="${i}" ${sp ? 'disabled title="Folosit de calculul situației — nu se redenumește"' : ''}>
+      <span class="cnt" title="folosit de ${n}">${n || ''}</span>
+      <button class="ib del" data-act="listaSterge" data-l="${cheie}" data-i="${i}" ${sp ? 'disabled' : ''} title="Șterge">✕</button></div>`; }).join('')}</div>
+    <div class="lr"><span class="lpad"></span><input class="in" placeholder="+ Adaugă și apasă Enter" data-add="${cheie}"></div>
+    ${(() => { const n = valoriOrfane(cheie).length; return `<div class="acts"><button class="btn sm ${n ? 'pri' : ''}" data-act="actualizeaza" data-l="${cheie}">⟳ Actualizează ${cheie === 'faze' ? 'proiectele' : 'sarcinile'}${n ? ` · ${n} ${n === 1 ? 'valoare' : 'valori'} de potrivit` : ''}</button></div>`; })()}
+    ${cheie === 'responsabili' ? '<p class="note">Specialiștii cu care lucrezi; poți scrie și specialitatea lângă nume, ex. „ing. Ionescu (rezistență)”. Îi alegi în fișa sarcinii sau direct în coloana Responsabil din tabelul Sarcini. Cifra arată câte sarcini are fiecare; redenumirea de aici se aplică la toate sarcinile.</p>' : cheie === 'faze' ? '<p class="note">„Finalizat” și „Suspendat” sunt folosite de calculul situației proiectului, deci rămân fixe. Când redenumești o fază aici, se schimbă automat la toate proiectele. Butonul de mai sus potrivește proiectele care au rămas cu faze scoase din listă și mută proiectele dintr-o fază în alta.</p>' : '<p class="note">Cifra din dreapta arată câte sarcini folosesc categoria. Când redenumești o categorie aici, se schimbă automat la toate sarcinile și în șablon. Butonul de mai sus potrivește sarcinile rămase cu categorii scoase din listă și mută sarcinile dintr-o categorie în alta.</p>'}
+  </section>`;
+}
+/* ---------- reordonare: bife (Shift = interval), bară de mutare, tragere cu mânerul ⠿ ---------- */
+ui.lsel = {};
+const selectie = l => (ui.lsel[l] || []).filter(i => i < (S.liste[l] || []).length);
+const selectata = (l, i) => selectie(l).includes(i);
+const capRand = (l, i) => `<input type="checkbox" class="lsel" data-l="${l}" data-i="${i}" ${selectata(l, i) ? 'checked' : ''} title="Selectează (Shift+click = interval)"><span class="hdl" title="Trage ca să muți${selectata(l, i) ? ' (se mută toate rândurile bifate)' : ''}">⠿</span>`;
+function barLista(l) {
+  const n = selectie(l).length, tot = (S.liste[l] || []).length;
+  if (!n) return `<div class="lbar gol"><span>Trage de <b>⠿</b> ca să muți un rând. Ca să muți mai multe deodată, bifează-le (Shift+click pentru un interval).</span>${tot ? `<button class="lnk" data-act="lTot" data-l="${l}">Bifează tot</button>` : ''}</div>`;
+  return `<div class="lbar"><b>${n} ${n === 1 ? 'rând bifat' : 'rânduri bifate'}</b>
+    <button class="btn sm" data-act="lMuta" data-l="${l}" data-d="top" title="Mută la început">⇈ Sus de tot</button>
+    <button class="btn sm" data-act="lMuta" data-l="${l}" data-d="up" title="Un rând mai sus">▲</button>
+    <button class="btn sm" data-act="lMuta" data-l="${l}" data-d="down" title="Un rând mai jos">▼</button>
+    <button class="btn sm" data-act="lMuta" data-l="${l}" data-d="bottom" title="Mută la final">⇊ Jos de tot</button>
+    <span class="sp"></span><button class="btn sm danger" data-act="lSterge" data-l="${l}">✕ Șterge</button><button class="btn sm ghost" data-act="lDesel" data-l="${l}">Renunță</button></div>`;
+}
+let ultimaBifa = {};
+function bifeaza(el, shift) {
+  const l = el.dataset.l, i = +el.dataset.i, set = new Set(selectie(l));
+  if (shift && ultimaBifa[l] != null) { const [a, b] = [Math.min(ultimaBifa[l], i), Math.max(ultimaBifa[l], i)]; for (let k = a; k <= b; k++) { if (el.checked) set.add(k); else set.delete(k); } }
+  else if (el.checked) set.add(i); else set.delete(i);
+  ultimaBifa[l] = i; ui.lsel[l] = [...set].sort((a, b) => a - b); render();
+}
+/* mută elementele de la indicii `sel` astfel încât să înceapă la poziția `k` din lista celorlalte */
+function rearanjeaza(l, sel, k) {
+  const a = S.liste[l], s = [...sel].sort((x, y) => x - y), rest = a.filter((_, i) => !s.includes(i));
+  const nou = [...rest.slice(0, k), ...s.map(i => a[i]), ...rest.slice(k)];
+  if (nou.every((x, i) => x === a[i])) return false;
+  modifica(S => { S.liste[l] = nou; });
+  return true;
+}
+function lMuta(el) {
+  const l = el.dataset.l, d = el.dataset.d, sel = selectie(l), a = S.liste[l]; if (!sel.length) return;
+  let pozitii;
+  if (d === 'top' || d === 'bottom') {
+    const k = d === 'top' ? 0 : a.length - sel.length;
+    if (!rearanjeaza(l, sel, k)) return;
+    pozitii = sel.map((_, j) => k + j);
+  } else {
+    const ord = a.map((_, i) => i), bif = new Set(sel);
+    if (d === 'up') { for (let p = 1; p < ord.length; p++) if (bif.has(ord[p]) && !bif.has(ord[p - 1])) [ord[p - 1], ord[p]] = [ord[p], ord[p - 1]]; }
+    else { for (let p = ord.length - 2; p >= 0; p--) if (bif.has(ord[p]) && !bif.has(ord[p + 1])) [ord[p + 1], ord[p]] = [ord[p], ord[p + 1]]; }
+    if (ord.every((x, i) => x === i)) return;
+    modifica(S => { S.liste[l] = ord.map(i => a[i]); });
+    pozitii = ord.map((x, i) => bif.has(x) ? i : -1).filter(i => i >= 0);
+  }
+  ui.lsel[l] = pozitii; render();
+}
+async function lSterge(el) {
+  const l = el.dataset.l, sel = selectie(l), a = S.liste[l]; if (!sel.length) return;
+  if (l !== 'sablon') {
+    const fol = folosireValori(l), spec = sel.filter(i => l === 'faze' && FAZE_SPECIALE.includes(a[i])), folos = sel.filter(i => fol.get(a[i]));
+    if (spec.length) return toast('„Finalizat” și „Suspendat” nu se pot șterge. Debifează-le.', 'err');
+    if (folos.length) return mesaj('Unele valori sunt folosite', `<p>${folos.map(i => `„${esc(a[i])}” (${textFolosire(l, fol.get(a[i]))})`).join(', ')} ${folos.length === 1 ? 'e folosită' : 'sunt folosite'}. Șterge-le pe rând cu ✕, ca să alegi ce se întâmplă cu ${l === 'faze' ? 'proiectele' : 'sarcinile'} respective, sau debifează-le.</p>`);
+  }
+  const n = sel.length;
+  modifica(S => { S.liste[l] = S.liste[l].filter((_, i) => !sel.includes(i)); });
+  ui.lsel[l] = []; render();
+  toast(`Am șters ${n} ${n === 1 ? 'rând' : 'rânduri'} din listă`, '', ['Anulează', anuleaza]);
+}
+/* tragere cu mouse-ul */
+let trag = null;
+document.addEventListener('pointerdown', e => {
+  const h = e.target.closest('.hdl'); if (!h || e.button !== 0) return;
+  const rand = h.closest('.lr'), box = rand.closest('.lst'), l = box.dataset.l, i = +rand.dataset.i;
+  e.preventDefault();
+  const sel = selectata(l, i) ? selectie(l) : [i];
+  const randuri = [...box.querySelectorAll('.lr[data-i]')];
+  randuri.forEach(r => { if (sel.includes(+r.dataset.i)) r.classList.add('drg'); });
+  const ind = document.createElement('div'); ind.className = 'dropind'; box.appendChild(ind);
+  const fant = document.createElement('div'); fant.className = 'dghost';
+  const nume = x => typeof x === 'string' ? x : x.nume;
+  fant.textContent = nume(S.liste[l][sel[0]]) + (sel.length > 1 ? `  + încă ${sel.length - 1}` : '');
+  document.body.appendChild(fant);
+  trag = { l, sel, box, randuri, ind, fant, k: null, eraSel: selectata(l, i) };
+  document.body.classList.add('trage');
+  try { h.setPointerCapture(e.pointerId); } catch (_) {}
+  mutaTrag(e);
+});
+function mutaTrag(e) {
+  if (!trag) return;
+  trag.fant.style.left = (e.clientX + 14) + 'px'; trag.fant.style.top = (e.clientY + 10) + 'px';
+  const rest = trag.randuri.filter(r => !trag.sel.includes(+r.dataset.i));
+  let k = rest.findIndex(r => { const b = r.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; });
+  if (k < 0) k = rest.length;
+  trag.k = k;
+  const boxTop = trag.box.getBoundingClientRect().top;
+  let y;
+  if (k < rest.length) y = rest[k].getBoundingClientRect().top - boxTop - 3;
+  else { const ult = trag.randuri[trag.randuri.length - 1].getBoundingClientRect(); y = ult.bottom - boxTop + 1; }
+  trag.ind.style.top = y + 'px';
+  const m = $('#main'), mb = m.getBoundingClientRect();
+  if (e.clientY < mb.top + 50) m.scrollTop -= 14; else if (e.clientY > mb.bottom - 50) m.scrollTop += 14;
+}
+function opresteTrag(aplica) {
+  if (!trag) return;
+  const t = trag; trag = null;
+  document.body.classList.remove('trage'); t.ind.remove(); t.fant.remove(); t.randuri.forEach(r => r.classList.remove('drg'));
+  if (!aplica || t.k == null) return;
+  if (rearanjeaza(t.l, t.sel, t.k)) { ui.lsel[t.l] = t.eraSel ? t.sel.map((_, j) => t.k + j) : []; render(); }
+}
+document.addEventListener('pointermove', e => { if (trag) { e.preventDefault(); mutaTrag(e); } });
+document.addEventListener('pointerup', () => opresteTrag(true));
+document.addEventListener('pointercancel', () => opresteTrag(false));
+
+/* ---------- potrivirea fazelor / categoriilor / responsabililor folosiți cu listele ---------- */
+const CUV = {
+  faze: { ce: 'proiectele', pl: 'faze', art: 'faza', Art: 'Faza', din: 'o fază', alta: 'altă fază', fara: 'fără fază', muta: 'Mută dintr-o fază în alta' },
+  categorii: { ce: 'sarcinile', pl: 'categorii', art: 'categoria', Art: 'Categoria', din: 'o categorie', alta: 'altă categorie', fara: 'fără categorie', muta: 'Mută dintr-o categorie în alta' },
+  responsabili: { ce: 'sarcinile', pl: 'nume', art: 'responsabilul', Art: 'Responsabilul', din: 'un responsabil', alta: 'alt responsabil', fara: 'nealocat', muta: 'Mută sarcinile de la un responsabil la altul' }
+};
+function folosireValori(cheie) {                         // valoare → { n: proiecte/sarcini, s: în șablon }
+  const m = new Map(), add = (v, k) => { if (!v) return; const o = m.get(v) || { n: 0, s: 0 }; o[k]++; m.set(v, o); };
+  if (cheie === 'faze') S.proiecte.forEach(p => add(p.faza, 'n'));
+  else if (cheie === 'responsabili') S.sarcini.forEach(t => add(t.resp, 'n'));
+  else { S.sarcini.forEach(t => add(t.cat, 'n')); S.liste.sablon.forEach(x => add(x.cat, 's')); }
+  return m;
+}
+const valoriOrfane = cheie => [...folosireValori(cheie)].filter(([v]) => !S.liste[cheie].includes(v));
+const cheieText = v => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+function textFolosire(cheie, o) {
+  const a = [];
+  if (o.n) a.push(cheie === 'faze' ? `${o.n} ${o.n === 1 ? 'proiect' : 'proiecte'}` : `${o.n} ${o.n === 1 ? 'sarcină' : 'sarcini'}`);
+  if (o.s) a.push(`${o.s} în șablon`);
+  return a.join(', ');
+}
+function aplicaInlocuiri(cheie, harta) {                 // harta: [[vechi, nou]], nou '' = golește
+  let n = 0;
+  modifica(S => {
+    for (const [vechi, nou] of harta) {
+      if (cheie === 'faze') S.proiecte.forEach(p => { if (p.faza === vechi) { p.faza = nou; n++; } });
+      else if (cheie === 'responsabili') S.sarcini.forEach(t => { if (t.resp === vechi) { t.resp = nou; n++; } });
+      else { S.sarcini.forEach(t => { if (t.cat === vechi) { t.cat = nou; n++; } }); S.liste.sablon.forEach(x => { if (x.cat === vechi) x.cat = nou; }); }
+    }
+  });
+  return n;
+}
+async function deschideActualizare(cheie) {
+  const eF = cheie === 'faze', eR = cheie === 'responsabili', w = CUV[cheie], lista = S.liste[cheie], ce = w.ce, ceva = w.art;
+  const fol = folosireValori(cheie), orf = valoriOrfane(cheie);
+  const opt = (sel) => lista.map(x => `<option value="${esc(x)}" ${x === sel ? 'selected' : ''}>${esc(x)}</option>`).join('');
+  const ghici = v => lista.find(x => cheieText(x) === cheieText(v)) || '';
+  const r = await intreaba(`Actualizează ${ce}`, `
+    ${orf.length ? `<p>Aceste ${w.pl} sunt folosite, dar nu ${eR ? 'sunt' : 'mai există'} în listă. Alege cu ce le înlocuiesc:</p>
+      ${orf.map(([v, o], i) => `<div class="arow"><div><b>„${esc(v)}”</b><small>${textFolosire(cheie, o)}</small></div><span class="mut">→</span>
+        <select class="in" data-orf="${i}"><option value="__">lasă așa</option><option value="">— golește —</option>${opt(ghici(v))}</select></div>`).join('')}`
+      : `<p class="okmsg">✓ Toate ${ce} folosesc ${w.pl} din listă. Redenumirile din listă s-au aplicat deja automat.</p>`}
+    <h4 class="mh">${w.muta}</h4>
+    <div class="arow"><select class="in" id="actDin"><option value="">— alege ${ceva} —</option>${[...fol].filter(([, o]) => o.n || o.s).map(([v, o]) => `<option value="${esc(v)}">${esc(v)} (${textFolosire(cheie, o)})</option>`).join('')}</select>
+      <span class="mut">→</span><select class="in" id="actIn"><option value="__">— alege —</option><option value="">— golește —</option>${opt('')}</select></div>
+    <p class="note">De exemplu, mută toate ${ce} ${eR ? 'lui' : 'din'} „${esc(lista[0] || '…')}” ${eR ? 'la' : 'în'} ${w.alta}${eF || eR ? '' : ' (se schimbă și în șablon)'}. Dacă nu alegi nimic aici, rămân cum sunt.</p>`,
+    [['ok', 'Aplică', 'pri'], ['nu', 'Renunță']], 'lat');
+  if (r !== 'ok') return;
+  const harta = [];
+  orf.forEach(([v], i) => { const el = $(`[data-orf="${i}"]`); if (el && el.value !== '__') harta.push([v, el.value]); });
+  const din = $('#actDin') ? $('#actDin').value : '', in_ = $('#actIn') ? $('#actIn').value : '__';
+  if (din && in_ !== '__' && din !== in_) harta.push([din, in_]);
+  if (!harta.length) return toast('Nu am avut nimic de schimbat.');
+  const n = aplicaInlocuiri(cheie, harta);
+  toast(`Am actualizat ${n} ${eF ? (n === 1 ? 'proiect' : 'proiecte') : (n === 1 ? 'sarcină' : 'sarcini')}`, '', ['Anulează', anuleaza]);
+}
+async function stergeDinLista(l, i) {
+  ui.lsel[l] = [];
+  const v = S.liste[l][i];
+  if (l === 'sablon') return modifica(S => S.liste[l].splice(i, 1));
+  const o = folosireValori(l).get(v);
+  if (!o) return modifica(S => S.liste[l].splice(i, 1));
+  const eF = l === 'faze', eR = l === 'responsabili', w = CUV[l], alte = S.liste[l].filter(x => x !== v);
+  const r = await intreaba(`Ștergi „${v}” din listă?`, `<p>${w.Art} e ${eR ? 'trecut' : 'folosită'} la ${textFolosire(l, o)}. Ce fac cu ele?</p>
+    <div class="arow"><span class="mut">${eR ? 'Trece-le la' : 'Mută-le în'}</span><select class="in" id="stInlocuire"><option value="__">lasă valoarea veche</option><option value="">— golește —</option>${alte.map(x => `<option>${esc(x)}</option>`).join('')}</select></div>`,
+    [['ok', 'Șterge din listă', 'pri'], ['nu', 'Renunță']]);
+  if (r !== 'ok') return;
+  const nou = $('#stInlocuire') ? $('#stInlocuire').value : '__';
+  modifica(S => {
+    S.liste[l].splice(S.liste[l].indexOf(v), 1);
+    if (nou !== '__') {
+      if (eF) S.proiecte.forEach(p => { if (p.faza === v) p.faza = nou; });
+      else if (eR) S.sarcini.forEach(t => { if (t.resp === v) t.resp = nou; });
+      else { S.sarcini.forEach(t => { if (t.cat === v) t.cat = nou; }); S.liste.sablon.forEach(x => { if (x.cat === v) x.cat = nou; }); }
+    }
+  });
+  toast(nou === '__' ? `Am scos „${v}” din listă; ${textFolosire(l, o)} au păstrat valoarea veche.` : `Am scos „${v}” din listă și am mutat ${textFolosire(l, o)} ${eR ? 'la' : 'în'} „${nou || w.fara}”.`, '', ['Anulează', anuleaza]);
+}
+
+VIEWS.liste = () => {
+  const i = infoStare();
+  return `
+  <header class="ph"><div><h1>Liste și setări</h1><div class="sub">Listele din care alegi faza, categoria etc. și locul unde se salvează datele.</div></div></header>
+  <div class="cols3">
+    ${ONLINE ? `<section class="card"><h2>Datele aplicației</h2>
+      <div class="kv"><span>Stocare</span><b>Online (Firebase, Europa)</b>
+        <span>Cont</span><span>${esc(nor.user ? nor.user.email || '' : '')}</span>
+        <span>Ultima salvare</span><span>${meta.ultimaSalvare ? fmt(meta.ultimaSalvare.slice(0, 10)) + ' ' + ora(meta.ultimaSalvare) : '—'}</span>
+        <span>Link public</span><span><a href="${esc(location.origin + location.pathname)}" target="_blank" rel="noopener">${esc((location.host + location.pathname).replace(/\/$/, ''))}</a></span></div>
+      <div class="acts">
+        <button class="btn" data-act="exportXlsx">Exportă în Excel (.xlsx)</button>
+        <button class="btn" data-act="exportJson">Descarcă o copie (.json)</button>
+        <button class="btn" data-act="importJson">Încarcă dintr-o copie…</button>
+      </div>
+      <div class="acts"><button class="btn" data-act="copiiCloud">Copii zilnice…</button><button class="btn" data-act="cont">Contul meu / ieșire</button></div>
+      <p class="note">Datele se salvează online după fiecare modificare. La prima modificare din fiecare zi păstrez versiunea de dinainte (butonul „Copii zilnice”). Cine are linkul vede proiectele, sarcinile și registrele, fără telefoane și fără verificări, și nu poate modifica nimic.</p>
+    </section>` : `    <section class="card"><h2>Datele aplicației</h2>
+      <div class="kv"><span>Stare</span><b>${esc(i.t)}</b>
+        <span>Fișier</span><span>${esc(FISIER)}</span>
+        <span>Folder</span><span>${st.dir ? esc(st.dir.name) : '<span class="mut2">neales</span>'}</span>
+        <span>Ultima modificare</span><span>${S.modificat ? fmt(S.modificat.slice(0, 10)) + ' ' + ora(S.modificat) : ''}</span></div>
+      <div class="acts">
+        ${st.perm === 'prompt' ? '<button class="btn pri" data-act="permite">Permite accesul</button>' : ''}
+        <button class="btn ${st.perm === 'none' ? 'pri' : ''}" data-act="folder">${st.dir ? 'Schimbă folderul' : 'Alege folderul'}</button>
+        <button class="btn" data-act="salveazaAcum" ${st.perm === 'granted' ? '' : 'disabled'}>Salvează acum</button>
+      </div>
+      <div class="acts">
+        <button class="btn" data-act="exportXlsx">Exportă în Excel (.xlsx)</button>
+        <button class="btn" data-act="exportJson">Descarcă o copie (.json)</button>
+        <button class="btn" data-act="importJson">Încarcă dintr-o copie…</button>
+      </div>
+      <p class="note">Aplicația salvează automat, după fiecare modificare, în fișierul <b>${esc(FISIER)}</b> din folderul ales, și ține o copie și în browser. În subfolderul <b>backup</b> păstrează câte o copie pe zi a versiunii anterioare. Exportul Excel se salvează în același folder.</p>
+    </section>`}
+    <section class="card"><h2>Antet</h2>
+      <div class="f"><label>Nume</label><input class="in" value="${esc(S.setari.autor)}" data-chg="setareText" data-k="autor">
+      <label>Firmă</label><input class="in" value="${esc(S.setari.firma)}" data-chg="setareText" data-k="firma"></div>
+      <p class="note">Apar pe Panou și în raportul PDF.</p>
+      <h2 style="margin-top:18px">Prioritate și stări</h2>
+      <p style="margin:10px 0 6px">${PRIORITATI.map(prio).join(' &nbsp; ')}</p>
+      <p style="margin:6px 0">${STARI.map(chipStare).join(' ')}</p>
+      <p class="note">Acestea sunt fixe: de ele depind calculele, culorile și programul.</p>
+    </section>
+    ${editorLista('faze', 'Faze proiect', x => S.proiecte.filter(p => p.faza === x).length)}
+    ${editorLista('categorii', 'Categorii sarcini', x => S.sarcini.filter(t => t.cat === x).length)}
+    ${editorSablon()}
+    ${FLUXURI.map(f => `<section class="card"><h2>${f.titlu}</h2>
+      <div class="f"><label>Categoria ${f === FLUX.aviz ? 'avizelor' : 'specialităților'}</label><select class="in" data-chg="catFlux" data-k="${f.setare}">${optiuni(S.liste.categorii, S.setari[f.setare], '— niciuna (fără stadii) —')}</select></div>
+      <p class="note">Sarcinile din această categorie au, în loc de stare, un <b>stadiu</b>, pe care îl schimbi din tabelul Sarcini sau din fișa sarcinii. Starea generală (folosită la termene, culori și rapoarte) se pune singură:</p>
+      <div class="stmap">${f.stadii.map(v => `<div>${chipFlux(f, v)}${f.procent ? `<span class="mut2">${f.procent[v]}%</span>` : ''}<span>→</span>${chipStare(f.stare[v])}</div>`).join('')}</div>
+      <p class="note">${f === FLUX.aviz ? 'Bifa de finalizare pune stadiul „predat”. Avizele apar separat în tabelul Proiecte, în fișa proiectului, în raportul proiectului și în mesajul de WhatsApp.'
+        : 'Bifa de finalizare pune stadiul „finalizat”. Procentul fiecărei specialități vine din stadiu (cifrele de mai sus); îl poți potrivi și cu cursorul „Progres” din fișa sarcinii, de exemplu 60% când specialistul îți spune cât a lucrat. Responsabilul fiecărei specialități îl alegi din lista „Responsabili specialități”. Specialitățile uzuale sunt în Șablon sarcini, ca să le bifezi la fiecare proiect.'}</p>
+    </section>`).join('')}
+    ${editorLista('responsabili', 'Responsabili specialități', x => S.sarcini.filter(t => t.resp === x).length)}
+    <section class="card"><h2>Scurtături</h2><div class="sc" style="margin-top:10px">
+      <span><kbd>N</kbd></span><span>proiect nou (în Proiecte) / sarcină nouă (în rest)</span>
+      <span><kbd>/</kbd></span><span>căutare</span>
+      <span><kbd>Ctrl</kbd>+<kbd>Z</kbd></span><span>anulează ultima modificare</span>
+      <span><kbd>Ctrl</kbd>+<kbd>Enter</kbd></span><span>salvează formularul deschis</span>
+      <span><kbd>Ctrl</kbd>+<kbd>P</kbd></span><span>raportul PDF</span>
+      <span><kbd>Esc</kbd></span><span>închide calendarul / formularul</span>
+      <span><kbd>1</kbd> … <kbd>7</kbd></span><span>schimbă pagina</span></div>
+      <p class="note">În câmpurile de dată poți scrie și direct: <b>14.01.2027</b>, <b>14.1</b> (anul curent), <b>azi</b>, <b>mâine</b>.</p></section>
+  </div>`;
+};
+
+/* =====================================================================
+   PANOUL LATERAL (formulare)
+   ===================================================================== */
+function actProc(src) {                             // cursorul de progres din fișa sarcinii
+  const f = $('#frm'); if (!f || !f.elements.procR) return;
+  const r = f.elements.procR, h = f.elements.proc;
+  if (src === r) h.value = r.value;
+  const val = n => { const e = [...f.querySelectorAll(`input[name="${n}"]`)].find(x => x.checked); return e ? e.value : ''; };
+  const cat = f.elements.cat ? f.elements.cat.value : '', fo = fluxD({ cat }, S);
+  const t2 = { cat, stare: fo ? fo.stare[val(fo.k)] : val('stare') }; if (fo) t2[fo.k] = val(fo.k);
+  const fin = t2.stare === 'Finalizat', man = h.value !== '', auto = progresAutoT(t2);
+  const v = fin ? 100 : man ? +h.value : auto;
+  r.value = v; r.disabled = fin; r.style.setProperty('--p', v + '%');
+  $('#procVal').textContent = v + '%';
+  $('#procMod').textContent = fin ? 'sarcina e finalizată' : man ? 'setat manual' : fo ? 'automat, după stadiu' : 'automat, după stare';
+  $('#procAuto').hidden = !man || fin;
+  r.classList.toggle('auto', !man && !fin);
+}
+function deschideDrawer(html) {
+  inchideCal();
+  $('#scrim').hidden = false;
+  const d = $('#drawer'); d.hidden = false; d.innerHTML = html;
+  const f = $('#frm'); if (f) f.addEventListener('input', ev => {
+    if (!ui.drawer || (ev.target.name === 'resp' && ev.target.value === '__nou')) return;
+    ui.drawer.dirty = true;
+    if (ui.drawer.tip === 'sarcina') actProc(ev.target);
+    if (ui.drawer.tip === 'intrare' && ui.drawer.contractAuto) {
+      if (ev.target.name === 'contract') ui.drawer.contractAuto = false;
+      else if (ev.target.name === 'nr' || ev.target.name === 'data' || ev.target.name === 'reg') { const dt = parseData(f.elements.data.value); f.elements.contract.value = f.elements.nr.value.trim() + (dt ? ' / ' + fmt(dt) : ''); }
+    }
+    if (ui.drawer.tip === 'intrare' && ui.drawer.nou && ev.target.name === 'reg') { f.elements.nr.value = nrUrmator(ev.target.value); ev.target.dispatchEvent(new Event('input', { bubbles: true })); }
+  });
+  actProc();
+  const first = $('#drawer [name="nume"]'); if (first) setTimeout(() => { first.focus(); if (ui.drawer && ui.drawer.nou) first.select(); }, 30);
+}
+async function inchideDrawer(fortat) {
+  if (!fortat && ui.drawer && ui.drawer.dirty) {
+    const r = await intreaba('Ai modificări nesalvate', '<p>Închizi formularul fără să salvezi?</p>', [['salv', 'Salvează', 'pri'], ['da', 'Renunță la modificări', 'danger'], ['nu', 'Continui editarea']]);
+    if (r === 'salv') return salveazaDrawer();
+    if (r !== 'da') return;
+  }
+  ui.drawer = null; inchideCal();
+  $('#drawer').hidden = true; $('#drawer').innerHTML = ''; $('#scrim').hidden = true;
+}
+function deschideProiect(id) {
+  if (RO) return;
+  const p = id ? proiectDupaId(id) : { cod: '', nume: '', loc: '', faza: '', prio: 'Medie', inceput: '', termen: '', obs: '' };
+  if (!p) return;
+  ui.drawer = { tip: 'proiect', id, nou: !id, dirty: false };
+  const c = id ? calcP(p) : null;
+  deschideDrawer(`
+    <div class="dh"><div><div class="dk">${id ? 'Proiect' : 'Proiect nou'}</div><h2>${esc(p.nume || 'Proiect nou')}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
+    ${id ? `<div class="dacts"><button class="btn sm" data-act="raportP" data-id="${id}">${ICON.raport}Raport PDF</button><button class="btn sm wa" data-act="waP" data-id="${id}">${ICON.wa}Trimite pe WhatsApp</button></div>` : ''}
+    <div class="db-body"><form class="f" id="frm" autocomplete="off" onsubmit="return false">
+      <div class="r2"><div><label>Cod</label><input class="in" name="cod" value="${esc(p.cod)}" placeholder="ex. HH 459"></div>
+        <div><label>Localitate</label><input class="in" name="loc" value="${esc(p.loc)}"></div></div>
+      <label>Proiect</label><input class="in" name="nume" value="${esc(p.nume)}" placeholder="ex. Locuință Popescu – Suceava">
+      <div class="r2"><div><label>Beneficiar</label><input class="in" name="benef" value="${esc(p.benef)}"></div>
+        <div><label>Telefon WhatsApp</label><input class="in" name="tel" value="${esc(p.tel)}" placeholder="ex. 0745 123 456"></div></div>
+      <div class="r2"><div><label>Fază</label><select class="in" name="faza">${optiuni(S.liste.faze, p.faza, '—')}</select></div>
+        <div><label>Prioritate</label><select class="in" name="prio">${optiuni(PRIORITATI, p.prio, '—')}</select></div></div>
+      <div class="r2"><div><label>Început</label>${dataIn('inceput', p.inceput)}</div><div><label>Termen final</label>${dataIn('termen', p.termen)}</div></div>
+      <label>Observații</label><textarea class="in" name="obs" rows="4">${esc(p.obs)}</textarea>
+      ${c ? `<p class="hint">Situație: ${chipSit(c.sit)} &nbsp; Progres: ${pct(c.prog) || '—'} &nbsp; ${c.urm ? 'Următorul termen: ' + fmt(c.urm) : ''}</p>` : ''}
+    </form>
+    ${id ? `<div class="ds"><div class="dsh"><h3>Sarcini</h3><span class="mut nowrap" id="dscnt"></span><span class="sp"></span><button class="btn sm ghost" data-act="go" data-v="sarcini" data-p="${id}">vezi în Sarcini →</button></div>
+      <div class="dsa"><button class="btn sm" data-act="sablon" data-id="${id}" title="Creează sarcinile standard din Liste și setări → Șablon sarcini proiect">+ Sarcini din șablon</button><span class="mut">alegi din ${S.liste.sablon.filter(x => x.nume.trim()).length} sarcini standard</span></div>
+      <div id="dsarcini">${listaSarciniProiect(id)}</div>
+      <div class="qadd"><input class="in" id="qadd" placeholder="+ Sarcină nouă: scrie și apasă Enter"></div>
+      <p class="hint">Bifarea și sarcinile adăugate aici se salvează imediat.</p></div>` : `<label class="tgl" style="margin-top:16px"><input type="checkbox" name="cuSablon" form="frm">După salvare, alege sarcini din șablon (${S.liste.sablon.filter(x => x.nume.trim()).length} disponibile)</label>
+      <p class="hint">După ce salvezi proiectul, îi poți adăuga și alte sarcini de aici.</p>`}
+    </div>
+    <div class="df"><button class="btn pri" data-act="salveaza">Salvează</button><button class="btn" data-act="inchide">Anulează</button><span class="sp"></span>
+      ${id ? '<button class="btn danger" data-act="stergeProiect">Șterge proiectul</button>' : ''}</div>`);
+}
+function listaSarciniProiect(id) {
+  const ts = sarciniProiect(id);
+  const c = $('#dscnt'); if (c) c.textContent = ts.length ? `${ts.filter(deschisa).length} deschise · ${ts.length - ts.filter(deschisa).length} finalizate` : '';
+  if (!ts.length) return '<p class="mut" style="margin:6px 0">Nicio sarcină încă.</p>';
+  return ts.map(t => `<div class="tl ${t.stare === 'Finalizat' ? 'fin' : ''}"><button class="del" data-act="delT" data-id="${t.id}" title="Șterge sarcina">${ICON.cos}</button><button class="ck ${t.stare === 'Finalizat' ? 'on' : ''}" data-act="toggleFin" data-id="${t.id}">✓</button>
+    <span class="tn" data-act="openT" data-id="${t.id}">${esc(t.nume)}${t.cat ? `<small class="tc">${esc(t.cat)}</small>` : ''}</span>${inFlux(t) ? chipT(t) : t.stare !== 'Finalizat' ? chipStare(t.stare) : ''}<span class="mut">${t.termen ? fmt(t.termen) : ''}</span></div>`).join('');
+}
+/* ---------- șablonul de sarcini ---------- */
+const lunaText = n => n === 1 ? '1 lună' : n + ' luni';
+function sarciniDinSablon(pid) {
+  const exist = sarciniProiect(pid);
+  return S.liste.sablon.filter(x => x.nume.trim() && !exist.some(t => t.nume.trim().toLowerCase() === x.nume.trim().toLowerCase() && (t.cat || '') === (x.cat || '')));
+}
+let sabCtx = null;
+function alegeDinSablon(pid) {
+  const p = proiectDupaId(pid); if (!p) return;
+  const sab = S.liste.sablon.map((x, i) => Object.assign({ i }, x)).filter(x => x.nume.trim());
+  if (!sab.length) return mesaj('Șablonul e gol', '<p>Adaugă sarcinile standard în <b>Liste și setări → Șablon sarcini proiect</b>.</p>');
+  const exist = sarciniProiect(pid);
+  const are = x => exist.some(t => t.nume.trim().toLowerCase() === x.nume.trim().toLowerCase() && (t.cat || '') === (x.cat || ''));
+  const grupuri = [], gm = new Map();
+  sab.forEach(x => { const k = x.cat || ''; if (!gm.has(k)) { gm.set(k, []); grupuri.push(k); } gm.get(k).push(x); });
+  const a = azi(), tf = plusLuni(a, S.setari.sablonLuni || 1), libere = sab.filter(x => !are(x)).length;
+  sabCtx = { pid };
+  intreaba('Sarcini din șablon: ' + p.nume, `
+    <p class="mut">Bifează sarcinile pe care vrei să le adaugi la proiect.${libere < sab.length ? ' Cele pe care proiectul le are deja apar gri.' : ''}</p>
+    <div class="sabsel-top"><button class="btn sm ghost" data-act="sabToate">Bifează tot</button><button class="btn sm ghost" data-act="sabNiciuna">Debifează tot</button></div>
+    <div class="sabsel">${grupuri.map((g, gi) => `<div class="sg">
+      <label class="sgh"><input type="checkbox" data-chg="sabGrup" data-g="${gi}" ${gm.get(g).every(are) ? 'disabled' : ''}>${esc(g || 'Fără categorie')}</label>
+      ${gm.get(g).map(x => are(x)
+        ? `<label class="si dis"><input type="checkbox" checked disabled>${esc(x.nume)}<small>există deja</small></label>`
+        : `<label class="si"><input type="checkbox" data-chg="sabSel" data-g="${gi}" value="${x.i}">${esc(x.nume)}</label>`).join('')}</div>`).join('')}</div>
+    <div class="f r2"><div><label>Început</label><input class="in" value="${fmt(a)} (azi)" disabled></div><div><label>Termen</label>${dataIn('sabTermen', tf)}</div></div>
+    <p class="hint">Se adaugă ca <b>neîncepute</b>, cu prioritate <b>scăzută</b>. Termenul implicit (peste ${lunaText(S.setari.sablonLuni || 1)}) se schimbă din Liste și setări.</p>
+    <div class="acts"><button class="btn pri" id="sabBtn" data-act="sabAplica" disabled>Adaugă sarcinile</button><button class="btn" data-modal="nu">Renunță</button></div>`, [], 'lat');
+}
+function sabNumara() {
+  const toate = $$('#modal input[data-chg="sabSel"]'), bif = toate.filter(e => e.checked);
+  $$('#modal input[data-chg="sabGrup"]').forEach(g => {
+    const copii = toate.filter(e => e.dataset.g === g.dataset.g), n = copii.filter(e => e.checked).length;
+    g.checked = copii.length > 0 && n === copii.length; g.indeterminate = n > 0 && n < copii.length;
+  });
+  const b = $('#sabBtn'); if (!b) return;
+  b.disabled = !bif.length;
+  b.textContent = bif.length ? `Adaugă ${bif.length} ${bif.length === 1 ? 'sarcină' : 'sarcini'}` : 'Adaugă sarcinile';
+}
+function sabBifeaza(v) { $$('#modal input[data-chg="sabSel"]').forEach(e => { e.checked = v; }); sabNumara(); }
+function sabAplica() {
+  if (!sabCtx) return;
+  const sel = $$('#modal input[data-chg="sabSel"]:checked').map(e => +e.value);
+  if (!sel.length) return toast('Bifează cel puțin o sarcină.', 'err');
+  const tIn = $('#modal input[name="sabTermen"]'), a = azi(), tf = parseData(tIn.value);
+  if (tf === null) { tIn.classList.add('bad'); return toast('Termenul nu e o dată validă (zz.ll.aaaa).', 'err'); }
+  if (tf && tf < a) { tIn.classList.add('bad'); return toast('Termenul e înainte de azi.', 'err'); }
+  const pid = sabCtx.pid, sab = S.liste.sablon;
+  inchideModal('ok'); sabCtx = null;
+  modifica(S => sel.forEach(i => { const x = sab[i]; if (x) S.sarcini.push({ id: uid('t'), nume: x.nume.trim(), proiect: pid, cat: x.cat, prio: 'Scăzută', stare: 'Neînceput', inceput: a, termen: tf, ore: '', obs: '' }); }));
+  toast(`Am adăugat ${sel.length} ${sel.length === 1 ? 'sarcină' : 'sarcini'} din șablon${tf ? ', cu termen ' + fmt(tf) : ''}`, '', ['Anulează', anuleaza]);
+}
+function editorSablon() {
+  const l = S.liste.sablon, cats = S.liste.categorii, n = S.setari.sablonLuni || 1;
+  return `<section class="card sab"><h2>Șablon sarcini proiect</h2>
+    <p class="note" style="margin:4px 0 10px">Butonul <b>+ Sarcini din șablon</b> din fișa proiectului îți arată sarcinile de mai jos și le adaugă pe cele pe care le bifezi: <b>neîncepute</b>, prioritate <b>scăzută</b>, cu începutul în ziua creării și termen implicit peste
+      <input class="in mini" type="number" min="1" max="24" value="${n}" data-chg="sablonLuni"> ${n === 1 ? 'lună' : 'luni'}. Cele pe care proiectul le are deja (aceeași denumire și categorie) nu se dublează.</p>
+    ${barLista('sablon')}
+    <div class="lst" data-l="sablon">${l.map((x, i) => `<div class="lr ${selectata('sablon', i) ? 'sel' : ''}" data-i="${i}">
+      ${capRand('sablon', i)}<span class="nr">${i + 1}.</span><input class="in" value="${esc(x.nume)}" data-chg="sabNume" data-i="${i}">
+      <select class="in sc" data-chg="sabCat" data-i="${i}">${optiuni(cats, x.cat, '— fără categorie —')}</select>
+      <button class="ib del" data-act="listaSterge" data-l="sablon" data-i="${i}" title="Șterge">✕</button></div>`).join('') || '<p class="mut">Șablonul e gol.</p>'}</div>
+    <div class="lr"><span class="lpad"></span><span class="nr">+</span><input class="in" id="sabNou" placeholder="Sarcină nouă în șablon (Enter)"><select class="in sc" id="sabNouCat">${optiuni(cats, '', '— categorie —')}</select>
+      <button class="btn sm" data-act="sabAdauga">Adaugă</button></div>
+  </section>`;
+}
+function sabAdauga() {
+  const inp = $('#sabNou'), nume = inp.value.trim(), cat = $('#sabNouCat').value;
+  if (!nume) { inp.focus(); return; }
+  if (S.liste.sablon.some(x => x.nume.toLowerCase() === nume.toLowerCase() && x.cat === cat)) return toast('Sarcina există deja în șablon.', 'err');
+  modifica(S => S.liste.sablon.push({ nume, cat }));
+  setTimeout(() => { const n = $('#sabNou'), c = $('#sabNouCat'); if (c) c.value = cat; if (n) n.focus(); }, 0);
+}
+
+function deschideSarcina(id, implicit) {
+  if (RO) return;
+  const t = id ? S.sarcini.find(x => x.id === id) : Object.assign({ nume: '', proiect: '', cat: '', prio: '', stare: 'Neînceput', inceput: '', termen: '', ore: '', obs: '' }, implicit || {});
+  if (!t) return;
+  ui.drawer = { tip: 'sarcina', id, nou: !id, dirty: false, inapoi: ui.drawer && ui.drawer.tip === 'proiect' ? ui.drawer.id : null };
+  deschideDrawer(`
+    <div class="dh"><div><div class="dk">${id ? 'Sarcină' : 'Sarcină nouă'}</div><h2>${esc(t.nume || 'Sarcină nouă')}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
+    <div class="db-body"><form class="f" id="frm" autocomplete="off" onsubmit="return false">
+      <label>Sarcină</label><input class="in" name="nume" value="${esc(t.nume)}" placeholder="ex. De pregătit PAC">
+      <label>Proiect</label><select class="in" name="proiect">${optiuniProiecte(t.proiect)}</select>
+      <div class="r2"><div><label>Categorie</label><select class="in" name="cat">${optiuni(S.liste.categorii, t.cat, '—')}</select></div>
+        <div><label>Prioritate</label><select class="in" name="prio">${optiuni(PRIORITATI, t.prio, '—')}</select></div></div>
+      <label>Responsabil</label><select class="in" name="resp" data-prev="${esc(t.resp || '')}">${optiuniResp(t.resp || '', t.nume)}</select>
+      <div id="blocStare" ${inFlux(t) ? 'hidden' : ''}><label>Stare</label><div class="stseg">${STARI.map(s => `<label><input type="radio" name="stare" value="${s}" ${s === t.stare ? 'checked' : ''}><span class="${CL_STARE[s]}">${s}</span></label>`).join('')}</div></div>
+      ${FLUXURI.map(f => `<div id="bloc-${f.k}" class="blocflux" ${flux(t) === f ? '' : 'hidden'}><label>Stadiu ${f === FLUX.aviz ? 'aviz' : 'specialitate'}</label><div class="stseg av">${f.stadii.map(v => `<label><input type="radio" name="${f.k}" value="${v}" ${v === (f.stadii.includes(t[f.k]) ? t[f.k] : f.dinStare[t.stare]) ? 'checked' : ''}><span class="${f.cl[v]}">${stadiuTxt(v)}</span></label>`).join('')}</div>
+        <p class="hint">${f === FLUX.aviz ? 'Starea sarcinii se pune singură: depus / trimis = în așteptare, predat = finalizată, restul = în lucru.' : 'Starea sarcinii se pune singură: temă transmisă / în lucru / observații = în așteptare (la specialist), de verificat = în lucru (la tine), finalizat = finalizată.'}</p></div>`).join('')}
+      <div id="blocProc" class="procw"><label>Progres <b id="procVal"></b><small id="procMod"></small><button type="button" class="lnk" id="procAuto" data-act="procAuto" hidden>↺ înapoi la automat</button></label>
+        <input type="range" class="prange" name="procR" min="0" max="100" step="5" value="${progresT(t)}">
+        <div class="procticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>
+        <input type="hidden" name="proc" value="${areProc(t) ? Math.round(+t.proc) : ''}"></div>
+      <div class="r3"><div><label>Început</label>${dataIn('inceput', t.inceput)}</div><div><label>Termen</label>${dataIn('termen', t.termen)}</div>
+        <div><label>Ore estimate</label><input class="in" name="ore" value="${esc(t.ore)}" inputmode="decimal" placeholder="—"></div></div>
+      <label>Observații</label><textarea class="in" name="obs" rows="6">${esc(t.obs)}</textarea>
+      ${id && t.fin ? `<p class="hint">Finalizată pe ${fmt(t.fin)}.</p>` : ''}
+    </form></div>
+    <div class="df"><button class="btn pri" data-act="salveaza">Salvează</button><button class="btn" data-act="inchide">Anulează</button><span class="sp"></span>
+      ${id ? '<button class="btn ghost" data-act="duplica">Duplică</button><button class="btn danger" data-act="stergeSarcina">Șterge</button>' : ''}</div>`);
+}
+function citesteForm() {
+  const f = $('#frm'); const o = {};
+  for (const el of f.elements) {
+    if (!el.name) continue;
+    if (el.type === 'radio') { if (el.checked) o[el.name] = el.value; continue; }
+    if (el.type === 'checkbox') { o[el.name] = el.checked; continue; }
+    o[el.name] = el.value.trim();
+  }
+  for (const k of ['inceput', 'termen']) if (k in o) {
+    const v = parseData(o[k]); const el = f.elements[k];
+    if (v === null) { el.classList.add('bad'); el.focus(); toast('Data „' + o[k] + '” nu e validă. Scrie-o ca zz.ll.aaaa.', 'err'); return null; }
+    el.classList.remove('bad'); o[k] = v;
+  }
+  if (!o.nume) { f.elements.nume.classList.add('bad'); f.elements.nume.focus(); toast('Completează denumirea.', 'err'); return null; }
+  if (o.inceput && o.termen && o.inceput > o.termen) { f.elements.termen.classList.add('bad'); toast('Termenul e înaintea datei de început.', 'err'); return null; }
+  if (o.tel && normTel(o.tel) === null) { f.elements.tel.classList.add('bad'); f.elements.tel.focus(); toast('Numărul de telefon nu pare valid (ex. 0745 123 456).', 'err'); return null; }
+  delete o.procR;
+  if ('proc' in o && o.proc !== '') { const n = Math.round(+o.proc); o.proc = isNaN(n) ? '' : Math.max(0, Math.min(100, n)); }
+  if ('ore' in o && o.ore !== '') { const n = parseFloat(o.ore.replace(',', '.')); if (isNaN(n) || n < 0) { f.elements.ore.classList.add('bad'); toast('Orele estimate trebuie să fie un număr.', 'err'); return null; } o.ore = n; }
+  return o;
+}
+function salveazaDrawer() {
+  const d = ui.drawer; if (!d) return;
+  if (d.tip === 'intrare') {
+    const f = $('#frm'), o = {};
+    for (const el of f.elements) { if (el.name) o[el.name] = el.value.trim(); }
+    const dt = parseData(o.data); if (dt === null) { f.elements.data.classList.add('bad'); return toast('Data nu e validă.', 'err'); } o.data = dt;
+    if (salveazaIntrare(d, o)) inchideDrawer(true);
+    return;
+  }
+  const o = citesteForm(); if (!o) return;
+  if (d.tip === 'proiect') {
+    if (S.proiecte.some(p => p.id !== d.id && p.nume.toLowerCase() === o.nume.toLowerCase())) { toast('Există deja un proiect cu numele acesta.', 'err'); return; }
+    const cuSablon = o.cuSablon; delete o.cuSablon;
+    const nid = d.nou ? uid('p') : d.id;
+    modifica(S => { if (d.nou) S.proiecte.push(Object.assign({ id: nid }, o)); else Object.assign(S.proiecte.find(p => p.id === d.id), o); });
+    toast(d.nou ? 'Proiect adăugat' : 'Proiect salvat');
+    if (d.nou && cuSablon) setTimeout(() => alegeDinSablon(nid), 0);
+  } else {
+    const fo = fluxD({ cat: o.cat }, S);
+    for (const g of FLUXURI) if (g !== fo) delete o[g.k];
+    if (fo) o.stare = fo.stare[o[fo.k] || ''];
+    modifica(S => {
+      if (d.nou) { const t = Object.assign({ id: uid('t') }, o); if (t.stare === 'Finalizat') t.fin = azi(); S.sarcini.push(t); }
+      else { const t = S.sarcini.find(x => x.id === d.id); if (o.stare === 'Finalizat' && t.stare !== 'Finalizat') t.fin = azi(); if (o.stare !== 'Finalizat') delete t.fin; Object.assign(t, o); }
+    });
+    toast(d.nou ? 'Sarcină adăugată' : 'Sarcină salvată');
+    if (d.inapoi && proiectDupaId(d.inapoi)) { ui.drawer = null; return deschideProiect(d.inapoi); }
+  }
+  inchideDrawer(true);
+}
+function toggleFinalizat(id) {
+  modifica(S => {
+    const t = S.sarcini.find(x => x.id === id); if (!t) return;
+    const f = flux(t);
+    if (f) { const ant = t[f.k + 'Ant']; if (t.stare === 'Finalizat') setStadiu(t, ant && ant !== f.final ? ant : f.revenire, f); else { t[f.k + 'Ant'] = t[f.k]; setStadiu(t, f.final, f); } return; }
+    if (t.stare === 'Finalizat') { t.stare = t.stareAnt && t.stareAnt !== 'Finalizat' ? t.stareAnt : 'În lucru'; delete t.fin; }
+    else { t.stareAnt = t.stare; t.stare = 'Finalizat'; t.fin = azi(); }
+  });
+}
+async function stergeProiect() {
+  const d = ui.drawer, p = proiectDupaId(d.id), ts = sarciniProiect(d.id);
+  let mod = 'tot';
+  if (ts.length) {
+    mod = await intreaba('Ștergi proiectul „' + p.nume + '”?', `<p>Proiectul are ${ts.length} ${ts.length === 1 ? 'sarcină' : 'sarcini'}. Ce fac cu ${ts.length === 1 ? 'ea' : 'ele'}?</p>`,
+      [['tot', 'Șterge și sarcinile', 'danger'], ['pastreaza', 'Păstrează sarcinile (fără proiect)'], ['nu', 'Renunță']]);
+    if (!mod || mod === 'nu') return;
+  }
+  modifica(S => {
+    S.proiecte = S.proiecte.filter(x => x.id !== d.id);
+    if (mod === 'tot') S.sarcini = S.sarcini.filter(t => t.proiect !== d.id);
+    else S.sarcini.forEach(t => { if (t.proiect === d.id) t.proiect = ''; });
+  });
+  inchideDrawer(true);
+  toast('Proiectul a fost șters', '', ['Anulează', anuleaza]);
+}
+function stergeSarcina() {
+  const d = ui.drawer;
+  modifica(S => { S.sarcini = S.sarcini.filter(t => t.id !== d.id); });
+  inchideDrawer(true);
+  toast('Sarcina a fost ștearsă', '', ['Anulează', anuleaza]);
+}
+function duplica() {
+  const d = ui.drawer; const t = S.sarcini.find(x => x.id === d.id); if (!t) return;
+  const c = Object.assign({}, t, { nume: t.nume + ' (copie)', stare: 'Neînceput' }); delete c.id; delete c.fin; delete c.stareAnt; delete c.avizAnt; delete c.specAnt; if ('aviz' in c) c.aviz = ''; if ('spec' in c) c.spec = ''; c.proc = '';
+  ui.drawer = null; deschideSarcina(null, c); ui.drawer.dirty = true;
+}
+function adaugaRapid(inp) {
+  const nume = inp.value.trim(); if (!nume || !ui.drawer) return;
+  const pid = ui.drawer.id;
+  modifica(S => S.sarcini.push({ id: uid('t'), nume, proiect: pid, cat: '', prio: '', stare: 'Neînceput', inceput: '', termen: '', ore: '', obs: '' }));
+  inp.value = ''; inp.focus();
+}
+
+/* ---------- mai multe sarcini deodată (ex. copiate din Google Keep) ---------- */
+function deschideBulk() {
+  const pid = ui.fs.proiect && ui.fs.proiect !== '-' ? ui.fs.proiect : '';
+  mesaj('Adaugă mai multe sarcini', `
+    <p class="mut">Lipește lista (de exemplu din Google Keep): fiecare rând devine o sarcină. Bulinele și bifele de la început se șterg singure.</p>
+    <form class="f" id="bulkf" onsubmit="return false">
+      <textarea class="in" id="bulktxt" rows="8" placeholder="De pregătit PAC&#10;De pregătit avize&#10;Cerere AC"></textarea>
+      <div class="r2"><div><label>Proiect</label><select class="in" id="bulkp">${optiuniProiecte(pid)}</select></div>
+        <div><label>Categorie</label><select class="in" id="bulkc">${optiuni(S.liste.categorii, '', '—')}</select></div></div>
+    </form>`, [['ok', 'Adaugă sarcinile', 'pri'], ['nu', 'Renunță']]).then(r => {
+    if (r !== 'ok') return;
+    const linii = ($('#bulktxt').value || '').split(/\r?\n/).map(l => l.replace(/^\s*(?:[-*•○●◦☐☑✔✓]|\[[ xX]?\])\s*/, '').trim()).filter(Boolean);
+    if (!linii.length) return toast('Nu am găsit niciun rând.', 'err');
+    const p = $('#bulkp').value, c = $('#bulkc').value;
+    modifica(S => linii.forEach(n => S.sarcini.push({ id: uid('t'), nume: n, proiect: p, cat: c, prio: '', stare: 'Neînceput', inceput: '', termen: '', ore: '', obs: '' })));
+    toast(`Am adăugat ${linii.length} ${linii.length === 1 ? 'sarcină' : 'sarcini'}`);
+  });
+  setTimeout(() => { const t = $('#bulktxt'); if (t) t.focus(); }, 30);
+}
+
+/* =====================================================================
+   WHATSAPP — mesaj text cu raportul proiectului
+   ===================================================================== */
+function normTel(s) {
+  let t = (s || '').replace(/[\s\-.()\/]/g, '');
+  if (!t) return '';
+  if (t.startsWith('+')) t = t.slice(1); else if (t.startsWith('00')) t = t.slice(2); else if (/^0\d{9}$/.test(t)) t = '4' + t;
+  return /^\d{10,15}$/.test(t) ? t : null;
+}
+function zileText(z) { return z === 0 ? 'azi' : z < 0 ? `întârziată ${-z} ${-z === 1 ? 'zi' : 'zile'}` : `în ${z} ${z === 1 ? 'zi' : 'zile'}`; }
+function textWA(p, o) {
+  const c = calcP(p), a = azi(), ts = sarciniProiect(p.id), L = [];
+  const curat = s => String(s || '').replace(/\s*\n\s*/g, ' ').trim();
+  const [y, m, d] = a.split('-').map(Number);
+  L.push(`*Raport proiect: ${p.nume}*${p.cod ? ` (${p.cod})` : ''}`);
+  L.push(`_Situația la ${d} ${LUNI[m - 1]} ${y}_`);
+  L.push('');
+  if (p.loc) L.push(`Localitate: ${p.loc}`);
+  if (p.faza) L.push(`Fază: ${p.faza}`);
+  L.push(`Situație: ${c.sit}`);
+  if (c.prog != null) L.push(`Progres: ${pct(c.prog)} (${c.fin} din ${c.fin + c.desch} sarcini finalizate)`);
+  if (p.termen) L.push(`Termen final: ${fmt(p.termen)}${c.zr < 0 ? ` (depășit cu ${-c.zr} ${-c.zr === 1 ? 'zi' : 'zile'})` : ` (${c.zr === 0 ? 'azi' : 'mai sunt ' + c.zr + (c.zr === 1 ? ' zi' : ' zile')})`}`);
+  if (c.urm) L.push(`Următorul termen: ${fmt(c.urm)}`);
+  const av = ts.filter(t => eAviz(t));
+  if (av.length) {
+    L.push(''); L.push(`*Avize și autorizații (${av.filter(obtinut).length} din ${av.length} obținute):*`);
+    for (const t of av) {
+      L.push(`${obtinut(t) ? '✓' : '•'} ${t.nume} — ${stadiuTxt(t.aviz)}${!obtinut(t) && t.termen ? `, termen ${fmt(t.termen)} (${zileText(dif(a, t.termen))})` : ''}`);
+      if (o.obsT && t.obs) L.push(`   _${curat(t.obs)}_`);
+    }
+  }
+  const sp = ts.filter(eSpec);
+  if (sp.length) {
+    L.push(''); L.push(`*Specialități (${sp.filter(gata).length} din ${sp.length} finalizate, progres ${procentSpecii(sp)}%):*`);
+    for (const t of sp) {
+      L.push(`${gata(t) ? '✓' : '•'} ${t.nume} — ${stadiuTxt(t.spec)}${gata(t) ? '' : `, ${procentSpec(t)}%`}${t.resp ? ` (${t.resp})` : ''}${!gata(t) && t.termen ? `, termen ${fmt(t.termen)}` : ''}`);
+      if (o.obsT && t.obs) L.push(`   _${curat(t.obs)}_`);
+    }
+  }
+  const desch = dupaTermen().filter(t => t.proiect === p.id && !inFlux(t));
+  L.push('');
+  L.push(`*Sarcini deschise (${desch.length}):*`);
+  if (!desch.length) L.push('• nicio sarcină deschisă');
+  for (const t of desch) {
+    const x = [];
+    if (t.stare !== 'Neînceput') x.push(t.stare.toLowerCase());
+    if (t.termen) x.push(`termen ${fmt(t.termen)} (${zileText(dif(a, t.termen))})`);
+    L.push(`• ${t.nume}${x.length ? ' — ' + x.join(', ') : ''}`);
+    if (o.obsT && t.obs) L.push(`   _${curat(t.obs)}_`);
+  }
+  const fin = ts.filter(t => t.stare === 'Finalizat' && !inFlux(t));
+  if (o.fin && fin.length) {
+    L.push(''); L.push(`*Sarcini finalizate (${fin.length}):*`);
+    for (const t of fin) { L.push(`✓ ${t.nume}${t.fin ? ` (${fmt(t.fin)})` : ''}`); if (o.obsT && t.obs) L.push(`   _${curat(t.obs)}_`); }
+  }
+  if (o.obsP && p.obs) { L.push(''); L.push(`*Observații:* ${curat(p.obs)}`); }
+  const sem = [S.setari.autor, S.setari.firma].filter(Boolean).join(', ');
+  if (sem) { L.push(''); L.push(`— ${sem}`); }
+  return L.join('\n');
+}
+let wa = null;
+function deschideWA(pid) {
+  const p = proiectDupaId(pid); if (!p) return;
+  wa = { pid, fin: false, obsT: false, obsP: true };
+  const prim = S.setari.waMod === 'web' ? 'web' : 'app';
+  intreaba('Trimite pe WhatsApp', `
+    <p class="mut">${esc(p.nume)}: mesajul se deschide în WhatsApp gata scris. Cu număr de telefon se deschide direct conversația; fără număr, alegi tu contactul. Apoi apeși Trimite.</p>
+    <div class="f">
+      <label>Telefon WhatsApp</label><input class="in" id="watel" value="${esc(p.tel)}" placeholder="ex. 0745 123 456 (gol = alegi contactul în WhatsApp)">
+      <div class="waopt">
+        <label class="tgl"><input type="checkbox" id="waobsp" data-chg="waOpt" checked>Observațiile proiectului</label>
+        <label class="tgl"><input type="checkbox" id="wafin" data-chg="waOpt">Sarcinile finalizate</label>
+        <label class="tgl"><input type="checkbox" id="waobs" data-chg="waOpt">Observațiile sarcinilor</label></div>
+      <label>Mesaj (îl poți modifica înainte de trimitere)</label><textarea class="in" id="watxt" rows="13">${esc(textWA(p, wa))}</textarea>
+    </div>
+    <p class="hint">Prin link, WhatsApp primește doar text, nu și fișiere. Dacă vrei să trimiți și PDF-ul, salvează-l cu „Raport PDF” și trage fișierul în conversație.</p>
+    <div class="acts wa-acts"><button class="btn ${prim === 'app' ? 'pri' : ''}" data-act="waTrimite" data-m="app">${ICON.wa}Deschide în WhatsApp</button>
+      <button class="btn ${prim === 'web' ? 'pri' : ''}" data-act="waTrimite" data-m="web">WhatsApp Web</button>
+      <button class="btn" data-act="waCopiaza">Copiază textul</button><span class="sp"></span><button class="btn ghost" data-modal="nu">Închide</button></div>`, [], 'lat');
+}
+function waOptiuni() {
+  if (!wa) return;
+  const p = proiectDupaId(wa.pid); if (!p) return;
+  wa.fin = $('#wafin').checked; wa.obsT = $('#waobs').checked; wa.obsP = $('#waobsp').checked;
+  $('#watxt').value = textWA(p, wa);
+}
+function waTrimite(el) {
+  if (!wa) return;
+  const p = proiectDupaId(wa.pid), telRaw = $('#watel').value.trim(), tel = normTel(telRaw), txt = $('#watxt').value.trim(), mod = el.dataset.m;
+  if (tel === null) { $('#watel').classList.add('bad'); return toast('Numărul de telefon nu pare valid (ex. 0745 123 456).', 'err'); }
+  if (!txt) return toast('Mesajul e gol.', 'err');
+  const t = encodeURIComponent(txt);
+  const url = mod === 'app' ? `whatsapp://send?${tel ? 'phone=' + tel + '&' : ''}text=${t}`
+    : tel ? `https://web.whatsapp.com/send?phone=${tel}&text=${t}` : `https://wa.me/?text=${t}`;
+  if (mod === 'app') { const a = document.createElement('a'); a.href = url; document.body.appendChild(a); a.click(); a.remove(); }
+  else window.open(url, '_blank', 'noopener');
+  const pid = wa.pid;
+  inchideModal('trimis'); wa = null;
+  if (telRaw !== (p.tel || '') || S.setari.waMod !== mod) modifica(S => { const x = S.proiecte.find(q => q.id === pid); if (x) x.tel = telRaw; S.setari.waMod = mod; });
+  toast(mod === 'app' ? 'Am deschis WhatsApp. Dacă nu apare nimic, încearcă „WhatsApp Web”.' : 'Am deschis WhatsApp Web');
+}
+async function waCopiaza() {
+  const txt = $('#watxt').value;
+  try { await navigator.clipboard.writeText(txt); }
+  catch (e) { const ta = $('#watxt'); ta.select(); document.execCommand('copy'); }
+  toast('Textul a fost copiat. Îl poți lipi în orice conversație (Ctrl+V).');
+}
+
+/* =====================================================================
+   CALENDAR (dublu-click din Excel → aici click pe câmpul de dată)
+   ===================================================================== */
+let cal = null;
+function deschideCal(inp) {
+  const v = parseData(inp.value); const b = v || azi();
+  cal = { inp, luna: b.slice(0, 8) + '01' }; renderCal();
+}
+function inchideCal() { cal = null; const c = $('#cal'); if (c) { c.hidden = true; c.innerHTML = ''; } }
+function renderCal() {
+  const box = $('#cal'); if (!cal) return;
+  const [y, m] = cal.luna.split('-').map(Number), a = azi();
+  const sel = parseData(cal.inp.value);
+  const start = plus(cal.luna, -((zs(cal.luna) + 6) % 7));
+  let g = '';
+  for (let i = 0; i < 42; i++) {
+    const d = plus(start, i), w = zs(d), c = [];
+    if (+d.slice(5, 7) !== m) c.push('o'); else if (w === 0 || w === 6) c.push('we');
+    if (d === a) c.push('t'); if (d === sel) c.push('s');
+    g += `<button type="button" class="${c.join(' ')}" data-cal="zi" data-d="${d}">${+d.slice(8)}</button>`;
+  }
+  box.innerHTML = `<div class="cal-h"><button type="button" data-cal="prev" title="Luna anterioară">◄</button><span>${LUNI[m - 1]} ${y}</span><button type="button" data-cal="next" title="Luna următoare">►</button></div>
+    <div class="cal-w">${'LMMJVSD'.split('').map((z, i) => `<span class="${i > 4 ? 'we' : ''}">${z}</span>`).join('')}</div><div class="cal-g">${g}</div>
+    <div class="cal-f"><button type="button" class="pri" data-cal="azi">Azi</button><button type="button" data-cal="sterge">Șterge</button><button type="button" data-cal="inchide">Închide</button></div>`;
+  box.hidden = false;
+  const r = cal.inp.getBoundingClientRect(), h = box.offsetHeight, w = box.offsetWidth;
+  let top = r.bottom + 4; if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 4);
+  box.style.top = top + 'px'; box.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+}
+function alegeData(d) {
+  const inp = cal.inp; inp.value = d ? fmt(d) : ''; inp.classList.remove('bad');
+  inchideCal();
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+  inp.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+/* =====================================================================
+   MODAL + TOAST
+   ===================================================================== */
+let modalRez = null;
+function intreaba(titlu, corp, butoane, cls) {
+  return new Promise(res => {
+    if (modalRez) modalRez(null);
+    modalRez = res;
+    const m = $('#modal'); m.hidden = false;
+    m.innerHTML = `<div class="mb ${cls || ''}" role="dialog"><h3>${esc(titlu)}</h3>${corp}${butoane.length ? `<div class="acts">${butoane.map(([v, t, c]) => `<button class="btn ${c || ''}" data-modal="${v}">${t}</button>`).join('')}</div>` : ''}</div>`;
+    const p = m.querySelector('.btn.pri') || m.querySelector('.btn'); if (p && !m.querySelector('textarea, input')) p.focus();
+  });
+}
+const mesaj = (titlu, corp, butoane) => intreaba(titlu, corp, butoane || [['ok', 'Am înțeles', 'pri']]);
+function inchideModal(v) { const m = $('#modal'); const r = modalRez; modalRez = null; wa = null; if (v !== 'ok') sabCtx = null; m.hidden = true; if (r) r(v); setTimeout(() => { if (!modalRez) m.innerHTML = ''; }, 0); }
+function toast(text, tip, actiune) {
+  const box = $('#toast'), el = document.createElement('div');
+  el.className = 'ts ' + (tip || '');
+  el.innerHTML = `<span>${esc(text)}</span>`;
+  if (actiune) { const b = document.createElement('button'); b.className = 'btn sm'; b.textContent = actiune[0]; b.onclick = () => { el.remove(); actiune[1](); }; el.appendChild(b); }
+  box.appendChild(el);
+  setTimeout(() => el.remove(), actiune ? 7000 : tip === 'err' ? 5000 : 2600);
+}
+
+/* =====================================================================
+   EXPORT: Excel (.xlsx scris direct, fără biblioteci), JSON, PDF
+   ===================================================================== */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zip(files, mime) {
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const d = new Date(), dt = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dd = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  for (const f of files) {
+    const nm = enc.encode(f.name), data = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, dt, true); h.setUint16(12, dd, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true);
+    h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), nm, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, dt, true); c.setUint16(14, dd, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true);
+    c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+    cen.push(new Uint8Array(c.buffer), nm);
+    off += 30 + nm.length + data.length;
+  }
+  const cs = cen.reduce((s, a) => s + a.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: mime });
+}
+const xe = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const colL = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+const serial = iso => (utc(iso) - Date.UTC(1899, 11, 30)) / 864e5;
+function foaie(cols, rows) {
+  let x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">';
+  x += '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>';
+  x += '<cols>' + cols.map((c, i) => `<col min="${i + 1}" max="${i + 1}" width="${c[1]}" customWidth="1"/>`).join('') + '</cols><sheetData>';
+  x += '<row r="1">' + cols.map((c, i) => `<c r="${colL(i)}1" t="inlineStr" s="1"><is><t>${xe(c[0])}</t></is></c>`).join('') + '</row>';
+  rows.forEach((r, ri) => {
+    x += `<row r="${ri + 2}">`;
+    r.forEach((v, ci) => {
+      if (v == null || v === '') return;
+      const ref = colL(ci) + (ri + 2), tip = cols[ci][2];
+      if (tip === 'd' && /^\d{4}-\d{2}-\d{2}$/.test(v)) x += `<c r="${ref}" s="2"><v>${serial(v)}</v></c>`;
+      else if (tip === 'd') x += `<c r="${ref}" t="inlineStr" s="0"><is><t>${xe(v)}</t></is></c>`;
+      else if (tip === 'p') x += `<c r="${ref}" s="3"><v>${v}</v></c>`;
+      else if (typeof v === 'number') x += `<c r="${ref}" s="0"><v>${v}</v></c>`;
+      else x += `<c r="${ref}" t="inlineStr" s="4"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+    });
+    x += '</row>';
+  });
+  return x + `</sheetData><autoFilter ref="A1:${colL(cols.length - 1)}${rows.length + 1}"/><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/></worksheet>`;
+}
+function xlsxBlob() {
+  const P = [['Cod', 10], ['Proiect', 30], ['Beneficiar', 24], ['Localitate', 14], ['Telefon', 14], ['Fază', 24], ['Prioritate', 11], ['Început', 12, 'd'], ['Termen final', 12, 'd'], ['Zile rămase', 11], ['Deschise', 9], ['Finalizate', 10], ['Progres', 9, 'p'], ['Următorul termen', 15, 'd'], ['Situație', 12], ['Sarcini aferente', 46], ['Observații', 46]];
+  const prs = S.proiecte.map(p => { const c = calcP(p); return [p.cod, p.nume, p.benef, p.loc, p.tel, p.faza, p.prio, p.inceput, p.termen, c.zr, c.desch, c.fin, c.prog, c.urm, c.sit, c.lista.map(t => '○ ' + t.nume).join('\n'), p.obs]; });
+  const T = [['✔', 4], ['Sarcină', 40], ['Proiect', 28], ['Categorie', 20], ['Prioritate', 11], ['Stare', 13], ['Stadiu (aviz / specialitate)', 16], ['Responsabil', 18], ['Progres', 10, 'p'], ['Început', 12, 'd'], ['Termen', 12, 'd'], ['Zile rămase', 11], ['Ore est.', 9], ['Semnal', 11], ['Observații', 60]];
+  const trs = S.sarcini.map(t => [t.stare === 'Finalizat' ? '✔' : '○', t.nume, numeProiect(t.proiect), t.cat, t.prio, t.stare, flux(t) ? stadiuTxt(t[flux(t).k]) : '', t.resp || '', progresT(t) / 100, t.inceput, t.termen, zileRamase(t), t.ore === '' ? '' : +t.ore, semnal(t), t.obs]);
+  const dd = x => x && /^\d{4}-\d{2}-\d{2}$/.test(x) ? x : '';
+  const RC = [['Nr.', 8], ['Data', 12, 'd'], ['Data (text)', 10], ['Nr. contract / data', 20], ['Denumire proiect', 50], ['Beneficiar', 30], ['Amplasament / localitate', 22], ['Fază', 14], ['Observații', 22], ['Dovadă OAR', 14], ['Nr. P.V.', 10], ['Data predării', 13], ['Verificări', 50]];
+  const regRows = reg => intrariReg(reg).map(e => [e.nr, dd(e.data), e.dataTxt, e.contract, e.denumire, e.benef, e.ampl, e.faza, e.obs, e.oar, e.pv, e.dataPred, verifIntrare(e.id).map(v => `${v.verificator} · ref. ${v.referat} · ${v.data ? fmt(v.data) : ''} · ${achTxt(v)}`).join('\n')]);
+  const VC = [['Verificator', 16], ['Prefix', 7], ['Nr. proiect', 10], ['Denumire proiect', 46], ['Beneficiar', 28], ['Nr. referat', 11], ['Data verificării', 13, 'd'], ['Fază', 14], ['Cerințe / amplasament', 18], ['Achitat', 9], ['Data achitării', 13], ['Observații', 40]];
+  const vrs = S.registre.verificari.map(v => { const e = intrareDupaId(v.intrare); return [v.verificator, v.prefix, v.nr, e ? e.denumire : v.den, e ? e.benef : v.ben, v.referat, dd(v.data), v.faza, v.det, v.achitat, /^\d{4}-/.test(v.dataAchitare) ? fmt(v.dataAchitare) : v.dataAchitare, v.obs]; });
+  const foi = [['Proiecte', P, prs], ['Sarcini', T, trs], ['Registru HH Architects', RC, regRows('HH')], ['Registru Ideal Proiect', RC, regRows('IP')], ['Registru Arhis Design', RC, regRows('AD')], ['Verificări', VC, vrs]];
+  const ns = 'xmlns="http://schemas.openxmlformats.org/package/2006/relationships"';
+  const fisiere = [
+    { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' + foi.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
+    { name: '_rels/.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships ${ns}><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { name: 'xl/workbook.xml', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${foi.map(([n], i) => `<sheet name="${xe(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets><definedNames>${foi.map(([n, c, r], i) => `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${xe(n)}'!$A$1:$${colL(c.length - 1)}$${r.length + 1}</definedName>`).join('')}</definedNames></workbook>` },
+    { name: 'xl/_rels/workbook.xml.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships ${ns}>${foi.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${foi.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+    { name: 'xl/styles.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd.mm.yyyy"/></numFmts><fonts count="2"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF262626"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf><xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="top"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' },
+    ...foi.map(([, c, r], i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: foaie(c, r) }))
+  ];
+  return zip(fisiere, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+function descarca(blob, nume) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nume;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+async function exportXlsx() {
+  const nume = 'Project HQ - export ' + azi() + '.xlsx', blob = xlsxBlob();
+  if (st.perm === 'granted') {
+    try { await scrie(st.dir, nume, blob); return toast('Am salvat „' + nume + '” în folderul „' + st.dir.name + '”'); }
+    catch (e) { console.warn(e); }
+  }
+  descarca(blob, nume); toast('Am descărcat „' + nume + '”');
+}
+function exportJson() { descarca(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }), 'Project HQ - copie ' + azi() + '.json'); }
+function importJson() {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
+  i.onchange = async () => {
+    const f = i.files[0]; if (!f) return;
+    let d; try { d = normalizeaza(JSON.parse(await f.text())); } catch (e) { return mesaj('Copia nu poate fi încărcată', `<p>${esc(e.message)}</p>`); }
+    const r = await intreaba('Înlocuiești datele actuale?', `<p>Copia „${esc(f.name)}” are ${d.proiecte.length} proiecte și ${d.sarcini.length} sarcini. Datele actuale (${S.proiecte.length} proiecte, ${S.sarcini.length} sarcini) vor fi înlocuite${st.perm === 'granted' ? '; păstrez o copie a lor în folderul „backup”' : ''}.</p>`, [['da', 'Înlocuiește', 'pri'], ['nu', 'Renunță']]);
+    if (r !== 'da') return;
+    if (st.perm === 'granted') { try { await scrieBackup('Project HQ - inainte de import ' + azi() + '.json', JSON.stringify(S, null, 1)); } catch (e) { console.warn(e); } }
+    modifica(s => { Object.keys(s).forEach(k => delete s[k]); Object.assign(s, d); });
+    toast('Datele au fost încărcate din copie');
+  };
+  i.click();
+}
+let titluVechi = null;
+function pregatesteTiparire() {
+  if (ui.view !== 'raport') { ui.view = 'raport'; render(); }
+  titluVechi = document.title;
+  const p = ui.raportP ? proiectDupaId(ui.raportP) : null;
+  document.title = (p ? 'Raport ' + [p.cod, p.nume].filter(Boolean).join(' ') + ' ' + azi() : 'Raport status proiecte ' + azi()).replace(/[\\/:*?"<>|]/g, '-');
+}
+function tipareste() { pregatesteTiparire(); setTimeout(() => window.print(), 60); }
+
+/* =====================================================================
+   EVENIMENTE
+   ===================================================================== */
+const ACT = {
+  go: el => { if (ui.drawer && ui.drawer.dirty) return inchideDrawer(); ui.view = el.dataset.v; if (el.dataset.f) { ui.fs.stare = el.dataset.f; ui.fs.q = ''; ui.fs.proiect = ''; } if (el.dataset.p) { ui.fs.proiect = el.dataset.p; ui.fs.stare = 'toate'; ui.fs.q = ''; } if (el.dataset.q != null) ui.fs.q = el.dataset.q; if (ui.drawer) inchideDrawer(true); render(); $('#main').scrollTop = 0; },
+  openP: el => deschideProiect(el.dataset.id),
+  openT: el => { if (ui.drawer && ui.drawer.dirty) return toast('Salvează sau anulează întâi modificările din formular.', 'err'); deschideSarcina(el.dataset.id); },
+  nouP: () => deschideProiect(null),
+  nouT: el => deschideSarcina(null, { proiect: el && el.dataset && el.dataset.p ? el.dataset.p : ui.fs.proiect && ui.fs.proiect !== '-' ? ui.fs.proiect : '' }),
+  toggleFin: el => toggleFinalizat(el.dataset.id),
+  delT: el => {
+    const t = S.sarcini.find(x => x.id === el.dataset.id); if (!t) return;
+    modifica(S => { S.sarcini = S.sarcini.filter(x => x.id !== t.id); });
+    toast(`Am șters „${t.nume.length > 40 ? t.nume.slice(0, 40) + '…' : t.nume}”`, '', ['Anulează', anuleaza]);
+  },
+  grupToggle: el => { ui.restranse = ui.restranse || {}; const g = el.dataset.g; if (ui.restranse[g]) delete ui.restranse[g]; else ui.restranse[g] = 1; render(); },
+  grupTot: el => { ui.restranse = {}; if (el.dataset.v === '1') { S.proiecte.forEach(p => { ui.restranse[p.id] = 1; }); ui.restranse['-'] = 1; } render(); },
+  inchide: () => inchideDrawer(), salveaza: () => salveazaDrawer(),
+  stergeProiect, stergeSarcina, duplica, bulk: deschideBulk,
+  sort: el => { const v = el.dataset.view, k = el.dataset.k, s = ui.sort[v]; ui.sort[v] = !s || s.k !== k ? { k, d: 1 } : s.d > 0 ? { k, d: -1 } : null; render(); },
+  fs: el => { ui.fs.stare = el.dataset.v; render(); },
+  fsReset: () => { ui.fs.q = ''; ui.fs.proiect = ''; ui.fs.stare = 'toate'; render(); },
+  fpReset: () => { ui.fp.q = ''; ui.fp.f = 'toate'; render(); },
+  fp: el => { ui.fp.f = el.dataset.v; render(); },
+  folder: () => alegeFolder(), permite: () => permiteAcces(),
+  cont: () => cont(), reincearca: () => location.reload(), copiiCloud: () => copiiCloud(), copieDescarca: el => copieDescarca(el),
+  salveazaAcum: () => { if (ONLINE) { nor.err = null; nor.pending = true; return scrieCloud(); } st.err = null; st.pending = true; meta.dirty = true; scrieFisier().then(() => { if (st.perm === 'granted' && !st.err) toast('Salvat în „' + FISIER + '”'); }); },
+  exportXlsx, exportJson, importJson, print: tipareste, undo: anuleaza,
+  progMuta: el => setare('programStart', plus(startProgram(), +el.dataset.n)),
+  progImplicit: () => setare('programStart', null),
+  lMuta, lSterge,
+  lDesel: el => { ui.lsel[el.dataset.l] = []; render(); },
+  lTot: el => { const l = el.dataset.l; ui.lsel[l] = S.liste[l].map((_, i) => i); render(); },
+  listaSterge: el => stergeDinLista(el.dataset.l, +el.dataset.i),
+  actualizeaza: el => deschideActualizare(el.dataset.l),
+  sablon: el => { if (ui.drawer && ui.drawer.dirty) return toast('Salvează întâi modificările proiectului.', 'err'); alegeDinSablon(el.dataset.id); },
+  sabAplica, sabToate: () => sabBifeaza(true), sabNiciuna: () => sabBifeaza(false),
+  sabAdauga,
+  waP: el => { if (ui.drawer && ui.drawer.dirty) return toast('Salvează întâi modificările proiectului.', 'err'); deschideWA(el.dataset.id); },
+  waTrimite, waCopiaza,
+  regTab: el => { ui.reg = el.dataset.v; render(); $('#main').scrollTop = 0; },
+  openR: el => { if (ui.drawer && ui.drawer.dirty) return toast('Salvează sau anulează întâi modificările din formular.', 'err'); if (!$('#modal').hidden) inchideModal(null); deschideIntrare(el.dataset.id); },
+  nouR: () => deschideIntrare(null, ui.reg === 'VER' ? 'HH' : ui.reg),
+  openV: el => deschideVerif(el.dataset.id),
+  nouV: el => deschideVerif(null, el.dataset.intrare || ''),
+  verSalveaza, verSterge, stergeIntrare, proiectDinRegistru,
+  frReset: () => { ui.fr = { q: '', an: '' }; render(); },
+  fvReset: () => { ui.fv = { q: '', an: '', ver: '', neach: false }; render(); },
+  vAchita: () => achitaBifate(true), vNeachita: () => achitaBifate(false),
+  vDesel: () => { ui.vsel = []; render(); }, vBifeazaNeach: () => bifeazaNeach(true),
+  verFiltru: el => { ui.fv.ver = ui.fv.ver === el.dataset.v ? '' : el.dataset.v; render(); },
+  fisaP: el => deschideFisa(el.dataset.id, null),
+  fisaT: el => deschideFisaT(el.dataset.id),
+  procAuto: () => { const f = $('#frm'); if (!f || !f.elements.proc) return; f.elements.proc.value = ''; if (ui.drawer) ui.drawer.dirty = true; actProc(); },
+  fisaNavT: el => { const l = ui.fisaLista || [], i = l.indexOf(ui.fisaT) + +el.dataset.n; if (l[i]) { ui.fisaT = l[i]; render(); $('#main').scrollTop = 0; } },
+  fisaInapoi: () => { const d = ui.fisaDin || { v: 'proiecte', scroll: 0 }; ui.fisaDin = null; ui.fisaT = null; ui.view = d.v; render(); $('#main').scrollTop = d.scroll; },
+  fisaNav: el => { const i = S.proiecte.findIndex(p => p.id === ui.fisaP) + +el.dataset.n, p = S.proiecte[i]; if (!p) return; ui.fisaP = ui.raportP = p.id; ui.fisaT = null; render(); $('#main').scrollTop = 0; },
+  raportP: el => { if (ui.drawer && ui.drawer.dirty) return toast('Salvează întâi modificările proiectului.', 'err'); if (ui.drawer) inchideDrawer(true); ui.raportP = el.dataset.id; ui.view = 'raport'; render(); $('#main').scrollTop = 0; },
+  cal: el => { const inp = el.parentElement.querySelector('input'); if (cal && cal.inp === inp) inchideCal(); else { deschideCal(inp); } },
+  stop: () => {}
+};
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-cal]');
+  if (c && cal) {
+    e.preventDefault();
+    const a = c.dataset.cal, [y, m] = cal.luna.split('-').map(Number);
+    if (a === 'prev') { cal.luna = m === 1 ? (y - 1) + '-12-01' : y + '-' + pad(m - 1) + '-01'; renderCal(); }
+    else if (a === 'next') { cal.luna = m === 12 ? (y + 1) + '-01-01' : y + '-' + pad(m + 1) + '-01'; renderCal(); }
+    else if (a === 'zi') alegeData(c.dataset.d);
+    else if (a === 'azi') alegeData(azi());
+    else if (a === 'sterge') alegeData('');
+    else inchideCal();
+    return;
+  }
+  const mb = e.target.closest('[data-modal]'); if (mb) return inchideModal(mb.dataset.modal);
+  if (e.target.id === 'modal') return inchideModal(null);
+  if (e.target.id === 'scrim') return inchideDrawer();
+  if (e.target.classList && e.target.classList.contains('lsel')) return bifeaza(e.target, e.shiftKey);
+  if (RO && e.target.classList && (e.target.classList.contains('vsel') || e.target.classList.contains('vselAll') || e.target.classList.contains('lsel'))) return;
+  if (e.target.classList && e.target.classList.contains('vsel')) return bifeazaV(e.target, e.shiftKey);
+  if (e.target.classList && e.target.classList.contains('vselAll')) return bifeazaNeach(e.target.checked);
+  if (e.target.classList && e.target.classList.contains('datein')) { if (!cal || cal.inp !== e.target) deschideCal(e.target); return; }
+  const el = e.target.closest('[data-act]');
+  if (!el || !el.dataset.act) return;
+  let a = el.dataset.act;
+  if (RO) { a = ({ openT: 'fisaT', openP: 'fisaP' })[a] || a; if (!ACT_VIZUALIZARE.includes(a)) return; }
+  const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); f(el); }
+});
+const ACT_VIZUALIZARE = ['go', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'frReset', 'grupToggle', 'grupTot', 'regTab',
+  'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'cont', 'reincearca'];
+document.addEventListener('mousedown', e => {
+  if (cal && !e.target.closest('#cal') && e.target !== cal.inp && !e.target.closest('.db')) inchideCal();
+});
+document.addEventListener('change', async e => {
+  const el = e.target, k = el.dataset && el.dataset.chg;
+  if (el.name === 'achitatSel') { const w = $('#altW'); if (w) { w.hidden = el.value !== 'ALT'; if (el.value === 'ALT') w.querySelector('input').focus(); } return; }
+  if (RO && el.closest('#main') && !['fproiect', 'grupat', 'raportP', 'regAn', 'setareBool'].includes(k) && el.name !== 'progstart' && !['qs', 'qp', 'qr', 'qv'].includes(el.id)) return render();
+  if (el.name === 'resp' && el.closest('#drawer')) {
+    if (el.value !== '__nou') { el.dataset.prev = el.value; return; }
+    const v = await respNou(), nume = $('#frm [name="nume"]');
+    el.innerHTML = optiuniResp(v || el.dataset.prev || '', nume ? nume.value : '');
+    if (v) { el.dataset.prev = v; el.dispatchEvent(new Event('input', { bubbles: true })); }
+    return;
+  }
+  if (k === 'resp') {
+    const id = el.dataset.id;
+    const v = el.value === '__nou' ? await respNou() : el.value;
+    if (el.value === '__nou' && !v) return render();
+    modifica(S => { const t = S.sarcini.find(x => x.id === id); if (t) t.resp = v; });
+    return;
+  }
+  if (el.name === 'progstart') {
+    const v = parseData(el.value);
+    if (v === null) { el.classList.add('bad'); return toast('Dată nevalidă', 'err'); }
+    return setare('programStart', v || null);
+  }
+  if (el.name === 'cat' && el.closest('#drawer') && $('#blocStare')) {
+    const f = fluxD({ cat: el.value }, S);
+    $$('#drawer .blocflux').forEach(b => { b.hidden = b.id !== 'bloc-' + (f && f.k); });
+    $('#blocStare').hidden = !!f; actProc(); return;
+  }
+  if (el.classList.contains('datein') && (ui.drawer || el.closest('#modal'))) {
+    const v = parseData(el.value); el.classList.toggle('bad', v === null); if (v) el.value = fmt(v); return;
+  }
+  if (!k) return;
+  if (k === 'stadiu') {
+    const id = el.dataset.id, v = el.value;
+    modifica(S => { const t = S.sarcini.find(x => x.id === id); if (t) setStadiu(t, v); });
+  } else if (k === 'catFlux') {
+    const cheie = el.dataset.k, alta = FLUXURI.find(g => g.setare !== cheie);
+    if (el.value && S.setari[alta.setare] === el.value) { el.value = S.setari[cheie]; return toast('Categoria e folosită deja pentru ' + alta.titlu.toLowerCase() + '.', 'err'); }
+    modifica(S => { S.setari[cheie] = el.value; });
+  } else if (k === 'stare') {
+    const id = el.dataset.id, v = el.value;
+    modifica(S => { const t = S.sarcini.find(x => x.id === id); if (v === 'Finalizat' && t.stare !== 'Finalizat') { t.stareAnt = t.stare; t.fin = azi(); } if (v !== 'Finalizat') delete t.fin; t.stare = v; });
+  } else if (k === 'fproiect') { ui.fs.proiect = el.value; render(); }
+  else if (k === 'raportP') { ui.raportP = el.value; render(); }
+  else if (k === 'regAn') { ui.fr.an = el.value; render(); }
+  else if (k === 'verVer') { ui.fv.ver = el.value; render(); }
+  else if (k === 'verAn') { ui.fv.an = el.value; render(); }
+  else if (k === 'verNeach') { ui.fv.neach = el.checked; render(); }
+  else if (k === 'vAltaStare') altaStareBifate(el);
+  else if (k === 'grupat') { ui.fs.grupat = el.checked; render(); }
+  else if (k === 'sabNume') { const i = +el.dataset.i, v = el.value.trim(); if (!v) { el.value = S.liste.sablon[i].nume; return toast('Denumirea nu poate fi goală. Pentru a scoate sarcina din șablon folosește ✕.', 'err'); } modifica(S => { S.liste.sablon[i].nume = v; }); }
+  else if (k === 'sabCat') { const i = +el.dataset.i; modifica(S => { S.liste.sablon[i].cat = el.value; }); }
+  else if (k === 'sablonLuni') { const v = Math.max(1, Math.min(24, parseInt(el.value, 10) || 1)); setare('sablonLuni', v); }
+  else if (k === 'waOpt') waOptiuni();
+  else if (k === 'sabSel') sabNumara();
+  else if (k === 'sabGrup') { $$(`#modal input[data-chg="sabSel"][data-g="${el.dataset.g}"]`).forEach(e => { e.checked = el.checked; }); sabNumara(); }
+  else if (k === 'setareBool') setare(el.dataset.k, el.checked);
+  else if (k === 'setareText') setare(el.dataset.k, el.value.trim());
+  else if (k === 'redenumeste') {
+    const l = el.dataset.l, i = +el.dataset.i, vechi = S.liste[l][i], nou = el.value.trim();
+    if (!nou || nou === vechi) { el.value = vechi; return; }
+    if (S.liste[l].includes(nou)) { el.value = vechi; return toast('Există deja „' + nou + '” în listă.', 'err'); }
+    if (l === 'faze' && FAZE_SPECIALE.includes(nou)) { el.value = vechi; return toast('„' + nou + '” e rezervat.', 'err'); }
+    modifica(S => {
+      S.liste[l][i] = nou;
+      if (l === 'faze') S.proiecte.forEach(p => { if (p.faza === vechi) p.faza = nou; });
+      else if (l === 'responsabili') S.sarcini.forEach(t => { if (t.resp === vechi) t.resp = nou; });
+      else { S.sarcini.forEach(t => { if (t.cat === vechi) t.cat = nou; }); S.liste.sablon.forEach(x => { if (x.cat === vechi) x.cat = nou; }); FLUXURI.forEach(g => { if (S.setari[g.setare] === vechi) S.setari[g.setare] = nou; }); }
+    });
+  }
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'qs') { ui.fs.q = el.value; render(); }
+  else if (el.id === 'qp') { ui.fp.q = el.value; render(); }
+  else if (el.id === 'qr') { ui.fr.q = el.value; render(); }
+  else if (el.id === 'qv') { ui.fv.q = el.value; render(); }
+  else if (el.id === 'vDataAch') { ui.vdata = el.value; el.classList.remove('bad'); }
+  else if (cal && el === cal.inp) { const v = parseData(el.value); if (v) { cal.luna = v.slice(0, 8) + '01'; } renderCal(); }
+});
+document.addEventListener('keydown', e => {
+  const t = e.target, tag = t.tagName, inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  if (e.key === 'Escape') {
+    if (trag) { opresteTrag(false); return; }
+    if (cal) { inchideCal(); return; }
+    if (!$('#modal').hidden) { inchideModal(null); return; }
+    if (ui.drawer) { inchideDrawer(); return; }
+  }
+  if (!$('#modal').hidden) {
+    if (e.key === 'Enter' && (e.ctrlKey || (t.dataset && t.dataset.enter))) { e.preventDefault(); const p = $('#modal .btn.pri'); if (p) p.click(); }
+    return;
+  }
+  if (RO && ((e.ctrlKey || e.metaKey) && 'zs'.includes(e.key.toLowerCase()) || (!inField && !e.ctrlKey && (e.key === 'n' || e.key === 'N' || e.key === '7')))) return;
+  if (e.key === 'Enter' && t.id === 'qadd') { e.preventDefault(); return adaugaRapid(t); }
+  if (e.key === 'Enter' && (t.id === 'sabNou' || t.id === 'sabNouCat')) { e.preventDefault(); return sabAdauga(); }
+  if (e.key === 'Enter' && t.dataset && t.dataset.add) {
+    e.preventDefault(); const l = t.dataset.add, v = t.value.trim(); if (!v) return;
+    if (S.liste[l].includes(v)) return toast('Există deja în listă.', 'err');
+    modifica(S => { if (l === 'faze') { const i = S.liste.faze.indexOf('Finalizat'); S.liste.faze.splice(i < 0 ? S.liste.faze.length : i, 0, v); } else S.liste[l].push(v); });
+    setTimeout(() => { const n = $(`[data-add="${l}"]`); if (n) n.focus(); }, 0); return;
+  }
+  if (e.key === 'Enter' && !e.ctrlKey && t.classList.contains('datein')) { e.preventDefault(); if (cal) inchideCal(); t.dispatchEvent(new Event('change', { bubbles: true })); return; }
+  if (e.key === 'Enter' && e.ctrlKey && ui.drawer) { e.preventDefault(); if (cal) inchideCal(); return salveazaDrawer(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (ui.drawer) return salveazaDrawer(); return ACT.salveazaAcum(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') { e.preventDefault(); if (ui.drawer) inchideDrawer(true); return tipareste(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !inField) { e.preventDefault(); return anuleaza(); }
+  if (inField || e.ctrlKey || e.altKey || e.metaKey || ui.drawer) return;
+  if (e.key === 'n' || e.key === 'N') { e.preventDefault(); return ui.view === 'proiecte' ? deschideProiect(null) : ui.view === 'registre' ? (ui.reg === 'VER' ? deschideVerif(null, '') : deschideIntrare(null, ui.reg)) : ACT.nouT(); }
+  if (e.key === '/') { const s = $('#qs') || $('#qp') || $('#qr') || $('#qv'); if (s) { e.preventDefault(); s.focus(); } return; }
+  const v = ['panou', 'proiecte', 'sarcini', 'program', 'registre', 'raport', 'liste'][+e.key - 1];
+  if (v) { ui.view = v; render(); }
+});
+window.addEventListener('beforeprint', () => { if (ui.view !== 'raport' || !titluVechi) pregatesteTiparire(); });
+window.addEventListener('afterprint', () => { if (titluVechi) { document.title = titluVechi; titluVechi = null; } });
+window.addEventListener('beforeunload', e => { if (ONLINE ? nor.pending || nor.scrie : st.perm === 'granted' && (st.pending || st.saving)) { if (!ONLINE) scrieFisier(); e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && st.pending) scrieFisier(); });
+window.addEventListener('resize', () => { if (cal) renderCal(); });
+document.addEventListener('scroll', () => { if (cal) renderCal(); }, true);
+let ziCurenta = azi();
+setInterval(() => { if (azi() !== ziCurenta) { ziCurenta = azi(); render(); } }, 60000);
+
+/* =====================================================================
+   PORNIRE
+   ===================================================================== */
+(async function porneste() {
+  if (ONLINE) return pornesteOnline();
+  try { const m = JSON.parse(localStorage.getItem(LS_META) || 'null'); if (m) meta = Object.assign(meta, m); } catch (_) {}
+  try { const u = JSON.parse(localStorage.getItem(LS_UI) || 'null'); if (u) Object.assign(ui, { view: u.view || 'panou', fs: Object.assign(ui.fs, { grupat: !!(u.fs && u.fs.grupat) }), sort: u.sort || {}, raportP: u.raportP || '', restranse: u.restranse || {}, reg: u.reg || 'HH' }); } catch (_) {}   // filtrele nu se păstrează de la o pornire la alta
+  let local = null;
+  try { local = JSON.parse(localStorage.getItem(LS_DATE) || 'null'); } catch (_) {}
+  try { S = normalizeaza(local || JSON.parse(JSON.stringify(DATE_INITIALE))); }
+  catch (e) { S = normalizeaza(JSON.parse(JSON.stringify(DATE_INITIALE))); }
+  if (!local) { meta.dirty = false; salveazaLocal(); }
+  render();
+  await initStocare();
+  stare(); render();
+})();
+function citesteUI() {
+  try { const u = JSON.parse(localStorage.getItem(LS_UI) || 'null'); if (u) Object.assign(ui, { view: u.view || 'panou', fs: Object.assign(ui.fs, { grupat: !!(u.fs && u.fs.grupat) }), sort: u.sort || {}, raportP: u.raportP || '', restranse: u.restranse || {}, reg: u.reg || 'HH' }); } catch (_) {}
+}
+
+/* acces pentru testare */
+window.__phq = { get S() { return S; }, st, meta, xlsxBlob, sincronizeaza, async folderTest(dir) { st.dir = dir; st.perm = 'granted'; st.err = null; await sincronizeaza(true); }, scrieFisier };
