@@ -891,3 +891,17 @@ body.anon .nav nav,body.anon .navfoot .undo,body.colab .navfoot .undo{display:no
 .vp ul{margin:6px 0 0;padding-left:18px;color:var(--tx2);font-size:12.5px;line-height:1.6}
 .vp-a{display:flex;gap:8px;margin-top:8px}
 @media (max-width:900px){ .cb-m{grid-template-columns:1fr} .cb-a{text-align:left} }
+
+/* ---------- Registru proiecte, aspect compact ---------- */
+.treg2 td{vertical-align:top}
+.treg2 td.rden2{max-width:560px;min-width:320px}
+.treg2 .rnm{font-weight:500;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rsub{color:var(--mut);font-size:12px;margin-top:2px} .rsl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.treg2 td.rstc{max-width:220px}
+.rst{max-width:200px;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+.chip.o-or{background:var(--orbg);color:var(--ortx)} .chip.o-gr{background:var(--grbg);color:var(--grtx)} .chip.o-tl{background:#134e4a;color:#5eead4}
+.chip.o-am{background:var(--ambg);color:var(--amtx)} .chip.o-gy{background:var(--gybg);color:var(--mut2);text-decoration:line-through} .chip.o-gy2{background:var(--gybg);color:var(--gytx)}
+.robs3{font-size:12.5px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.t tr.ry td{background:#1c1c1c;padding:6px 10px;border-top:1px solid var(--line2)}
+.ryb{border:0;background:none;color:var(--tx2);font-size:12.5px;padding:2px 4px;border-radius:5px}
+.ryb:hover{background:var(--hover);color:var(--tx)} .ryb b{font-size:13.5px;color:var(--tx)} .ryb span{color:var(--mut);margin-left:6px}

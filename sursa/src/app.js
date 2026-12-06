@@ -441,7 +441,7 @@ function render() {
 }
 function renderNav() {
   const k = kpi();
-  const it = MOD === 'anon' ? [] : MOD === 'colab' ? [['colab', 'Sarcinile mele', colab.sarcini.filter(t => t.stare !== 'Finalizat').length]] : [['panou','Panou'],['proiecte','Proiecte',S.proiecte.length],['sarcini','Sarcini',k.desch, k.intarz],['program','Program'],['registre','Registre'],['raport','Raport PDF'],['liste','Liste și setări']];
+  const it = MOD === 'anon' ? [] : MOD === 'colab' ? [['colab', 'Sarcinile mele', colab.sarcini.filter(t => t.stare !== 'Finalizat').length]] : [['panou','Panou'],['proiecte','Proiecte',S.proiecte.length],['sarcini','Sarcini',k.desch, k.intarz],['program','Program'],['registre','Registru proiecte'],['raport','Raport PDF'],['liste','Liste și setări']];
   $('#navl').innerHTML = it.filter(([v]) => !(RO && v === 'liste')).map(([v, t, n, r]) => `<button class="nb ${ui.view === v || ((ui.view === 'fisaP' || ui.view === 'fisaT') && v === ((ui.fisaDin || {}).v || (ui.view === 'fisaT' ? 'sarcini' : 'proiecte'))) ? 'on' : ''}" data-act="go" data-v="${v}">${ICON[v] || ICON.sarcini}<span>${t}</span>${r ? `<span class="bd rd" title="întârziate">${r}</span>` : n != null ? `<span class="bd">${n}</span>` : ''}</button>`).join('');
   $('#brand-sub').textContent = MOD === 'anon' || MOD === 'colab' ? 'HH Architects' : S.setari.firma || 'proiecte și sarcini';
   stare();
@@ -871,43 +871,56 @@ VIEWS.registre = () => {
   const tab = RO && ui.reg === 'VER' ? 'HH' : ui.reg || 'HH';
   const nNeach = S.registre.verificari.filter(neachitat).length;
   const segb = (v, t, c, x) => `<button class="${tab === v ? 'on' : ''}" data-act="regTab" data-v="${v}">${t}<em>${c}</em>${x || ''}</button>`;
-  const cap = `<header class="ph"><div><h1>Registre</h1><div class="sub">${RO ? 'Registrele de proiecte ale birourilor.' : 'Registrele de proiecte ale birourilor, cu verificările fiecărui proiect.'}</div></div>
+  const cap = `<header class="ph"><div><h1>Registru proiecte</h1><div class="sub">${RO ? 'Registrele de proiecte ale birourilor.' : 'Registrele de proiecte ale birourilor, cu verificările fiecărui proiect.'}</div></div>
     ${tab === 'VER' ? '<button class="btn pri" data-act="nouV">+ Verificare</button>' : `<button class="btn pri" data-act="nouR">+ Înregistrare nouă · nr. ${esc(nrUrmator(tab))}</button>`}</header>
     <div class="tb"><div class="seg">${segb('HH', 'HH Architects', intrariReg('HH').length)}${segb('IP', 'Ideal Proiect', intrariReg('IP').length)}${segb('AD', 'Arhis Design', intrariReg('AD').length)}${RO ? '' : segb('VER', 'Verificări', S.registre.verificari.length, nNeach ? `<span class="bd rd" title="neachitate">${nNeach}</span>` : '')}</div></div>`;
   return cap + (tab === 'VER' ? vVerificari() : vRegistru(tab));
 };
+const STARI_REG = [['lucru', 'În lucru', /^(în|in) lucru/i, 'o-or'], ['predat', 'Predate', /^predat/i, 'o-gr'], ['terminat', 'Terminate', /^terminat/i, 'o-gr'], ['neinceput', 'Neîncepute', /^ne[îi]nceput/i, 'o-gy2'],
+  ['obtinut', 'Obținute', /^ob[țt]inut/i, 'o-tl'], ['depus', 'Depuse', /^depus/i, 'o-am'], ['reziliat', 'Reziliate / anulate', /^(reziliat|anulat)/i, 'o-gy']];
+const stareReg = e => { for (const s of STARI_REG) if (s[2].test((e.obs || '').trim())) return s; return null; };
+const contractRedundant = e => { const c = (e.contract || '').replace(/\s/g, ''); return !c || c === (String(e.nr) + '/' + (e.data ? fmt(e.data) : e.dataTxt || '')).replace(/\s/g, ''); };
 function vRegistru(reg) {
-  const q = ui.fr.q.trim().toLowerCase(), an = ui.fr.an, toate = intrariReg(reg);
+  const q = ui.fr.q.trim().toLowerCase(), an = ui.fr.an, toate = intrariReg(reg), anCurent = +azi().slice(0, 4);
+  const cuStare = toate.filter(e => (e.obs || '').trim()).length && toate.filter(stareReg).length >= toate.filter(e => (e.obs || '').trim()).length * 0.6;   // coloana ține starea lucrării
+  const fs = ui.fr.st || '';
   const ani = [...new Set(toate.map(anDin).filter(Boolean))].sort().reverse();
   let lista = toate.filter(e => (!an || anDin(e) === an) && (!q || [e.nr, e.contract, e.denumire, e.benef, e.ampl, e.faza, e.obs, e.oar, e.pv].join(' ').toLowerCase().includes(q)));
-  const g = { nr: e => nrVal(e.nr), data: e => e.data || null, denumire: e => e.denumire, benef: e => e.benef, ampl: e => e.ampl, faza: e => e.faza, obs: e => e.obs, ver: e => verifIntrare(e.id).length || null };
+  const nSt = {}; if (cuStare) for (const e of lista) { const s = stareReg(e); const k = s ? s[0] : 'fara'; nSt[k] = (nSt[k] || 0) + 1; }
+  if (cuStare && fs) lista = lista.filter(e => { const s = stareReg(e); return fs === 'fara' ? !s : s && s[0] === fs; });
+  const g = { nr: e => nrVal(e.nr), data: e => e.data || null, denumire: e => e.denumire, benef: e => e.benef, faza: e => e.faza, obs: e => e.obs, ver: e => verifIntrare(e.id).length || null };
   lista = ui.sort.registre ? sorteaza('registre', lista, g) : lista.map((e, i) => ({ e, i })).sort((a, b) => ((nrVal(b.e.nr) || 0) - (nrVal(a.e.nr) || 0)) || ((b.e.data || '') < (a.e.data || '') ? -1 : (b.e.data || '') > (a.e.data || '') ? 1 : b.i - a.i)).map(x => x.e);
-  const ad = reg === 'AD', nCol = (ad ? 12 : 10) - (RO ? 1 : 0);
-  const MAX = 300, arata = lista.slice(0, MAX);
+  const ad = reg === 'AD', nCol = 5 + (ad ? 0 : 1) + (RO ? 0 : 1);
+  const desf = ui.regAni || {}, deschis = y => (reg + y) in desf ? desf[reg + y] : (+y >= anCurent - 1 || !!q || !!an || !!fs);
   const dataC = e => e.data ? fmt(e.data) : `<span class="mut2">${esc(e.dataTxt)}</span>`;
-  const rand = e => { const pl = proiectLegat(e), vs = verifIntrare(e.id); return `<tr class="cl" data-act="openR" data-id="${e.id}">
+  const rand = e => { const pl = proiectLegat(e), vs = verifIntrare(e.id), st = stareReg(e), sub = [e.benef, e.ampl].filter(x => x && x.trim() && x.trim() !== '-').join(' · ');
+    return `<tr class="cl" data-act="openR" data-id="${e.id}">
     <td class="rbcol">${pl ? `<button class="rb" data-act="fisaP" data-id="${pl.id}" title="Proiect activ: ${esc(pl.nume)}">${ICON.proiecte}</button>` : ''}</td>
-    <td class="nowrap"><span class="cod">${esc(e.nr) || '—'}</span></td>
-    ${ad ? `<td class="nowrap mut">${esc(e.contract)}</td><td class="nowrap">${dataC(e)}</td>` : `<td class="nowrap">${dataC(e)}</td><td class="nowrap mut">${esc(e.contract)}</td>`}
-    <td class="rden"><span class="tn">${esc(e.denumire)}</span></td><td class="mut">${esc(e.benef)}</td><td class="mut">${esc(e.ampl)}</td>
+    <td class="nowrap"><span class="cod">${esc(e.nr) || '—'}</span>${contractRedundant(e) ? '' : `<div class="rsub" title="Nr. contract">${esc(e.contract)}</div>`}</td>
+    <td class="nowrap">${dataC(e)}</td>
+    <td class="rden2"><div class="rnm" title="${esc(e.denumire)}">${esc(e.denumire)}</div>${sub ? `<div class="rsub rsl" title="${esc(sub)}">${esc(sub)}</div>` : ''}</td>
     ${ad ? '' : `<td class="mut nowrap">${esc(e.faza)}</td>`}
-    <td>${e.obs ? `<span class="robs2 ${obsCls(e.obs)}">${esc(e.obs)}</span>` : ''}</td>
-    ${ad ? `<td class="mut">${esc(e.oar)}</td><td class="mut nowrap">${esc(e.pv)}</td><td class="mut nowrap">${e.dataPred && /^\d{4}-/.test(e.dataPred) ? fmt(e.dataPred) : esc(e.dataPred)}</td>` : ''}
+    <td class="rstc">${e.obs ? (cuStare && st ? `<span class="chip xs rst ${st[3]}" title="${esc(e.obs)}">${esc(e.obs)}</span>` : `<span class="robs3" title="${esc(e.obs)}">${esc(e.obs)}</span>`) : ''}</td>
     ${RO ? '' : `<td class="vcol">${vs.map(chipVerif).join('')}</td>`}</tr>`; };
+  const grupe = []; for (const e of lista) { const y = anDin(e) || '—'; let gr = grupe.find(x => x.y === y); if (!gr) grupe.push(gr = { y, l: [] }); gr.l.push(e); }
+  if (!ui.sort.registre || ui.sort.registre.k === 'nr' || ui.sort.registre.k === 'data') grupe.sort((a, b) => (a.y === '—') - (b.y === '—') || (ui.sort.registre && ui.sort.registre.d > 0 ? (a.y < b.y ? -1 : 1) : (a.y < b.y ? 1 : -1)));   // fără an, la coadă
+  let randuri = 0;
+  const corp = grupe.map(gr => { const d = deschis(gr.y); const r = d ? gr.l.slice(0, Math.max(0, 400 - randuri)) : []; randuri += r.length;
+    return `<tr class="ry ${d ? '' : 'inchis'}"><td colspan="${nCol}"><button class="ryb" data-act="regAnToggle" data-k="${esc(reg + gr.y)}" data-v="${d ? 0 : 1}">${d ? '▾' : '▸'} <b>${gr.y === '—' ? 'Fără dată' : esc(gr.y)}</b> <span>${gr.l.length} ${gr.l.length === 1 ? 'înregistrare' : 'înregistrări'}</span></button></td></tr>${r.map(rand).join('')}`; }).join('');
+  const segSt = cuStare ? `<div class="seg">${[['', 'Toate', lista.length && !fs ? lista.length : toate.filter(e => (!an || anDin(e) === an)).length], ...STARI_REG.filter(s => nSt[s[0]]).map(s => [s[0], s[1], nSt[s[0]]]), ...(nSt.fara ? [['fara', 'Fără stare', nSt.fara]] : [])]
+    .map(([v, et, n]) => `<button class="${fs === v ? 'on' : ''}" data-act="regSt" data-v="${v}">${et}<em>${n}</em></button>`).join('')}</div>` : '';
   const fl = [];
-  if (q) fl.push('căutare „' + esc(ui.fr.q.trim()) + '”'); if (an) fl.push('anul ' + an);
+  if (q) fl.push('căutare „' + esc(ui.fr.q.trim()) + '”'); if (an) fl.push('anul ' + an); if (fs) fl.push('stare „' + esc((STARI_REG.find(s => s[0] === fs) || [0, 'Fără stare'])[1]) + '”');
   return `<div class="tb">
       <label class="srch">${ICON.cauta}<input class="in" id="qr" placeholder="Caută nr., proiect, beneficiar, localitate…" value="${esc(ui.fr.q)}"></label>
-      <select class="in" data-chg="regAn" style="width:auto"><option value="">Toți anii</option>${ani.map(a => `<option ${a === an ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
+      <select class="in" data-chg="regAn" style="width:auto"><option value="">Toți anii</option>${ani.map(a => `<option ${a === an ? 'selected' : ''}>${a}</option>`).join('')}</select>${segSt}</div>
     ${fl.length ? `<div class="fbar"><span>Afișez <b>${lista.length}</b> din ${toate.length} înregistrări · filtre active: ${fl.join(', ')}</span><button class="btn sm" data-act="frReset">✕ Arată toate</button></div>` : ''}
-    <div class="tw"><table class="t treg"><thead><tr><th class="w-rb"></th>
-      ${th('registre', 'nr', 'Nr.')}${ad ? `<th>Nr. contract</th>${th('registre', 'data', 'Data')}` : `${th('registre', 'data', 'Data')}<th>Nr. contract</th>`}
-      ${th('registre', 'denumire', 'Denumire proiect', 'w-rd')}${th('registre', 'benef', 'Beneficiar')}${th('registre', 'ampl', ad ? 'Localitate' : 'Amplasament')}${ad ? '' : th('registre', 'faza', 'Fază')}
-      ${th('registre', 'obs', 'Observații')}${ad ? '<th>Dovadă OAR</th><th>Nr. P.V.</th><th>Data predării</th>' : ''}${RO ? '' : th('registre', 'ver', 'Verificări')}</tr></thead><tbody>
-    ${arata.map(rand).join('') || `<tr><td colspan="${nCol}" class="empty">Nicio înregistrare${toate.length ? ' pentru filtrele alese' : ''}.</td></tr>`}
-    ${lista.length > MAX ? `<tr><td colspan="${nCol}" class="empty">Afișez primele ${MAX} din ${lista.length}. Restrânge căutarea sau alege un an.</td></tr>` : ''}
+    <div class="tw"><table class="t treg treg2"><thead><tr><th class="w-rb"></th>
+      ${th('registre', 'nr', 'Nr.')}${th('registre', 'data', 'Data')}${th('registre', 'denumire', 'Proiect', 'w-rd')}${ad ? '' : th('registre', 'faza', 'Fază')}
+      ${th('registre', 'obs', cuStare ? 'Stare' : 'Observații')}${RO ? '' : th('registre', 'ver', 'Verificări')}</tr></thead><tbody>
+    ${corp || `<tr><td colspan="${nCol}" class="empty">Nicio înregistrare${toate.length ? ' pentru filtrele alese' : ''}.</td></tr>`}
     </tbody></table></div>
-    <p class="hint">${RO ? 'Iconița din stânga deschide proiectul activ cu același cod.' : 'Click pe un rând ca să editezi înregistrarea și verificările ei. Iconița din stânga deschide proiectul activ cu același cod din Proiecte.'}</p>`;
+    <p class="hint">Click pe un rând ca să editezi înregistrarea (inclusiv nr. contract${ad ? ', dovada OAR, nr. P.V. și data predării' : ''}) și verificările ei. Butonul cu dosar deschide proiectul activ cu același cod.</p>`;
 }
 function vVerificari() {
   const f = ui.fv, q = f.q.trim().toLowerCase(), toate = S.registre.verificari;
@@ -1142,7 +1155,7 @@ VIEWS.fisaT = () => {
   const p = proiectDupaId(t.proiect), f = flux(t), a = azi(), fin = t.stare === 'Finalizat';
   const l = ui.fisaLista || [t.id], i = l.indexOf(t.id);
   const z = zileRamase(t), sem = semnal(t), pr = progresSarcina(t), cs = CUL_STARE[t.stare] || 'gy';
-  const inapoi = ({ proiecte: 'Proiecte', sarcini: 'Sarcini', registre: 'Registre', panou: 'Panou' })[(ui.fisaDin || {}).v] || 'Sarcini';
+  const inapoi = ({ proiecte: 'Proiecte', sarcini: 'Sarcini', registre: 'Registru proiecte', panou: 'Panou' })[(ui.fisaDin || {}).v] || 'Sarcini';
   // timpul scurs între început și termen
   let timp = '';
   if (t.inceput && t.termen && t.termen >= t.inceput) {
@@ -1221,7 +1234,7 @@ VIEWS.fisaP = () => {
   const i = S.proiecte.indexOf(p), n = S.proiecte.length;
   return `
   <div class="rtools noprint">
-    <button class="btn ghost" data-act="fisaInapoi">← ${({ proiecte: 'Proiecte', sarcini: 'Sarcini', registre: 'Registre', panou: 'Panou' })[(ui.fisaDin || {}).v] || 'Proiecte'}</button>
+    <button class="btn ghost" data-act="fisaInapoi">← ${({ proiecte: 'Proiecte', sarcini: 'Sarcini', registre: 'Registru proiecte', panou: 'Panou' })[(ui.fisaDin || {}).v] || 'Proiecte'}</button>
     <button class="btn sm" data-act="fisaNav" data-n="-1" ${i > 0 ? '' : 'disabled'} title="Proiectul anterior">◄</button>
     <span class="mut">${i + 1} / ${n}</span>
     <button class="btn sm" data-act="fisaNav" data-n="1" ${i < n - 1 ? '' : 'disabled'} title="Proiectul următor">►</button>
@@ -2182,13 +2195,15 @@ const ACT = {
   sabAdauga,
   waP: el => { if (ui.drawer && ui.drawer.dirty) return toast('Salvează întâi modificările proiectului.', 'err'); deschideWA(el.dataset.id); },
   waTrimite, waCopiaza,
-  regTab: el => { ui.reg = el.dataset.v; render(); $('#main').scrollTop = 0; },
+  regTab: el => { ui.reg = el.dataset.v; ui.fr.st = ''; render(); $('#main').scrollTop = 0; },
   openR: el => { if (ui.drawer && ui.drawer.dirty) return toast('Salvează sau anulează întâi modificările din formular.', 'err'); if (!$('#modal').hidden) inchideModal(null); deschideIntrare(el.dataset.id); },
   nouR: () => deschideIntrare(null, ui.reg === 'VER' ? 'HH' : ui.reg),
   openV: el => deschideVerif(el.dataset.id),
   nouV: el => deschideVerif(null, el.dataset.intrare || ''),
   verSalveaza, verSterge, stergeIntrare, proiectDinRegistru,
-  frReset: () => { ui.fr = { q: '', an: '' }; render(); },
+  frReset: () => { ui.fr = { q: '', an: '', st: '' }; render(); },
+  regSt: el => { ui.fr.st = el.dataset.v; render(); },
+  regAnToggle: el => { ui.regAni = ui.regAni || {}; ui.regAni[el.dataset.k] = el.dataset.v === '1'; render(); },
   fvReset: () => { ui.fv = { q: '', an: '', ver: '', neach: false }; render(); },
   vAchita: () => achitaBifate(true), vNeachita: () => achitaBifate(false),
   vDesel: () => { ui.vsel = []; render(); }, vBifeazaNeach: () => bifeazaNeach(true),
@@ -2231,7 +2246,7 @@ document.addEventListener('click', e => {
   if (RO) { a = ({ openT: 'fisaT', openP: 'fisaP' })[a] || a; if (!ACT_VIZUALIZARE.includes(a)) return; }
   const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); f(el); }
 });
-const ACT_VIZUALIZARE = ['go', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'colabPropune', 'colabAnuleaza', 'colabFin', 'frReset', 'grupToggle', 'grupTot', 'regTab',
+const ACT_VIZUALIZARE = ['go', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regSt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'frReset', 'grupToggle', 'grupTot', 'regTab',
   'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'cont', 'reincearca'];
 document.addEventListener('mousedown', e => {
   if (cal && !e.target.closest('#cal') && e.target !== cal.inp && !e.target.closest('.db')) inchideCal();
