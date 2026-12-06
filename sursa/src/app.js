@@ -776,61 +776,82 @@ VIEWS.sarcini = () => {
 /* ---------- PROGRAM (Gantt) ---------- */
 function startImplicit() { const a = azi(); return plus(a, -((zs(a) + 6) % 7) - 7); }   // lunea săptămânii trecute
 function startProgram() { return S.setari.programStart || startImplicit(); }
+const lunDin = d => plus(d, -((zs(d) + 6) % 7));                                  // lunea săptămânii
+function perioadaProgram() {
+  const z = (ui.prog || {}).zoom === 'luni' ? 'luni' : 'sapt', st = startProgram();
+  if (z === 'sapt') { const s0 = lunDin(st); return { z, s0, n: NR_ZILE }; }
+  const s0 = st.slice(0, 8) + '01', f = plusLuni(s0, 6);
+  return { z, s0, n: dif(s0, f) };
+}
 VIEWS.program = () => {
-  const s0 = startProgram(), a = azi(), zile_ = [];
-  for (let i = 0; i < NR_ZILE; i++) zile_.push(plus(s0, i));
-  const fin_ = zile_[NR_ZILE - 1];
+  const P = ui.prog = Object.assign({ zoom: 'sapt', resp: '', desf: {} }, ui.prog || {});
+  const { z, s0, n } = perioadaProgram(), a = azi(), fin_ = plus(s0, n - 1);
   const ascF = S.setari.ascundeFinalizate, doarD = S.setari.doarCuDate;
-  const grup = [...S.proiecte.map(p => ({ p, id: p.id })), { p: null, id: '' }];
+  const poz = d => Math.max(0, Math.min(100, dif(s0, d) / n * 100));
+  const latime = (e, f) => Math.max(100 / n, poz(plus(f, 1)) - poz(e));
   const interval = t => { let e = t.inceput || t.termen, f = t.termen || t.inceput; if (e && f && e > f) [e, f] = [f, e]; return [e, f]; };
-  const culoare = (t, f) => t.stare === 'Finalizat' ? 'gr' : f < a ? 'rd' : t.stare === 'În lucru' ? 'or' : t.stare === 'În așteptare' ? 'am' : 'gy';
-  const celule = (t) => {
-    const [e, f] = t ? interval(t) : [null, null];
-    return zile_.map((d, i) => {
-      const cls = ['d']; const w = zs(d);
-      if (w === 0 || w === 6) cls.push('we'); if (w === 1) cls.push('mo'); if (d === a) cls.push('td');
-      let in_ = '';
-      if (e && d >= e && d <= f) { const b = ['b-' + culoare(t, f)]; if (d === e) b.push('bs'); if (d === f) b.push('be'); in_ = `<i class="${b.join(' ')}"></i>`; }
-      return `<td class="${cls.join(' ')}">${in_}</td>`;
-    }).join('');
-  };
-  let rows = '', nrT = 0;
+  const culoare = (t, f) => t.stare === 'Finalizat' ? 'gr' : f && f < a ? 'rd' : t.stare === 'În lucru' ? 'or' : t.stare === 'În așteptare' ? 'am' : 'gy';
+  const inView = (e, f) => e && f && f >= s0 && e <= fin_;
+  const umplut = (e, f, prog) => { const ve = e < s0 ? s0 : e, vf = f > fin_ ? fin_ : f, tot = dif(e, f) + 1, pz = dif(e, ve) + (prog / 100) * tot - dif(e, ve); const vis = dif(ve, vf) + 1, uz = (prog / 100) * tot - dif(e, ve); return Math.max(0, Math.min(100, uz / vis * 100)); };   // progresul pe durata întreagă, nu doar pe partea vizibilă
+  const bara = (e, f, cls, prog, titlu) => inView(e, f) ? `<div class="gb ${cls} ${e < s0 ? 'tl' : ''} ${f > fin_ ? 'tr' : ''}" style="left:${poz(e)}%;width:${latime(e < s0 ? s0 : e, f > fin_ ? fin_ : f)}%" title="${esc(titlu)}">${prog != null ? `<i style="width:${umplut(e, f, prog)}%"></i>` : ''}</div>`
+    : e && f ? `<span class="gout">${f < s0 ? '◄ ' + fmt(f) : fmt(e) + ' ►'}</span>` : '<span class="gout">fără date</span>';
+  const resp = P.resp, desf = P.desf || {};
+  const respuri = [...new Set(S.sarcini.filter(deschisa).map(x => x.resp).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'ro'));
+  const grup = [...urgenteSus(fixateSus(S.proiecte)).map(p => ({ p, id: p.id })), { p: null, id: '' }];
+  let rows = '', nrT = 0, nrP = 0;
   for (const g of grup) {
-    let ts = S.sarcini.filter(t => t.proiect === g.id || (!g.p && t.proiect && !proiectDupaId(t.proiect)));
+    if (g.p && ascF && ['Finalizat', 'Suspendat'].includes(g.p.faza)) continue;
+    let ts = S.sarcini.filter(x => g.p ? x.proiect === g.id : !proiectDupaId(x.proiect));
     if (ascF) ts = ts.filter(deschisa);
-    if (doarD) ts = ts.filter(t => t.inceput || t.termen);
-    if (!ts.length && !(g.p && g.p.termen && g.p.termen >= s0 && g.p.termen <= fin_ && !doarD)) continue;
-    ts.sort((x, y) => ((interval(x)[0] || '9999') < (interval(y)[0] || '9999') ? -1 : (interval(x)[0] || '9999') > (interval(y)[0] || '9999') ? 1 : 0));
-    const pt = g.p && g.p.termen;
-    rows += `<tr class="gp"><td class="L"><div class="gn" ${g.p ? `data-act="openP" data-id="${g.p.id}"` : ''}>${g.p ? `<span class="cod">${esc(g.p.cod)}</span><span class="tn">${esc(g.p.nume)}</span>` : '<span class="mut">Fără proiect</span>'}${pt ? `<span class="mut2" style="font-weight:400;font-size:11.5px">· termen ${fmt(pt)}</span>` : ''}</div></td>
-      ${zile_.map(d => { const w = zs(d); const cls = ['d']; if (w === 0 || w === 6) cls.push('we'); if (w === 1) cls.push('mo'); if (d === a) cls.push('td'); return `<td class="${cls.join(' ')}">${pt === d ? '<span class="dl" title="Termen final proiect">◆</span>' : ''}</td>`; }).join('')}</tr>`;
-    for (const t of ts) {
+    if (doarD) ts = ts.filter(x => x.inceput || x.termen);
+    if (resp) ts = ts.filter(x => x.resp === resp);
+    if (!ts.length && (resp || !g.p)) continue;
+    ts.sort((x, y) => (interval(x)[0] || '9999') < (interval(y)[0] || '9999') ? -1 : (interval(x)[0] || '9999') > (interval(y)[0] || '9999') ? 1 : 0);
+    nrP++;
+    const deschis = resp ? desf[g.id || '-'] !== false : !!desf[g.id || '-'];
+    const pe = [g.p && g.p.inceput, ...ts.map(x => interval(x)[0])].filter(Boolean).sort()[0] || (g.p && g.p.termen);
+    const pf = (g.p && g.p.termen) || ts.map(x => interval(x)[1]).filter(Boolean).sort().pop() || pe;
+    const c = g.p ? calcP(g.p) : null, sitCls = c ? ({ 'Depășit': 'rd', 'În întârziere': 'am', 'Finalizat': 'gr', 'Suspendat': 'gy' })[c.sit] || 'ac' : 'gy';
+    const dl = g.p && g.p.termen && g.p.termen >= s0 && g.p.termen <= fin_ ? `<span class="gdl" style="left:${poz(g.p.termen) + 100 / n / 2}%" title="Termen final proiect: ${fmt(g.p.termen)}">◆</span>` : '';
+    rows += `<div class="grw gp ${g.p && g.p.prio === 'Urgent' ? 'urg' : ''} ${g.p && g.p.fixat ? 'fixat' : ''}">
+      <div class="gl"><button class="chvb" data-act="progDesf" data-id="${g.id || '-'}" title="${deschis ? 'Ascunde sarcinile' : 'Arată sarcinile'}">${deschis ? '▾' : '▸'}</button>
+        <div class="gln" ${g.p ? `data-act="openP" data-id="${g.p.id}"` : ''}>${g.p ? `${g.p.cod ? `<span class="cod">${esc(g.p.cod)}</span>` : ''}<span class="tn">${esc(g.p.nume)}</span>` : '<span class="tn mut">Fără proiect</span>'}<small>${ts.filter(deschisa).length} deschise${c ? ' · ' + chipSit(c.sit) : ''}</small></div></div>
+      <div class="gt">${pe ? bara(pe, pf, 'gbp ' + sitCls, c && c.prog != null ? Math.round(c.prog * 100) : null, `${g.p ? g.p.nume : 'Fără proiect'} · ${fmt(pe)} → ${fmt(pf)}${c ? ' · ' + c.sit + (c.prog != null ? ' · ' + pct(c.prog) : '') : ''}`) : '<span class="gout">fără date</span>'}${dl}</div></div>`;
+    if (deschis) for (const x of ts) {
       nrT++;
-      const [e, f] = interval(t);
-      rows += `<tr class="tk ${t.stare === 'Finalizat' ? 'fin' : ''}" data-act="openT" data-id="${t.id}"><td class="L"><div class="li">
-        <span class="tn" title="${esc(t.nume)}">${esc(t.nume)}</span><span>${chipT(t)}</span>
-        <span class="mut">${fmt(e).slice(0, 6) || '—'}</span><span class="${f && f < a && t.stare !== 'Finalizat' ? 'late' : 'mut'}">${f ? fmt(f).slice(0, 6) : '—'}</span></div></td>${celule(t)}</tr>`;
+      const [e, f] = interval(x);
+      rows += `<div class="grw gk ${x.stare === 'Finalizat' ? 'fin' : ''}" data-act="openT" data-id="${x.id}">
+        <div class="gl"><span class="tn" title="${esc(x.nume)}">${x.prio === 'Urgent' || x.prio === 'Ridicată' ? `<i class="psym ${CL_PRIO[x.prio]}">${SIM_PRIO[x.prio]}</i>` : ''}${esc(x.nume)}</span>${x.resp && !resp ? `<small>${esc(x.resp)}</small>` : ''}</div>
+        <div class="gt">${e ? bara(e, f, 'b-' + culoare(x, f), x.stare === 'Finalizat' ? null : progresT(x), `${x.nume} · ${fmt(e)}${f !== e ? ' → ' + fmt(f) : ''} · ${flux(x) ? stadiuTxt(x[flux(x).k]) : x.stare} · ${progresT(x)}%${x.resp ? ' · ' + x.resp : ''}`) : '<span class="gout">fără date</span>'}</div></div>`;
     }
   }
-  // antet: săptămâni, zile, inițiale
-  let h1 = '', h2 = '', h3 = '';
-  for (let i = 0; i < NR_ZILE; i += 7) h1 += `<th class="wk" colspan="${Math.min(7, NR_ZILE - i)}">${fmtSc(zile_[i]).replace(/ \d{4}$/, '')}</th>`;
-  zile_.forEach(d => { const w = zs(d); const c = `dn ${w === 0 || w === 6 ? 'we' : ''} ${d === a ? 'td' : ''}`; h2 += `<th class="${c}">${+d.slice(8)}</th>`; h3 += `<th class="${c}">${'DLMMJVS'[w]}</th>`; });
+  // fundal: weekenduri (săptămâni) sau granițe de lună (luni), linia „azi”
+  let fundal = '', antet = '';
+  if (z === 'sapt') {
+    for (let i = 0; i < n; i++) { const d = plus(s0, i), w = zs(d);
+      if (w === 6) fundal += `<i class="gwe" style="left:${i / n * 100}%;width:${2 / n * 100}%"></i>`;
+      if (w === 1) { fundal += `<i class="gln2" style="left:${i / n * 100}%"></i>`; antet += `<span class="gh-w" style="left:${i / n * 100}%">${fmtSc(d).replace(/ \d{4}$/, '')}</span>`; }
+      antet += `<span class="gh-d ${w === 0 || w === 6 ? 'we' : ''} ${d === a ? 'td' : ''}" style="left:${i / n * 100}%;width:${100 / n}%">${+d.slice(8)}</span>`; }
+  } else {
+    for (let d = s0; d <= fin_; d = plusLuni(d, 1)) { const i = dif(s0, d); fundal += `<i class="gln2 m" style="left:${i / n * 100}%"></i>`; antet += `<span class="gh-w" style="left:${i / n * 100}%">${LUNI[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}</span>`; }
+    for (let d = lunDin(plus(s0, 6)); d <= fin_; d = plus(d, 7)) { const i = dif(s0, d); if (i >= 0) antet += `<span class="gh-d m" style="left:${i / n * 100}%">${+d.slice(8)}</span>`; }
+  }
+  const azil = a >= s0 && a <= fin_ ? `<i class="gaz" style="left:${(dif(s0, a) + 0.5) / n * 100}%" title="Azi"></i>` : '';
+  const pas = z === 'sapt' ? 'o săptămână' : 'o lună';
   return `
-  <header class="ph"><div><h1>Program</h1><div class="sub">Calendarul sarcinilor, de la data de început la termen. Click pe o bară ca să modifici sarcina.</div></div></header>
+  <header class="ph"><div><h1>Program</h1><div class="sub">${fmtSc(s0)} – ${fmtSc(fin_)} · ${nrP} ${nrP === 1 ? 'proiect' : 'proiecte'}${resp ? ' · ' + esc(resp) : ''}</div></div></header>
   <div class="tb">
-    <span class="mut">Începe de la:</span>${dataIn('progstart', s0, 'inl')}
-    <button class="btn sm" data-act="progMuta" data-n="-7">◄ o săptămână</button><button class="btn sm" data-act="progMuta" data-n="7">o săptămână ►</button>
-    <button class="btn sm ghost" data-act="progImplicit" ${S.setari.programStart ? '' : 'disabled'}>Implicit (lunea trecută)</button>
+    <div class="seg"><button class="${z === 'sapt' ? 'on' : ''}" data-act="progZoom" data-v="sapt">Săptămâni</button><button class="${z === 'luni' ? 'on' : ''}" data-act="progZoom" data-v="luni">Luni</button></div>
+    <button class="btn sm" data-act="progMuta" data-n="-1" title="Înapoi ${pas}">◄</button><button class="btn sm" data-act="progImplicit" title="Perioada implicită">Azi</button><button class="btn sm" data-act="progMuta" data-n="1" title="Înainte ${pas}">►</button>
+    <select class="in" data-chg="progResp" style="width:auto"><option value="">Toți responsabilii</option>${respuri.map(r => `<option ${r === resp ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>
+    <button class="btn sm ghost" data-act="progDesfTot" data-v="${Object.values(desf).some(Boolean) ? 0 : 1}">${Object.values(desf).some(Boolean) ? 'Restrânge tot' : 'Desfășoară tot'}</button>
     <span class="sp"></span>
     <label class="tgl"><input type="checkbox" data-chg="setareBool" data-k="ascundeFinalizate" ${ascF ? 'checked' : ''}>Ascunde finalizate</label>
-    <label class="tgl"><input type="checkbox" data-chg="setareBool" data-k="doarCuDate" ${doarD ? 'checked' : ''}>Doar sarcinile cu date</label>
+    <label class="tgl"><input type="checkbox" data-chg="setareBool" data-k="doarCuDate" ${doarD ? 'checked' : ''}>Doar cu date</label>
   </div>
-  <div class="tb leg"><span><i style="background:var(--gy)"></i>Neînceput</span><span><i style="background:var(--or)"></i>În lucru</span><span><i style="background:var(--am)"></i>În așteptare</span><span><i style="background:var(--gr)"></i>Finalizat</span><span><i style="background:var(--rd)"></i>Întârziat</span><span><i style="background:var(--acc2)"></i>Azi</span><span style="color:var(--rd)">◆</span><span style="margin-left:-8px">termen final proiect</span></div>
-  ${nrT || rows ? `<div class="gw"><table class="g"><thead>
-    <tr><th class="L" rowspan="3"><div class="li"><span>Sarcină</span><span>Stare</span><span>Început</span><span>Termen</span></div></th>${h1}</tr><tr>${h2}</tr><tr>${h3}</tr></thead>
-    <tbody>${rows}</tbody></table></div>` : '<div class="card empty">Nicio sarcină de afișat cu filtrele alese.</div>'}
-  <p class="hint">Sarcinile fără nicio dată apar ca rânduri goale. Dacă o sarcină are doar termen (sau doar început), bara ocupă o singură zi.</p>`;
+  ${rows ? `<div class="gant ${z}"><div class="gxh"><div class="gl">Proiect / sarcină</div><div class="gt">${antet}</div></div>
+    <div class="gbody"><div class="gbg">${fundal}${azil}</div>${rows}</div></div>` : '<div class="card empty">Nimic de afișat cu filtrele alese.</div>'}
+  <p class="hint">Bara proiectului merge de la primul început până la termenul final și e umplută cu progresul; culoarea arată situația. ◆ = termenul final. Click pe un rând deschide fișa.</p>`;
 };
 
 /* ---------- REGISTRE (Ideal Proiect / HH Architects, Arhis Design) + VERIFICĂRI ---------- */
@@ -2183,8 +2204,11 @@ const ACT = {
   cont: () => cont(), reincearca: () => location.reload(), copiiCloud: () => copiiCloud(), copieDescarca: el => copieDescarca(el),
   salveazaAcum: () => { if (ONLINE) { nor.err = null; nor.pending = true; return scrieCloud(); } st.err = null; st.pending = true; meta.dirty = true; scrieFisier().then(() => { if (st.perm === 'granted' && !st.err) toast('Salvat în „' + FISIER + '”'); }); },
   exportXlsx, exportJson, importJson, print: tipareste, undo: anuleaza,
-  progMuta: el => setare('programStart', plus(startProgram(), +el.dataset.n)),
-  progImplicit: () => setare('programStart', null),
+  progMuta: el => { const { z, s0 } = perioadaProgram(); setare('programStart', z === 'luni' ? plusLuni(s0, +el.dataset.n) : plus(s0, 7 * +el.dataset.n)); },
+  progZoom: el => { ui.prog = Object.assign(ui.prog || {}, { zoom: el.dataset.v }); render(); },
+  progDesf: el => { ui.prog = ui.prog || {}; const d = ui.prog.desf = ui.prog.desf || {}, k = el.dataset.id, acum_ = ui.prog.resp ? d[k] !== false : !!d[k]; d[k] = !acum_; render(); },
+  progDesfTot: el => { ui.prog = ui.prog || {}; ui.prog.desf = {}; if (el.dataset.v === '1') for (const b of $$('#main [data-act="progDesf"]')) ui.prog.desf[b.dataset.id] = true; else if (ui.prog.resp) for (const b of $$('#main [data-act="progDesf"]')) ui.prog.desf[b.dataset.id] = false; render(); },
+  progImplicit: () => { const z = (ui.prog || {}).zoom; setare('programStart', z === 'luni' ? plusLuni(azi().slice(0, 8) + '01', -1) : null); },
   lMuta, lSterge,
   lDesel: el => { ui.lsel[el.dataset.l] = []; render(); },
   lTot: el => { const l = el.dataset.l; ui.lsel[l] = S.liste[l].map((_, i) => i); render(); },
@@ -2247,14 +2271,14 @@ document.addEventListener('click', e => {
   const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); f(el); }
 });
 const ACT_VIZUALIZARE = ['go', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regSt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'frReset', 'grupToggle', 'grupTot', 'regTab',
-  'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'cont', 'reincearca'];
+  'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'progZoom', 'progDesf', 'progDesfTot', 'cont', 'reincearca'];
 document.addEventListener('mousedown', e => {
   if (cal && !e.target.closest('#cal') && e.target !== cal.inp && !e.target.closest('.db')) inchideCal();
 });
 document.addEventListener('change', async e => {
   const el = e.target, k = el.dataset && el.dataset.chg;
   if (el.name === 'achitatSel') { const w = $('#altW'); if (w) { w.hidden = el.value !== 'ALT'; if (el.value === 'ALT') w.querySelector('input').focus(); } return; }
-  if (RO && el.closest('#main') && !['fproiect', 'fstare', 'grupat', 'raportP', 'regAn', 'setareBool'].includes(k) && el.name !== 'progstart' && !['qs', 'qp', 'qr', 'qv'].includes(el.id)) return render();
+  if (RO && el.closest('#main') && !['fproiect', 'fstare', 'progResp', 'grupat', 'raportP', 'regAn', 'setareBool'].includes(k) && el.name !== 'progstart' && !['qs', 'qp', 'qr', 'qv'].includes(el.id)) return render();
   if (el.name === 'resp' && el.closest('#drawer')) {
     if (el.value !== '__nou') { el.dataset.prev = el.value; return; }
     const v = await respNou(), nume = $('#frm [name="nume"]');
@@ -2264,6 +2288,7 @@ document.addEventListener('change', async e => {
   }
   if (k === 'prioP') { const id = el.dataset.id; modifica(S => { const p = S.proiecte.find(x => x.id === id); if (p) p.prio = el.value; }); return; }
   if (k === 'prio') { const id = el.dataset.id; modifica(S => { const t = S.sarcini.find(x => x.id === id); if (t) t.prio = el.value; }); return; }
+  if (k === 'progResp') { ui.prog = Object.assign(ui.prog || {}, { resp: el.value, desf: {} }); render(); return; }
   if (k === 'fstare') { ui.fs.stare = el.value || 'deschise'; render(); return; }
   if (k === 'resp') {
     const id = el.dataset.id;
