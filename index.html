@@ -751,6 +751,17 @@ td.ac .rb{display:inline-grid;vertical-align:middle;margin-right:6px}
 
 .cod.pcod{display:inline-block;min-width:62px;margin-right:8px}
 
+/* coloana Responsabil din tabelul Sarcini */
+.t th.w-rs{min-width:130px}
+.t td .rsel{margin:0 0 0 -5px;font-size:12.5px;max-width:190px}
+.t td .rsel.gol{color:var(--mut2)}
+.ro .t td .rsel.gol{display:inline-block;opacity:.6}
+.t td .rsel{display:inline-block;width:auto;max-width:200px}
+.t th.w-pg{min-width:118px}
+.t td .rsel{-webkit-appearance:none;appearance:none;max-width:170px;text-overflow:ellipsis;padding:2px 16px 2px 5px;background-repeat:no-repeat;background-position:right 4px center;background-size:8px}
+.t td .rsel:hover,.t td .rsel:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23a3a3a3'/%3E%3C/svg%3E")}
+.ro .t td .rsel:hover{background-image:none}
+
 </style>
 </head>
 <body>
@@ -1599,13 +1610,15 @@ function filtruSarcini(t, f, a) {
 function randSarcina(t, cuProiect, areOre) {
   return `<tr class="cl ${t.stare === 'Finalizat' ? 'fin' : ''}" data-act="openT" data-id="${t.id}">
     <td class="ac"><button class="rb" data-act="fisaT" data-id="${t.id}" title="Fișa sarcinii">${ICON.raport}</button><button class="ck ${t.stare === 'Finalizat' ? 'on' : ''}" data-act="toggleFin" data-id="${t.id}" title="${t.stare === 'Finalizat' ? 'Redeschide' : 'Marchează finalizată'}">✓</button></td>
-    <td><span class="tn">${esc(t.nume)}</span>${eSpec(t) ? `<select class="rsel ${t.resp ? '' : 'gol'}" data-act="stop" data-chg="resp" data-id="${t.id}" title="Responsabil">${optiuniResp(t.resp || '', t.nume, '+ responsabil')}</select>` : ''}</td>
+    <td><span class="tn">${esc(t.nume)}</span></td>
     ${cuProiect ? `<td class="mut">${t.proiect ? esc(numeProiect(t.proiect)) : '<span class="mut2">— fără proiect —</span>'}</td>` : ''}
-    <td class="mut">${esc(t.cat)}</td><td>${prio(t.prio)}</td>
+    <td class="mut">${esc(t.cat)}</td>
+    <td><select class="rsel ${t.resp ? '' : 'gol'}" data-act="stop" data-chg="resp" data-id="${t.id}" title="Responsabil">${optiuniResp(t.resp || '', t.nume, '—')}</select></td>
+    <td>${prio(t.prio)}</td>
     <td>${flux(t)
       ? (f => `<select class="chs ${f.cl[t[f.k] || '']}" data-act="stop" data-chg="stadiu" data-id="${t.id}" title="Stadiu ${f.et}">${f.stadii.map(v => `<option value="${v}" ${v === (t[f.k] || '') ? 'selected' : ''}>${f.et}: ${stadiuTxt(v)}</option>`).join('')}</select>`)(flux(t))
       : `<select class="chs ${CL_STARE[t.stare]}" data-act="stop" data-chg="stare" data-id="${t.id}">${STARI.map(s => `<option ${s === t.stare ? 'selected' : ''}>${s}</option>`).join('')}</select>`}</td>
-    <td>${celulaProgres(t)}</td>
+    <td class="nowrap">${celulaProgres(t)}</td>
     <td class="nowrap">${fmt(t.inceput)}</td>
     <td class="nowrap ${semnal(t) === 'Întârziat' ? 'late' : ''}">${fmt(t.termen)}</td>
     <td class="num">${zile(zileRamase(t))}</td>${areOre ? `<td class="num">${esc(t.ore)}</td>` : ''}
@@ -1617,12 +1630,12 @@ VIEWS.sarcini = () => {
   const cnt = v => baza.filter(t => filtruSarcini(t, v, a)).length;
   let lista = baza.filter(t => filtruSarcini(t, f, a) && (!q || [t.nume, numeProiect(t.proiect), t.cat, t.obs, t.resp].join(' ').toLowerCase().includes(q)));
   lista = sorteaza('sarcini', lista, {
-    nume: t => t.nume, proiect: t => numeProiect(t.proiect), cat: t => t.cat, prio: t => t.prio ? PRIORITATI.indexOf(t.prio) : null,
+    nume: t => t.nume, proiect: t => numeProiect(t.proiect), cat: t => t.cat, resp: t => t.resp || null, prio: t => t.prio ? PRIORITATI.indexOf(t.prio) : null,
     stare: t => STARI.indexOf(t.stare), prog: t => progresT(t), inceput: t => t.inceput, termen: t => t.termen, zile: t => zileRamase(t),
     ore: t => t.ore === '' ? null : +t.ore, semnal: t => ['Întârziat', 'Azi', 'În 7 zile', 'Finalizat'].indexOf(semnal(t)) + 1 || null
   });
   const areOre = S.sarcini.some(t => t.ore !== '' && t.ore != null);
-  const nCol = (gr ? 10 : 11) + (areOre ? 1 : 0);
+  const nCol = (gr ? 11 : 12) + (areOre ? 1 : 0);
   const segb = (v, t) => `<button class="${f === v ? 'on' : ''}" data-act="fs" data-v="${v}">${t}<em>${cnt(v)}</em></button>`;
   let corp;
   if (!lista.length) corp = `<tr><td colspan="${nCol}" class="empty">${S.sarcini.length ? 'Nicio sarcină nu se potrivește filtrului.' : 'Nicio sarcină încă.'}</td></tr>`;
@@ -1661,7 +1674,7 @@ VIEWS.sarcini = () => {
     return fl.length ? `<div class="fbar"><span>Afișez <b>${lista.length}</b> din ${S.sarcini.length} sarcini · filtre active: ${fl.join(', ')}</span><button class="btn sm" data-act="fsReset">✕ Arată toate sarcinile</button></div>` : '';
   })()}
   <div class="tw"><table class="t ${gr ? 'grupat' : ''}"><thead><tr><th style="width:66px"></th>
-    ${th('sarcini', 'nume', 'Sarcină', 'w-s')}${gr ? '' : th('sarcini', 'proiect', 'Proiect', 'w-pp')}${th('sarcini', 'cat', 'Categorie', 'w-c')}${th('sarcini', 'prio', 'Prioritate')}${th('sarcini', 'stare', 'Stare')}${th('sarcini', 'prog', 'Progres', 'w-pg')}
+    ${th('sarcini', 'nume', 'Sarcină', 'w-s')}${gr ? '' : th('sarcini', 'proiect', 'Proiect', 'w-pp')}${th('sarcini', 'cat', 'Categorie', 'w-c')}${th('sarcini', 'resp', 'Responsabil', 'w-rs')}${th('sarcini', 'prio', 'Prioritate')}${th('sarcini', 'stare', 'Stare')}${th('sarcini', 'prog', 'Progres', 'w-pg')}
     ${th('sarcini', 'inceput', 'Început')}${th('sarcini', 'termen', 'Termen')}${th('sarcini', 'zile', 'Zile', 'num')}${areOre ? th('sarcini', 'ore', 'Ore', 'num') : ''}<th class="w-o">Observații</th></tr></thead><tbody>
   ${corp}
   </tbody></table></div>
@@ -2205,7 +2218,7 @@ function editorLista(cheie, titlu, folosire) {
       <button class="ib del" data-act="listaSterge" data-l="${cheie}" data-i="${i}" ${sp ? 'disabled' : ''} title="Șterge">✕</button></div>`; }).join('')}</div>
     <div class="lr"><span class="lpad"></span><input class="in" placeholder="+ Adaugă și apasă Enter" data-add="${cheie}"></div>
     ${(() => { const n = valoriOrfane(cheie).length; return `<div class="acts"><button class="btn sm ${n ? 'pri' : ''}" data-act="actualizeaza" data-l="${cheie}">⟳ Actualizează ${cheie === 'faze' ? 'proiectele' : 'sarcinile'}${n ? ` · ${n} ${n === 1 ? 'valoare' : 'valori'} de potrivit` : ''}</button></div>`; })()}
-    ${cheie === 'responsabili' ? '<p class="note">Specialiștii cu care lucrezi; poți scrie și specialitatea lângă nume, ex. „ing. Ionescu (rezistență)”. Îi alegi în fișa sarcinii sau, la specialități, direct în tabelul Sarcini. Cifra arată câte sarcini are fiecare; redenumirea de aici se aplică la toate sarcinile.</p>' : cheie === 'faze' ? '<p class="note">„Finalizat” și „Suspendat” sunt folosite de calculul situației proiectului, deci rămân fixe. Când redenumești o fază aici, se schimbă automat la toate proiectele. Butonul de mai sus potrivește proiectele care au rămas cu faze scoase din listă și mută proiectele dintr-o fază în alta.</p>' : '<p class="note">Cifra din dreapta arată câte sarcini folosesc categoria. Când redenumești o categorie aici, se schimbă automat la toate sarcinile și în șablon. Butonul de mai sus potrivește sarcinile rămase cu categorii scoase din listă și mută sarcinile dintr-o categorie în alta.</p>'}
+    ${cheie === 'responsabili' ? '<p class="note">Specialiștii cu care lucrezi; poți scrie și specialitatea lângă nume, ex. „ing. Ionescu (rezistență)”. Îi alegi în fișa sarcinii sau direct în coloana Responsabil din tabelul Sarcini. Cifra arată câte sarcini are fiecare; redenumirea de aici se aplică la toate sarcinile.</p>' : cheie === 'faze' ? '<p class="note">„Finalizat” și „Suspendat” sunt folosite de calculul situației proiectului, deci rămân fixe. Când redenumești o fază aici, se schimbă automat la toate proiectele. Butonul de mai sus potrivește proiectele care au rămas cu faze scoase din listă și mută proiectele dintr-o fază în alta.</p>' : '<p class="note">Cifra din dreapta arată câte sarcini folosesc categoria. Când redenumești o categorie aici, se schimbă automat la toate sarcinile și în șablon. Butonul de mai sus potrivește sarcinile rămase cu categorii scoase din listă și mută sarcinile dintr-o categorie în alta.</p>'}
   </section>`;
 }
 /* ---------- reordonare: bife (Shift = interval), bară de mutare, tragere cu mânerul ⠿ ---------- */
