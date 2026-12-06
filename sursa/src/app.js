@@ -522,46 +522,44 @@ function sorteaza(view, arr, getters) {
 
 /* ---------- PANOU ---------- */
 VIEWS.panou = () => {
-  const k = kpi(), a = azi();
-  const dt = dupaTermen(), urg = dt.filter(t => t.prio === 'Urgent'), fx = dt.filter(t => fixat(t) && t.prio !== 'Urgent');
-  const top = [...urg, ...fx, ...dt.filter(t => !fixat(t) && t.prio !== 'Urgent').slice(0, Math.max(5, 10 - urg.length - fx.length))];
-  const stari = STARI.map(s => ({ s, n: S.sarcini.filter(t => t.stare === s).length }));
-  const max = Math.max(1, ...stari.map(x => x.n));
+  const k = kpi(), a = azi(), a7 = plus(a, 7), MAXG = 6;
   const kc = (l, v, s, col, f, vcol) => `<button class="kpi" style="--k:${col}${vcol ? ';--kv:' + vcol : ''}" data-act="go" data-v="${f[0]}" ${f[1] ? `data-f="${f[1]}"` : ''}><div class="l">${l}</div><div class="v">${v}</div><div class="s">${esc(s)}</div></button>`;
+  const ora_ = new Date().getHours(), salut = ora_ < 11 ? 'Bună dimineața' : ora_ < 18 ? 'Bună ziua' : 'Bună seara';
+  const cine = ONLINE && nor.user && !RO ? numeEditor(nor.user.email) : '';
+  // Săptămâna aceasta: întârziate, urgente, cu termen în 7 zile, fixate (fiecare sarcină o singură dată)
+  const desch = dupaTermen(), vazut = new Set();
+  const grupa = (titlu, cls, f, filtru) => { const ts = desch.filter(x => !vazut.has(x.id) && f(x)); ts.forEach(x => vazut.add(x.id)); return { titlu, cls, ts, filtru }; };
+  const grupe = [
+    grupa('Întârziate', 'rd', x => x.termen && x.termen < a, 'intarziate'),
+    grupa('Urgente', 'rd', x => x.prio === 'Urgent', 'deschise'),
+    grupa('Termen în următoarele 7 zile', 'am', x => x.termen && x.termen >= a && x.termen <= a7, '7zile'),
+    grupa('Fixate', '', x => fixat(x), 'deschise')
+  ].filter(g => g.ts.length);
+  const zileS = z => z == null ? '' : z < 0 ? `<span class="zl rd">întârziată ${-z} ${-z === 1 ? 'zi' : 'zile'}</span>` : z === 0 ? '<span class="zl or">azi</span>' : `<span class="zl ${z <= 7 ? 'am' : ''}">${z} ${z === 1 ? 'zi' : 'zile'}</span>`;
+  const randS = x => `<div class="sr" data-act="openT" data-id="${x.id}"><div class="sr-n">${x.prio === 'Urgent' || x.prio === 'Ridicată' ? `<i class="psym ${CL_PRIO[x.prio]}" title="${x.prio}">${SIM_PRIO[x.prio]}</i>` : ''}<span class="tn">${esc(x.nume)}</span>${x.fixat ? `<i class="sr-pin" title="Fixată">${ICON.pin}</i>` : ''}<small>${esc(numeProiect(x.proiect) || 'fără proiect')}</small></div>
+    <div class="sr-t">${chipT(x)}<span class="sr-d">${x.termen ? dataScurta(x.termen) : ''}${zileS(zileRamase(x))}</span></div></div>`;
+  const saptamana = grupe.length ? grupe.map(g => `<div class="sg-h ${g.cls}">${g.titlu} <em>${g.ts.length}</em></div>${g.ts.slice(0, MAXG).map(randS).join('')}${g.ts.length > MAXG ? `<button class="lnk pmore" data-act="go" data-v="sarcini" data-f="${g.filtru}">+ încă ${g.ts.length - MAXG} →</button>` : ''}`).join('')
+    : '<div class="empty">Nimic întârziat, urgent sau cu termen în următoarele 7 zile.</div>';
+  // Proiecte de urmărit: depășite, în întârziere, urgente, fixate (doar cele active)
+  const ORD = { 'Depășit': 0, 'În întârziere': 1 };
+  const urm = S.proiecte.filter(p => !['Finalizat', 'Suspendat'].includes(p.faza)).map(p => ({ p, c: calcP(p) }))
+    .filter(({ p, c }) => c.sit in ORD || p.prio === 'Urgent' || p.fixat)
+    .sort((x, y) => ((x.c.sit in ORD ? ORD[x.c.sit] : x.p.prio === 'Urgent' ? 2 : 3) - (y.c.sit in ORD ? ORD[y.c.sit] : y.p.prio === 'Urgent' ? 2 : 3)) || ((x.p.termen || '9999') < (y.p.termen || '9999') ? -1 : 1));
+  const randP = ({ p, c }) => `<div class="pu" data-act="openP" data-id="${p.id}"><div class="pu-h"><span class="pu-n">${p.cod ? `<span class="cod">${esc(p.cod)}</span> ` : ''}${p.prio === 'Urgent' ? `<i class="psym p-urg" title="Urgent">●</i>` : ''}<span class="tn">${esc(p.nume)}</span>${p.fixat ? `<i class="sr-pin" title="Fixat">${ICON.pin}</i>` : ''}</span>${chipSit(c.sit)}</div>
+    <div class="mbar pu-bar"><i style="width:${Math.round((c.prog || 0) * 100)}%"></i></div>
+    <div class="pu-s">${c.prog == null ? 'fără sarcini' : pct(c.prog)} · ${p.termen ? `termen ${dataScurta(p.termen)}, ${c.zr < 0 ? `<span class="late">depășit cu ${-c.zr} ${-c.zr === 1 ? 'zi' : 'zile'}</span>` : c.zr === 0 ? 'azi' : `${c.zr} ${c.zr === 1 ? 'zi' : 'zile'}`}` : 'fără termen final'} · ${c.desch} ${c.desch === 1 ? 'sarcină deschisă' : 'sarcini deschise'}</div></div>`;
   return `<div class="panou">
-  <header class="ph"><div><h1>Panou de proiecte</h1><div class="sub">${esc([S.setari.autor, S.setari.firma].filter(Boolean).join(' · '))} — proiecte, sarcini și program</div></div>
-    <div class="azi"><b>${fmtL(a)}</b>se actualizează automat</div></header>
-  <section class="kpis">
+  <header class="ph"><div><h1>${cine ? `${salut}, ${esc(cine)}` : 'Panou de proiecte'}</h1><div class="sub">${fmtL(a)}${S.setari.firma ? ' · ' + esc(S.setari.firma) : ''}</div></div></header>
+  <section class="kpis k4">
     ${kc('Proiecte active', k.pa, k.pt + ' proiecte în total', 'var(--acc)', ['proiecte'])}
-    ${kc('Sarcini deschise', k.desch, k.lucru + ' în lucru' + (k.ore ? ' · ' + k.ore + ' ore estimate' : ''), 'var(--or)', ['sarcini', 'deschise'])}
-    ${kc('Întârziate', k.intarz, k.intarz ? 'sarcini cu termenul depășit' : 'nimic întârziat — bravo', k.intarz ? 'var(--rd)' : 'var(--gr)', ['sarcini', 'intarziate'], k.intarz ? 'var(--rdtx)' : '')}
-    ${kc('Scadente în 7 zile', k.s7, k.azi + ' cu termen azi', 'var(--am)', ['sarcini', '7zile'])}
-    ${kc('Sarcini finalizate', pct(k.proc), k.fin + ' din ' + k.tot + ' sarcini finalizate', 'var(--gr)', ['sarcini', 'Finalizat'])}
+    ${kc('Sarcini deschise', k.desch, k.lucru + ' în lucru', 'var(--or)', ['sarcini', 'deschise'])}
+    ${kc('Întârziate', k.intarz, k.intarz ? 'sarcini cu termenul depășit' : 'nimic întârziat', k.intarz ? 'var(--rd)' : 'var(--gr)', ['sarcini', 'intarziate'], k.intarz ? 'var(--rdtx)' : '')}
+    ${kc('În următoarele 7 zile', k.s7, k.azi ? k.azi + ' cu termen azi' : 'sarcini cu termen', 'var(--am)', ['sarcini', '7zile'])}
   </section>
-  <section class="card"><div class="ch"><h2>Situația proiectelor</h2><button class="lnk" data-act="go" data-v="proiecte">Toate proiectele →</button></div>
-    <table class="t"><thead><tr><th class="pinc"></th><th>Proiect</th><th>Fază</th><th class="num">Desch.</th><th class="num">Finaliz.</th><th>Urm. termen</th><th>Progres</th><th>Situație</th><th>Termen final</th><th class="num">Zile rămase</th></tr></thead><tbody>
-    ${urgenteSus(fixateSus(S.proiecte)).map(p => { const c = calcP(p); return `<tr class="cl ${p.faza === 'Finalizat' ? 'fin' : ''} ${p.fixat ? 'fixat' : ''} ${p.prio === 'Urgent' && p.faza !== 'Finalizat' ? 'urg' : ''}" data-act="openP" data-id="${p.id}">
-      <td class="pinc">${butonFix('p', p)}</td><td>${p.cod ? `<span class="cod pcod">${esc(p.cod)}</span>` : ''}<span class="tn">${esc(p.nume)}</span></td><td class="mut">${esc(p.faza)}</td>
-      <td class="num">${c.desch}</td><td class="num">${c.fin}</td>
-      <td class="nowrap ${c.urm && c.urm < azi() ? 'late' : ''}">${c.urm ? fmtSc(c.urm) : '<span class="mut2">—</span>'}</td>
-      <td>${progres(c.prog)}</td><td>${chipSit(c.sit)}</td>
-      <td class="nowrap">${p.termen ? fmtSc(p.termen) : '<span class="mut2">—</span>'}</td><td class="num">${c.zr == null ? '' : zile(c.zr)}</td></tr>`; }).join('') || '<tr><td colspan="10" class="empty">Niciun proiect încă.</td></tr>'}
-    </tbody></table>
-  </section>
-  <div class="grid2">
-    <section class="card"><div class="ch"><h2>Sarcini deschise, după termen</h2><button class="lnk" data-act="go" data-v="sarcini" data-f="deschise">Toate sarcinile deschise →</button></div>
-      ${top.length ? `<table class="t"><thead><tr><th class="pinc"></th><th>Termen</th><th>Sarcină</th><th>Proiect</th><th>Stare</th><th class="w-pg">Progres</th><th class="num">Zile</th></tr></thead><tbody>
-      ${top.map(t => { const z = zileRamase(t); return `<tr class="cl ${t.fixat ? 'fixat' : ''} ${t.prio === 'Urgent' ? 'urg' : ''}" data-act="openT" data-id="${t.id}">
-        <td class="pinc">${butonFix('t', t)}</td>
-        <td class="nowrap ${z != null && z < 0 ? 'late' : ''}">${t.termen ? fmtSc(t.termen) : '<span class="mut2">fără termen</span>'}</td>
-        <td>${t.prio === 'Urgent' || t.prio === 'Ridicată' ? `<i class="psym ${CL_PRIO[t.prio]}" title="${t.prio}">${SIM_PRIO[t.prio]}</i>` : ''}<span class="tn">${esc(t.nume)}</span></td><td class="mut">${esc(numeProiect(t.proiect))}</td>
-        <td>${chipT(t)}</td><td class="nowrap">${celulaProgres(t)}</td><td class="num">${zile(z)}</td></tr>`; }).join('')}
-      </tbody></table>` : '<div class="empty">Totul e la zi — nicio sarcină deschisă.</div>'}
-    </section>
-    <section class="card"><h2>Sarcini după stare</h2>
-      ${stari.map(x => `<div class="sbar"><span>${x.s}</span><div class="tr"><i style="width:${x.n / max * 100}%;background:${COL_STARE[x.s]}"></i></div><b>${x.n}</b></div>`).join('')}
-      <div class="donut"><b>${k.tot}</b> sarcini în total · ${k.desch} deschise</div>
-    </section>
+  <div class="grid2 pgrid">
+    <section class="card"><div class="ch"><h2>Săptămâna aceasta</h2><button class="lnk" data-act="go" data-v="sarcini" data-f="deschise">Toate sarcinile →</button></div>${saptamana}</section>
+    <section class="card"><div class="ch"><h2>Proiecte de urmărit</h2><span class="mut">${urm.length || ''}</span><span class="sp"></span><button class="lnk" data-act="go" data-v="proiecte">Toate proiectele →</button></div>
+      ${urm.length ? urm.map(randP).join('') : '<div class="empty">Niciun proiect depășit, în întârziere, urgent sau fixat.</div>'}</section>
   </div>
   ${panouFluxuri()}
 </div>`;
@@ -569,7 +567,7 @@ VIEWS.panou = () => {
 
 /* Panou: avize, specialități, responsabili */
 function panouFluxuri() {
-  const MAX = 7, a = azi();
+  const MAX = 5, a = azi();
   const cod = t => { const p = proiectDupaId(t.proiect); return p ? (p.cod || p.nume) : 'fără proiect'; };
   const sumar = (f, ts, fara) => `<div class="psum">${f.stadii.filter(v => !fara.includes(v)).map(v => [v, ts.filter(t => (t[f.k] || '') === v).length]).filter(([, n]) => n)
     .map(([v, n]) => `<span class="chip xs ${f.cl[v]}">${esc(stadiuTxt(v))} <b>${n}</b></span>`).join('')}</div>`;
@@ -602,7 +600,7 @@ function panouFluxuri() {
       <div class="pn"><span class="tn">${esc(x.n)}</span><small>${x.ts.length} ${x.ts.length === 1 ? 'sarcină deschisă' : 'sarcini deschise'}${x.urm ? ` · următorul termen ${fmtSc(x.urm.termen)} (${esc(x.urm.nume)}, ${esc(cod(x.urm))})` : ''}</small></div>
       ${x.intarz ? `<span class="chip xs z-rd">${x.intarz} întârziat${x.intarz === 1 ? 'ă' : 'e'}</span>` : '<span></span>'}<span class="pp" title="progres mediu">${x.med}%</span></div>`).join('')
       : `<div class="empty">${nume.length ? 'Niciun responsabil nu are sarcini deschise.' : 'Adaugă responsabilii în Liste și setări, apoi alege-i la sarcini.'}</div>`}
-    ${fara.length ? `<p class="pnote">Fără sarcini deschise: ${fara.map(x => esc(x.n)).join(', ')}</p>` : ''}
+    ${cu.length > MAX ? `<button class="lnk pmore" data-act="go" data-v="liste">+ încă ${cu.length - MAX} →</button>` : ''}${fara.length ? `<p class="pnote" title="${fara.map(x => esc(x.n)).join(', ')}">${fara.length} ${fara.length === 1 ? 'responsabil' : 'responsabili'} fără sarcini deschise</p>` : ''}
     ${nealoc ? `<p class="pnote"><button class="lnk" data-act="go" data-v="sarcini" data-f="spec">${nealoc} ${nealoc === 1 ? 'specialitate deschisă nu are' : 'specialități deschise nu au'} responsabil →</button></p>` : ''}</section>`);
   return `<div class="grid3">${carduri.join('')}</div>`;
 }
