@@ -802,7 +802,7 @@ td.pinc .rb svg{width:13px;height:13px}
 /* ---------- tabelul Sarcini, varianta aerisită ---------- */
 .ts2 th.w-ck{width:38px} .ts2 td.ckc{width:38px;padding-right:0}
 .ts2 th.w-s{min-width:328px} .ts2 td.snc{min-width:328px;max-width:560px}
-.ts2 td.snc .tn{font-size:16px;line-height:1.35}
+.ts2 td.snc .tn{font-size:20px;line-height:1.3;font-weight:600}
 .ts2 .sline{color:var(--mut);font-size:12.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:540px}
 .ts2 th.w-rs{min-width:120px} .ts2 th.w-pr{min-width:96px} .ts2 th.w-st{min-width:136px} .ts2 th.w-tm{min-width:92px}
 .ts2 td .rsel{max-width:132px} .ts2 td .psel{max-width:108px}
@@ -818,6 +818,9 @@ td.pinc .rb svg{width:13px;height:13px}
 .t tr.urg td:first-child{box-shadow:inset 3px 0 0 #ef4444}
 .psym{font-style:normal;margin-right:6px;font-size:11px}
 .fsel{width:auto;padding:5px 9px;font-size:12.5px;color:var(--mut)} .fsel.on{color:var(--tx);border-color:var(--acc)}
+@media (max-width:1400px){ .ts2 th.w-s,.ts2 td.snc{min-width:272px} .ts2 td .rsel{max-width:122px} .ts2 td.acr .rb{width:24px;height:24px;margin-left:3px} }
+.ts2 .sline{width:0;min-width:100%}   /* rândul gri nu lărgește coloana; se taie cu „…” */
+.ts2 td.ckc .ck{margin-top:3px}
 
 </style>
 </head>
