@@ -1021,7 +1021,7 @@ const stadiuTxt = v => v || 'neînceput';
 const REGISTRE = { HH: { titlu: 'HH Architects', pref: 'HH' }, IP: { titlu: 'Ideal Proiect', pref: 'IP' }, AD: { titlu: 'Arhis Design', pref: 'AD' } };
 const familie = reg => reg === 'AD' ? 'AD' : 'HH';
 const nrVal = s => { const m = String(s || '').match(/^(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : null; };
-const CL_SIT = {'În grafic':'c-gr','La risc':'c-am','Depășit':'c-rd','Finalizat':'c-fin','Suspendat':'c-gy'};
+const CL_SIT = {'În lucru':'c-gr','În întârziere':'c-am','Depășit':'c-rd','Finalizat':'c-fin','Suspendat':'c-gy'};
 const CL_SEMNAL = {'Întârziat':'c-rd','Azi':'c-or','În 7 zile':'c-am','Finalizat':'c-gr'};
 const COL_PRIO = {'Ridicată':'#f87171','Medie':'#fbbf24','Scăzută':'#8a8a8a'};
 const COL_STARE = {'Neînceput':'#818181','În lucru':'#ff9900','În așteptare':'#fbbf24','Finalizat':'#4ade80'};
@@ -1182,9 +1182,8 @@ function calcP(p) {
   if (p.faza === 'Finalizat') sit = 'Finalizat';
   else if (p.faza === 'Suspendat') sit = 'Suspendat';
   else if (p.termen && zr < 0) sit = 'Depășit';
-  else if (desch.some(t => t.termen && t.termen < a)) sit = 'La risc';
-  else if (p.termen && zr <= 14 && (prog || 0) < 0.75) sit = 'La risc';
-  else sit = 'În grafic';
+  else if (p.termen && zr <= 14 && (prog || 0) < 0.7) sit = 'În întârziere';   // termen în cel mult 2 săptămâni și progres sub 70%
+  else sit = 'În lucru';
   return { desch: desch.length, fin, prog, urm, zr, sit, lista: desch };
 }
 function kpi() {
@@ -1584,10 +1583,10 @@ VIEWS.proiecte = () => {
   const q = ui.fp.q.trim().toLowerCase(), f = ui.fp.f;
   let lista = S.proiecte.map(p => ({ p, c: calcP(p) }));
   const n = { toate: lista.length, active: 0, risc: 0, inchise: 0 };
-  lista.forEach(({ p, c }) => { if (['Finalizat', 'Suspendat'].includes(p.faza)) n.inchise++; else n.active++; if (['La risc', 'Depășit'].includes(c.sit)) n.risc++; });
+  lista.forEach(({ p, c }) => { if (['Finalizat', 'Suspendat'].includes(p.faza)) n.inchise++; else n.active++; if (['În întârziere', 'Depășit'].includes(c.sit)) n.risc++; });
   lista = lista.filter(({ p, c }) => {
     if (f === 'active' && ['Finalizat', 'Suspendat'].includes(p.faza)) return false;
-    if (f === 'risc' && !['La risc', 'Depășit'].includes(c.sit)) return false;
+    if (f === 'risc' && !['În întârziere', 'Depășit'].includes(c.sit)) return false;
     if (f === 'inchise' && !['Finalizat', 'Suspendat'].includes(p.faza)) return false;
     if (q && ![p.cod, p.nume, p.loc, p.benef, p.faza, p.obs].join(' ').toLowerCase().includes(q)) return false;
     return true;
@@ -1595,7 +1594,7 @@ VIEWS.proiecte = () => {
   lista = sorteaza('proiecte', lista, {
     cod: x => x.p.cod, nume: x => x.p.nume, benef: x => x.p.benef, faza: x => x.p.faza, prio: x => x.p.prio ? PRIORITATI.indexOf(x.p.prio) : null,
     termen: x => x.p.termen, zile: x => x.c.zr, desch: x => x.c.desch, prog: x => x.c.prog, urm: x => x.c.urm,
-    sit: x => ['Depășit', 'La risc', 'În grafic', 'Suspendat', 'Finalizat'].indexOf(x.c.sit)
+    sit: x => ['Depășit', 'În întârziere', 'În lucru', 'Suspendat', 'Finalizat'].indexOf(x.c.sit)
   });
   lista = fixateSus(lista, x => x.p);
   const segb = (v, t, c) => `<button class="${f === v ? 'on' : ''}" data-act="fp" data-v="${v}">${t}<em>${c}</em></button>`;
@@ -1604,7 +1603,7 @@ VIEWS.proiecte = () => {
     <button class="btn pri" data-act="nouP">+ Proiect nou</button></header>
   <div class="tb">
     <label class="srch">${ICON.cauta}<input class="in" id="qp" placeholder="Caută proiect, cod, localitate…" value="${esc(ui.fp.q)}"></label>
-    <div class="seg">${segb('toate', 'Toate', n.toate)}${segb('active', 'Active', n.active)}${segb('risc', 'La risc / depășite', n.risc)}${segb('inchise', 'Finalizate / suspendate', n.inchise)}</div>
+    <div class="seg">${segb('toate', 'Toate', n.toate)}${segb('active', 'Active', n.active)}${segb('risc', 'În întârziere / depășite', n.risc)}${segb('inchise', 'Finalizate / suspendate', n.inchise)}</div>
   </div>
   ${f !== 'toate' || q ? `<div class="fbar"><span>Afișez <b>${lista.length}</b> din ${S.proiecte.length} proiecte · filtre active</span><button class="btn sm" data-act="fpReset">✕ Arată toate proiectele</button></div>` : ''}
   <div class="tw"><table class="t"><thead><tr>
@@ -2130,7 +2129,7 @@ VIEWS.fisaT = () => {
 /* ---------- RAPORT ---------- */
 function raportHTML() {
   const k = kpi(), a = azi();
-  const rs = s => `<span class="rs rs-${{ 'În grafic': 'gr', 'La risc': 'am', 'Depășit': 'rd', 'Finalizat': 'gy', 'Suspendat': 'gy' }[s]}">${s}</span>`;
+  const rs = s => `<span class="rs rs-${{ 'În lucru': 'gr', 'În întârziere': 'am', 'Depășit': 'rd', 'Finalizat': 'gy', 'Suspendat': 'gy' }[s]}">${s}</span>`;
   const rst0 = s => `<span class="rs rs-${{ 'Neînceput': 'gy', 'În lucru': 'or', 'În așteptare': 'am', 'Finalizat': 'gr' }[s]}">${s}</span>`;
   const rst = (s, t) => { const f = t && flux(t); return f ? `<span class="rs rs-${f.rs[t[f.k] || '']}">${f.et}: ${stadiuTxt(t[f.k])}</span>` : rst0(s); };
   const desch = dupaTermen();
@@ -2199,7 +2198,7 @@ function raportProiectHTML(p, intern) {
   const c = calcP(p), a = azi(), ts = sarciniProiect(p.id);
   const desch = dupaTermen().filter(t => t.proiect === p.id && !inFlux(t)), fin = ts.filter(t => t.stare === 'Finalizat' && !inFlux(t));
   const av = dupaTermenStabil(ts.filter(eAviz)), sp = ts.filter(eSpec);
-  const rs = s => `<span class="rs rs-${{ 'În grafic': 'gr', 'La risc': 'am', 'Depășit': 'rd', 'Finalizat': 'gy', 'Suspendat': 'gy' }[s]}">${s}</span>`;
+  const rs = s => `<span class="rs rs-${{ 'În lucru': 'gr', 'În întârziere': 'am', 'Depășit': 'rd', 'Finalizat': 'gy', 'Suspendat': 'gy' }[s]}">${s}</span>`;
   const rst = s => `<span class="rs rs-${{ 'Neînceput': 'gy', 'În lucru': 'or', 'În așteptare': 'am', 'Finalizat': 'gr' }[s]}">${s}</span>`;
   const termenFinal = p.termen ? fmtSc(p.termen) + (c.zr < 0 ? ` <small class="rz-rd">depășit cu ${-c.zr} ${-c.zr === 1 ? 'zi' : 'zile'}</small>` : ` <small>${c.zr === 0 ? 'azi' : 'în ' + c.zr + (c.zr === 1 ? ' zi' : ' zile')}</small>`) : '—';
   const info = [['Cod', p.cod], ['Localitate', p.loc], ['Beneficiar', p.benef], intern ? ['Telefon', p.tel] : null, ['Prioritate', p.prio], ['Început', p.inceput ? fmtSc(p.inceput) : '']].filter(x => x && x[1]);
@@ -2607,7 +2606,7 @@ function alegeDinSablon(pid) {
       ${gm.get(g).map(x => are(x)
         ? `<label class="si dis"><input type="checkbox" checked disabled>${esc(x.nume)}<small>există deja</small></label>`
         : `<label class="si"><input type="checkbox" data-chg="sabSel" data-g="${gi}" value="${x.i}">${esc(x.nume)}</label>`).join('')}</div>`).join('')}</div>
-    <div class="f r2"><div><label>Început</label><input class="in" value="${fmt(a)} (azi)" disabled></div><div><label>Termen</label>${dataIn('sabTermen', tf)}</div></div>
+    <div class="f r2"><div><label>Început</label>${dataIn('sabInceput', a)}</div><div><label>Termen</label>${dataIn('sabTermen', tf)}</div></div>
     <p class="hint">Se adaugă ca <b>neîncepute</b>, cu prioritate <b>scăzută</b>. Termenul implicit (peste ${lunaText(S.setari.sablonLuni || 1)}) se schimbă din Liste și setări.</p>
     <div class="acts"><button class="btn pri" id="sabBtn" data-act="sabAplica" disabled>Adaugă sarcinile</button><button class="btn" data-modal="nu">Renunță</button></div>`, [], 'lat');
 }
@@ -2626,12 +2625,13 @@ function sabAplica() {
   if (!sabCtx) return;
   const sel = $$('#modal input[data-chg="sabSel"]:checked').map(e => +e.value);
   if (!sel.length) return toast('Bifează cel puțin o sarcină.', 'err');
-  const tIn = $('#modal input[name="sabTermen"]'), a = azi(), tf = parseData(tIn.value);
+  const iIn = $('#modal input[name="sabInceput"]'), tIn = $('#modal input[name="sabTermen"]'), ti = parseData(iIn.value), tf = parseData(tIn.value);
+  if (ti === null) { iIn.classList.add('bad'); return toast('Data de început nu e validă (zz.ll.aaaa).', 'err'); }
   if (tf === null) { tIn.classList.add('bad'); return toast('Termenul nu e o dată validă (zz.ll.aaaa).', 'err'); }
-  if (tf && tf < a) { tIn.classList.add('bad'); return toast('Termenul e înainte de azi.', 'err'); }
+  if (ti && tf && ti > tf) { tIn.classList.add('bad'); return toast('Termenul e înaintea datei de început.', 'err'); }   // termenul poate fi și în trecut
   const pid = sabCtx.pid, sab = S.liste.sablon;
   inchideModal('ok'); sabCtx = null;
-  modifica(S => sel.forEach(i => { const x = sab[i]; if (x) S.sarcini.push({ id: uid('t'), nume: x.nume.trim(), proiect: pid, cat: x.cat, prio: 'Scăzută', stare: 'Neînceput', inceput: a, termen: tf, ore: '', obs: '' }); }));
+  modifica(S => sel.forEach(i => { const x = sab[i]; if (x) S.sarcini.push({ id: uid('t'), nume: x.nume.trim(), proiect: pid, cat: x.cat, prio: 'Scăzută', stare: 'Neînceput', inceput: ti, termen: tf, ore: '', obs: '' }); }));
   toast(`Am adăugat ${sel.length} ${sel.length === 1 ? 'sarcină' : 'sarcini'} din șablon${tf ? ', cu termen ' + fmt(tf) : ''}`, '', ['Anulează', anuleaza]);
 }
 function editorSablon() {
