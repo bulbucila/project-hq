@@ -31,11 +31,17 @@ function pornesteOnline() {
 }
 function aboneaza() {
   if (nor.unsub) { nor.unsub(); nor.unsub = null; }
-  const editor = !!nor.user;
+  opresteColab(); opresteValidari();
+  const colab = nor.user ? colaboratorDupaUid(nor.user.uid) : null;
+  const editor = !!nor.user && !colab;
   RO = !editor; nor.gata = false; nor.gol = false; nor.rev = 0; nor.ultim = null; nor.err = null;
+  MOD = editor ? 'editor' : colab ? 'colab' : 'anon';
+  document.body.classList.toggle('anon', MOD === 'anon'); document.body.classList.toggle('colab', MOD === 'colab');
   if (ui.drawer) inchideDrawer(true);
   istoric.length = 0;
-  const ref = nor.db.doc(editor ? 'hq/privat' : 'hq/public');
+  if (MOD === 'anon') { S = normalizeaza({ proiecte: [], sarcini: [] }); nor.gata = true; aboneazaNoutati(); render(); stare(); return; }   // linkul e privat: fără cont nu se citește nimic
+  if (MOD === 'colab') return aboneazaColab(colab);
+  const ref = nor.db.doc('hq/privat');
   let primul = true;
   nor.unsub = ref.onSnapshot(snap => {
     nor.gata = true; nor.eroare = null;
@@ -65,7 +71,7 @@ function aboneaza() {
     nor.eroare = err.code === 'permission-denied' ? 'Accesul la date nu e permis.' : 'Nu mă pot conecta la baza de date (' + (err.code || err.message) + ').';
     arataEroare();
   });
-  aboneazaNoutati();
+  aboneazaNoutati(); aboneazaValidari(); pregatesteCopii();
   if (S) render();
   stare();
 }
@@ -90,11 +96,11 @@ async function scrieCloud() {
       nor.ziBackup = zi;
     }
     b.set(nor.db.doc('hq/privat'), { json, rev, modificat: S.modificat || '', salvat, de: nor.user.email || '' });
-    b.set(nor.db.doc('hq/public'), { json: JSON.stringify(publicDin(S)), rev, modificat: S.modificat || '', salvat });
     nor.rev = rev;
     const inainte = nor.ultim;
     await b.commit();
     scrieJurnal(inainte, json, salvat);
+    scrieCopii(rev, salvat);
     nor.ultim = json; nor.modificat = S.modificat || ''; meta.ultimaSalvare = salvat; nor.err = null; nor.gol = false;
   } catch (e) {
     console.error(e);
@@ -108,6 +114,8 @@ async function scrieCloud() {
 function infoStareOnline() {
   if (nor.eroare) return { c: 'err', t: 'Fără conexiune', s: nor.eroare.slice(0, 60), a: 'reincearca' };
   if (!nor.gata) return { c: 'busy', t: 'Se conectează…', s: 'baza de date online', a: '' };
+  if (MOD === 'anon') return { c: 'ro', t: 'Neautentificat', s: 'Intră în cont', a: 'cont', title: 'Autentificare' };
+  if (MOD === 'colab') return { c: 'ok', t: (colaboratorDupaUid(nor.user.uid) || {}).nume || 'Colaborator', s: nor.user.email || '', a: 'cont', title: 'Contul tău · ieșire' };
   if (RO) return { c: 'ro', t: 'Doar vizualizare', s: 'Intră în cont ca să editezi', a: 'cont', title: 'Autentificare pentru editare' };
   if (nor.err) return { c: 'err', t: 'Eroare la salvare', s: nor.err.slice(0, 60), a: 'salveazaAcum' };
   if (nor.scrie || nor.pending) return navigator.onLine ? { c: 'busy', t: 'Se salvează…', s: 'online', a: 'cont' } : { c: 'warn', t: 'Fără internet', s: 'salvez când revine conexiunea', a: 'cont' };
@@ -125,11 +133,11 @@ function bannerOnline() {
 async function cont() {
   if (!ONLINE) return;
   if (nor.user) {
-    const r = await intreaba('Contul tău', `<p>Ești conectat ca <b>${esc(nor.user.email || '')}</b> și poți edita. Datele se salvează online după fiecare modificare${meta.ultimaSalvare ? ` (ultima salvare la ${ora(meta.ultimaSalvare)})` : ''}.</p><p class="note">Pe un calculator care nu e al tău, ieși din cont după ce termini.</p>`, [['nu', 'Închide', 'pri'], ['iesi', 'Ieși din cont']]);
+    const r = await intreaba('Contul tău', MOD === 'colab' ? `<p>Ești conectat ca <b>${esc(nor.user.email || '')}</b>. Vezi sarcinile tale și poți propune modificări, care intră după validare.</p>` : `<p>Ești conectat ca <b>${esc(nor.user.email || '')}</b> și poți edita. Datele se salvează online după fiecare modificare${meta.ultimaSalvare ? ` (ultima salvare la ${ora(meta.ultimaSalvare)})` : ''}.</p><p class="note">Pe un calculator care nu e al tău, ieși din cont după ce termini.</p>`, [['nu', 'Închide', 'pri'], ['iesi', 'Ieși din cont']]);
     if (r !== 'iesi') return;
     if (nor.pending || nor.scrie) { nor.pending = true; await scrieCloud(); }
     await nor.auth.signOut();
-    return toast('Ai ieșit din cont. Acum doar vizualizezi.');
+    return toast('Ai ieșit din cont.');
   }
   setTimeout(() => { const i = $('#lgE'); if (i) i.focus(); }, 40);
   const r = await intreaba('Autentificare', `<form class="f" onsubmit="return false"><label>Email</label><input class="in" id="lgE" type="email" name="email" autocomplete="username" data-enter="ok">
@@ -282,4 +290,176 @@ async function nvPermisiune() {
   try { const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Notificările pe ecran sunt active.' : 'Notificările pe ecran nu au fost permise.', r === 'granted' ? '' : 'err'); }
   catch (e) { toast('Browserul nu permite notificări.', 'err'); }
   deschideNoutati();
+}
+
+/* =====================================================================
+   COLABORATORI — văd doar sarcinile lor și propun modificări, pe care le validează Dorin
+   colab/<uid>       sarcinile colaboratorului (le scriu editorii la fiecare salvare)
+   propuneri/<auto>  { uid, email, nume, tid, sarcina, proiect, la, status: nou|aprobat|respins, vechi, nou, decis, decisDe }
+   config/raport     { cheie } — numele copiei pentru raportul săptămânal
+   raport/<cheie>    copia fără telefoane și verificări, pentru e-mailul de duminică
+   ===================================================================== */
+const VALIDATORI = ['dragoi.dorin@gmail.com'];
+const COLABORATORI = [{ uid: 'EbMxbvV4AfWC66takDRgKbnmrQJ2', email: 'marianrodu@gmail.com', nume: 'Marian Rodu', resp: 'Marian RODU' }];
+const colaboratorDupaUid = uid => COLABORATORI.find(c => c.uid && c.uid === uid) || null;
+const colab = { c: null, sarcini: [], prop: [], salvat: '', unsub: null, unsubP: null, fin: false };
+const val = { lista: [], unsub: null, gata: false };
+
+function sarciniColab(c) {
+  return S.sarcini.filter(t => t.resp === c.resp).map(t => {
+    const f = flux(t), p = proiectDupaId(t.proiect);
+    return { id: t.id, nume: t.nume, cat: t.cat || '', proiect: p ? [p.cod, p.nume].filter(Boolean).join(' · ') : '', stare: t.stare, flux: f ? f.k : '', stadiu: f ? (t[f.k] || '') : '',
+      proc: progresT(t), termen: t.termen || '', obs: t.obs || '', prio: t.prio || '', fin: t.fin || '' };
+  });
+}
+async function pregatesteCopii() {                     // editorii: află cheia copiei pentru raport (o creează prima dată) și scrie copiile
+  if (MOD !== 'editor' || nor.cheie) return;
+  try {
+    const ref = nor.db.doc('config/raport'), s = await ref.get();
+    if (s.exists && s.data().cheie) nor.cheie = s.data().cheie;
+    else { const v = new Uint8Array(18); crypto.getRandomValues(v); nor.cheie = Array.from(v, x => x.toString(16).padStart(2, '0')).join(''); await ref.set({ cheie: nor.cheie }); }
+  } catch (e) { return console.warn('config/raport', e.code || e); }
+  const asteapta = () => S && nor.gata && !nor.gol ? scrieCopii(nor.rev || Date.now(), meta.ultimaSalvare || acum()) : setTimeout(asteapta, 1000);
+  asteapta();
+}
+function scrieCopii(rev, salvat) {
+  if (MOD !== 'editor' || !S) return;
+  const b = nor.db.batch();
+  if (nor.cheie) b.set(nor.db.doc('raport/' + nor.cheie), { json: JSON.stringify(publicDin(S)), rev, modificat: S.modificat || '', salvat });
+  for (const c of COLABORATORI) if (c.uid && !c.uid.startsWith('__')) b.set(nor.db.doc('colab/' + c.uid), { json: JSON.stringify(sarciniColab(c)), rev, salvat });
+  b.commit().catch(e => console.warn('copii', e.code || e));
+}
+
+/* --- partea colaboratorului */
+function opresteColab() { if (colab.unsub) colab.unsub(); if (colab.unsubP) colab.unsubP(); colab.unsub = colab.unsubP = null; colab.c = null; colab.sarcini = []; colab.prop = []; }
+function aboneazaColab(c) {
+  colab.c = c; S = normalizeaza({ proiecte: [], sarcini: [] }); ui.view = 'colab';
+  colab.unsub = nor.db.doc('colab/' + c.uid).onSnapshot(s => {
+    nor.gata = true; nor.eroare = null;
+    try { colab.sarcini = s.exists ? JSON.parse(s.data().json) : []; colab.salvat = s.exists ? s.data().salvat || '' : ''; } catch (e) { colab.sarcini = []; }
+    render(); stare();
+  }, e => { console.error(e); nor.eroare = e.code === 'permission-denied' ? 'Contul nu are acces la sarcini.' : 'Nu mă pot conecta la baza de date (' + (e.code || e.message) + ').'; arataEroare(); });
+  colab.unsubP = nor.db.collection('propuneri').where('uid', '==', c.uid).onSnapshot(q => {
+    colab.prop = q.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((x, y) => x.la < y.la ? 1 : -1); render();
+  }, e => console.warn('propuneri', e.code || e));
+  render(); stare();
+}
+const ETICHETA_FLUX = { aviz: 'aviz', spec: 'spec.' };
+const stareColab = t => t.flux ? `${ETICHETA_FLUX[t.flux]}: ${stadiuTxt(t.stadiu)}` : t.stare;
+const clColab = t => t.flux ? (FLUX[t.flux].cl[t.stadiu || ''] || 'c-gy') : CL_STARE[t.stare];
+function textPropunere(p, cuVechi) {
+  const L = [], n = p.nou || {}, v = p.vechi || {}, et = (fx, x) => fx ? `${ETICHETA_FLUX[fx]}: ${stadiuTxt(x)}` : x;
+  if (n.stadiu != null) L.push(`Stadiu: ${cuVechi ? et(p.flux, v.stadiu) + ' → ' : ''}<b>${esc(et(p.flux, n.stadiu))}</b>`);
+  else if (n.stare) L.push(`Stare: ${cuVechi ? esc(v.stare) + ' → ' : ''}<b>${esc(n.stare)}</b>`);
+  if (n.proc != null) L.push(`Progres: ${cuVechi && v.proc != null ? v.proc + '% → ' : ''}<b>${n.proc}%</b>`);
+  if (n.obs) L.push(`Observație: „${esc(n.obs)}”`);
+  return L;
+}
+function vColab() {                                   // VIEWS.colab (VIEWS se definește în app.js, după acest fișier)
+  const c = colab.c || {}, a = azi(), ts = colab.sarcini;
+  const desch = ts.filter(t => t.stare !== 'Finalizat').sort((x, y) => (x.termen || '9999') < (y.termen || '9999') ? -1 : 1), fin = ts.filter(t => t.stare === 'Finalizat');
+  const ultima = id => colab.prop.find(p => p.tid === id);
+  const rand = t => {
+    const z = t.termen && t.stare !== 'Finalizat' ? dif(a, t.termen) : null, p = ultima(t.id);
+    const zl = z == null ? '' : z < 0 ? `<div class="zl rd">întârziată ${-z} ${-z === 1 ? 'zi' : 'zile'}</div>` : z === 0 ? '<div class="zl or">azi</div>' : `<div class="zl ${z <= 7 ? 'am' : ''}">${z} ${z === 1 ? 'zi' : 'zile'}</div>`;
+    const recent = p && p.status !== 'nou' && p.decis && dif(p.decis.slice(0, 10), a) <= 14;
+    const nota = p && p.status === 'nou' ? `<div class="cb-n am">Propus de tine: ${textPropunere(p).join(' · ')} · <b>în așteptarea validării</b> <button class="lnk" data-act="colabAnuleaza" data-id="${p.id}">Anulează</button></div>`
+      : recent ? `<div class="cb-n ${p.status === 'aprobat' ? 'gr' : 'rd'}">${p.status === 'aprobat' ? 'Aprobat' : 'Respins'} pe ${fmt(p.decis.slice(0, 10))}: ${textPropunere(p).join(' · ')}</div>` : '';
+    return `<div class="cb ${t.stare === 'Finalizat' ? 'fin' : ''}">
+      <div class="cb-m"><div class="cb-t"><span class="tn">${t.prio === 'Urgent' || t.prio === 'Ridicată' ? `<i class="psym ${CL_PRIO[t.prio]}">${SIM_PRIO[t.prio]}</i>` : ''}${esc(t.nume)}</span>
+        <div class="sline">${esc([t.proiect, t.cat].filter(Boolean).join(' · '))}</div>${t.obs ? `<div class="cb-o">${esc(t.obs)}</div>` : ''}</div>
+        <div class="cb-s"><span class="chip ${clColab(t)}">${esc(stareColab(t))}</span>${t.stare !== 'Finalizat' ? `<div class="mbar" title="Progres ${t.proc}%"><i style="width:${t.proc}%"></i></div><small>${t.proc}%</small>` : ''}</div>
+        <div class="cb-d">${t.termen ? `<span class="${z != null && z < 0 ? 'late' : ''}">${dataScurta(t.termen)}</span>${zl}` : '<span class="mut2">fără termen</span>'}</div>
+        <div class="cb-a">${p && p.status === 'nou' ? '' : `<button class="btn sm" data-act="colabPropune" data-id="${t.id}">Propune o modificare</button>`}</div></div>${nota}</div>`;
+  };
+  return `<header class="ph"><div><h1>Sarcinile mele</h1><div class="sub">${esc(c.nume || '')} · ${desch.length} ${desch.length === 1 ? 'deschisă' : 'deschise'}${fin.length ? ` · ${fin.length} finalizate` : ''}${colab.salvat ? ` · actualizat ${esc(cand(colab.salvat))}` : ''}</div></div></header>
+  <p class="hint cb-hint">Propui starea, progresul sau o observație; modificarea intră după ce o validează Dorin.</p>
+  <div class="cbl">${desch.length ? desch.map(rand).join('') : '<div class="empty">Nu ai sarcini deschise.</div>'}</div>
+  ${fin.length ? `<button class="btn sm ghost" data-act="colabFin">${colab.fin ? 'Ascunde sarcinile finalizate' : `Arată sarcinile finalizate (${fin.length})`}</button>${colab.fin ? `<div class="cbl" style="margin-top:10px">${fin.map(rand).join('')}</div>` : ''}` : ''}`;
+};
+async function colabPropune(el) {
+  const t = colab.sarcini.find(x => x.id === el.dataset.id); if (!t || !colab.c) return;
+  const f = t.flux ? FLUX[t.flux] : null;
+  const opt = f ? f.stadii.map(v => `<option value="${esc(v)}" ${v === t.stadiu ? 'selected' : ''}>${esc(stadiuTxt(v))}</option>`).join('') : STARI.map(s => `<option ${s === t.stare ? 'selected' : ''}>${s}</option>`).join('');
+  setTimeout(() => { const r = $('#cpProc'), o = $('#cpProcV'); if (r && o) r.oninput = () => { o.textContent = r.value + '%'; }; }, 30);
+  const r = await intreaba('Propune o modificare', `<p class="mut">${esc(t.nume)}<br><small>${esc(t.proiect)}</small></p>
+    <form class="f" onsubmit="return false"><label>${f ? 'Stadiu ' + (t.flux === 'aviz' ? 'aviz' : 'specialitate') : 'Stare'}</label><select class="in" id="cpStare">${opt}</select>
+    <label>Progres <b id="cpProcV">${t.proc}%</b></label><input type="range" id="cpProc" min="0" max="100" step="5" value="${t.proc}" class="prange">
+    <label>Observație (opțional)</label><textarea class="in" id="cpObs" rows="3" placeholder="ex. am predat planșele, aștept semnătura"></textarea></form>
+    <p class="note">Modificarea intră după ce o validează Dorin.</p>`, [['ok', 'Trimite spre validare', 'pri'], ['nu', 'Renunță']]);
+  if (r !== 'ok') return;
+  const vs = ($('#cpStare') || {}).value, proc = +(($('#cpProc') || {}).value), obs = (($('#cpObs') || {}).value || '').trim();
+  const nou = {};
+  if (f ? vs !== t.stadiu : vs !== t.stare) { if (f) nou.stadiu = vs; else nou.stare = vs; }
+  if (!isNaN(proc) && proc !== t.proc) nou.proc = proc;
+  if (obs) nou.obs = obs.slice(0, 1000);
+  if (!Object.keys(nou).length) return toast('Nu ai schimbat nimic.', 'err');
+  try {
+    await nor.db.collection('propuneri').add({ uid: nor.user.uid, email: nor.user.email || '', nume: colab.c.nume, tid: t.id, sarcina: t.nume, proiect: t.proiect, flux: t.flux || '',
+      la: acum(), status: 'nou', vechi: { stare: t.stare, stadiu: t.stadiu || '', proc: t.proc }, nou });
+    toast('Am trimis propunerea spre validare.');
+  } catch (e) { toast('Nu am putut trimite propunerea (' + (e.code || e.message) + ').', 'err'); }
+}
+async function colabAnuleaza(el) {
+  try { await nor.db.doc('propuneri/' + el.dataset.id).delete(); toast('Am anulat propunerea.'); }
+  catch (e) { toast('Nu am putut anula propunerea (' + (e.code || e.message) + ').', 'err'); }
+}
+
+/* --- validarea (Dorin) */
+const esteValidator = () => MOD === 'editor' && nor.user && VALIDATORI.includes((nor.user.email || '').toLowerCase());
+function opresteValidari() { if (val.unsub) val.unsub(); val.unsub = null; val.lista = []; val.gata = false; }
+function aboneazaValidari() {
+  opresteValidari(); if (!esteValidator()) return renderValidari();
+  let primul = true;
+  val.unsub = nor.db.collection('propuneri').where('status', '==', 'nou').onSnapshot(q => {
+    const vechi = new Set(val.lista.map(x => x.id));
+    val.lista = q.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((x, y) => x.la < y.la ? -1 : 1);
+    const noi = val.lista.filter(x => !vechi.has(x.id));
+    if (!primul && noi.length) {
+      toast(`${noi[0].nume} propune o modificare la „${noi[0].sarcina}”`, '', ['Vezi', deschideValidari]);
+      if ('Notification' in window && Notification.permission === 'granted' && (document.hidden || !document.hasFocus())) {
+        try { const n = new Notification('Proiecte HH · de validat', { body: noi.map(x => `${x.nume}: ${x.sarcina}`).join('\n'), icon: 'icon-192.png', tag: 'proiecte-hh-validari' }); n.onclick = () => { window.focus(); deschideValidari(); n.close(); }; } catch (e) {}
+      }
+    }
+    primul = false; val.gata = true; renderValidari();
+    if ($('#modal') && !$('#modal').hidden && $('#modal .vl')) deschideValidari();
+  }, e => { console.warn('validari', e.code || e); renderValidari(); });
+}
+function renderValidari() {
+  const b = $('#valid'); if (!b) return;
+  const n = val.lista.length, viz = esteValidator() && val.gata && n > 0;
+  b.hidden = !viz; if (!viz) return;
+  b.innerHTML = `${ICON.sarcini}<span>De validat</span><em>${n}</em>`;
+  b.title = `${n} ${n === 1 ? 'propunere' : 'propuneri'} de la colaboratori`;
+}
+function deschideValidari() {
+  if (!esteValidator()) return;
+  const L = val.lista;
+  mesaj('De validat', `<p class="mut">Modificările propuse de colaboratori. Intră în date doar după ce le aprobi.</p>
+    <div class="vl">${L.length ? L.map(p => {
+      const t = S.sarcini.find(x => x.id === p.tid), f = t && flux(t);
+      const schimbat = t && (f ? (t[f.k] || '') !== (p.vechi || {}).stadiu : t.stare !== (p.vechi || {}).stare);
+      return `<div class="vp"><div class="nv-h"><b>${esc(p.nume)}</b><span>${esc(cand(p.la))}</span></div>
+        <div class="vp-t" ${t ? `data-act="valFisa" data-id="${t.id}"` : ''}>${esc(p.sarcina)} <small>${esc(p.proiect || '')}</small></div>
+        <ul>${textPropunere(p, true).map(x => `<li>${x}</li>`).join('')}</ul>
+        ${!t ? '<p class="note">Sarcina nu mai există.</p>' : schimbat ? `<p class="note">Atenție: între timp starea sarcinii s-a schimbat (acum: ${esc(f ? stadiuTxt(t[f.k]) : t.stare)}).</p>` : ''}
+        <div class="vp-a">${t ? `<button class="btn sm pri" data-act="valAproba" data-id="${p.id}">Aprobă</button>` : ''}<button class="btn sm" data-act="valRespinge" data-id="${p.id}">Respinge</button></div></div>`;
+    }).join('') : '<div class="empty">Nicio propunere de validat.</div>'}</div>`, [['ok', 'Închide', 'pri']]);
+}
+async function valDecide(el, aprob) {
+  const p = val.lista.find(x => x.id === el.dataset.id); if (!p) return;
+  if (aprob) {
+    const t0 = S.sarcini.find(x => x.id === p.tid); if (!t0) return toast('Sarcina nu mai există.', 'err');
+    const n = p.nou || {};
+    modifica(S => {
+      const t = S.sarcini.find(x => x.id === p.tid); if (!t) return;
+      const f = flux(t);
+      if (n.stadiu != null && f) setStadiu(t, n.stadiu, f);
+      else if (n.stare) { if (n.stare === 'Finalizat' && t.stare !== 'Finalizat') t.fin = azi(); if (n.stare !== 'Finalizat') delete t.fin; t.stare = n.stare; }
+      if (n.proc != null && t.stare !== 'Finalizat') t.proc = n.proc;
+      if (n.obs) t.obs = (t.obs ? t.obs + '\n' : '') + `${p.nume} (${fmt(azi())}): ${n.obs}`;
+    });
+  }
+  try { await nor.db.doc('propuneri/' + p.id).update({ status: aprob ? 'aprobat' : 'respins', decis: acum(), decisDe: nor.user.email || '' }); toast(aprob ? 'Am aprobat modificarea.' : 'Am respins propunerea.'); }
+  catch (e) { toast('Nu am putut salva decizia (' + (e.code || e.message) + ').', 'err'); }
 }

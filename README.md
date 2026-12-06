@@ -3,14 +3,15 @@
 Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects: https://bulbucila.github.io/project-hq/
 
 - Pagina conține doar programul; datele stau în Firebase (proiectul `project-hq-hh`, Europa).
-- Cine are linkul vede proiectele, sarcinile și registrele (fără telefoane și fără verificări) și nu poate modifica nimic.
+- Linkul e privat: fără cont se vede doar ecranul de autentificare.
+- Colaboratorii (ex. Marian Rodu) văd doar sarcinile lor (`colab/<uid>`) și propun modificări (`propuneri/`), pe care le validează Dorin la „De validat”.
 - Se poate instala ca aplicație (Edge/Chrome → Instalează); `manifest.webmanifest` și iconițele `icon-*.png` sunt în rădăcină.
 - Editarea cere autentificare cu contul proprietarului; regulile Firestore permit scrierea doar acestui cont.
 
 ## Noutăți și raportul săptămânal
 
 - La fiecare salvare online, aplicația scrie în `jurnal/` ce s-a schimbat; editorii văd modificările celorlalți la **Noutăți** (cât e deschisă aplicația, și notificare pe ecran). `citit/<uid>` ține minte ce a văzut fiecare.
-- `node sursa/raport.js <dir>` face e-mailul săptămânal (sumar + situația completă) din copia publică; îl trimite o rutină Claude duminica seara.
+- `node sursa/raport.js <dir> <cheie>` face e-mailul săptămânal (sumar + situația completă) din copia `raport/<cheie>` (cheia e în `config/raport`); îl trimite o rutină Claude duminica seara.
 
 ## Sursa
 

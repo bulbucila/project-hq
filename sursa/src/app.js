@@ -13,6 +13,7 @@ const ZILE_L = ['duminică','luni','marți','miercuri','joi','vineri','sâmbăt�
 const FISIER = 'Project HQ - date.json';
 const LS_DATE = 'projecthq.date', LS_META = 'projecthq.meta', LS_UI = 'projecthq.ui';
 const ONLINE = typeof FIREBASE_CONFIG !== 'undefined' && !!FIREBASE_CONFIG;   // varianta online (Firebase)
+let MOD = 'local';                                                               // local | editor | colab | anon
 let RO = false;                                                                  // doar vizualizare (vizitatori neautentificați)
 const NR_ZILE = 63;
 const SABLON_IMPLICIT = [
@@ -405,7 +406,7 @@ function stare() {
   el.className = 'stat ' + i.c; el.dataset.act = i.a || '';
   el.title = ONLINE ? i.title || '' : st.perm === 'granted' ? 'Datele se salvează automat în „' + FISIER + '”' : '';
   el.innerHTML = `<i></i><span>${esc(i.t)}<small>${esc(i.s)}</small></span>`;
-  renderNoutati();
+  renderNoutati(); renderValidari();
 }
 function banner() {
   if (ONLINE) return bannerOnline();
@@ -421,6 +422,7 @@ function banner() {
    ===================================================================== */
 function render() {
   if (!S) return;
+  if (MOD === 'anon') ui.view = 'login'; else if (MOD === 'colab') ui.view = 'colab'; else if (ui.view === 'login' || ui.view === 'colab') ui.view = 'panou';
   if (RO && ui.view === 'liste') ui.view = 'panou';
   document.body.classList.toggle('ro', RO);
   const m = $('#main');
@@ -439,9 +441,9 @@ function render() {
 }
 function renderNav() {
   const k = kpi();
-  const it = [['panou','Panou'],['proiecte','Proiecte',S.proiecte.length],['sarcini','Sarcini',k.desch, k.intarz],['program','Program'],['registre','Registre'],['raport','Raport PDF'],['liste','Liste și setări']];
-  $('#navl').innerHTML = it.filter(([v]) => !(RO && v === 'liste')).map(([v, t, n, r]) => `<button class="nb ${ui.view === v || ((ui.view === 'fisaP' || ui.view === 'fisaT') && v === ((ui.fisaDin || {}).v || (ui.view === 'fisaT' ? 'sarcini' : 'proiecte'))) ? 'on' : ''}" data-act="go" data-v="${v}">${ICON[v]}<span>${t}</span>${r ? `<span class="bd rd" title="întârziate">${r}</span>` : n != null ? `<span class="bd">${n}</span>` : ''}</button>`).join('');
-  $('#brand-sub').textContent = S.setari.firma || 'proiecte și sarcini';
+  const it = MOD === 'anon' ? [] : MOD === 'colab' ? [['colab', 'Sarcinile mele', colab.sarcini.filter(t => t.stare !== 'Finalizat').length]] : [['panou','Panou'],['proiecte','Proiecte',S.proiecte.length],['sarcini','Sarcini',k.desch, k.intarz],['program','Program'],['registre','Registre'],['raport','Raport PDF'],['liste','Liste și setări']];
+  $('#navl').innerHTML = it.filter(([v]) => !(RO && v === 'liste')).map(([v, t, n, r]) => `<button class="nb ${ui.view === v || ((ui.view === 'fisaP' || ui.view === 'fisaT') && v === ((ui.fisaDin || {}).v || (ui.view === 'fisaT' ? 'sarcini' : 'proiecte'))) ? 'on' : ''}" data-act="go" data-v="${v}">${ICON[v] || ICON.sarcini}<span>${t}</span>${r ? `<span class="bd rd" title="întârziate">${r}</span>` : n != null ? `<span class="bd">${n}</span>` : ''}</button>`).join('');
+  $('#brand-sub').textContent = MOD === 'anon' || MOD === 'colab' ? 'HH Architects' : S.setari.firma || 'proiecte și sarcini';
   stare();
 }
 const VIEWS = {};
@@ -520,6 +522,12 @@ function sorteaza(view, arr, getters) {
     return r ? r * s.d : a.i - b.i;
   }).map(o => o.x);
 }
+
+/* ---------- AUTENTIFICARE (linkul e privat) ---------- */
+VIEWS.colab = () => vColab();
+VIEWS.login = () => `<div class="login"><div class="lg-c"><div class="lg-logo">${$('.brand .logo') ? $('.brand .logo').innerHTML : ''}</div>
+  <h1>Proiecte HH</h1><p class="mut">Proiectele, sarcinile și registrele HH Architects. Aplicația e privată: intră în cont ca să vezi datele.</p>
+  <button class="btn pri" data-act="cont">Intră în cont</button></div></div>`;
 
 /* ---------- PANOU ---------- */
 VIEWS.panou = () => {
@@ -2156,7 +2164,9 @@ const ACT = {
   pDesfTot: el => { ui.pdesf = {}; if (el.dataset.v === '1') for (const r of $$('#main tr[data-act="openP"]')) ui.pdesf[r.dataset.id] = true; render(); },
   fp: el => { ui.fp.f = el.dataset.v; render(); },
   folder: () => alegeFolder(), permite: () => permiteAcces(),
-  noutati: () => deschideNoutati(), nvDeschide: el => nvDeschide(el), nvPermisiune: () => nvPermisiune(),
+  noutati: () => deschideNoutati(), validari: () => deschideValidari(), valAproba: el => valDecide(el, true), valRespinge: el => valDecide(el, false),
+  valFisa: el => { inchideModal('ok'); deschideFisaT(el.dataset.id); },
+  colabPropune: el => colabPropune(el), colabAnuleaza: el => colabAnuleaza(el), colabFin: () => { colab.fin = !colab.fin; render(); }, nvDeschide: el => nvDeschide(el), nvPermisiune: () => nvPermisiune(),
   cont: () => cont(), reincearca: () => location.reload(), copiiCloud: () => copiiCloud(), copieDescarca: el => copieDescarca(el),
   salveazaAcum: () => { if (ONLINE) { nor.err = null; nor.pending = true; return scrieCloud(); } st.err = null; st.pending = true; meta.dirty = true; scrieFisier().then(() => { if (st.perm === 'granted' && !st.err) toast('Salvat în „' + FISIER + '”'); }); },
   exportXlsx, exportJson, importJson, print: tipareste, undo: anuleaza,
@@ -2221,7 +2231,7 @@ document.addEventListener('click', e => {
   if (RO) { a = ({ openT: 'fisaT', openP: 'fisaP' })[a] || a; if (!ACT_VIZUALIZARE.includes(a)) return; }
   const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); f(el); }
 });
-const ACT_VIZUALIZARE = ['go', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'frReset', 'grupToggle', 'grupTot', 'regTab',
+const ACT_VIZUALIZARE = ['go', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'colabPropune', 'colabAnuleaza', 'colabFin', 'frReset', 'grupToggle', 'grupTot', 'regTab',
   'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'cont', 'reincearca'];
 document.addEventListener('mousedown', e => {
   if (cal && !e.target.closest('#cal') && e.target !== cal.inp && !e.target.closest('.db')) inchideCal();

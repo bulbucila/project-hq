@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /* Raportul săptămânal Proiecte HH (pentru e-mail).
-   Citește copia publică din Firestore (fără telefoane și fără verificări), face calculele cu funcțiile aplicației
+   Citește copia pentru raport din Firestore (raport/<cheie>, fără telefoane și fără verificări), face calculele cu funcțiile aplicației
    (sursa/src/app.js, încărcat fără browser) și scrie:
      <dir>/raport.html   e-mailul: sumarul sus, situația completă dedesubt
      <dir>/raport.txt    varianta text a sumarului
    și tipărește un JSON { subiect, html, text, octeti }.
-   Folosire: node sursa/raport.js [dir]   (implicit: directorul curent)                                        */
+   Folosire: node sursa/raport.js <dir> <cheie>   (cheia e în config/raport; o știu editorii și rutina de duminică)   */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const URL_PUBLIC = 'https://firestore.googleapis.com/v1/projects/project-hq-hh/databases/(default)/documents/hq/public';
+const URL_DOC = 'https://firestore.googleapis.com/v1/projects/project-hq-hh/databases/(default)/documents/raport/';
 const LINK = 'https://bulbucila.github.io/project-hq/';
 
 function incarcaAplicatia() {
@@ -22,8 +22,9 @@ function incarcaAplicatia() {
 }
 
 (async () => {
-  const dir = path.resolve(process.argv[2] || '.');
-  const r = await fetch(URL_PUBLIC);
+  const dir = path.resolve(process.argv[2] || '.'), cheie = (process.argv[3] || process.env.PHQ_CHEIE || '').trim();
+  if (!/^[0-9a-f]{20,}$/.test(cheie)) throw new Error('Lipsește cheia copiei pentru raport (al doilea argument).');
+  const r = await fetch(URL_DOC + cheie);
   if (!r.ok) throw new Error('Nu pot citi datele din Firestore (HTTP ' + r.status + ')');
   const doc = await r.json();
   const date = JSON.parse(doc.fields.json.stringValue);
