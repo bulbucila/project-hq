@@ -4,6 +4,7 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 
 - Pagina conține doar programul; datele stau în Firebase (proiectul `project-hq-hh`, Europa).
 - Cine are linkul vede proiectele, sarcinile și registrele (fără telefoane și fără verificări) și nu poate modifica nimic.
+- Se poate instala ca aplicație (Edge/Chrome → Instalează); `manifest.webmanifest` și iconițele `icon-*.png` sunt în rădăcină.
 - Editarea cere autentificare cu contul proprietarului; regulile Firestore permit scrierea doar acestui cont.
 
 ## Sursa
