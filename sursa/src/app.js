@@ -5,7 +5,7 @@
    ===================================================================== */
 
 const STARI = ['Neînceput', 'În lucru', 'În așteptare', 'Finalizat'];
-const PRIORITATI = ['Ridicată', 'Medie', 'Scăzută'];
+const PRIORITATI = ['Urgent', 'Ridicată', 'Medie', 'Scăzută'];
 const FAZE_SPECIALE = ['Finalizat', 'Suspendat'];
 const LUNI = ['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
 const LUNI_SC = ['ian.','feb.','mar.','apr.','mai','iun.','iul.','aug.','sept.','oct.','nov.','dec.'];
@@ -52,7 +52,9 @@ const familie = reg => reg === 'AD' ? 'AD' : 'HH';
 const nrVal = s => { const m = String(s || '').match(/^(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : null; };
 const CL_SIT = {'În lucru':'c-gr','În întârziere':'c-am','Depășit':'c-rd','Finalizat':'c-fin','Suspendat':'c-gy'};
 const CL_SEMNAL = {'Întârziat':'c-rd','Azi':'c-or','În 7 zile':'c-am','Finalizat':'c-gr'};
-const COL_PRIO = {'Ridicată':'#f87171','Medie':'#fbbf24','Scăzută':'#8a8a8a'};
+const COL_PRIO = {'Urgent':'#ef4444','Ridicată':'#fb923c','Medie':'#fbbf24','Scăzută':'#8a8a8a'};
+const SIM_PRIO = {'Urgent':'●','Ridicată':'▲','Medie':'■','Scăzută':'▽'};                 // cerc plin, triunghi plin sus, pătrat plin, triunghi gol jos
+const CL_PRIO = {'Urgent':'p-urg','Ridicată':'p-rid','Medie':'p-med','Scăzută':'p-sca'};
 const COL_STARE = {'Neînceput':'#818181','În lucru':'#ff9900','În așteptare':'#fbbf24','Finalizat':'#4ade80'};
 
 const ICON = {
@@ -113,7 +115,7 @@ function parseData(txt) {
 /* ---------------- stare ---------------- */
 let S = null;
 let meta = { sync: false, dirty: false, versiuneFisier: null, ultimaSalvare: null, ziBackup: null };
-let ui = { view: 'panou', fs: { q: '', proiect: '', stare: 'toate' }, fp: { q: '', f: 'toate' }, sort: {}, drawer: null, raportP: '', reg: 'HH', fr: { q: '', an: '' }, fv: { q: '', an: '', ver: '', neach: false }, vsel: [], vdata: '' };
+let ui = { view: 'panou', fs: { q: '', proiect: '', stare: 'deschise' }, fp: { q: '', f: 'toate' }, sort: {}, drawer: null, raportP: '', reg: 'HH', fr: { q: '', an: '' }, fv: { q: '', an: '', ver: '', neach: false }, vsel: [], vdata: '' };
 const istoric = [];
 
 function normalizeaza(d) {
@@ -455,7 +457,13 @@ function butonFix(tip, x) {
   if (RO) return x.fixat ? `<span class="rb pin on" title="Fixat sus">${ICON.pin}</span>` : '';
   return `<button class="rb pin ${x.fixat ? 'on' : ''}" data-act="fixeaza" data-tip="${tip}" data-id="${x.id}" title="${x.fixat ? 'Desprinde (nu mai stă primul în listă)' : 'Fixează sus, primul în listă'}">${ICON.pin}</button>`;
 }
-const prio = p => p ? `<span class="pr"><i style="background:${COL_PRIO[p] || '#777'}"></i>${esc(p)}</span>` : '';
+const prio = p => p ? `<span class="pr ${CL_PRIO[p] || ''}"><i>${SIM_PRIO[p] || '•'}</i>${esc(p)}</span>` : '';
+const urgenteSus = arr => [...arr.filter(t => t.prio === 'Urgent'), ...arr.filter(t => t.prio !== 'Urgent')];   // sarcinile urgente stau mereu primele
+function optiuniPrio(val) {
+  const l = val && !PRIORITATI.includes(val) ? [...PRIORITATI, val] : PRIORITATI;
+  return '<option value="">—</option>' + l.map(p => `<option value="${esc(p)}" ${p === val ? 'selected' : ''}>${SIM_PRIO[p] || '•'} ${esc(p)}</option>`).join('');
+}
+function dataScurta(d) { if (!d) return ''; const [y, m, z] = d.split('-').map(Number); return z + ' ' + LUNI_SC[m - 1] + (String(y) === azi().slice(0, 4) ? '' : ' ' + y); }
 function zile(z) {
   if (z == null || z === '') return '';
   const c = z < 0 ? 'z-rd' : z === 0 ? 'z-or' : z <= 7 ? 'z-am' : '';
@@ -515,8 +523,8 @@ function sorteaza(view, arr, getters) {
 /* ---------- PANOU ---------- */
 VIEWS.panou = () => {
   const k = kpi(), a = azi();
-  const dt = dupaTermen(), fx = dt.filter(fixat);
-  const top = [...fx, ...dt.filter(t => !fixat(t)).slice(0, Math.max(5, 10 - fx.length))];
+  const dt = dupaTermen(), urg = dt.filter(t => t.prio === 'Urgent'), fx = dt.filter(t => fixat(t) && t.prio !== 'Urgent');
+  const top = [...urg, ...fx, ...dt.filter(t => !fixat(t) && t.prio !== 'Urgent').slice(0, Math.max(5, 10 - urg.length - fx.length))];
   const stari = STARI.map(s => ({ s, n: S.sarcini.filter(t => t.stare === s).length }));
   const max = Math.max(1, ...stari.map(x => x.n));
   const kc = (l, v, s, col, f, vcol) => `<button class="kpi" style="--k:${col}${vcol ? ';--kv:' + vcol : ''}" data-act="go" data-v="${f[0]}" ${f[1] ? `data-f="${f[1]}"` : ''}><div class="l">${l}</div><div class="v">${v}</div><div class="s">${esc(s)}</div></button>`;
@@ -543,10 +551,10 @@ VIEWS.panou = () => {
   <div class="grid2">
     <section class="card"><div class="ch"><h2>Sarcini deschise, după termen</h2><button class="lnk" data-act="go" data-v="sarcini" data-f="deschise">Toate sarcinile deschise →</button></div>
       ${top.length ? `<table class="t"><thead><tr><th class="pinc"></th><th>Termen</th><th>Sarcină</th><th>Proiect</th><th>Stare</th><th class="w-pg">Progres</th><th class="num">Zile</th></tr></thead><tbody>
-      ${top.map(t => { const z = zileRamase(t); return `<tr class="cl ${t.fixat ? 'fixat' : ''}" data-act="openT" data-id="${t.id}">
+      ${top.map(t => { const z = zileRamase(t); return `<tr class="cl ${t.fixat ? 'fixat' : ''} ${t.prio === 'Urgent' ? 'urg' : ''}" data-act="openT" data-id="${t.id}">
         <td class="pinc">${butonFix('t', t)}</td>
         <td class="nowrap ${z != null && z < 0 ? 'late' : ''}">${t.termen ? fmtSc(t.termen) : '<span class="mut2">fără termen</span>'}</td>
-        <td><span class="tn">${esc(t.nume)}</span></td><td class="mut">${esc(numeProiect(t.proiect))}</td>
+        <td>${t.prio === 'Urgent' || t.prio === 'Ridicată' ? `<i class="psym ${CL_PRIO[t.prio]}" title="${t.prio}">${SIM_PRIO[t.prio]}</i>` : ''}<span class="tn">${esc(t.nume)}</span></td><td class="mut">${esc(numeProiect(t.proiect))}</td>
         <td>${chipT(t)}</td><td class="nowrap">${celulaProgres(t)}</td><td class="num">${zile(z)}</td></tr>`; }).join('')}
       </tbody></table>` : '<div class="empty">Totul e la zi — nicio sarcină deschisă.</div>'}
     </section>
@@ -675,22 +683,22 @@ function filtruSarcini(t, f, a) {
     default: return t.stare === f;
   }
 }
-function randSarcina(t, cuProiect, areOre) {
-  return `<tr class="cl ${t.stare === 'Finalizat' ? 'fin' : ''} ${t.fixat ? 'fixat' : ''}" data-act="openT" data-id="${t.id}">
-    <td class="ac"><button class="rb" data-act="fisaT" data-id="${t.id}" title="Fișa sarcinii">${ICON.raport}</button>${butonFix('t', t)}<button class="ck ${t.stare === 'Finalizat' ? 'on' : ''}" data-act="toggleFin" data-id="${t.id}" title="${t.stare === 'Finalizat' ? 'Redeschide' : 'Marchează finalizată'}">✓</button></td>
-    <td><span class="tn">${esc(t.nume)}</span></td>
-    ${cuProiect ? `<td class="mut">${t.proiect ? esc(numeProiect(t.proiect)) : '<span class="mut2">— fără proiect —</span>'}</td>` : ''}
-    <td class="mut">${esc(t.cat)}</td>
+function randSarcina(t, cuProiect) {
+  const fin = t.stare === 'Finalizat', z = zileRamase(t), f = flux(t), pr = progresT(t);
+  const sub = [cuProiect ? (t.proiect && numeProiect(t.proiect) ? numeProiect(t.proiect) : 'fără proiect') : '', t.cat].filter(Boolean).map(esc).join(' · ');
+  const zl = fin || z == null ? '' : z < 0 ? `<div class="zl rd">întârziată ${-z} ${-z === 1 ? 'zi' : 'zile'}</div>` : z === 0 ? '<div class="zl or">azi</div>' : `<div class="zl ${z <= 7 ? 'am' : ''}">${z} ${z === 1 ? 'zi' : 'zile'}</div>`;
+  return `<tr class="cl ${fin ? 'fin' : ''} ${t.fixat ? 'fixat' : ''} ${t.prio === 'Urgent' && !fin ? 'urg' : ''}" data-act="openT" data-id="${t.id}">
+    <td class="ckc"><button class="ck ${fin ? 'on' : ''}" data-act="toggleFin" data-id="${t.id}" title="${fin ? 'Redeschide' : 'Marchează finalizată'}">✓</button></td>
+    <td class="snc"><span class="tn">${esc(t.nume)}</span>${sub ? `<div class="sline" title="${sub}">${sub}</div>` : ''}</td>
     <td><select class="rsel ${t.resp ? '' : 'gol'}" data-act="stop" data-chg="resp" data-id="${t.id}" title="Responsabil">${optiuniResp(t.resp || '', t.nume, '—')}</select></td>
-    <td>${prio(t.prio)}</td>
-    <td>${flux(t)
-      ? (f => `<select class="chs ${f.cl[t[f.k] || '']}" data-act="stop" data-chg="stadiu" data-id="${t.id}" title="Stadiu ${f.et}">${f.stadii.map(v => `<option value="${v}" ${v === (t[f.k] || '') ? 'selected' : ''}>${f.et}: ${stadiuTxt(v)}</option>`).join('')}</select>`)(flux(t))
-      : `<select class="chs ${CL_STARE[t.stare]}" data-act="stop" data-chg="stare" data-id="${t.id}">${STARI.map(s => `<option ${s === t.stare ? 'selected' : ''}>${s}</option>`).join('')}</select>`}</td>
-    <td class="nowrap">${celulaProgres(t)}</td>
-    <td class="nowrap">${fmt(t.inceput)}</td>
-    <td class="nowrap ${semnal(t) === 'Întârziat' ? 'late' : ''}">${fmt(t.termen)}</td>
-    <td class="num">${zile(zileRamase(t))}</td>${areOre ? `<td class="num">${esc(t.ore)}</td>` : ''}
-    <td><div class="obs">${esc(t.obs)}</div></td></tr>`;
+    <td><select class="rsel psel ${t.prio ? CL_PRIO[t.prio] || '' : 'gol'}" data-act="stop" data-chg="prio" data-id="${t.id}" title="Prioritate">${optiuniPrio(t.prio || '')}</select></td>
+    <td class="stc">${f
+      ? `<select class="chs ${f.cl[t[f.k] || '']}" data-act="stop" data-chg="stadiu" data-id="${t.id}" title="Stadiu ${f.et}">${f.stadii.map(v => `<option value="${v}" ${v === (t[f.k] || '') ? 'selected' : ''}>${f.et}: ${stadiuTxt(v)}</option>`).join('')}</select>`
+      : `<select class="chs ${CL_STARE[t.stare]}" data-act="stop" data-chg="stare" data-id="${t.id}">${STARI.map(s => `<option ${s === t.stare ? 'selected' : ''}>${s}</option>`).join('')}</select>`}
+      ${!fin && pr > 0 ? `<div class="mbar" title="Progres ${pr}% · ${progresDin(t)}"><i style="width:${pr}%"></i></div>` : ''}</td>
+    <td class="tmc">${t.termen ? `<span class="${!fin && z < 0 ? 'late' : ''}">${dataScurta(t.termen)}</span>${zl}` : '<span class="mut2">—</span>'}</td>
+    <td class="obc"><div class="obs" ${t.obs ? `title="${esc(t.obs)}"` : ''}>${esc(t.obs)}</div></td>
+    <td class="acr"><button class="rb" data-act="fisaT" data-id="${t.id}" title="Fișa sarcinii">${ICON.raport}</button>${butonFix('t', t)}</td></tr>`;
 }
 VIEWS.sarcini = () => {
   const a = azi(), q = ui.fs.q.trim().toLowerCase(), fp = ui.fs.proiect, f = ui.fs.stare, gr = !!ui.fs.grupat;
@@ -702,13 +710,13 @@ VIEWS.sarcini = () => {
     stare: t => STARI.indexOf(t.stare), prog: t => progresT(t), inceput: t => t.inceput, termen: t => t.termen, zile: t => zileRamase(t),
     ore: t => t.ore === '' ? null : +t.ore, semnal: t => ['Întârziat', 'Azi', 'În 7 zile', 'Finalizat'].indexOf(semnal(t)) + 1 || null
   });
-  lista = fixateSus(lista);
-  const areOre = S.sarcini.some(t => t.ore !== '' && t.ore != null);
-  const nCol = (gr ? 11 : 12) + (areOre ? 1 : 0);
-  const segb = (v, t) => `<button class="${f === v ? 'on' : ''}" data-act="fs" data-v="${v}">${t}<em>${cnt(v)}</em></button>`;
+  lista = urgenteSus(fixateSus(lista));
+  const nCol = 8;
+  const segb = (v, t, faraNr) => `<button class="${f === v ? 'on' : ''}" data-act="fs" data-v="${v}">${t}${faraNr ? '' : `<em>${cnt(v)}</em>`}</button>`;
+  const ALTE = [...STARI.filter(s => s !== 'Finalizat').map(s => [s, s]), ...(S.setari.catAvize ? [['avize', 'Avize']] : []), ...(S.setari.catSpec ? [['spec', 'Specialități']] : [])];
   let corp;
   if (!lista.length) corp = `<tr><td colspan="${nCol}" class="empty">${S.sarcini.length ? 'Nicio sarcină nu se potrivește filtrului.' : 'Nicio sarcină încă.'}</td></tr>`;
-  else if (!gr) corp = lista.map(t => randSarcina(t, true, areOre)).join('');
+  else if (!gr) corp = lista.map(t => randSarcina(t, true)).join('');
   else {
     const rs = ui.restranse || {};
     const grupuri = [...fixateSus(S.proiecte).map(p => ({ id: p.id, p })), { id: '', p: null }];
@@ -722,29 +730,29 @@ VIEWS.sarcini = () => {
         ${g.p ? `<span class="cod">${esc(g.p.cod)}</span><span class="gn" data-act="openP" data-id="${g.id}">${esc(g.p.nume)}</span>${g.p.loc ? `<span class="mut2">${esc(g.p.loc)}</span>` : ''}` : '<span class="gn mut">Fără proiect</span>'}
         <span class="gc">${ts.length !== toate.length ? `${ts.length} afișate din ${toate.length}` : `${toate.length} ${toate.length === 1 ? 'sarcină' : 'sarcini'}`} · ${desch} ${desch === 1 ? 'deschisă' : 'deschise'}</span>
         <span class="sp"></span>${g.p ? `<button class="btn sm ghost" data-act="nouT" data-p="${g.id}">+ Sarcină</button>` : ''}</div></td></tr>
-        ${inchis ? '' : ts.map(t => randSarcina(t, false, areOre)).join('')}`;
+        ${inchis ? '' : ts.map(t => randSarcina(t, false)).join('')}`;
     }).join('');
   }
   return `
-  <header class="ph"><div><h1>Sarcini</h1><div class="sub">${RO ? 'Sarcinile proiectelor. Iconița din stânga deschide fișa sarcinii.' : 'Bifează cercul ca să marchezi o sarcină finalizată; schimbă starea direct din tabel.'}</div></div>
-    <div style="display:flex;gap:8px"><button class="btn" data-act="bulk">+ Mai multe deodată</button><button class="btn pri" data-act="nouT">+ Sarcină nouă</button></div></header>
+  <header class="ph"><div><h1>Sarcini</h1><div class="sub">${cnt('deschise')} deschise · <span class="${cnt('intarziate') ? 'late' : ''}">${cnt('intarziate')} întârziate</span> · ${cnt('7zile')} în următoarele 7 zile</div></div>
+    <div style="display:flex;gap:8px"><button class="btn ghost" data-act="bulk">+ Mai multe deodată</button><button class="btn pri" data-act="nouT">+ Sarcină nouă</button></div></header>
   <div class="tb">
     <label class="srch">${ICON.cauta}<input class="in" id="qs" placeholder="Caută sarcină, proiect, observații…" value="${esc(ui.fs.q)}"></label>
     <select class="in" id="fpr" data-chg="fproiect" style="max-width:240px"><option value="">Toate proiectele</option><option value="-" ${fp === '-' ? 'selected' : ''}>— fără proiect —</option>${S.proiecte.map(p => `<option value="${p.id}" ${p.id === fp ? 'selected' : ''}>${esc(p.nume)}</option>`).join('')}</select>
     <label class="tgl"><input type="checkbox" data-chg="grupat" ${gr ? 'checked' : ''}>Grupează pe proiecte</label>
     ${gr ? `<button class="btn sm ghost" data-act="grupTot" data-v="1">Restrânge tot</button><button class="btn sm ghost" data-act="grupTot" data-v="0">Extinde tot</button>` : ''}
   </div>
-  <div class="tb"><div class="seg">${segb('toate', 'Toate')}${segb('deschise', 'Deschise')}${segb('intarziate', 'Întârziate')}${segb('7zile', 'În 7 zile')}${STARI.map(s => segb(s, s)).join('')}${S.setari.catAvize ? segb('avize', 'Avize') : ''}${S.setari.catSpec ? segb('spec', 'Specialități') : ''}</div></div>
+  <div class="tb"><div class="seg">${segb('deschise', 'Deschise')}${segb('intarziate', 'Întârziate')}${segb('7zile', 'În 7 zile')}${segb('Finalizat', 'Finalizate')}${segb('toate', 'Toate', true)}</div>
+    <select class="in fsel ${ALTE.some(([v]) => v === f) ? 'on' : ''}" data-chg="fstare" title="Filtrează după stare sau tip"><option value="">Stare / tip…</option>${ALTE.map(([v, et]) => `<option value="${v}" ${v === f ? 'selected' : ''}>${et} (${cnt(v)})</option>`).join('')}</select></div>
   ${(() => {
     const fl = [];
     if (fp) fl.push(fp === '-' ? 'fără proiect' : 'proiect „' + esc(numeProiect(fp)) + '”');
-    if (f !== 'toate') fl.push('„' + esc({ deschise: 'Deschise', intarziate: 'Întârziate', '7zile': 'În 7 zile', avize: 'Avize', spec: 'Specialități' }[f] || f) + '”');
+    if (f !== 'deschise') fl.push('„' + esc({ toate: 'Toate', Finalizat: 'Finalizate', deschise: 'Deschise', intarziate: 'Întârziate', '7zile': 'În 7 zile', avize: 'Avize', spec: 'Specialități' }[f] || f) + '”');
     if (q) fl.push('căutare „' + esc(ui.fs.q.trim()) + '”');
     return fl.length ? `<div class="fbar"><span>Afișez <b>${lista.length}</b> din ${S.sarcini.length} sarcini · filtre active: ${fl.join(', ')}</span><button class="btn sm" data-act="fsReset">✕ Arată toate sarcinile</button></div>` : '';
   })()}
-  <div class="tw"><table class="t ${gr ? 'grupat' : ''}"><thead><tr><th style="width:98px"></th>
-    ${th('sarcini', 'nume', 'Sarcină', 'w-s')}${gr ? '' : th('sarcini', 'proiect', 'Proiect', 'w-pp')}${th('sarcini', 'cat', 'Categorie', 'w-c')}${th('sarcini', 'resp', 'Responsabil', 'w-rs')}${th('sarcini', 'prio', 'Prioritate')}${th('sarcini', 'stare', 'Stare')}${th('sarcini', 'prog', 'Progres', 'w-pg')}
-    ${th('sarcini', 'inceput', 'Început')}${th('sarcini', 'termen', 'Termen')}${th('sarcini', 'zile', 'Zile', 'num')}${areOre ? th('sarcini', 'ore', 'Ore', 'num') : ''}<th class="w-o">Observații</th></tr></thead><tbody>
+  <div class="tw"><table class="t ts2 ${gr ? 'grupat' : ''}"><thead><tr><th class="w-ck"></th>
+    ${th('sarcini', 'nume', 'Sarcină', 'w-s')}${th('sarcini', 'resp', 'Responsabil', 'w-rs')}${th('sarcini', 'prio', 'Prioritate', 'w-pr')}${th('sarcini', 'stare', 'Stare', 'w-st')}${th('sarcini', 'termen', 'Termen', 'w-tm')}<th class="w-o">Observații</th><th class="w-acr"></th></tr></thead><tbody>
   ${corp}
   </tbody></table></div>
   <p class="hint">Scurtături: <kbd>N</kbd> sarcină nouă · <kbd>/</kbd> căutare · <kbd>Ctrl</kbd>+<kbd>Z</kbd> anulează ultima modificare (și o ștergere).${gr ? ' Sortarea după coloane se aplică în interiorul fiecărui proiect.' : ''}</p>`;
@@ -2134,7 +2142,7 @@ const ACT = {
   stergeProiect, stergeSarcina, duplica, bulk: deschideBulk,
   sort: el => { const v = el.dataset.view, k = el.dataset.k, s = ui.sort[v]; ui.sort[v] = !s || s.k !== k ? { k, d: 1 } : s.d > 0 ? { k, d: -1 } : null; render(); },
   fs: el => { ui.fs.stare = el.dataset.v; render(); },
-  fsReset: () => { ui.fs.q = ''; ui.fs.proiect = ''; ui.fs.stare = 'toate'; render(); },
+  fsReset: () => { ui.fs.q = ''; ui.fs.proiect = ''; ui.fs.stare = 'deschise'; render(); },
   fpReset: () => { ui.fp.q = ''; ui.fp.f = 'toate'; render(); },
   fp: el => { ui.fp.f = el.dataset.v; render(); },
   folder: () => alegeFolder(), permite: () => permiteAcces(),
@@ -2210,7 +2218,7 @@ document.addEventListener('mousedown', e => {
 document.addEventListener('change', async e => {
   const el = e.target, k = el.dataset && el.dataset.chg;
   if (el.name === 'achitatSel') { const w = $('#altW'); if (w) { w.hidden = el.value !== 'ALT'; if (el.value === 'ALT') w.querySelector('input').focus(); } return; }
-  if (RO && el.closest('#main') && !['fproiect', 'grupat', 'raportP', 'regAn', 'setareBool'].includes(k) && el.name !== 'progstart' && !['qs', 'qp', 'qr', 'qv'].includes(el.id)) return render();
+  if (RO && el.closest('#main') && !['fproiect', 'fstare', 'grupat', 'raportP', 'regAn', 'setareBool'].includes(k) && el.name !== 'progstart' && !['qs', 'qp', 'qr', 'qv'].includes(el.id)) return render();
   if (el.name === 'resp' && el.closest('#drawer')) {
     if (el.value !== '__nou') { el.dataset.prev = el.value; return; }
     const v = await respNou(), nume = $('#frm [name="nume"]');
@@ -2218,6 +2226,8 @@ document.addEventListener('change', async e => {
     if (v) { el.dataset.prev = v; el.dispatchEvent(new Event('input', { bubbles: true })); }
     return;
   }
+  if (k === 'prio') { const id = el.dataset.id; modifica(S => { const t = S.sarcini.find(x => x.id === id); if (t) t.prio = el.value; }); return; }
+  if (k === 'fstare') { ui.fs.stare = el.value || 'deschise'; render(); return; }
   if (k === 'resp') {
     const id = el.dataset.id;
     const v = el.value === '__nou' ? await respNou() : el.value;

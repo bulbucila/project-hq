@@ -115,7 +115,9 @@ table.t{width:100%;border-collapse:separate;border-spacing:0}
 .z{font-variant-numeric:tabular-nums;font-weight:600;padding:1px 7px;border-radius:5px}
 .z-rd{background:var(--rdbg);color:var(--rdtx)} .z-or{background:var(--orbg);color:var(--ortx)} .z-am{background:var(--ambg);color:var(--amtx)}
 .pr{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.pr i{width:7px;height:7px;border-radius:50%}
+.pr i{font-style:normal;font-size:11px;line-height:1;width:12px;text-align:center}
+.p-urg{color:#ef4444} .p-rid{color:#fb923c} .p-med{color:#fbbf24} .p-sca{color:#9a9a9a}
+.pr{color:var(--tx2)} .pr i{color:inherit} .pr.p-urg,.pr.p-rid,.pr.p-med,.pr.p-sca{color:var(--tx2)} .pr.p-urg i{color:#ef4444} .pr.p-rid i{color:#fb923c} .pr.p-med i{color:#fbbf24} .pr.p-sca i{color:#9a9a9a}
 .prog{display:flex;align-items:center;gap:8px;min-width:110px}
 .prog .tr{flex:1;height:6px;background:#333;border-radius:3px;overflow:hidden}
 .prog .tr i{display:block;height:100%;background:var(--acc);border-radius:3px}
@@ -784,3 +786,21 @@ td.pinc .rb svg{width:13px;height:13px}
 .nv li.cl{cursor:pointer} .nv li.cl:hover{color:var(--tx);text-decoration:underline}
 .nv-perm{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-top:10px;padding:9px 12px;border-radius:9px;background:var(--panel2);font-size:12.5px}
 @media (max-width:760px){ .nout span{display:none} .nout{width:auto;padding:6px 8px} }
+
+/* ---------- tabelul Sarcini, varianta aerisită ---------- */
+.ts2 th.w-ck{width:38px} .ts2 td.ckc{width:38px;padding-right:0}
+.ts2 th.w-s{min-width:240px} .ts2 td.snc{min-width:240px;max-width:420px}
+.ts2 .sline{color:var(--mut);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:400px}
+.ts2 th.w-rs{min-width:150px} .ts2 th.w-pr{min-width:112px} .ts2 th.w-st{min-width:150px} .ts2 th.w-tm{min-width:104px}
+.ts2 th.w-o{min-width:200px} .ts2 td.obc .obs{max-width:320px;font-size:12.5px}
+.ts2 th.w-acr{width:70px} .ts2 td.acr{white-space:nowrap;text-align:right;padding-left:0}
+.ts2 td.acr .rb{display:inline-grid;vertical-align:middle;margin-left:5px;width:26px;height:26px}
+@media (hover:hover){ .ts2 td.acr .rb{opacity:0;transition:opacity .12s} .ts2 tr:hover td.acr .rb,.ts2 td.acr .rb:focus-visible,.ts2 td.acr .rb.pin.on{opacity:1} }
+.ts2 td.tmc{white-space:nowrap}
+.zl{font-size:11.5px;color:var(--mut);margin-top:2px} .zl.rd{color:var(--rdtx);font-weight:600} .zl.or{color:var(--ortx);font-weight:600} .zl.am{color:var(--amtx)}
+.mbar{width:88px;height:3px;border-radius:3px;background:#353535;margin-top:6px;overflow:hidden} .mbar i{display:block;height:100%;background:var(--acc)}
+.t td .psel{max-width:130px} .t td .psel.p-urg{color:#f87171;font-weight:600} .t td .psel.p-rid{color:#fb923c} .t td .psel.p-med{color:#fbbf24} .t td .psel.p-sca{color:#a3a3a3}
+.ro select.psel{pointer-events:none}
+.t tr.urg td:first-child{box-shadow:inset 3px 0 0 #ef4444}
+.psym{font-style:normal;margin-right:6px;font-size:11px}
+.fsel{width:auto;padding:5px 9px;font-size:12.5px;color:var(--mut)} .fsel.on{color:var(--tx);border-color:var(--acc)}
