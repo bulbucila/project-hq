@@ -896,6 +896,9 @@ body.anon .nav nav,body.anon .navfoot .undo,body.colab .navfoot .undo{display:no
 .cb-nou{font-style:normal;display:inline-block;vertical-align:4px;margin-left:8px;padding:1px 7px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;font-weight:600;letter-spacing:.02em}
 .cb.nou{background:rgba(249,115,22,.08)}
 .ph .cb-notif{flex:none;align-self:flex-start}
+.cbg{margin-bottom:18px}
+.cbg-h{display:flex;align-items:baseline;gap:9px;margin:0 2px 7px;font-size:15px;font-weight:600}
+.cbg-h .cod{font-size:15px;color:var(--acc)} .cbg-h b{font-weight:600;color:var(--tx)} .cbg-h small{color:var(--mut);font-size:12px;font-weight:500}
 .nout.valid{border-color:rgba(249,115,22,.55)} .nout.valid svg{color:var(--acc)}
 .vl{display:flex;flex-direction:column;gap:10px;max-height:60vh;overflow:auto;margin-top:12px}
 .vp{border:1px solid var(--line);border-radius:9px;padding:10px 12px}

@@ -379,7 +379,7 @@ function sarciniColab(c) {
   const resp = [].concat(c.resp || []);
   return S.sarcini.filter(t => t.resp && resp.includes(t.resp)).map(t => {
     const f = flux(t), p = proiectDupaId(t.proiect);
-    return { id: t.id, nume: t.nume, cat: t.cat || '', proiect: p ? [p.cod, p.nume].filter(Boolean).join(' · ') : '', cod: p ? p.cod || '' : '', pnume: p ? p.nume || '' : '',
+    return { id: t.id, nume: t.nume, cat: t.cat || '', proiect: p ? [p.cod, p.nume].filter(Boolean).join(' · ') : '', pid: p ? p.id : '', cod: p ? p.cod || '' : '', pnume: p ? p.nume || '' : '',
       stare: t.stare, flux: f ? f.k : '', stadiu: f ? (t[f.k] || '') : '', proc: progresT(t), termen: t.termen || '', obs: t.obs || '', prio: t.prio || '', fin: t.fin || '' };
   });
 }
@@ -481,25 +481,43 @@ function textPropunere(p, cuVechi) {
   if (n.obs) L.push(`Observație: „${esc(n.obs)}”`);
   return L;
 }
+/* proiectul unei sarcini din copie; copiile vechi au doar „proiect” = „cod · denumire” */
+function proiectColab(t) {
+  if (t.cod != null) return { cod: t.cod, nume: t.pnume || '' };
+  const v = (t.proiect || '').split(' · ');
+  return v.length > 1 && v[0].length <= 14 ? { cod: v[0], nume: v.slice(1).join(' · ') } : { cod: '', nume: t.proiect || '' };
+}
+/* sarcinile deschise: urgentele și cele fixate stau sus, într-un grup al lor; restul pe proiecte,
+   proiectele după cel mai apropiat termen (fără termen și „Fără proiect” la urmă) */
+function grupuriColab(desch) {               // desch e deja ordonat: urgente, fixate, apoi după termen
+  const sus = desch.filter(t => t.prio === 'Urgent' || t.fixat), m = new Map();
+  for (const t of desch) {
+    if (t.prio === 'Urgent' || t.fixat) continue;
+    const pr = proiectColab(t), k = t.pid != null ? t.pid : t.proiect || '';
+    if (!m.has(k)) m.set(k, { k, cod: pr.cod, nume: pr.nume, ts: [] });
+    m.get(k).ts.push(t);
+  }
+  const g = [...m.values()].map(x => Object.assign(x, { t0: (x.ts.find(t => t.termen) || {}).termen || '9999' }))
+    .sort((a, b) => (!a.k - !b.k) || (a.t0 < b.t0 ? -1 : a.t0 > b.t0 ? 1 : (a.cod || a.nume).localeCompare(b.cod || b.nume, 'ro', { numeric: true })));
+  return sus.length ? [{ sus: true, ts: sus }, ...g] : g;
+}
 function vColab() {                                   // VIEWS.colab (VIEWS se definește în app.js, după acest fișier)
   const c = colab.c || {}, a = azi(), fx = new Set(colab.fix);
   const ts = colab.sarcini.map(t => Object.assign({}, t, { fixat: fx.has(t.id) }));
   const desch = urgenteSus(fixateSus(ts.filter(t => t.stare !== 'Finalizat').sort((x, y) => (x.termen || '9999') < (y.termen || '9999') ? -1 : 1))), fin = ts.filter(t => t.stare === 'Finalizat');
   const ultima = id => colab.prop.find(p => p.tid === id);
-  const rand = t => {
+  const rand = (t, inGrup) => {
     const z = t.termen && t.stare !== 'Finalizat' ? dif(a, t.termen) : null, p = ultima(t.id), nou = colab.noi.has(t.id) && t.stare !== 'Finalizat';
     const zl = z == null ? '' : z < 0 ? `<div class="zl rd">întârziată ${-z} ${-z === 1 ? 'zi' : 'zile'}</div>` : z === 0 ? '<div class="zl or">azi</div>' : `<div class="zl ${z <= 7 ? 'am' : ''}">${z} ${z === 1 ? 'zi' : 'zile'}</div>`;
     const recent = p && p.status !== 'nou' && p.decis && dif(p.decis.slice(0, 10), a) <= 14;
     const nota = p && p.status === 'nou' ? `<div class="cb-n am">Propus de tine: ${textPropunere(p).join(' · ')} · <b>în așteptarea validării</b> <button class="lnk" data-act="colabAnuleaza" data-id="${p.id}">Anulează</button></div>`
       : recent ? `<div class="cb-n ${p.status === 'aprobat' ? 'gr' : 'rd'}"><span class="st">${p.status === 'aprobat' ? 'Aprobat' : 'Respins'}</span> pe ${fmt(p.decis.slice(0, 10))}: ${textPropunere(p).join(' · ')}</div>` : '';
-    const vechi = t.cod == null ? (t.proiect || '').split(' · ') : null;   // copiile vechi au doar „proiect” = „cod · denumire”
-    const cod = vechi ? (vechi.length > 1 && vechi[0].length <= 14 ? vechi[0] : '') : t.cod;
-    const rest = [vechi ? (cod ? vechi.slice(1).join(' · ') : t.proiect) : t.pnume, t.cat].filter(Boolean).join(' · ');
-    const linie = (cod ? `<span class="cod">${esc(cod)}</span>${rest ? ' · ' : ''}` : '') + esc(rest);
+    const pr = proiectColab(t), rest = [inGrup ? '' : pr.nume, t.cat].filter(Boolean).join(' · ');
+    const linie = (pr.cod && !inGrup ? `<span class="cod">${esc(pr.cod)}</span>${rest ? ' · ' : ''}` : '') + esc(rest);
     const pin = t.stare === 'Finalizat' ? '' : `<button class="rb pin ${t.fixat ? 'on' : ''}" data-act="colabFixeaza" data-id="${t.id}" title="${t.fixat ? 'Desprinde (nu mai stă sus)' : 'Fixează sus în listă (doar pentru tine)'}">${ICON.pin}</button>`;
     return `<div class="cb ${t.stare === 'Finalizat' ? 'fin' : ''} ${t.fixat && t.stare !== 'Finalizat' ? 'fixat' : ''} ${nou ? 'nou' : ''} ${t.prio === 'Urgent' && t.stare !== 'Finalizat' ? 'urg' : ''}">
       <div class="cb-m"><div class="cb-t"><span class="tn">${esc(t.nume)}</span>${nou ? '<i class="cb-nou">nouă</i>' : ''}
-        <div class="sline">${linie}</div>${t.obs ? `<div class="cb-o">${esc(t.obs)}</div>` : ''}</div>
+        ${linie ? `<div class="sline">${linie}</div>` : ''}${t.obs ? `<div class="cb-o">${esc(t.obs)}</div>` : ''}</div>
         <div class="cb-p">${t.prio ? `<span class="pr ${CL_PRIO[t.prio] || ''}"><i>${SIM_PRIO[t.prio] || '•'}</i>${esc(t.prio)}</span>` : '<span class="mut2">—</span>'}</div>
         <div class="cb-s"><span class="chip ${clColab(t)}">${esc(stareColab(t))}</span>${t.stare !== 'Finalizat' ? `<div class="mbar" title="Progres ${t.proc}%"><i style="width:${t.proc}%"></i></div><small>${t.proc}%</small>` : ''}</div>
         <div class="cb-d">${t.termen ? `<span class="${z != null && z < 0 ? 'late' : ''}">${dataScurta(t.termen)}</span>${zl}` : '<span class="mut2">fără termen</span>'}</div>
@@ -509,8 +527,9 @@ function vColab() {                                   // VIEWS.colab (VIEWS se d
   return `<header class="ph"><div><h1>Sarcinile mele</h1><div class="sub">${esc(c.nume || '')} · ${desch.length} ${desch.length === 1 ? 'deschisă' : 'deschise'}${fin.length ? ` · ${fin.length} finalizate` : ''}${colab.salvat ? ` · actualizat ${esc(cand(colab.salvat))}` : ''}</div></div>
     ${perm === 'default' ? '<button class="btn sm cb-notif" data-act="colabNotif" title="Notificare pe ecran când ți se dă o sarcină nouă, cât aplicația e deschisă">Activează notificările</button>' : ''}</header>
   <p class="hint cb-hint">Propui starea, progresul sau o observație; modificarea intră după ce o validează Dorin. Cu pinul fixezi o sarcină sus în listă (doar pentru tine).${perm === 'denied' ? ' Notificările pe ecran sunt blocate din setările browserului.' : ''}</p>
-  <div class="cbl">${desch.length ? desch.map(rand).join('') : '<div class="empty">Nu ai sarcini deschise.</div>'}</div>
-  ${fin.length ? `<button class="btn sm ghost" data-act="colabFin">${colab.fin ? 'Ascunde sarcinile finalizate' : `Arată sarcinile finalizate (${fin.length})`}</button>${colab.fin ? `<div class="cbl" style="margin-top:10px">${fin.map(rand).join('')}</div>` : ''}` : ''}`;
+  ${desch.length ? grupuriColab(desch).map(g => `<section class="cbg"><div class="cbg-h">${g.sus ? '<b>Urgente și fixate</b>' : `${g.cod ? `<span class="cod">${esc(g.cod)}</span>` : ''}<b>${esc(g.nume || 'Fără proiect')}</b>`}<small>${g.ts.length}</small></div>
+    <div class="cbl">${g.ts.map(t => rand(t, !g.sus)).join('')}</div></section>`).join('') : '<div class="cbl"><div class="empty">Nu ai sarcini deschise.</div></div>'}
+  ${fin.length ? `<button class="btn sm ghost" data-act="colabFin">${colab.fin ? 'Ascunde sarcinile finalizate' : `Arată sarcinile finalizate (${fin.length})`}</button>${colab.fin ? `<div class="cbl" style="margin-top:10px">${fin.map(t => rand(t, false)).join('')}</div>` : ''}` : ''}`;
 };
 async function colabPropune(el) {
   const t = colab.sarcini.find(x => x.id === el.dataset.id); if (!t || !colab.c) return;
