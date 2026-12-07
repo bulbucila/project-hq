@@ -882,7 +882,9 @@ body.anon .nav nav,body.anon .navfoot .undo,body.colab .navfoot .undo{display:no
 .cb-d{white-space:nowrap} .cb-a{text-align:right}
 .cb.fin .tn{text-decoration:line-through;color:var(--mut)}
 .cb-n{margin-top:8px;padding:6px 10px;border-radius:7px;font-size:12.5px}
-.cb-n.am{background:var(--ambg);color:var(--amtx)} .cb-n.gr{background:var(--grbg);color:var(--grtx)} .cb-n.rd{background:var(--rdbg);color:var(--rdtx)}
+.cb-n.am{background:var(--ambg);color:var(--amtx)}
+.cb-n.gr,.cb-n.rd{background:none;padding:0;margin-top:6px;border-radius:0;color:var(--mut)}   /* aprobat / respins: doar text, discret */
+.cb-n .st{font-weight:600} .cb-n.gr .st{color:var(--grtx)} .cb-n.rd .st{color:var(--rdtx)} .cb-n.gr b,.cb-n.rd b{font-weight:500;color:var(--tx2)}
 .cb-n .lnk{margin-left:6px}
 /* colaboratori: prioritate, cod portocaliu, fixare, sarcină nouă */
 .cb .sline .cod{color:var(--acc);font-size:12.5px;font-weight:600}

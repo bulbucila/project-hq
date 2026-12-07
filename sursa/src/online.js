@@ -455,7 +455,7 @@ function vColab() {                                   // VIEWS.colab (VIEWS se d
     const zl = z == null ? '' : z < 0 ? `<div class="zl rd">întârziată ${-z} ${-z === 1 ? 'zi' : 'zile'}</div>` : z === 0 ? '<div class="zl or">azi</div>' : `<div class="zl ${z <= 7 ? 'am' : ''}">${z} ${z === 1 ? 'zi' : 'zile'}</div>`;
     const recent = p && p.status !== 'nou' && p.decis && dif(p.decis.slice(0, 10), a) <= 14;
     const nota = p && p.status === 'nou' ? `<div class="cb-n am">Propus de tine: ${textPropunere(p).join(' · ')} · <b>în așteptarea validării</b> <button class="lnk" data-act="colabAnuleaza" data-id="${p.id}">Anulează</button></div>`
-      : recent ? `<div class="cb-n ${p.status === 'aprobat' ? 'gr' : 'rd'}">${p.status === 'aprobat' ? 'Aprobat' : 'Respins'} pe ${fmt(p.decis.slice(0, 10))}: ${textPropunere(p).join(' · ')}</div>` : '';
+      : recent ? `<div class="cb-n ${p.status === 'aprobat' ? 'gr' : 'rd'}"><span class="st">${p.status === 'aprobat' ? 'Aprobat' : 'Respins'}</span> pe ${fmt(p.decis.slice(0, 10))}: ${textPropunere(p).join(' · ')}</div>` : '';
     const vechi = t.cod == null ? (t.proiect || '').split(' · ') : null;   // copiile vechi au doar „proiect” = „cod · denumire”
     const cod = vechi ? (vechi.length > 1 && vechi[0].length <= 14 ? vechi[0] : '') : t.cod;
     const rest = [vechi ? (cod ? vechi.slice(1).join(' · ') : t.proiect) : t.pnume, t.cat].filter(Boolean).join(' · ');

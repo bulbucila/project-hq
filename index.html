@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="versiune" content="75d178ef3934">
+<meta name="versiune" content="7197d18063ee">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
@@ -895,7 +895,9 @@ body.anon .nav nav,body.anon .navfoot .undo,body.colab .navfoot .undo{display:no
 .cb-d{white-space:nowrap} .cb-a{text-align:right}
 .cb.fin .tn{text-decoration:line-through;color:var(--mut)}
 .cb-n{margin-top:8px;padding:6px 10px;border-radius:7px;font-size:12.5px}
-.cb-n.am{background:var(--ambg);color:var(--amtx)} .cb-n.gr{background:var(--grbg);color:var(--grtx)} .cb-n.rd{background:var(--rdbg);color:var(--rdtx)}
+.cb-n.am{background:var(--ambg);color:var(--amtx)}
+.cb-n.gr,.cb-n.rd{background:none;padding:0;margin-top:6px;border-radius:0;color:var(--mut)}   /* aprobat / respins: doar text, discret */
+.cb-n .st{font-weight:600} .cb-n.gr .st{color:var(--grtx)} .cb-n.rd .st{color:var(--rdtx)} .cb-n.gr b,.cb-n.rd b{font-weight:500;color:var(--tx2)}
 .cb-n .lnk{margin-left:6px}
 /* colaboratori: prioritate, cod portocaliu, fixare, sarcină nouă */
 .cb .sline .cod{color:var(--acc);font-size:12.5px;font-weight:600}
@@ -1032,7 +1034,7 @@ function arataEroare() {
 }
 /* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
    cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
-const VERSIUNE = '75d178ef3934';
+const VERSIUNE = '7197d18063ee';
 function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
 const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
 async function verificaVersiune() {
@@ -1467,7 +1469,7 @@ function vColab() {                                   // VIEWS.colab (VIEWS se d
     const zl = z == null ? '' : z < 0 ? `<div class="zl rd">întârziată ${-z} ${-z === 1 ? 'zi' : 'zile'}</div>` : z === 0 ? '<div class="zl or">azi</div>' : `<div class="zl ${z <= 7 ? 'am' : ''}">${z} ${z === 1 ? 'zi' : 'zile'}</div>`;
     const recent = p && p.status !== 'nou' && p.decis && dif(p.decis.slice(0, 10), a) <= 14;
     const nota = p && p.status === 'nou' ? `<div class="cb-n am">Propus de tine: ${textPropunere(p).join(' · ')} · <b>în așteptarea validării</b> <button class="lnk" data-act="colabAnuleaza" data-id="${p.id}">Anulează</button></div>`
-      : recent ? `<div class="cb-n ${p.status === 'aprobat' ? 'gr' : 'rd'}">${p.status === 'aprobat' ? 'Aprobat' : 'Respins'} pe ${fmt(p.decis.slice(0, 10))}: ${textPropunere(p).join(' · ')}</div>` : '';
+      : recent ? `<div class="cb-n ${p.status === 'aprobat' ? 'gr' : 'rd'}"><span class="st">${p.status === 'aprobat' ? 'Aprobat' : 'Respins'}</span> pe ${fmt(p.decis.slice(0, 10))}: ${textPropunere(p).join(' · ')}</div>` : '';
     const vechi = t.cod == null ? (t.proiect || '').split(' · ') : null;   // copiile vechi au doar „proiect” = „cod · denumire”
     const cod = vechi ? (vechi.length > 1 && vechi[0].length <= 14 ? vechi[0] : '') : t.cod;
     const rest = [vechi ? (cod ? vechi.slice(1).join(' · ') : t.proiect) : t.pnume, t.cat].filter(Boolean).join(' · ');
