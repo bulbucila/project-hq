@@ -253,7 +253,25 @@ function scrieJurnal(inainte, dupa, la) {
   // ambele în forma curentă, ca să nu apară ca modificări conversiile automate ale datelor
   try { linii = diferente(normalizeaza(JSON.parse(inainte)), JSON.parse(dupa)); } catch (e) { return console.warn('jurnal', e); }
   if (!linii.length) return;
-  nor.db.collection('jurnal').add({ la, de: nor.user.email || '', nume: numeEditor(nor.user.email), linii }).catch(e => console.warn('jurnal', e.code || e));
+  const de = nor.user.email || '', nume = numeEditor(nor.user.email);
+  nor.db.collection('jurnal').add({ la, de, nume, linii }).catch(e => console.warn('jurnal', e.code || e));
+  try {
+    const v = normalizeaza(JSON.parse(inainte)), n = JSON.parse(dupa);
+    for (const c of COLABORATORI) {
+      if (!c.uid || c.uid.startsWith('__')) continue;
+      const lc = liniiColab(c, v, n);
+      if (lc.length) nor.db.collection('noutati/' + c.uid + '/intrari').add({ la, de, nume, linii: lc }).catch(e => console.warn('noutati', e.code || e));
+    }
+  } catch (e) { console.warn('noutati', e); }
+}
+/* noutățile unui colaborator: doar sarcinile lui (și cele luate de la el), fără fixările editorilor și fără redenumirea lui în listă */
+function liniiColab(c, v, n) {
+  const resp = [].concat(c.resp || []), al = t => !!(t && t.resp && resp.includes(t.resp));
+  const ids = new Set([...v.sarcini.filter(al), ...n.sarcini.filter(al)].map(t => t.id));
+  if (!ids.size) return [];
+  const curat = t => { const x = Object.assign({}, t); delete x.fixat; if (al(x)) x.resp = resp[0]; return x; };
+  const sel = d => ({ setari: d.setari, proiecte: n.proiecte, sarcini: d.sarcini.filter(t => ids.has(t.id)).map(curat), registre: n.registre, liste: n.liste });
+  return diferente(sel(v), sel(n));
 }
 function aboneazaNoutati() {
   if (nou.unsub) { nou.unsub(); nou.unsub = null; }
@@ -262,6 +280,15 @@ function aboneazaNoutati() {
   if (!nor.user) return renderNoutati();
   const eu = (nor.user.email || '').toLowerCase();
   let primul = true;
+  if (MOD === 'colab') {                                   // „citit” vine din personal/<uid> (vezi aboneazaColab)
+    nou.unsub = nor.db.collection('noutati/' + nor.user.uid + '/intrari').orderBy('la', 'desc').limit(100).onSnapshot(q => {
+      const vazute = new Set(nou.lista.map(x => x.id));
+      nou.lista = q.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(x => Array.isArray(x.linii));
+      if (!primul) { const noi = nou.lista.filter(x => !vazute.has(x.id) && x.la > nou.citit); if (noi.length) setTimeout(() => anuntaNoutatiColab(noi), 1500); }
+      primul = false; nou.gata = true; renderNoutati();
+    }, e => { console.warn('noutati', e.code || e); nou.gata = false; renderNoutati(); });
+    return;
+  }
   nou.unsubC = nor.db.doc('citit/' + nor.user.uid).onSnapshot(s => { const x = s.exists && s.data().la; if (x && x > nou.citit) nou.citit = x; renderNoutati(); }, e => console.warn('citit', e.code || e));
   nou.unsub = nor.db.collection('jurnal').orderBy('la', 'desc').limit(100).onSnapshot(q => {
     const vazute = new Set(nou.lista.map(x => x.id));
@@ -271,13 +298,18 @@ function aboneazaNoutati() {
   }, e => { console.warn('jurnal', e.code || e); nou.gata = false; renderNoutati(); });
 }
 const necitite = () => nou.lista.filter(x => x.la > nou.citit);
+function anuntaNoutatiColab(noi) {                         // sarcinile noi au deja mesajul lor („Sarcină nouă”): nu le anunț de două ori
+  const rest = noi.map(x => Object.assign({}, x, { linii: x.linii.filter(l => !(l.id && colab.noi.has(l.id))) })).filter(x => x.linii.length && x.la > nou.citit);
+  if (rest.length) anuntaNoutati(rest);
+}
 function renderNoutati() {
   const b = $('#nout'); if (!b) return;
-  const vizibil = ONLINE && !RO && !!nor.user && nou.gata;
+  const vizibil = ONLINE && (!RO || MOD === 'colab') && !!nor.user && nou.gata;
   b.hidden = !vizibil; if (!vizibil) return;
   const n = necitite().length;
   b.classList.toggle('are', n > 0);
-  b.title = n ? `${n} ${n === 1 ? 'modificare nouă' : 'modificări noi'} făcute de alții` : 'Modificările făcute de alții';
+  b.title = MOD === 'colab' ? (n ? `${n} ${n === 1 ? 'modificare nouă' : 'modificări noi'} la sarcinile tale` : 'Ce s-a schimbat la sarcinile tale')
+    : n ? `${n} ${n === 1 ? 'modificare nouă' : 'modificări noi'} făcute de alții` : 'Modificările făcute de alții';
   b.innerHTML = `${ICON.clopotel}<span>Noutăți</span>${n ? `<em>${n}</em>` : ''}`;
 }
 function anuntaNoutati(noi) {
@@ -299,16 +331,17 @@ function deschideNoutati() {
   if (!ONLINE || !nor.user) return;
   const citit = nou.citit, lista = nou.lista;
   const perm = 'Notification' in window ? Notification.permission : 'nu';
+  const cb = MOD === 'colab';
   mesaj('Noutăți', `
-    <p class="mut">Modificările făcute de ceilalți editori, cele mai noi primele.${perm === 'granted' ? ' Primești și notificare pe ecran cât aplicația e deschisă.' : ''}</p>
+    <p class="mut">${cb ? 'Ce s-a schimbat la sarcinile tale' : 'Modificările făcute de ceilalți editori'}, cele mai noi primele.${perm === 'granted' ? ' Primești și notificare pe ecran cât aplicația e deschisă.' : ''}</p>
     ${perm === 'default' ? '<div class="nv-perm"><span>Vrei notificare pe ecran când cineva modifică ceva, cât aplicația e deschisă?</span><button class="btn sm pri" data-act="nvPermisiune">Activează</button></div>' : ''}
     ${perm === 'denied' ? '<p class="note">Notificările pe ecran sunt blocate pentru această pagină din setările browserului.</p>' : ''}
     <div class="nvl">${lista.length ? lista.map(x => `<div class="nv ${x.la > citit ? 'nou' : ''}"><div class="nv-h"><b>${esc(x.nume || 'Cineva')}</b><span>${esc(cand(x.la))}</span>${x.la > citit ? '<i>nou</i>' : ''}</div>
-      <ul>${x.linii.map(l => `<li ${l.id && l.tip ? `data-act="nvDeschide" data-tip="${l.tip}" data-id="${esc(l.id)}" class="cl"` : ''}>${esc(l.t)}</li>`).join('')}</ul></div>`).join('')
-      : '<div class="empty">Nicio modificare făcută de alții deocamdată.</div>'}</div>`, [['ok', 'Închide', 'pri']]);
+      <ul>${x.linii.map(l => `<li ${l.id && l.tip && !cb ? `data-act="nvDeschide" data-tip="${l.tip}" data-id="${esc(l.id)}" class="cl"` : ''}>${esc(l.t)}</li>`).join('')}</ul></div>`).join('')
+      : `<div class="empty">${cb ? 'Nicio modificare la sarcinile tale deocamdată.' : 'Nicio modificare făcută de alții deocamdată.'}</div>`}</div>`, [['ok', 'Închide', 'pri']]);
   if (lista.length && lista[0].la > nou.citit) {
     nou.citit = lista[0].la; renderNoutati();
-    nor.db.doc('citit/' + nor.user.uid).set({ la: lista[0].la }, { merge: true }).catch(e => console.warn('citit', e.code || e));
+    (cb ? salveazaPersonal({ citit: lista[0].la }) : nor.db.doc('citit/' + nor.user.uid).set({ la: lista[0].la }, { merge: true })).catch(e => console.warn('citit', e.code || e));
   }
 }
 function nvDeschide(el) {
@@ -327,7 +360,8 @@ async function nvPermisiune() {
    COLABORATORI — văd doar sarcinile lor și propun modificări, pe care le validează Dorin
    colab/<uid>       sarcinile colaboratorului (le scriu editorii la fiecare salvare)
    propuneri/<auto>  { uid, email, nume, tid, sarcina, proiect, la, status: nou|aprobat|respins, vechi, nou, decis, decisDe }
-   personal/<uid>    { fixate: [id], vazute: [id], la } — ale colaboratorului: sarcinile fixate sus și cele deja văzute (pentru „sarcină nouă”)
+   noutati/<uid>/intrari/<auto>  { la, de, nume, linii } — ce au schimbat editorii la sarcinile colaboratorului (scris la salvare)
+   personal/<uid>    { fixate: [id], vazute: [id], citit, la } — ale colaboratorului: sarcinile fixate sus și cele deja văzute (pentru „sarcină nouă”)
    config/raport     { cheie } — numele copiei pentru raportul săptămânal
    raport/<cheie>    copia fără telefoane și verificări, pentru e-mailul de duminică
    ===================================================================== */
@@ -387,8 +421,10 @@ function aboneazaColab(c) {
     const d = s.exists ? s.data() : {};
     colab.fix = Array.isArray(d.fixate) ? d.fixate : [];
     if (Array.isArray(d.vazute)) colab.vazute = d.vazute;
+    if (d.citit && d.citit > nou.citit) { nou.citit = d.citit; renderNoutati(); }
     colab.gataU = true; verificaNoiColab(); render();
   }, e => { console.warn('personal', e.code || e); colab.local = true; colab.gataU = true; verificaNoiColab(); render(); });   // fără acces: fixările și „văzutele” țin doar cât e deschisă pagina
+  aboneazaNoutati();
   render(); stare();
 }
 function salveazaPersonal(p) {
