@@ -2200,7 +2200,7 @@ const ACT = {
   folder: () => alegeFolder(), permite: () => permiteAcces(),
   noutati: () => deschideNoutati(), validari: () => deschideValidari(), valAproba: el => valDecide(el, true), valRespinge: el => valDecide(el, false),
   valFisa: el => { inchideModal('ok'); deschideFisaT(el.dataset.id); },
-  colabPropune: el => colabPropune(el), colabAnuleaza: el => colabAnuleaza(el), colabFin: () => { colab.fin = !colab.fin; render(); }, nvDeschide: el => nvDeschide(el), nvPermisiune: () => nvPermisiune(),
+  colabPropune: el => colabPropune(el), colabAnuleaza: el => colabAnuleaza(el), colabFixeaza: el => colabFixeaza(el), colabNotif: () => colabNotif(), colabFin: () => { colab.fin = !colab.fin; render(); }, nvDeschide: el => nvDeschide(el), nvPermisiune: () => nvPermisiune(),
   cont: () => cont(), reincearca: () => location.reload(), copiiCloud: () => copiiCloud(), copieDescarca: el => copieDescarca(el),
   salveazaAcum: () => { if (ONLINE) { nor.err = null; nor.pending = true; return scrieCloud(); } st.err = null; st.pending = true; meta.dirty = true; scrieFisier().then(() => { if (st.perm === 'granted' && !st.err) toast('Salvat în „' + FISIER + '”'); }); },
   exportXlsx, exportJson, importJson, print: tipareste, undo: anuleaza,
@@ -2270,7 +2270,7 @@ document.addEventListener('click', e => {
   if (RO) { a = ({ openT: 'fisaT', openP: 'fisaP' })[a] || a; if (!ACT_VIZUALIZARE.includes(a)) return; }
   const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); f(el); }
 });
-const ACT_VIZUALIZARE = ['go', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regSt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'frReset', 'grupToggle', 'grupTot', 'regTab',
+const ACT_VIZUALIZARE = ['go', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regSt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
   'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'progZoom', 'progDesf', 'progDesfTot', 'cont', 'reincearca'];
 document.addEventListener('mousedown', e => {
   if (cal && !e.target.closest('#cal') && e.target !== cal.inp && !e.target.closest('.db')) inchideCal();

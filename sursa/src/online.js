@@ -296,20 +296,26 @@ async function nvPermisiune() {
    COLABORATORI — văd doar sarcinile lor și propun modificări, pe care le validează Dorin
    colab/<uid>       sarcinile colaboratorului (le scriu editorii la fiecare salvare)
    propuneri/<auto>  { uid, email, nume, tid, sarcina, proiect, la, status: nou|aprobat|respins, vechi, nou, decis, decisDe }
+   personal/<uid>    { fixate: [id], vazute: [id], la } — ale colaboratorului: sarcinile fixate sus și cele deja văzute (pentru „sarcină nouă”)
    config/raport     { cheie } — numele copiei pentru raportul săptămânal
    raport/<cheie>    copia fără telefoane și verificări, pentru e-mailul de duminică
    ===================================================================== */
 const VALIDATORI = ['dragoi.dorin@gmail.com'];
-const COLABORATORI = [{ uid: 'EbMxbvV4AfWC66takDRgKbnmrQJ2', email: 'marianrodu@gmail.com', nume: 'Marian Rodu', resp: 'Marian RODU' }];
+// resp: numele din lista de responsabili (toate variantele, ca să meargă și înainte, și după redenumire)
+const COLABORATORI = [
+  { uid: 'EbMxbvV4AfWC66takDRgKbnmrQJ2', email: 'marianrodu@gmail.com', nume: 'Marian Rodu', resp: ['Marian RODU'] },
+  { uid: 'CWyP8zhQWqPmrDocsoEEEOzLKa72', email: 'popoviciandreiarh@gmail.com', nume: 'Andrei Popovici', resp: ['arh. stg. Andrei POPOVICI', 'Dodo'] }
+];
 const colaboratorDupaUid = uid => COLABORATORI.find(c => c.uid && c.uid === uid) || null;
-const colab = { c: null, sarcini: [], prop: [], salvat: '', unsub: null, unsubP: null, fin: false };
+const colab = { c: null, sarcini: [], prop: [], salvat: '', unsub: null, unsubP: null, unsubU: null, fin: false, fix: [], vazute: null, noi: new Set(), gataS: false, gataU: false, local: false, anuntat: false };
 const val = { lista: [], unsub: null, gata: false };
 
 function sarciniColab(c) {
-  return S.sarcini.filter(t => t.resp === c.resp).map(t => {
+  const resp = [].concat(c.resp || []);
+  return S.sarcini.filter(t => t.resp && resp.includes(t.resp)).map(t => {
     const f = flux(t), p = proiectDupaId(t.proiect);
-    return { id: t.id, nume: t.nume, cat: t.cat || '', proiect: p ? [p.cod, p.nume].filter(Boolean).join(' · ') : '', stare: t.stare, flux: f ? f.k : '', stadiu: f ? (t[f.k] || '') : '',
-      proc: progresT(t), termen: t.termen || '', obs: t.obs || '', prio: t.prio || '', fin: t.fin || '' };
+    return { id: t.id, nume: t.nume, cat: t.cat || '', proiect: p ? [p.cod, p.nume].filter(Boolean).join(' · ') : '', cod: p ? p.cod || '' : '', pnume: p ? p.nume || '' : '',
+      stare: t.stare, flux: f ? f.k : '', stadiu: f ? (t[f.k] || '') : '', proc: progresT(t), termen: t.termen || '', obs: t.obs || '', prio: t.prio || '', fin: t.fin || '' };
   });
 }
 async function pregatesteCopii() {                     // editorii: află cheia copiei pentru raport (o creează prima dată) și scrie copiile
@@ -331,18 +337,71 @@ function scrieCopii(rev, salvat) {
 }
 
 /* --- partea colaboratorului */
-function opresteColab() { if (colab.unsub) colab.unsub(); if (colab.unsubP) colab.unsubP(); colab.unsub = colab.unsubP = null; colab.c = null; colab.sarcini = []; colab.prop = []; }
+function opresteColab() {
+  for (const k of ['unsub', 'unsubP', 'unsubU']) { if (colab[k]) colab[k](); colab[k] = null; }
+  Object.assign(colab, { c: null, sarcini: [], prop: [], fix: [], vazute: null, noi: new Set(), gataS: false, gataU: false, local: false, anuntat: false });
+}
 function aboneazaColab(c) {
   colab.c = c; S = normalizeaza({ proiecte: [], sarcini: [] }); ui.view = 'colab';
   colab.unsub = nor.db.doc('colab/' + c.uid).onSnapshot(s => {
     nor.gata = true; nor.eroare = null;
     try { colab.sarcini = s.exists ? JSON.parse(s.data().json) : []; colab.salvat = s.exists ? s.data().salvat || '' : ''; } catch (e) { colab.sarcini = []; }
+    colab.gataS = s.exists; verificaNoiColab();                // până nu există copia, nu stabilesc ce e „văzut”
     render(); stare();
   }, e => { console.error(e); nor.eroare = e.code === 'permission-denied' ? 'Contul nu are acces la sarcini.' : 'Nu mă pot conecta la baza de date (' + (e.code || e.message) + ').'; arataEroare(); });
   colab.unsubP = nor.db.collection('propuneri').where('uid', '==', c.uid).onSnapshot(q => {
     colab.prop = q.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((x, y) => x.la < y.la ? 1 : -1); render();
   }, e => console.warn('propuneri', e.code || e));
+  colab.unsubU = nor.db.doc('personal/' + c.uid).onSnapshot(s => {
+    const d = s.exists ? s.data() : {};
+    colab.fix = Array.isArray(d.fixate) ? d.fixate : [];
+    if (Array.isArray(d.vazute)) colab.vazute = d.vazute;
+    colab.gataU = true; verificaNoiColab(); render();
+  }, e => { console.warn('personal', e.code || e); colab.local = true; colab.gataU = true; verificaNoiColab(); render(); });   // fără acces: fixările și „văzutele” țin doar cât e deschisă pagina
   render(); stare();
+}
+function salveazaPersonal(p) {
+  if (p.fixate) colab.fix = p.fixate;
+  if (p.vazute) colab.vazute = p.vazute;
+  if (colab.local || !colab.c) return Promise.resolve();
+  return nor.db.doc('personal/' + colab.c.uid).set(Object.assign({ la: acum() }, p), { merge: true });
+}
+
+/* sarcină nouă: ce apare în colab/<uid> și n-a mai fost văzut (la prima deschidere, tot ce există trece drept văzut) */
+function verificaNoiColab() {
+  if (!colab.gataS || !colab.gataU) return;
+  const toate = colab.sarcini.map(t => t.id);
+  if (colab.vazute == null) { colab.anuntat = true; return salveazaPersonal({ vazute: toate }).catch(e => console.warn('personal', e.code || e)); }
+  const v = new Set(colab.vazute);
+  const noi = colab.sarcini.filter(t => t.stare !== 'Finalizat' && !v.has(t.id) && !colab.noi.has(t.id));
+  const live = colab.anuntat; colab.anuntat = true;
+  if (!noi.length) return;
+  noi.forEach(t => colab.noi.add(t.id));                    // rămân marcate „nouă” cât e deschisă pagina
+  anuntaSarciniNoi(noi, live);
+  salveazaPersonal({ vazute: toate }).catch(e => console.warn('personal', e.code || e));
+}
+function anuntaSarciniNoi(noi, live) {
+  const t = noi[0], unde = t.cod || t.pnume || t.proiect;
+  toast(noi.length === 1 ? `Sarcină nouă: „${t.nume}”${unde ? ' · ' + unde : ''}` : live ? `${noi.length} sarcini noi pentru tine` : `Ai ${noi.length} sarcini noi de la ultima vizită`);
+  if (!live || !('Notification' in window) || Notification.permission !== 'granted') return;
+  if (!document.hidden && document.hasFocus()) return;           // pagina e în față: ajunge mesajul din colț
+  try {
+    const n = new Notification(noi.length === 1 ? 'Proiecte HH · sarcină nouă' : `Proiecte HH · ${noi.length} sarcini noi`, { body: noi.slice(0, 4).map(x => x.nume + (x.proiect ? ' — ' + x.proiect : '')).join('\n'), icon: 'icon-192.png', tag: 'proiecte-hh-sarcini' });
+    n.onclick = () => { window.focus(); n.close(); };
+  } catch (e) { console.warn(e); }
+}
+async function colabNotif() {
+  try { const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Primești notificare pe ecran când ți se dă o sarcină nouă.' : 'Notificările pe ecran nu au fost permise.', r === 'granted' ? '' : 'err'); }
+  catch (e) { toast('Browserul nu permite notificări.', 'err'); }
+  render();
+}
+
+/* fixare (pin) personală: o vede doar colaboratorul care a fixat */
+async function colabFixeaza(el) {
+  const id = el.dataset.id, inainte = colab.fix.slice(), exista = new Set(colab.sarcini.map(t => t.id));
+  const fixate = (inainte.includes(id) ? inainte.filter(x => x !== id) : [...inainte, id]).filter(x => exista.has(x));
+  try { const p = salveazaPersonal({ fixate }); render(); await p; }
+  catch (e) { colab.fix = inainte; render(); toast('Nu am putut fixa sarcina (' + (e.code || e.message) + ').', 'err'); }
 }
 const ETICHETA_FLUX = { aviz: 'aviz', spec: 'spec.' };
 const stareColab = t => t.flux ? `${ETICHETA_FLUX[t.flux]}: ${stadiuTxt(t.stadiu)}` : t.stare;
@@ -356,24 +415,31 @@ function textPropunere(p, cuVechi) {
   return L;
 }
 function vColab() {                                   // VIEWS.colab (VIEWS se definește în app.js, după acest fișier)
-  const c = colab.c || {}, a = azi(), ts = colab.sarcini;
-  const desch = ts.filter(t => t.stare !== 'Finalizat').sort((x, y) => (x.termen || '9999') < (y.termen || '9999') ? -1 : 1), fin = ts.filter(t => t.stare === 'Finalizat');
+  const c = colab.c || {}, a = azi(), fx = new Set(colab.fix);
+  const ts = colab.sarcini.map(t => Object.assign({}, t, { fixat: fx.has(t.id) }));
+  const desch = urgenteSus(fixateSus(ts.filter(t => t.stare !== 'Finalizat').sort((x, y) => (x.termen || '9999') < (y.termen || '9999') ? -1 : 1))), fin = ts.filter(t => t.stare === 'Finalizat');
   const ultima = id => colab.prop.find(p => p.tid === id);
   const rand = t => {
-    const z = t.termen && t.stare !== 'Finalizat' ? dif(a, t.termen) : null, p = ultima(t.id);
+    const z = t.termen && t.stare !== 'Finalizat' ? dif(a, t.termen) : null, p = ultima(t.id), nou = colab.noi.has(t.id) && t.stare !== 'Finalizat';
     const zl = z == null ? '' : z < 0 ? `<div class="zl rd">întârziată ${-z} ${-z === 1 ? 'zi' : 'zile'}</div>` : z === 0 ? '<div class="zl or">azi</div>' : `<div class="zl ${z <= 7 ? 'am' : ''}">${z} ${z === 1 ? 'zi' : 'zile'}</div>`;
     const recent = p && p.status !== 'nou' && p.decis && dif(p.decis.slice(0, 10), a) <= 14;
     const nota = p && p.status === 'nou' ? `<div class="cb-n am">Propus de tine: ${textPropunere(p).join(' · ')} · <b>în așteptarea validării</b> <button class="lnk" data-act="colabAnuleaza" data-id="${p.id}">Anulează</button></div>`
       : recent ? `<div class="cb-n ${p.status === 'aprobat' ? 'gr' : 'rd'}">${p.status === 'aprobat' ? 'Aprobat' : 'Respins'} pe ${fmt(p.decis.slice(0, 10))}: ${textPropunere(p).join(' · ')}</div>` : '';
-    return `<div class="cb ${t.stare === 'Finalizat' ? 'fin' : ''}">
-      <div class="cb-m"><div class="cb-t"><span class="tn">${t.prio === 'Urgent' || t.prio === 'Ridicată' ? `<i class="psym ${CL_PRIO[t.prio]}">${SIM_PRIO[t.prio]}</i>` : ''}${esc(t.nume)}</span>
-        <div class="sline">${esc([t.proiect, t.cat].filter(Boolean).join(' · '))}</div>${t.obs ? `<div class="cb-o">${esc(t.obs)}</div>` : ''}</div>
+    const rest = (t.cod != null ? [t.pnume, t.cat] : [t.proiect, t.cat]).filter(Boolean).join(' · ');   // copiile vechi (fără cod/pnume) au doar „proiect”
+    const linie = (t.cod ? `<span class="cod">${esc(t.cod)}</span>${rest ? ' · ' : ''}` : '') + esc(rest);
+    const pin = t.stare === 'Finalizat' ? '' : `<button class="rb pin ${t.fixat ? 'on' : ''}" data-act="colabFixeaza" data-id="${t.id}" title="${t.fixat ? 'Desprinde (nu mai stă sus)' : 'Fixează sus în listă (doar pentru tine)'}">${ICON.pin}</button>`;
+    return `<div class="cb ${t.stare === 'Finalizat' ? 'fin' : ''} ${t.fixat && t.stare !== 'Finalizat' ? 'fixat' : ''} ${nou ? 'nou' : ''} ${t.prio === 'Urgent' && t.stare !== 'Finalizat' ? 'urg' : ''}">
+      <div class="cb-m"><div class="cb-t"><span class="tn">${esc(t.nume)}</span>${nou ? '<i class="cb-nou">nouă</i>' : ''}
+        <div class="sline">${linie}</div>${t.obs ? `<div class="cb-o">${esc(t.obs)}</div>` : ''}</div>
+        <div class="cb-p">${t.prio ? `<span class="pr ${CL_PRIO[t.prio] || ''}"><i>${SIM_PRIO[t.prio] || '•'}</i>${esc(t.prio)}</span>` : '<span class="mut2">—</span>'}</div>
         <div class="cb-s"><span class="chip ${clColab(t)}">${esc(stareColab(t))}</span>${t.stare !== 'Finalizat' ? `<div class="mbar" title="Progres ${t.proc}%"><i style="width:${t.proc}%"></i></div><small>${t.proc}%</small>` : ''}</div>
         <div class="cb-d">${t.termen ? `<span class="${z != null && z < 0 ? 'late' : ''}">${dataScurta(t.termen)}</span>${zl}` : '<span class="mut2">fără termen</span>'}</div>
-        <div class="cb-a">${p && p.status === 'nou' ? '' : `<button class="btn sm" data-act="colabPropune" data-id="${t.id}">Propune o modificare</button>`}</div></div>${nota}</div>`;
+        <div class="cb-a">${p && p.status === 'nou' ? '' : `<button class="btn sm" data-act="colabPropune" data-id="${t.id}">Propune o modificare</button>`}${pin}</div></div>${nota}</div>`;
   };
-  return `<header class="ph"><div><h1>Sarcinile mele</h1><div class="sub">${esc(c.nume || '')} · ${desch.length} ${desch.length === 1 ? 'deschisă' : 'deschise'}${fin.length ? ` · ${fin.length} finalizate` : ''}${colab.salvat ? ` · actualizat ${esc(cand(colab.salvat))}` : ''}</div></div></header>
-  <p class="hint cb-hint">Propui starea, progresul sau o observație; modificarea intră după ce o validează Dorin.</p>
+  const perm = 'Notification' in window ? Notification.permission : 'nu';
+  return `<header class="ph"><div><h1>Sarcinile mele</h1><div class="sub">${esc(c.nume || '')} · ${desch.length} ${desch.length === 1 ? 'deschisă' : 'deschise'}${fin.length ? ` · ${fin.length} finalizate` : ''}${colab.salvat ? ` · actualizat ${esc(cand(colab.salvat))}` : ''}</div></div>
+    ${perm === 'default' ? '<button class="btn sm cb-notif" data-act="colabNotif" title="Notificare pe ecran când ți se dă o sarcină nouă, cât aplicația e deschisă">Activează notificările</button>' : ''}</header>
+  <p class="hint cb-hint">Propui starea, progresul sau o observație; modificarea intră după ce o validează Dorin. Cu pinul fixezi o sarcină sus în listă (doar pentru tine).${perm === 'denied' ? ' Notificările pe ecran sunt blocate din setările browserului.' : ''}</p>
   <div class="cbl">${desch.length ? desch.map(rand).join('') : '<div class="empty">Nu ai sarcini deschise.</div>'}</div>
   ${fin.length ? `<button class="btn sm ghost" data-act="colabFin">${colab.fin ? 'Ascunde sarcinile finalizate' : `Arată sarcinile finalizate (${fin.length})`}</button>${colab.fin ? `<div class="cbl" style="margin-top:10px">${fin.map(rand).join('')}</div>` : ''}` : ''}`;
 };
