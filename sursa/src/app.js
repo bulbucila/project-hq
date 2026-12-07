@@ -436,8 +436,14 @@ function render() {
   const act = document.activeElement, idA = act && act.id, selA = act && act.selectionStart, selB = act && act.selectionEnd;
   const sy = m.scrollTop, gw = $('.gw'), gx = gw ? gw.scrollLeft : null, gy = gw ? gw.scrollTop : null;
   renderNav();
-  const v = VIEWS[ui.view] || VIEWS.panou;
-  m.innerHTML = banner() + v();
+  // fișa proiectului / sarcinii: fereastră plutitoare peste pagina din care a fost deschisă
+  const fe = $('#fisa'), fy = fe.hidden ? 0 : fe.scrollTop;
+  let fisaHtml = '';
+  if (ui.view === 'fisaP' || ui.view === 'fisaT') { const tip = ui.view; fisaHtml = VIEWS[tip](); if (ui.view !== tip) fisaHtml = ''; }   // proiectul / sarcina nu mai există: fișa se închide
+  const fundal = fisaHtml ? ((ui.fisaDin || {}).v || (ui.view === 'fisaT' ? 'sarcini' : 'proiecte')) : ui.view;
+  m.innerHTML = banner() + (VIEWS[fundal] || VIEWS.panou)();
+  if (fisaHtml) { fe.innerHTML = `<div class="fw ${ui.view === 'fisaP' ? 'fw-p' : 'fw-t'}${fe.hidden ? ' anim' : ''}" role="dialog" aria-modal="true">${fisaHtml}</div>`; fe.hidden = false; fe.scrollTop = fy; document.body.classList.add('cu-fisa'); }
+  else if (!fe.hidden) { fe.hidden = true; fe.innerHTML = ''; document.body.classList.remove('cu-fisa'); }
   if (ui.view === 'fisaP' && ui.fisaT) { const r = $(`.dark-r tr[data-t="${ui.fisaT}"]`); if (r) r.classList.add('hl'); }
   m.scrollTop = sy;
   const g2 = $('.gw'); if (g2 && gx != null) { g2.scrollLeft = gx; g2.scrollTop = gy; }
@@ -1236,7 +1242,7 @@ function deschideFisa(pid, tid) {
   if (ui.view !== 'fisaP' && ui.view !== 'fisaT') ui.fisaDin = { v: ui.view, scroll: $('#main').scrollTop };
   ui.fisaP = ui.raportP = pid; ui.fisaT = tid; ui.view = 'fisaP'; render();
   const r = tid && $(`.dark-r tr[data-t="${tid}"]`);
-  if (r) r.scrollIntoView({ block: 'center' }); else $('#main').scrollTop = 0;
+  if (r) r.scrollIntoView({ block: 'center' }); else $('#fisa').scrollTop = 0;
 }
 
 /* ---------- FIȘA UNEI SARCINI (doar sarcina: stare, stadiu, responsabil, termene, progres) ---------- */
@@ -1246,7 +1252,7 @@ function deschideFisaT(tid) {
   if (ui.view !== 'fisaP' && ui.view !== 'fisaT') ui.fisaDin = { v: ui.view, scroll: $('#main').scrollTop };
   if (ui.view === 'sarcini') ui.fisaLista = $$('#main tbody tr[data-act="openT"]').map(r => r.dataset.id);
   if (!(ui.fisaLista || []).includes(tid)) ui.fisaLista = [tid];
-  ui.fisaT = tid; ui.view = 'fisaT'; render(); $('#main').scrollTop = 0;
+  ui.fisaT = tid; ui.view = 'fisaT'; render(); $('#fisa').scrollTop = 0;
 }
 const progresSarcina = t => ({ p: progresT(t), din: progresDin(t) });
 const CUL_STARE = { 'Neînceput': 'gy', 'În lucru': 'or', 'În așteptare': 'am', 'Finalizat': 'gr' };
@@ -1271,12 +1277,12 @@ VIEWS.fisaT = () => {
   const cel = (k, v, cls) => `<div class="${cls || ''}"><span>${k}</span><b>${v || '<em>—</em>'}</b></div>`;
   return `
   <div class="rtools noprint">
-    <button class="btn ghost" data-act="fisaInapoi">← ${inapoi}</button>
     ${l.length > 1 ? `<button class="btn sm" data-act="fisaNavT" data-n="-1" ${i > 0 ? '' : 'disabled'} title="Sarcina anterioară din listă">◄</button><span class="mut">${i + 1} / ${l.length}</span>
     <button class="btn sm" data-act="fisaNavT" data-n="1" ${i < l.length - 1 ? '' : 'disabled'} title="Sarcina următoare din listă">►</button>` : ''}
     <span class="sp"></span>
     <button class="btn" data-act="toggleFin" data-id="${t.id}">${fin ? '↺ Redeschide' : '✓ Marchează finalizată'}</button>
-    <button class="btn pri" data-act="openT" data-id="${t.id}">Editează sarcina</button></div>
+    <button class="btn pri" data-act="openT" data-id="${t.id}">Editează sarcina</button>
+    <button class="x" data-act="fisaInapoi" title="Închide și revino la ${inapoi} (Esc)" aria-label="Închide">×</button></div>
   <div class="tf tf-${cs}">
     <div class="tf-h"><div class="tf-tit">
         <div class="tf-kick">${f === FLUX.aviz ? 'Aviz' : f === FLUX.spec ? 'Specialitate' : 'Sarcină'}${t.cat ? ' · ' + esc(t.cat) : ''}</div>
@@ -1335,14 +1341,14 @@ VIEWS.fisaP = () => {
   const i = S.proiecte.indexOf(p), n = S.proiecte.length;
   return `
   <div class="rtools noprint">
-    <button class="btn ghost" data-act="fisaInapoi">← ${({ proiecte: 'Proiecte', sarcini: 'Sarcini', registre: 'Registru proiecte', panou: 'Panou' })[(ui.fisaDin || {}).v] || 'Proiecte'}</button>
     <button class="btn sm" data-act="fisaNav" data-n="-1" ${i > 0 ? '' : 'disabled'} title="Proiectul anterior">◄</button>
     <span class="mut">${i + 1} / ${n}</span>
     <button class="btn sm" data-act="fisaNav" data-n="1" ${i < n - 1 ? '' : 'disabled'} title="Proiectul următor">►</button>
     <span class="sp"></span>
     <button class="btn" data-act="openP" data-id="${p.id}">Editează proiectul</button>
     <button class="btn wa" data-act="waP" data-id="${p.id}">${ICON.wa}WhatsApp</button>
-    <button class="btn pri" data-act="raportP" data-id="${p.id}" title="Varianta albă, pentru tipărire">${ICON.raport}Raport PDF</button></div>
+    <button class="btn pri" data-act="raportP" data-id="${p.id}" title="Varianta albă, pentru tipărire">${ICON.raport}Raport PDF</button>
+    <button class="x" data-act="fisaInapoi" title="Închide și revino la ${({ proiecte: 'Proiecte', sarcini: 'Sarcini', registre: 'Registru proiecte', panou: 'Panou' })[(ui.fisaDin || {}).v] || 'Proiecte'} (Esc)" aria-label="Închide">×</button></div>
   <div class="dark-r">${raportProiectHTML(p, true)}</div>`;
 };
 VIEWS.raport = () => {
@@ -2317,9 +2323,9 @@ const ACT = {
   fisaP: el => deschideFisa(el.dataset.id, null),
   fisaT: el => deschideFisaT(el.dataset.id),
   procAuto: () => { const f = $('#frm'); if (!f || !f.elements.proc) return; f.elements.proc.value = ''; if (ui.drawer) ui.drawer.dirty = true; actProc(); },
-  fisaNavT: el => { const l = ui.fisaLista || [], i = l.indexOf(ui.fisaT) + +el.dataset.n; if (l[i]) { ui.fisaT = l[i]; render(); $('#main').scrollTop = 0; } },
+  fisaNavT: el => { const l = ui.fisaLista || [], i = l.indexOf(ui.fisaT) + +el.dataset.n; if (l[i]) { ui.fisaT = l[i]; render(); $('#fisa').scrollTop = 0; } },
   fisaInapoi: () => { const d = ui.fisaDin || { v: 'proiecte', scroll: 0 }; ui.fisaDin = null; ui.fisaT = null; ui.view = d.v; render(); $('#main').scrollTop = d.scroll; },
-  fisaNav: el => { const i = S.proiecte.findIndex(p => p.id === ui.fisaP) + +el.dataset.n, p = S.proiecte[i]; if (!p) return; ui.fisaP = ui.raportP = p.id; ui.fisaT = null; render(); $('#main').scrollTop = 0; },
+  fisaNav: el => { const i = S.proiecte.findIndex(p => p.id === ui.fisaP) + +el.dataset.n, p = S.proiecte[i]; if (!p) return; ui.fisaP = ui.raportP = p.id; ui.fisaT = null; render(); $('#fisa').scrollTop = 0; },
   raportP: el => { if (ui.drawer && ui.drawer.dirty) return toast('Salvează întâi modificările proiectului.', 'err'); if (ui.drawer) inchideDrawer(true); ui.raportP = el.dataset.id; ui.view = 'raport'; render(); $('#main').scrollTop = 0; },
   cal: el => { const inp = el.parentElement.querySelector('input'); if (cal && cal.inp === inp) inchideCal(); else { deschideCal(inp); } },
   stop: () => {}
@@ -2340,6 +2346,7 @@ document.addEventListener('click', e => {
   const mb = e.target.closest('[data-modal]'); if (mb) return inchideModal(mb.dataset.modal);
   if (e.target.id === 'modal') return inchideModal(null);
   if (e.target.id === 'scrim') return inchideDrawer();
+  if (e.target.id === 'fisa') return ACT.fisaInapoi();          // click în afara fișei o închide
   if (e.target.classList && e.target.classList.contains('lsel')) return bifeaza(e.target, e.shiftKey);
   if (RO && e.target.classList && (e.target.classList.contains('vsel') || e.target.classList.contains('vselAll') || e.target.classList.contains('lsel'))) return;
   if (e.target.classList && e.target.classList.contains('vsel')) return bifeazaV(e.target, e.shiftKey);
@@ -2348,7 +2355,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (!el || !el.dataset.act) return;
   let a = el.dataset.act;
-  if (!RO && (a === 'openT' || a === 'openP') && el.tagName !== 'BUTTON' && el.closest('#main')) a = a === 'openT' ? 'fisaT' : 'fisaP';   // rândul deschide fișa
+  if (!RO && (a === 'openT' || a === 'openP') && el.tagName !== 'BUTTON' && el.closest('#main, #fisa')) a = a === 'openT' ? 'fisaT' : 'fisaP';   // rândul deschide fișa
   if (RO) { a = ({ openT: 'fisaT', openP: 'fisaP' })[a] || a; if (!ACT_VIZUALIZARE.includes(a)) return; }
   const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); f(el); }
 });
@@ -2360,7 +2367,7 @@ document.addEventListener('mousedown', e => {
 document.addEventListener('change', async e => {
   const el = e.target, k = el.dataset && el.dataset.chg;
   if (el.name === 'achitatSel') { const w = $('#altW'); if (w) { w.hidden = el.value !== 'ALT'; if (el.value === 'ALT') w.querySelector('input').focus(); } return; }
-  if (RO && el.closest('#main') && !['fproiect', 'fstare', 'progResp', 'panouResp', 'grupat', 'raportP', 'regAn', 'setareBool'].includes(k) && el.name !== 'progstart' && !['qs', 'qp', 'qr', 'qv'].includes(el.id)) return render();
+  if (RO && el.closest('#main, #fisa') && !['fproiect', 'fstare', 'progResp', 'panouResp', 'grupat', 'raportP', 'regAn', 'setareBool'].includes(k) && el.name !== 'progstart' && !['qs', 'qp', 'qr', 'qv'].includes(el.id)) return render();
   if (el.name === 'resp' && el.closest('#drawer')) {
     if (el.value !== '__nou') { el.dataset.prev = el.value; return; }
     const v = await respNou(), nume = $('#frm [name="nume"]');
@@ -2449,6 +2456,7 @@ document.addEventListener('keydown', e => {
     if (cal) { inchideCal(); return; }
     if (!$('#modal').hidden) { inchideModal(null); return; }
     if (ui.drawer) { inchideDrawer(); return; }
+    if (ui.view === 'fisaP' || ui.view === 'fisaT') { ACT.fisaInapoi(); return; }
   }
   if (!$('#modal').hidden) {
     if (e.key === 'Enter' && (e.ctrlKey || (t.dataset && t.dataset.enter))) { e.preventDefault(); const p = $('#modal .btn.pri'); if (p) p.click(); }

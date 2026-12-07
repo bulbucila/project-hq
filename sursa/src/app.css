@@ -44,6 +44,7 @@
   --toastbg:#0F172A; --toasttx:#F8FAFC; --toastline:#1E293B; --scrim:rgba(15,23,42,.32); --scrim2:rgba(15,23,42,.38);
   --navglass:rgba(255,255,255,.92); --bannertx:#92400E; --thumb:#CBD5E1; --thumbh:#94A3B8;
   --p-urg:#DC2626; --p-rid:#D97706; --p-med:#64748B; --p-sca:#94A3B8;
+  --shf:0 12px 32px rgba(15,23,42,.10),0 2px 6px rgba(15,23,42,.05); --scrimf:rgba(15,23,42,.18);   /* ferestre plutitoare */
 }
 /* ---------- tema închisă (doar pe ecran; tipărirea rămâne pe fundal alb) ---------- */
 @media screen{
@@ -72,6 +73,7 @@
   --toastbg:#1E293B; --toasttx:#F1F5F9; --toastline:#334155; --scrim:rgba(2,6,15,.55); --scrim2:rgba(2,6,15,.62);
   --navglass:rgba(17,26,43,.9); --bannertx:#FCD34D; --thumb:#2E3C57; --thumbh:#475569;
   --p-urg:#F87171; --p-rid:#FBBF24; --p-med:#94A3B8; --p-sca:#64748B;
+  --shf:0 16px 40px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.28); --scrimf:rgba(2,6,15,.5);
 }
 :root:not([data-tema="luminos"]) .logo,:root:not([data-tema="luminos"]) .lg-logo{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 2px 8px rgba(0,0,0,.35)}
 :root[data-tema="inchis"] .btn.pri{box-shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(249,115,22,.18),inset 0 1px 0 rgba(255,255,255,.18)}
@@ -98,6 +100,7 @@
   --toastbg:#2A2A2A; --toasttx:#F5F5F5; --toastline:#454545; --scrim:rgba(0,0,0,.45); --scrim2:rgba(0,0,0,.55);
   --navglass:rgba(27,27,27,.92); --bannertx:#FCD34D; --thumb:#3A3A3A; --thumbh:#525252;
   --p-urg:#EF4444; --p-rid:#FB923C; --p-med:#FBBF24; --p-sca:#9A9A9A;
+  --shf:0 16px 40px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.3); --scrimf:rgba(0,0,0,.45);
 }
 :root[data-tema="clasic"] .nav{background:#1B1B1B;--knock:#1B1B1B}
 :root[data-tema="clasic"] .nb.on{color:#fff}
@@ -395,9 +398,28 @@ textarea.in{resize:vertical;min-height:72px}
 .tb .dw .in{width:100%}
 
 /* ---------- panou lateral (editor) ---------- */
-#scrim{position:fixed;inset:0;background:var(--scrim);backdrop-filter:blur(2px);z-index:20;animation:fade .18s ease-out}
+#scrim{position:fixed;inset:0;background:var(--scrimf);backdrop-filter:blur(2px);z-index:20;animation:fade .18s ease-out}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-#drawer{position:fixed;top:0;right:0;bottom:0;width:500px;max-width:100vw;background:var(--panel);border-left:1px solid var(--line);z-index:21;display:flex;flex-direction:column;box-shadow:var(--sh4);animation:slide .22s var(--ease)}
+/* panoul de editare: fereastră plutitoare, desprinsă de margini */
+#drawer{position:fixed;top:12px;right:12px;bottom:12px;width:500px;max-width:calc(100vw - 24px);background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;z-index:21;display:flex;flex-direction:column;box-shadow:var(--shf);animation:slide .22s var(--ease)}
+body.cu-fisa #scrim{background:transparent;backdrop-filter:none}   /* editare deschisă din fișă: fișa rămâne vizibilă în spate */
+
+/* fișa proiectului / sarcinii: fereastră plutitoare peste pagina din care a fost deschisă */
+#fisa{position:fixed;inset:0;z-index:18;overflow:auto;overscroll-behavior:contain;background:var(--scrimf);backdrop-filter:blur(2px);padding:0 32px;animation:fade .18s ease-out}
+.fw{position:relative;max-width:1120px;margin:32px auto 48px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shf);overflow:clip}
+.fw.anim{animation:pop .22s var(--ease)}
+.fw.fw-p{max-width:1320px}
+.fw>.rtools{position:sticky;top:0;z-index:2;margin:0;padding:12px 14px 12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}   /* rămâne sus la derulare */
+.fw>.rtools .x{margin-left:4px}
+#fisa .tf{max-width:none;margin:0;border-width:3px 0 0;border-radius:0;box-shadow:none}
+#fisa .dark-r .paper{max-width:none;margin:0;border:0;border-top:3px solid var(--acc);border-radius:0;box-shadow:none}
+@media (max-width:760px){
+  #drawer{top:0;right:0;bottom:0;width:100vw;max-width:100vw;border-radius:0;border:0}
+  #fisa{padding:0 8px}
+  .fw{border-radius:12px;margin:8px auto 24px} .fw>.rtools{padding:10px 48px 10px 12px}
+  .fw>.rtools .x{position:absolute;top:8px;right:6px;margin:0}
+  #fisa .tf{padding:18px 16px}
+}
 @keyframes slide{from{transform:translateX(28px);opacity:.3}to{transform:none;opacity:1}}
 .dh{display:flex;align-items:flex-start;gap:12px;padding:22px 26px 12px}
 .dh h2{font-size:19px;word-break:break-word;letter-spacing:-.02em}
@@ -460,7 +482,7 @@ kbd{font:11px/1.6 ui-monospace,Consolas,monospace;background:var(--panel);border
 
 /* ---------- fereastră, notificare ---------- */
 #modal{position:fixed;inset:0;z-index:50;background:var(--scrim2);backdrop-filter:blur(3px);display:grid;place-items:center;padding:20px;animation:fade .15s ease-out}
-.mb{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(520px,100%);padding:24px 26px;box-shadow:var(--sh4);animation:pop .2s var(--ease)}
+.mb{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(520px,100%);padding:24px 26px;box-shadow:var(--shf);animation:pop .2s var(--ease)}
 @keyframes pop{from{transform:translateY(8px) scale(.98);opacity:0}to{transform:none;opacity:1}}
 .mb h3{font-size:18px;margin-bottom:10px}
 .mb p{margin:0 0 8px;color:var(--tx2)}
@@ -567,7 +589,7 @@ table.r{width:100%;border-collapse:collapse;margin-bottom:18px}
   :root{color-scheme:light}
   html,body{background:#fff;height:auto}
   #app{display:block;height:auto}
-  .nav,.noprint,#drawer,#scrim,#toast,#cal,#modal,.banner{display:none!important}
+  .nav,.noprint,#drawer,#scrim,#fisa,#toast,#cal,#modal,.banner{display:none!important}
   main{overflow:visible;padding:0}
   main>*{max-width:none}
   .paper{width:auto;max-width:none;margin:0;padding:0;box-shadow:none;border:0;border-radius:0;border-top:5px solid #0D9488;padding-top:10px}
@@ -1163,7 +1185,6 @@ body.anon .nav nav,body.anon .navfoot .undo,body.colab .navfoot .undo{display:no
   .t{min-width:640px}
   .tb .srch,.tb .srch .in{width:100%}
   .rtools{flex-wrap:wrap}
-  #drawer{width:100vw}
   .tf{padding:18px 16px}
   .tf-h{flex-direction:column;gap:12px}
   .tf-st{align-items:flex-start}
