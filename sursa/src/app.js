@@ -29,12 +29,14 @@ const CL_STARE = {'Neînceput':'c-gy','În lucru':'c-or','În așteptare':'c-am'
    iar starea generală (termene, culori, rapoarte) se pune singură din stadiu. */
 const FLUX = {
   aviz: { k: 'aviz', setare: 'catAvize', titlu: 'Avize și autorizații', et: 'aviz', filtru: 'avize', filtruTxt: 'Avize',
-    stadii: ['', 'în lucru', 'pregătit', 'depus', 'trimis', 'predat', 'obținut'],          // predat = predat beneficiarului
-    stare: { '': 'Neînceput', 'în lucru': 'În lucru', 'pregătit': 'În lucru', 'depus': 'În așteptare', 'trimis': 'În așteptare', 'predat': 'Finalizat', 'obținut': 'Finalizat' },
-    dinStare: { 'Neînceput': '', 'În lucru': 'în lucru', 'În așteptare': 'depus', 'Finalizat': 'predat' },
+    stadii: ['', 'în lucru', 'trimis', 'pregătit', 'predat', 'depus', 'obținut'],          // predat = predat beneficiarului (dec. 2026: ordinea nouă)
+    stare: { '': 'Neînceput', 'în lucru': 'În lucru', 'trimis': 'În așteptare', 'pregătit': 'În lucru', 'predat': 'Finalizat', 'depus': 'Finalizat', 'obținut': 'Finalizat' },
+    dinStare: { 'Neînceput': '', 'În lucru': 'în lucru', 'În așteptare': 'trimis', 'Finalizat': 'predat' },
+    procent: { '': 0, 'în lucru': 30, 'trimis': 60, 'pregătit': 90, 'predat': 90, 'depus': 95, 'obținut': 100 },
+    editabil: ['în lucru', 'trimis'],                                                          // aici progresul se poate schimba; în rest e fix
     cl: { '': 'c-gy', 'în lucru': 'c-or', 'pregătit': 'c-bl', 'depus': 'c-am', 'trimis': 'c-am', 'obținut': 'c-tl', 'predat': 'c-gr' },
     rs: { '': 'gy', 'în lucru': 'or', 'pregătit': 'bl', 'depus': 'am', 'trimis': 'am', 'obținut': 'tl', 'predat': 'gr' },
-    gata: ['predat', 'obținut'], gataTxt: 'încheiate', final: 'predat', revenire: 'în lucru' },
+    gata: ['predat', 'depus', 'obținut'], gataTxt: 'încheiate', final: 'predat', revenire: 'în lucru' },
   spec: { k: 'spec', setare: 'catSpec', titlu: 'Specialități', et: 'spec.', filtru: 'spec', filtruTxt: 'Specialități',
     stadii: ['', 'temă transmisă', 'în lucru', 'de verificat', 'observații', 'finalizat'],
     stare: { '': 'Neînceput', 'temă transmisă': 'În așteptare', 'în lucru': 'În așteptare', 'de verificat': 'În lucru', 'observații': 'În așteptare', 'finalizat': 'Finalizat' },
@@ -144,14 +146,14 @@ function normalizeaza(d) {
   for (const t of d.sarcini) { if (t.resp == null) t.resp = ''; }
   if (!Array.isArray(d.liste.responsabili)) d.liste.responsabili = [...new Set(d.sarcini.map(t => String(t.resp || '').trim()).filter(Boolean))];
   d.liste.responsabili = d.liste.responsabili.filter(x => typeof x === 'string' && x.trim());
-  if (!d.setari.avizeV2) {                  // dec. 2026: „predat” vine înaintea lui „obținut”; predat și obținut închid sarcina
+  if (!d.setari.avizeV3) {                  // dec. 2026: ordinea nouă (… pregătit, predat, depus, obținut); predat, depus și obținut închid sarcina
     for (const t of d.sarcini) {
       if (fluxD(t, d) !== FLUX.aviz || !t.aviz || !FLUX.aviz.stadii.includes(t.aviz)) continue;
       const ns = FLUX.aviz.stare[t.aviz]; if (ns === t.stare) continue;
       if (ns === 'Finalizat') t.fin = t.fin || azi(); else delete t.fin;
       t.stare = ns;
     }
-    d.setari.avizeV2 = true;
+    d.setari.avizeV2 = d.setari.avizeV3 = true;
   }
   sincFluxuri(d);
   if (!d.registre || typeof d.registre !== 'object')                 // prima dată: registrele importate din Excel
@@ -190,16 +192,19 @@ const gata = t => { const f = flux(t); return !!f && f.gata.includes(t[f.k]); };
 const obtinut = t => eAviz(t) && t.aviz === 'obținut';
 const procentSpec = t => t.stare === 'Finalizat' ? 100 : (t.proc !== '' && t.proc != null ? +t.proc : FLUX.spec.procent[t.spec || ''] || 0);
 const areProc = t => t.proc !== '' && t.proc != null && !isNaN(+t.proc);
+const procFix = t => { const f = flux(t); return f && f.editabil && !f.editabil.includes(t[f.k] || '') ? f.procent[t[f.k] || ''] : null; };   // avize: progres fix în afară de „în lucru” și „trimis”
 function progresAutoT(t) {                          // fără valoare manuală: după stadiu / stare
   const f = flux(t);
+  if (f === FLUX.aviz) return f.procent[t.aviz || ''] || 0;
   if (t.stare === 'Finalizat') return 100;
   if (f === FLUX.spec) return FLUX.spec.procent[t.spec || ''] || 0;
   if (f) return Math.round(Math.max(0, f.stadii.indexOf(t[f.k] || '')) / (f.stadii.length - 1) * 100);
   return { 'Neînceput': 0, 'În lucru': 50, 'În așteptare': 50 }[t.stare] || 0;
 }
-const progresT = t => t.stare === 'Finalizat' ? 100 : areProc(t) ? Math.round(+t.proc) : progresAutoT(t);
-const progresDin = t => t.stare === 'Finalizat' ? 'sarcină finalizată' : areProc(t) ? 'setat manual' : inFlux(t) ? 'automat, după stadiu' : 'automat, după stare';
-const celulaProgres = t => (v => `<div class="pbar ${t.stare === 'Finalizat' ? 'fin' : areProc(t) ? '' : 'auto'}" title="${v}% · ${progresDin(t)}"><i style="width:${v}%"></i></div><span class="pnum ${t.stare === 'Finalizat' || areProc(t) ? '' : 'auto'}">${v}%</span>`)(progresT(t));
+const progresT = t => { const x = procFix(t); return x != null ? x : t.stare === 'Finalizat' ? 100 : areProc(t) ? Math.round(+t.proc) : progresAutoT(t); };
+const manualT = t => procFix(t) == null && t.stare !== 'Finalizat' && areProc(t);
+const progresDin = t => procFix(t) != null ? 'fix, după stadiu' : t.stare === 'Finalizat' ? 'sarcină finalizată' : areProc(t) ? 'setat manual' : inFlux(t) ? 'automat, după stadiu' : 'automat, după stare';
+const celulaProgres = t => (v => `<div class="pbar ${t.stare === 'Finalizat' ? 'fin' : manualT(t) ? '' : 'auto'}" title="${v}% · ${progresDin(t)}"><i style="width:${v}%"></i></div><span class="pnum ${t.stare === 'Finalizat' || manualT(t) ? '' : 'auto'}">${v}%</span>`)(progresT(t));
 const procentSpecii = arr => arr.length ? Math.round(arr.reduce((s, t) => s + procentSpec(t), 0) / arr.length) : 0;
 const numeScurtSpec = n => { const x = n.replace(/^instalații\s+(de\s+)?/i, '').replace(/^studiu\s+/i, '').trim(); return x.charAt(0).toUpperCase() + x.slice(1); };
 const dupaTermenStabil = arr => arr.map((t, i) => ({ t, i })).sort((x, y) => (x.t.termen || '9999') < (y.t.termen || '9999') ? -1 : (x.t.termen || '9999') > (y.t.termen || '9999') ? 1 : x.i - y.i).map(x => x.t);
@@ -1606,13 +1611,13 @@ function actProc(src) {                             // cursorul de progres din f
   const val = n => { const e = [...f.querySelectorAll(`input[name="${n}"]`)].find(x => x.checked); return e ? e.value : ''; };
   const cat = f.elements.cat ? f.elements.cat.value : '', fo = fluxD({ cat }, S);
   const t2 = { cat, stare: fo ? fo.stare[val(fo.k)] : val('stare') }; if (fo) t2[fo.k] = val(fo.k);
-  const fin = t2.stare === 'Finalizat', man = h.value !== '', auto = progresAutoT(t2);
-  const v = fin ? 100 : man ? +h.value : auto;
-  r.value = v; r.disabled = fin; r.style.setProperty('--p', v + '%');
+  const fix = procFix(t2), fin = t2.stare === 'Finalizat', man = h.value !== '', auto = progresAutoT(t2);
+  const v = fix != null ? fix : fin ? 100 : man ? +h.value : auto, blocat = fix != null || fin;
+  r.value = v; r.disabled = blocat; r.style.setProperty('--p', v + '%');
   $('#procVal').textContent = v + '%';
-  $('#procMod').textContent = fin ? 'sarcina e finalizată' : man ? 'setat manual' : fo ? 'automat, după stadiu' : 'automat, după stare';
-  $('#procAuto').hidden = !man || fin;
-  r.classList.toggle('auto', !man && !fin);
+  $('#procMod').textContent = fix != null ? 'fix la acest stadiu (se poate schimba doar la „în lucru” și „trimis”)' : fin ? 'sarcina e finalizată' : man ? 'setat manual' : fo ? 'automat, după stadiu' : 'automat, după stare';
+  $('#procAuto').hidden = !man || blocat;
+  r.classList.toggle('auto', !man || blocat);
 }
 function deschideDrawer(html) {
   inchideCal();
@@ -1768,7 +1773,7 @@ function deschideSarcina(id, implicit) {
       <label>Responsabil</label><select class="in" name="resp" data-prev="${esc(t.resp || '')}">${optiuniResp(t.resp || '', t.nume)}</select>
       <div id="blocStare" ${inFlux(t) ? 'hidden' : ''}><label>Stare</label><div class="stseg">${STARI.map(s => `<label><input type="radio" name="stare" value="${s}" ${s === t.stare ? 'checked' : ''}><span class="${CL_STARE[s]}">${s}</span></label>`).join('')}</div></div>
       ${FLUXURI.map(f => `<div id="bloc-${f.k}" class="blocflux" ${flux(t) === f ? '' : 'hidden'}><label>Stadiu ${f === FLUX.aviz ? 'aviz' : 'specialitate'}</label><div class="stseg av">${f.stadii.map(v => `<label><input type="radio" name="${f.k}" value="${v}" ${v === (f.stadii.includes(t[f.k]) ? t[f.k] : f.dinStare[t.stare]) ? 'checked' : ''}><span class="${f.cl[v]}">${stadiuTxt(v)}</span></label>`).join('')}</div>
-        <p class="hint">${f === FLUX.aviz ? 'Starea sarcinii se pune singură: depus / trimis = în așteptare; predat (beneficiarului) și obținut = încheiată, nu mai e deschisă; restul = în lucru.' : 'Starea sarcinii se pune singură: temă transmisă / în lucru / observații = în așteptare (la specialist), de verificat = în lucru (la tine), finalizat = finalizată.'}</p></div>`).join('')}
+        <p class="hint">${f === FLUX.aviz ? 'Starea sarcinii se pune singură: trimis = în așteptare; predat (beneficiarului), depus și obținut = încheiată, nu mai e deschisă; restul = în lucru. Progres: 0% neînceput, 30% în lucru, 60% trimis (aceste două se pot schimba), 90% pregătit și predat, 95% depus, 100% obținut.' : 'Starea sarcinii se pune singură: temă transmisă / în lucru / observații = în așteptare (la specialist), de verificat = în lucru (la tine), finalizat = finalizată.'}</p></div>`).join('')}
       <div id="blocProc" class="procw"><label>Progres <b id="procVal"></b><small id="procMod"></small><button type="button" class="lnk" id="procAuto" data-act="procAuto" hidden>↺ înapoi la automat</button></label>
         <input type="range" class="prange" name="procR" min="0" max="100" step="5" value="${progresT(t)}">
         <div class="procticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>

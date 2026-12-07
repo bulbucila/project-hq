@@ -535,17 +535,26 @@ async function colabPropune(el) {
   const t = colab.sarcini.find(x => x.id === el.dataset.id); if (!t || !colab.c) return;
   const f = t.flux ? FLUX[t.flux] : null;
   const opt = f ? f.stadii.map(v => `<option value="${esc(v)}" ${v === t.stadiu ? 'selected' : ''}>${esc(stadiuTxt(v))}</option>`).join('') : STARI.map(s => `<option ${s === t.stare ? 'selected' : ''}>${s}</option>`).join('');
-  setTimeout(() => { const r = $('#cpProc'), o = $('#cpProcV'); if (r && o) r.oninput = () => { o.textContent = r.value + '%'; }; }, 30);
+  const fixLa = v => f && f.editabil && !f.editabil.includes(v || '') ? f.procent[v || ''] : null;   // avize: progres fix în afară de „în lucru” și „trimis”
+  setTimeout(() => {
+    const r = $('#cpProc'), o = $('#cpProcV'), st = $('#cpStare'); if (!r || !o) return;
+    let liber = +r.value;
+    const implicit = v => !f || !f.editabil || r.dataset.atins ? liber : v === t.stadiu ? t.proc : f.procent[v || ''];   // avize: până mută cursorul, procentul stadiului
+    const pune = () => { const x = st ? fixLa(st.value) : null; r.disabled = x != null; r.value = x != null ? x : implicit(st ? st.value : ''); o.textContent = r.value + '%'; const n = $('#cpProcN'); if (n) n.hidden = x == null; };
+    r.oninput = () => { liber = +r.value; r.dataset.atins = '1'; o.textContent = r.value + '%'; };
+    if (st) st.onchange = pune; pune();
+  }, 30);
   const r = await intreaba('Propune o modificare', `<p class="mut">${esc(t.nume)}<br><small>${esc(t.proiect)}</small></p>
     <form class="f" onsubmit="return false"><label>${f ? 'Stadiu ' + (t.flux === 'aviz' ? 'aviz' : 'specialitate') : 'Stare'}</label><select class="in" id="cpStare">${opt}</select>
-    <label>Progres <b id="cpProcV">${t.proc}%</b></label><input type="range" id="cpProc" min="0" max="100" step="5" value="${t.proc}" class="prange">
+    <label>Progres <b id="cpProcV">${t.proc}%</b> <small id="cpProcN" class="mut" hidden>fix la acest stadiu</small></label><input type="range" id="cpProc" min="0" max="100" step="5" value="${t.proc}" class="prange">
     <label>Observație (opțional)</label><textarea class="in" id="cpObs" rows="3" placeholder="ex. am predat planșele, aștept semnătura"></textarea></form>
     <p class="note">Modificarea intră după ce o validează Dorin.</p>`, [['ok', 'Trimite spre validare', 'pri'], ['nu', 'Renunță']]);
   if (r !== 'ok') return;
   const vs = ($('#cpStare') || {}).value, proc = +(($('#cpProc') || {}).value), obs = (($('#cpObs') || {}).value || '').trim();
   const nou = {};
   if (f ? vs !== t.stadiu : vs !== t.stare) { if (f) nou.stadiu = vs; else nou.stare = vs; }
-  if (!isNaN(proc) && proc !== t.proc) nou.proc = proc;
+  const atins = !!(($('#cpProc') || {}).dataset || {}).atins;
+  if (!isNaN(proc) && proc !== t.proc && fixLa(f ? vs : '') == null && (!(f && f.editabil) || atins)) nou.proc = proc;   // avize: progresul doar dacă l-a mutat
   if (obs) nou.obs = obs.slice(0, 1000);
   if (!Object.keys(nou).length) return toast('Nu ai schimbat nimic.', 'err');
   try {
