@@ -2201,7 +2201,7 @@ const ACT = {
   noutati: () => deschideNoutati(), validari: () => deschideValidari(), valAproba: el => valDecide(el, true), valRespinge: el => valDecide(el, false),
   valFisa: el => { inchideModal('ok'); deschideFisaT(el.dataset.id); },
   colabPropune: el => colabPropune(el), colabAnuleaza: el => colabAnuleaza(el), colabFixeaza: el => colabFixeaza(el), colabNotif: () => colabNotif(), colabFin: () => { colab.fin = !colab.fin; render(); }, nvDeschide: el => nvDeschide(el), nvPermisiune: () => nvPermisiune(),
-  cont: () => cont(), reincearca: () => location.reload(), copiiCloud: () => copiiCloud(), copieDescarca: el => copieDescarca(el),
+  cont: () => cont(), reincearca: () => ONLINE ? reincarcaFaraCache() : location.reload(), copiiCloud: () => copiiCloud(), copieDescarca: el => copieDescarca(el),
   salveazaAcum: () => { if (ONLINE) { nor.err = null; nor.pending = true; return scrieCloud(); } st.err = null; st.pending = true; meta.dirty = true; scrieFisier().then(() => { if (st.perm === 'granted' && !st.err) toast('Salvat în „' + FISIER + '”'); }); },
   exportXlsx, exportJson, importJson, print: tipareste, undo: anuleaza,
   progMuta: el => { const { z, s0 } = perioadaProgram(); setare('programStart', z === 'luni' ? plusLuni(s0, +el.dataset.n) : plus(s0, 7 * +el.dataset.n)); },

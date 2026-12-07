@@ -5,7 +5,7 @@
    hq/public    copia pentru cine are linkul: fără telefoane și fără verificări
    backup/<zi>  versiunea de dinaintea primei modificări din fiecare zi
    ===================================================================== */
-const nor = { auth: null, db: null, user: null, gata: false, gol: false, eroare: null, rev: 0, pending: false, scrie: false, err: null, ultim: null, modificat: '', ziBackup: null, unsub: null, t: null };
+const nor = { versiuneNoua: false, auth: null, db: null, user: null, gata: false, gol: false, eroare: null, rev: 0, pending: false, scrie: false, err: null, ultim: null, modificat: '', ziBackup: null, unsub: null, t: null };
 
 function publicDin(d) {                               // ce vede cine are linkul
   const p = JSON.parse(JSON.stringify(d));
@@ -18,8 +18,35 @@ function arataEroare() {
   if (S) return render();
   $('#main').innerHTML = `<div class="empty" style="padding:60px 20px"><p>${esc(nor.eroare || 'Nu mă pot conecta la baza de date.')}</p><button class="btn pri" data-act="reincearca">Încearcă din nou</button></div>`;
 }
+/* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
+   cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
+const VERSIUNE = /*__VERSIUNE__*/'';
+function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
+const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
+async function verificaVersiune() {
+  if (!VERSIUNE || nor.versiuneNoua || !navigator.onLine) return;
+  try {
+    const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store', headers: { Range: 'bytes=0-2047' } });
+    const m = /<meta name="versiune" content="([^"]+)"/.exec(await r.text());
+    if (!m || m[1] === VERSIUNE) return;
+    nor.versiuneNoua = true;
+    if (document.hidden && poateReincarca()) return reincarcaFaraCache();
+    render();
+  } catch (e) { /* fără rețea: încerc data viitoare */ }
+}
+function pornesteVerificareVersiune() {
+  setTimeout(verificaVersiune, 20000); setInterval(verificaVersiune, 10 * 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) return verificaVersiune();
+    if (nor.versiuneNoua && poateReincarca()) reincarcaFaraCache();
+  });
+}
+function memSesiune(k, v) {                         // sessionStorage, fără erori; dacă lipsește, răspunde „da” (nu reîncarc la nesfârșit)
+  try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return '1'; }
+}
 function pornesteOnline() {
-  citesteUI();
+  if (/[?&]v=\d/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash);   // scot ?v= pus la reîncărcarea fără cache
+  citesteUI(); pornesteVerificareVersiune();
   RO = true; document.body.classList.add('ro'); stare();
   if (typeof firebase === 'undefined') { nor.eroare = 'Nu am putut încărca Firebase. Verifică conexiunea la internet și reîncarcă pagina.'; return arataEroare(); }
   firebase.initializeApp(FIREBASE_CONFIG);
@@ -51,7 +78,7 @@ function aboneaza() {
       if (!S || primul) S = normalizeaza({ proiecte: [], sarcini: [] });
       primul = false; render(); stare(); return;
     }
-    const d = snap.data();
+    const d = snap.data(); memSesiune('hq-reincarcat', null);
     if (editor && d.rev && d.rev === nor.rev) { stare(); return; }   // e chiar salvarea mea
     if (editor && (nor.pending || nor.scrie)) return;                // am modificări pe drum; ele câștigă
     let nou;
@@ -65,7 +92,10 @@ function aboneaza() {
   }, err => {
     console.error(err);
     if (editor && err.code === 'permission-denied') {
-      toast('Contul ' + (nor.user.email || '') + ' nu are drept de editare. Ai rămas în modul vizualizare.', 'err');
+      // contul nu e în lista acestei versiuni a paginii: poate e o pagină veche (GitHub o ține până la 10 min în cache) — o reîncarc o dată, ocolind cache-ul
+      if (!memSesiune('hq-reincarcat')) { memSesiune('hq-reincarcat', '1'); return location.replace(location.pathname + '?v=' + Date.now()); }
+      memSesiune('hq-reincarcat', null);
+      toast('Contul ' + (nor.user.email || '') + ' nu are acces la Proiecte HH. Cere-i lui Dorin să-l adauge.', 'err');
       return nor.auth.signOut();
     }
     nor.eroare = err.code === 'permission-denied' ? 'Accesul la date nu e permis.' : 'Nu mă pot conecta la baza de date (' + (err.code || err.message) + ').';
@@ -122,6 +152,7 @@ function infoStareOnline() {
   return { c: 'ok', t: 'Salvat online' + (meta.ultimaSalvare ? ' · ' + ora(meta.ultimaSalvare) : ''), s: nor.user ? nor.user.email : '', a: 'cont', title: 'Contul tău · ieșire' };
 }
 function bannerOnline() {
+  if (nor.versiuneNoua) return `<div class="banner noprint"><span>A apărut o versiune nouă a aplicației.</span><button class="btn pri" data-act="reincearca">Reîncarcă</button></div>`;
   if (nor.eroare && S) return `<div class="banner err noprint"><span>${esc(nor.eroare)}</span><button class="btn" data-act="reincearca">Încearcă din nou</button></div>`;
   if (!RO && nor.err) return `<div class="banner err noprint"><span>Nu am putut salva online: ${esc(nor.err)}</span><button class="btn" data-act="salveazaAcum">Încearcă din nou</button></div>`;
   if (!RO && nor.gol) return `<div class="banner noprint"><span>Baza de date online e goală. Încarcă datele de pe PC: fișierul <b>Project HQ - date.json</b> din <b>C:\\Claude\\- Status proiecte</b>.</span><button class="btn pri" data-act="importJson">Alege fișierul…</button></div>`;
@@ -344,7 +375,7 @@ function opresteColab() {
 function aboneazaColab(c) {
   colab.c = c; S = normalizeaza({ proiecte: [], sarcini: [] }); ui.view = 'colab';
   colab.unsub = nor.db.doc('colab/' + c.uid).onSnapshot(s => {
-    nor.gata = true; nor.eroare = null;
+    nor.gata = true; nor.eroare = null; memSesiune('hq-reincarcat', null);
     try { colab.sarcini = s.exists ? JSON.parse(s.data().json) : []; colab.salvat = s.exists ? s.data().salvat || '' : ''; } catch (e) { colab.sarcini = []; }
     colab.gataS = s.exists; verificaNoiColab();                // până nu există copia, nu stabilesc ce e „văzut”
     render(); stare();
@@ -425,8 +456,10 @@ function vColab() {                                   // VIEWS.colab (VIEWS se d
     const recent = p && p.status !== 'nou' && p.decis && dif(p.decis.slice(0, 10), a) <= 14;
     const nota = p && p.status === 'nou' ? `<div class="cb-n am">Propus de tine: ${textPropunere(p).join(' · ')} · <b>în așteptarea validării</b> <button class="lnk" data-act="colabAnuleaza" data-id="${p.id}">Anulează</button></div>`
       : recent ? `<div class="cb-n ${p.status === 'aprobat' ? 'gr' : 'rd'}">${p.status === 'aprobat' ? 'Aprobat' : 'Respins'} pe ${fmt(p.decis.slice(0, 10))}: ${textPropunere(p).join(' · ')}</div>` : '';
-    const rest = (t.cod != null ? [t.pnume, t.cat] : [t.proiect, t.cat]).filter(Boolean).join(' · ');   // copiile vechi (fără cod/pnume) au doar „proiect”
-    const linie = (t.cod ? `<span class="cod">${esc(t.cod)}</span>${rest ? ' · ' : ''}` : '') + esc(rest);
+    const vechi = t.cod == null ? (t.proiect || '').split(' · ') : null;   // copiile vechi au doar „proiect” = „cod · denumire”
+    const cod = vechi ? (vechi.length > 1 && vechi[0].length <= 14 ? vechi[0] : '') : t.cod;
+    const rest = [vechi ? (cod ? vechi.slice(1).join(' · ') : t.proiect) : t.pnume, t.cat].filter(Boolean).join(' · ');
+    const linie = (cod ? `<span class="cod">${esc(cod)}</span>${rest ? ' · ' : ''}` : '') + esc(rest);
     const pin = t.stare === 'Finalizat' ? '' : `<button class="rb pin ${t.fixat ? 'on' : ''}" data-act="colabFixeaza" data-id="${t.id}" title="${t.fixat ? 'Desprinde (nu mai stă sus)' : 'Fixează sus în listă (doar pentru tine)'}">${ICON.pin}</button>`;
     return `<div class="cb ${t.stare === 'Finalizat' ? 'fin' : ''} ${t.fixat && t.stare !== 'Finalizat' ? 'fixat' : ''} ${nou ? 'nou' : ''} ${t.prio === 'Urgent' && t.stare !== 'Finalizat' ? 'urg' : ''}">
       <div class="cb-m"><div class="cb-t"><span class="tn">${esc(t.nume)}</span>${nou ? '<i class="cb-nou">nouă</i>' : ''}

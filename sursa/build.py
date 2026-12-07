@@ -30,5 +30,9 @@ if (root / "data.json").exists() and (root / "imp" / "registre.json").exists(): 
     out.write_text(construieste(False), encoding="utf-8"); print(out, out.stat().st_size)
 web = root / "dist" / "web" / "index.html"; web.parent.mkdir(exist_ok=True)
 w = construieste(True)
+import hashlib
+ver = hashlib.sha1(w.encode('utf-8')).hexdigest()[:12]          # versiunea paginii: pagina o compară cu cea publicată și se actualizează singură
+w = w.replace("/*__VERSIUNE__*/''", repr(ver), 1).replace('<meta charset="utf-8">', f'<meta charset="utf-8">\n<meta name="versiune" content="{ver}">', 1)
+assert f'<meta name="versiune" content="{ver}">' in w[:600] and f"const VERSIUNE = '{ver}'" in w
 assert "intrari" not in w.split("const FIREBASE_CONFIG")[1].split("</script>")[0], "date în pagina publică!"
 web.write_text(w, encoding="utf-8"); print(web, web.stat().st_size)
