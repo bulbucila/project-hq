@@ -17,4 +17,4 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 
 `sursa/sigla-hh.png` e sigla originală; în pagină semnul HH e redesenat vectorial (SVG) după ea.
 
-`sursa/src/` conține codul (app.js, online.js, app.css, shell.html). `python3 sursa/build.py` produce `sursa/dist/web/index.html`, care se copiază ca `index.html` în rădăcina depozitului. Datele nu fac parte din depozit.
+`sursa/src/` conține codul (app.js, online.js, app.css, shell.html) și fontul Inter (`src/fonts/`, inclus în pagină la build). Aspectul (dec. 2026): trei teme, alese din josul meniului și ținute minte pe fiecare dispozitiv — **Închisă** (implicit) și **Luminoasă** (ardezie, turcoaz pentru stări active și grafice, portocaliu doar pentru butoanele principale și notificări) și **Clasică** (paleta de dinainte: gri închis și portocaliu). La tipărire se folosește mereu fundalul alb. `python3 sursa/build.py` produce `sursa/dist/web/index.html`, care se copiază ca `index.html` în rădăcina depozitului. Datele nu fac parte din depozit.

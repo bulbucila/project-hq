@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-260 -780 3070 3070'%3E%3Crect x='-260' y='-780' width='3070' height='3070' rx='600' fill='%23fff'/%3E%3Crect x='-33.2' y='0' width='149.4' height='1510' fill='%23404040'/%3E%3Crect x='2433.8' y='0' width='149.4' height='1510' fill='%23404040'/%3E%3Crect x='1047.4' y='0' width='151.2' height='1510' fill='%2344b67b'/%3E%3Crect x='1351.4' y='0' width='151.2' height='1510' fill='%2344b67b'/%3E%3Crect x='317' y='680.8' width='848' height='149.4' fill='%2344b67b'/%3E%3Crect x='1385' y='680.8' width='848' height='149.4' fill='%2344b67b'/%3E%3C/svg%3E">
+<script>/* tema aleasă: închisă (implicit), luminoasă sau clasică; pusă înainte de stiluri ca să nu clipească pagina */
+(function () { var t = null; try { t = localStorage.getItem('projecthq.tema'); } catch (e) {} document.documentElement.dataset.tema = t === 'luminos' || t === 'clasic' ? t : 'inchis'; })();
+</script>
 <style>
 /*__CSS__*/
 </style>
@@ -18,6 +21,11 @@
       <button id="nout" class="nout" data-act="noutati" hidden></button>
       <button id="valid" class="nout valid are" data-act="validari" hidden></button>
       <button class="undo" data-act="undo" title="Ctrl+Z">↶ Anulează ultima modificare</button>
+      <div class="temasel" role="group" aria-label="Tema aplicației">
+        <button data-act="tema" data-v="inchis" title="Temă închisă"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13.6 9.6A5.8 5.8 0 0 1 6.4 2.4a5.8 5.8 0 1 0 7.2 7.2z"/></svg><span>Închisă</span></button>
+        <button data-act="tema" data-v="luminos" title="Temă luminoasă"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.6v1.5M8 12.9v1.5M1.6 8h1.5M12.9 8h1.5M3.5 3.5l1.05 1.05M11.45 11.45l1.05 1.05M3.5 12.5l1.05-1.05M11.45 4.55l1.05-1.05"/></svg><span>Luminoasă</span></button>
+        <button data-act="tema" data-v="clasic" title="Tema clasică: culorile de dinainte (gri închis și portocaliu)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 8.5A5.5 5.5 0 1 0 4.2 4"/><path d="M2.4 1.9v2.6H5"/><path d="M8 5.2V8l2 1.3"/></svg><span>Clasică</span></button>
+      </div>
       <button id="stat" class="stat"></button>
     </div>
   </aside>

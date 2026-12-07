@@ -71,9 +71,11 @@ const ICON = {
   raport:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3.25 1.75h6.5l3 3v9.5h-9.5z"/><path d="M9.5 1.75v3.25h3.25M5.75 8.5h4.5M5.75 11h4.5"/></svg>',
   wa:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 1.9a6.1 6.1 0 0 0-5.3 9.1L1.9 14.1l3.2-.8A6.1 6.1 0 1 0 8 1.9z"/><path d="M5.9 5.4c.2-.4.6-.4.8 0l.5 1.1c.1.2 0 .4-.1.6l-.4.4c.3.7.9 1.3 1.6 1.6l.4-.4c.2-.1.4-.2.6-.1l1.1.5c.4.2.4.6 0 .8-.5.4-1.2.6-1.9.3A5.2 5.2 0 0 1 5.6 7.3c-.3-.7-.1-1.4.3-1.9z" fill="currentColor" stroke="none"/></svg>',
   registre:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 2.5h8.5a1.5 1.5 0 0 1 1.5 1.5v9.5H4.5A1.5 1.5 0 0 1 3 12z"/><path d="M3 12a1.5 1.5 0 0 1 1.5-1.5H13M6 5.5h4M6 7.5h4"/></svg>',
-  liste:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.6" fill="#1b1b1b"/><circle cx="10.5" cy="8" r="1.6" fill="#1b1b1b"/><circle cx="6.5" cy="12" r="1.6" fill="#1b1b1b"/></svg>',
+  liste:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/><circle class="kn" cx="5" cy="4" r="1.6"/><circle class="kn" cx="10.5" cy="8" r="1.6"/><circle class="kn" cx="6.5" cy="12" r="1.6"/></svg>',
   cal:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>',
   cos:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.2c0 .7.6 1.3 1.3 1.3h4c.7 0 1.3-.6 1.3-1.3L12 4M6.8 6.8v4.7M9.2 6.8v4.7"/></svg>',
+  filtru:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4h11M4.5 8h7M6.5 12h3"/></svg>',
+  plus:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>',
   cauta:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3.5 3.5"/></svg>'
 };
 
@@ -234,8 +236,8 @@ function calcP(p) {
   else sit = 'În lucru';
   return { desch: desch.length, fin, prog, urm, zr, sit, lista: desch };
 }
-function kpi() {
-  const t = S.sarcini, a = azi(), a7 = plus(a, 7), d = t.filter(deschisa);
+function kpi(ts) {
+  const t = ts || S.sarcini, a = azi(), a7 = plus(a, 7), d = t.filter(deschisa);
   return {
     pa: S.proiecte.filter(p => p.faza !== 'Finalizat').length, pt: S.proiecte.length,
     desch: d.length, lucru: t.filter(x => x.stare === 'În lucru').length,
@@ -246,8 +248,8 @@ function kpi() {
     fin: t.length - d.length, tot: t.length, proc: t.length ? (t.length - d.length) / t.length : 0
   };
 }
-function dupaTermen() {
-  return S.sarcini.map((t, i) => ({ t, i })).filter(x => deschisa(x.t))
+function dupaTermen(ts) {
+  return (ts || S.sarcini).map((t, i) => ({ t, i })).filter(x => deschisa(x.t))
     .sort((a, b) => { const x = a.t.termen || '9999', y = b.t.termen || '9999'; return x < y ? -1 : x > y ? 1 : a.i - b.i; })
     .map(x => x.t);
 }
@@ -448,9 +450,26 @@ function renderNav() {
   const k = kpi();
   const it = MOD === 'anon' ? [] : MOD === 'colab' ? [['colab', 'Sarcinile mele', colab.sarcini.filter(t => t.stare !== 'Finalizat').length]] : [['panou','Panou'],['proiecte','Proiecte',S.proiecte.length],['sarcini','Sarcini',k.desch, k.intarz],['program','Program'],['registre','Registru proiecte'],['raport','Raport PDF'],['liste','Liste și setări']];
   $('#navl').innerHTML = it.filter(([v]) => !(RO && v === 'liste')).map(([v, t, n, r]) => `<button class="nb ${ui.view === v || ((ui.view === 'fisaP' || ui.view === 'fisaT') && v === ((ui.fisaDin || {}).v || (ui.view === 'fisaT' ? 'sarcini' : 'proiecte'))) ? 'on' : ''}" data-act="go" data-v="${v}">${ICON[v] || ICON.sarcini}<span>${t}</span>${r ? `<span class="bd rd" title="întârziate">${r}</span>` : n != null ? `<span class="bd">${n}</span>` : ''}</button>`).join('');
+  temaUI();
   $('#brand-sub').textContent = MOD === 'anon' || MOD === 'colab' ? 'HH Architects' : S.setari.firma || 'proiecte și sarcini';
   stare();
 }
+/* tema: închisă (implicit), luminoasă sau clasică (paleta de dinainte); alegerea se ține minte pe fiecare dispozitiv */
+const LS_TEMA = 'projecthq.tema', TEME = { inchis: '#0B1120', luminos: '#F8FAFC', clasic: '#1B1B1B' };   // tema → culoarea barei browserului
+const temaCurenta = () => document.documentElement.dataset.tema in TEME ? document.documentElement.dataset.tema : 'inchis';
+function temaUI() {
+  const t = temaCurenta(), m = $('meta[name="theme-color"]');
+  if (m) m.content = TEME[t];
+  $$('.temasel button').forEach(b => { const on = b.dataset.v === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+}
+function alegeTema(t) {
+  if (!(t in TEME) || t === temaCurenta()) return;
+  const h = document.documentElement;
+  h.classList.add('tema-anim'); h.dataset.tema = t;
+  try { localStorage.setItem(LS_TEMA, t); } catch (_) {}
+  temaUI(); setTimeout(() => h.classList.remove('tema-anim'), 320);
+}
+temaUI();
 const VIEWS = {};
 
 /* ---------- elemente comune ---------- */
@@ -535,14 +554,68 @@ VIEWS.login = () => `<div class="login"><div class="lg-c"><div class="lg-logo">$
   <button class="btn pri" data-act="cont">Intră în cont</button></div></div>`;
 
 /* ---------- PANOU ---------- */
+/* evoluția pe ultimele 8 săptămâni, din termene și din data finalizării (t.fin); ultimul punct = azi */
+function evolutiePanou(ts) {
+  const a = azi(), N = 8, zile = Array.from({ length: N }, (_, i) => plus(a, -7 * (N - 1 - i)));
+  const deschisaLa = (t, D) => t.stare !== 'Finalizat' || (!!t.fin && t.fin > D);                        // finalizată fără dată: nu o socotesc
+  return {
+    intarz: zile.map(D => ts.filter(t => t.termen && t.termen < D && deschisaLa(t, D)).length),
+    fin: zile.map(D => ts.filter(t => t.stare === 'Finalizat' && t.fin && t.fin > plus(D, -7) && t.fin <= D).length),
+    urm: Array.from({ length: 8 }, (_, i) => { const z = plus(a, i); return { z, n: ts.filter(t => deschisa(t) && t.termen === z).length }; })
+  };
+}
+const SAGEATA = { sus: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 9.5V2.5M2.75 5.75 6 2.5l3.25 3.25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  jos: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2.5v7M2.75 6.25 6 9.5l3.25-3.25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  egal: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>' };
+const insigna = (cls, sageata, text, titlu) => `<span class="ktr ${cls}"${titlu ? ` title="${esc(titlu)}"` : ''}>${sageata ? SAGEATA[sageata] : ''}${text}</span>`;
+function sparkline(v, id, eticheta) {                      // linie cu umplere; se întinde pe lățimea cardului
+  const W = 200, H = 44, max = Math.max(...v, 1), n = v.length;
+  const p = v.map((y, i) => [i * W / (n - 1), H - 4 - (y / max) * (H - 12)]);
+  const d = p.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ');
+  const u = p[n - 1];
+  return `<div class="kspark" title="${esc(eticheta)}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".2"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+    <path d="${d} L${W} ${H} L0 ${H}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    <i class="kdot" style="top:${(u[1] / H * 100).toFixed(1)}%"></i></div>`;
+}
 VIEWS.panou = () => {
-  const k = kpi(), a = azi(), a7 = plus(a, 7), MAXG = 6;
-  const kc = (l, v, s, col, f, vcol) => `<button class="kpi" style="--k:${col}${vcol ? ';--kv:' + vcol : ''}" data-act="go" data-v="${f[0]}" ${f[1] ? `data-f="${f[1]}"` : ''}><div class="l">${l}</div><div class="v">${v}</div><div class="s">${esc(s)}</div></button>`;
+  const resp = ui.pResp && S.sarcini.some(t => t.resp === ui.pResp) ? ui.pResp : '';
+  const ts = resp ? S.sarcini.filter(t => t.resp === resp) : S.sarcini;
+  const k = kpi(ts), ev = evolutiePanou(ts), a = azi(), a7 = plus(a, 7), MAXG = 6;
   const ora_ = new Date().getHours(), salut = ora_ < 11 ? 'Bună dimineața' : ora_ < 18 ? 'Bună ziua' : 'Bună seara';
   const cine = ONLINE && nor.user && !RO ? numeEditor(nor.user.email) : '';
+  // indicatori
+  const activ = p => !['Finalizat', 'Suspendat'].includes(p.faza);
+  const proiecteActive = S.proiecte.filter(p => p.faza !== 'Finalizat' && (!resp || ts.some(t => t.proiect === p.id && deschisa(t))));
+  const sit = { ok: 0, risc: 0, dep: 0 }, progr = [];
+  proiecteActive.filter(activ).forEach(p => { const c = calcP(p); if (c.sit === 'Depășit') sit.dep++; else if (c.sit === 'În întârziere') sit.risc++; else sit.ok++; if (c.prog != null) progr.push(c.prog); });
+  const progMed = progr.length ? Math.round(progr.reduce((x, y) => x + y, 0) / progr.length * 100) : null;
+  const nSit = sit.ok + sit.risc + sit.dep;
+  const finS = ev.fin[7], finA = ev.fin[6], dI = ev.intarz[7] - ev.intarz[6];
+  const ZI_INI = ['D', 'L', 'M', 'M', 'J', 'V', 'S'], maxU = Math.max(...ev.urm.map(x => x.n), 1);
+  const kc = (l, v, extra, badge, viz, nota, f, kid) => `<button class="kpi" data-k="${kid}" data-act="go" data-v="${f[0]}" ${f[1] ? `data-f="${f[1]}"` : ''}${resp && f[0] === 'sarcini' ? ` data-q="${esc(resp)}"` : ''}>
+    <div class="k-h"><span class="k-l">${l}</span>${badge}</div>
+    <div class="k-v"><b>${v}</b>${extra ? `<span>${extra}</span>` : ''}</div>
+    <div class="k-viz">${viz}</div><div class="k-n">${nota}</div></button>`;
+  const kpis = [
+    kc('Proiecte active', proiecteActive.length, resp ? `cu sarcinile lui ${esc(resp.split(' ').slice(-1)[0])}` : `din ${k.pt}`,
+      progMed == null ? '' : insigna('neutru', '', `Ø ${progMed}% progres`, 'Progresul mediu al proiectelor active'),
+      `<div class="kseg">${nSit ? `<i class="ok" style="flex:${sit.ok}"></i><i class="am" style="flex:${sit.risc}"></i><i class="rd" style="flex:${sit.dep}"></i>` : '<i style="flex:1"></i>'}</div>`,
+      `<span class="lg ok" title="În lucru">${sit.ok} în lucru</span><span class="lg am" title="În întârziere">${sit.risc} întârziere</span><span class="lg rd" title="Depășite">${sit.dep} ${sit.dep === 1 ? 'depășit' : 'depășite'}</span>`, ['proiecte'], 'p'),
+    kc('Sarcini deschise', k.desch, `${k.lucru} în lucru`,
+      insigna(finS >= finA && finS ? 'bine' : 'neutru', finS > finA ? 'sus' : finS < finA ? 'jos' : '', `${finS} ${finS === 1 ? 'finalizată' : 'finalizate'}`, `${finS} finalizate în ultimele 7 zile · în săptămâna dinainte: ${finA}`),
+      sparkline(ev.fin, 'spk-fin', 'Sarcini finalizate pe săptămână: ' + ev.fin.join(', ')), 'Finalizate pe săptămână', ['sarcini', 'deschise'], 'd'),
+    kc('Întârziate', k.intarz, k.intarz ? 'cu termenul depășit' : 'nimic întârziat',
+      insigna(dI < 0 ? 'bine' : dI > 0 ? 'rau' : 'neutru', dI < 0 ? 'jos' : dI > 0 ? 'sus' : '', dI ? `${dI > 0 ? '+' : '−'}${Math.abs(dI)} în 7 zile` : 'neschimbat', `acum 7 zile: ${ev.intarz[6]} · azi: ${ev.intarz[7]}`),
+      sparkline(ev.intarz, 'spk-int', 'Sarcini întârziate la sfârșitul fiecărei săptămâni: ' + ev.intarz.join(', ')), 'Evoluția în ultimele 8 săptămâni', ['sarcini', 'intarziate'], k.intarz ? 'i' : 'i0'),
+    kc('În următoarele 7 zile', k.s7, 'cu termen',
+      k.azi ? insigna('atent', '', `${k.azi} azi`, 'Sarcini cu termen azi') : insigna('neutru', '', 'nimic azi'),
+      `<div class="kbars">${ev.urm.map((x, i) => `<span class="${i === 0 ? 'az' : ''} ${zs(x.z) === 0 || zs(x.z) === 6 ? 'we' : ''}" title="${esc(fmtL(x.z))}: ${x.n} ${x.n === 1 ? 'sarcină' : 'sarcini'}"><i style="height:${x.n ? Math.max(14, Math.round(x.n / maxU * 100)) : 0}%"></i></span>`).join('')}</div>`,
+      `<span class="kdays">${ev.urm.map((x, i) => `<b class="${i === 0 ? 'az' : ''}">${i === 0 ? 'azi' : ZI_INI[zs(x.z)]}</b>`).join('')}</span>`, ['sarcini', '7zile'], 's')
+  ];
   // Săptămâna aceasta: întârziate, urgente, cu termen în 7 zile, fixate (fiecare sarcină o singură dată)
-  const desch = dupaTermen(), vazut = new Set();
-  const grupa = (titlu, cls, f, filtru) => { const ts = desch.filter(x => !vazut.has(x.id) && f(x)); ts.forEach(x => vazut.add(x.id)); return { titlu, cls, ts, filtru }; };
+  const desch = dupaTermen(ts), vazut = new Set();
+  const grupa = (titlu, cls, f, filtru) => { const l = desch.filter(x => !vazut.has(x.id) && f(x)); l.forEach(x => vazut.add(x.id)); return { titlu, cls, ts: l, filtru }; };
   const grupe = [
     grupa('Întârziate', 'rd', x => x.termen && x.termen < a, 'intarziate'),
     grupa('Urgente', 'rd', x => x.prio === 'Urgent', 'deschise'),
@@ -556,31 +629,33 @@ VIEWS.panou = () => {
     : '<div class="empty">Nimic întârziat, urgent sau cu termen în următoarele 7 zile.</div>';
   // Proiecte de urmărit: depășite, în întârziere, urgente, fixate (doar cele active)
   const ORD = { 'Depășit': 0, 'În întârziere': 1 };
-  const urm = S.proiecte.filter(p => !['Finalizat', 'Suspendat'].includes(p.faza)).map(p => ({ p, c: calcP(p) }))
+  const urm = proiecteActive.filter(activ).map(p => ({ p, c: calcP(p) }))
     .filter(({ p, c }) => c.sit in ORD || p.prio === 'Urgent' || p.fixat)
     .sort((x, y) => ((x.c.sit in ORD ? ORD[x.c.sit] : x.p.prio === 'Urgent' ? 2 : 3) - (y.c.sit in ORD ? ORD[y.c.sit] : y.p.prio === 'Urgent' ? 2 : 3)) || ((x.p.termen || '9999') < (y.p.termen || '9999') ? -1 : 1));
   const randP = ({ p, c }) => `<div class="pu" data-act="openP" data-id="${p.id}"><div class="pu-h"><span class="pu-n">${p.cod ? `<span class="cod">${esc(p.cod)}</span> ` : ''}${p.prio === 'Urgent' ? `<i class="psym p-urg" title="Urgent">●</i>` : ''}<span class="tn">${esc(p.nume)}</span>${p.fixat ? `<i class="sr-pin" title="Fixat">${ICON.pin}</i>` : ''}</span>${chipSit(c.sit)}</div>
-    <div class="mbar pu-bar"><i style="width:${Math.round((c.prog || 0) * 100)}%"></i></div>
-    <div class="pu-s">${c.prog == null ? 'fără sarcini' : pct(c.prog)} · ${p.termen ? `termen ${dataScurta(p.termen)}, ${c.zr < 0 ? `<span class="late">depășit cu ${-c.zr} ${-c.zr === 1 ? 'zi' : 'zile'}</span>` : c.zr === 0 ? 'azi' : `${c.zr} ${c.zr === 1 ? 'zi' : 'zile'}`}` : 'fără termen final'} · ${c.desch} ${c.desch === 1 ? 'sarcină deschisă' : 'sarcini deschise'}</div></div>`;
+    <div class="mbar pu-bar ${c.sit === 'Depășit' ? 'rd' : c.sit === 'În întârziere' ? 'am' : ''}"><i style="width:${Math.round((c.prog || 0) * 100)}%"></i></div>
+    <div class="pu-s"><b>${c.prog == null ? 'fără sarcini' : pct(c.prog)}</b> · ${p.termen ? `termen ${dataScurta(p.termen)}, ${c.zr < 0 ? `<span class="late">depășit cu ${-c.zr} ${-c.zr === 1 ? 'zi' : 'zile'}</span>` : c.zr === 0 ? 'azi' : `${c.zr} ${c.zr === 1 ? 'zi' : 'zile'}`}` : 'fără termen final'} · ${c.desch} ${c.desch === 1 ? 'sarcină deschisă' : 'sarcini deschise'}</div></div>`;
+  // filtrul după responsabil (doar pentru Panou)
+  const persoane = [...new Set([...S.liste.responsabili, ...S.sarcini.map(t => t.resp).filter(Boolean)])].filter(n => S.sarcini.some(t => t.resp === n && deschisa(t)));
+  const filtru = persoane.length ? `<label class="btn fbtn ${resp ? 'on' : ''}" title="Arată Panoul doar pentru sarcinile unui responsabil">${ICON.filtru}<span>${resp ? esc(resp) : 'Toți responsabilii'}</span><svg class="car" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <select data-chg="panouResp" aria-label="Filtrează Panoul după responsabil"><option value="">Toți responsabilii</option>${persoane.map(n => `<option ${n === resp ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>${resp ? `<button class="btn ghost sm fclr" data-act="panouResp" title="Renunță la filtru">✕</button>` : ''}` : '';
+  const rezumat = k.intarz || k.s7 ? `${k.intarz ? `<b class="late">${k.intarz} ${k.intarz === 1 ? 'sarcină întârziată' : 'sarcini întârziate'}</b>` : 'Nicio sarcină întârziată'}${k.s7 ? ` și ${k.s7} cu termen în următoarele 7 zile` : ''}${resp ? ` pentru ${esc(resp)}` : ''}.` : `Nimic întârziat și niciun termen în următoarele 7 zile${resp ? ` pentru ${esc(resp)}` : ''}.`;
   return `<div class="panou">
-  <header class="ph"><div><h1>${cine ? `${salut}, ${esc(cine)}` : 'Panou de proiecte'}</h1><div class="sub">${fmtL(a)}${S.setari.firma ? ' · ' + esc(S.setari.firma) : ''}</div></div></header>
-  <section class="kpis k4">
-    ${kc('Proiecte active', k.pa, k.pt + ' proiecte în total', 'var(--acc)', ['proiecte'])}
-    ${kc('Sarcini deschise', k.desch, k.lucru + ' în lucru', 'var(--or)', ['sarcini', 'deschise'])}
-    ${kc('Întârziate', k.intarz, k.intarz ? 'sarcini cu termenul depășit' : 'nimic întârziat', k.intarz ? 'var(--rd)' : 'var(--gr)', ['sarcini', 'intarziate'], k.intarz ? 'var(--rdtx)' : '')}
-    ${kc('În următoarele 7 zile', k.s7, k.azi ? k.azi + ' cu termen azi' : 'sarcini cu termen', 'var(--am)', ['sarcini', '7zile'])}
-  </section>
+  <header class="ph"><div><div class="eyebrow">${fmtL(a)}${S.setari.firma ? ' · ' + esc(S.setari.firma) : ''}</div><h1>${cine ? `${salut}, ${esc(cine)}` : 'Panou de proiecte'}</h1><div class="sub">${rezumat}</div></div>
+    <div class="ph-a">${filtru}<button class="btn pri" data-act="nouT">${ICON.plus}Sarcină nouă</button></div></header>
+  <section class="kpis k4">${kpis.join('')}</section>
   <div class="grid2 pgrid">
-    <section class="card"><div class="ch"><h2>Săptămâna aceasta</h2><button class="lnk" data-act="go" data-v="sarcini" data-f="deschise">Toate sarcinile →</button></div>${saptamana}</section>
-    <section class="card"><div class="ch"><h2>Proiecte de urmărit</h2><span class="mut">${urm.length || ''}</span><span class="sp"></span><button class="lnk" data-act="go" data-v="proiecte">Toate proiectele →</button></div>
+    <section class="card"><div class="ch"><h2>Săptămâna aceasta</h2><span class="sp"></span><button class="lnk" data-act="go" data-v="sarcini" data-f="deschise"${resp ? ` data-q="${esc(resp)}"` : ''}>Toate sarcinile →</button></div>${saptamana}</section>
+    <section class="card"><div class="ch"><h2>Proiecte de urmărit</h2>${urm.length ? `<span class="cnt">${urm.length}</span>` : ''}<span class="sp"></span><button class="lnk" data-act="go" data-v="proiecte">Toate proiectele →</button></div>
       ${urm.length ? urm.map(randP).join('') : '<div class="empty">Niciun proiect depășit, în întârziere, urgent sau fixat.</div>'}</section>
   </div>
-  ${panouFluxuri()}
+  ${panouFluxuri(ts)}
 </div>`;
 };
 
 /* Panou: avize, specialități, responsabili */
-function panouFluxuri() {
+function panouFluxuri(ts) {
+  ts = ts || S.sarcini;
   const MAX = 5, a = azi();
   const cod = t => { const p = proiectDupaId(t.proiect); return p ? (p.cod || p.nume) : 'fără proiect'; };
   const codNume = t => { const p = proiectDupaId(t.proiect); return p ? [p.cod, p.nume].filter(Boolean).join(' · ') : 'fără proiect'; };   // cod, apoi titlul proiectului
@@ -590,7 +665,7 @@ function panouFluxuri() {
   const maiMulte = (k, n) => n > MAX ? `<button class="lnk pmore" data-act="pExt" data-k="${k}">${ext[k] ? 'Arată mai puține' : `+ încă ${n - MAX}`}</button>` : '';
   const carduri = [];
   if (S.setari.catAvize) {
-    const av = dupaTermenStabil(S.sarcini.filter(t => eAviz(t) && t.stare !== 'Finalizat'));
+    const av = dupaTermenStabil(ts.filter(t => eAviz(t) && t.stare !== 'Finalizat'));
     carduri.push(`<section class="card"><div class="ch"><h2>Avize și autorizații</h2><span class="mut">${av.length} deschise</span><span class="sp"></span><button class="lnk" data-act="go" data-v="sarcini" data-f="avize">Toate →</button></div>
       ${av.length ? sumar(FLUX.aviz, av, FLUX.aviz.gata) + av.slice(0, cate('av', av.length)).map(t => { const z = zileRamase(t); return `<div class="prow" data-act="openT" data-id="${t.id}">
         <div class="pn"><span class="tn">${esc(t.nume)}</span><small>${esc(codNume(t))}${t.termen ? ' · termen ' + fmtSc(t.termen) : ''}</small></div>${chipFlux(FLUX.aviz, t.aviz, 'xs')}<span class="pz">${zile(z)}</span></div>`; }).join('') + maiMulte('av', av.length)
@@ -598,7 +673,7 @@ function panouFluxuri() {
   }
   if (S.setari.catSpec) {
     const rang = t => ({ 'de verificat': 0, 'observații': 1 })[t.spec] ?? 2;
-    const sp = dupaTermenStabil(S.sarcini.filter(t => eSpec(t) && t.stare !== 'Finalizat')).map((t, i) => ({ t, i })).sort((x, y) => rang(x.t) - rang(y.t) || x.i - y.i).map(x => x.t);
+    const sp = dupaTermenStabil(ts.filter(t => eSpec(t) && t.stare !== 'Finalizat')).map((t, i) => ({ t, i })).sort((x, y) => rang(x.t) - rang(y.t) || x.i - y.i).map(x => x.t);
     const med = sp.length ? Math.round(sp.reduce((x, t) => x + progresT(t), 0) / sp.length) : 0;
     carduri.push(`<section class="card"><div class="ch"><h2>Specialități</h2><span class="mut">${sp.length ? `${sp.length} deschise · progres mediu ${med}%` : ''}</span><span class="sp"></span><button class="lnk" data-act="go" data-v="sarcini" data-f="spec">Toate →</button></div>
       ${sp.length ? sumar(FLUX.spec, sp, ['finalizat']) + sp.slice(0, cate('sp', sp.length)).map(t => `<div class="prow" data-act="openT" data-id="${t.id}">
@@ -606,11 +681,11 @@ function panouFluxuri() {
         : '<div class="empty">Nicio specialitate în lucru.</div>'}</section>`);
   }
   // responsabili: sarcinile deschise ale fiecăruia
-  const desch = S.sarcini.filter(t => t.stare !== 'Finalizat' && t.resp);
-  const nume = [...S.liste.responsabili, ...new Set(desch.map(t => t.resp).filter(r => !S.liste.responsabili.includes(r)))];
+  const desch = ts.filter(t => t.stare !== 'Finalizat' && t.resp);
+  const nume = ts !== S.sarcini ? [...new Set(desch.map(t => t.resp))] : [...S.liste.responsabili, ...new Set(desch.map(t => t.resp).filter(r => !S.liste.responsabili.includes(r)))];   // cu filtru: doar cine apare în sarcinile filtrate
   const rand = nume.map(n => { const ts = dupaTermenStabil(desch.filter(t => t.resp === n)); return { n, ts, intarz: ts.filter(t => t.termen && t.termen < a).length, urm: ts.find(t => t.termen), med: ts.length ? Math.round(ts.reduce((x, t) => x + progresT(t), 0) / ts.length) : 0 }; });
   const cu = rand.filter(x => x.ts.length).sort((x, y) => y.intarz - x.intarz || (x.urm ? x.urm.termen : '9') .localeCompare(y.urm ? y.urm.termen : '9')), fara = rand.filter(x => !x.ts.length);
-  const nealoc = S.setari.catSpec ? S.sarcini.filter(t => eSpec(t) && t.stare !== 'Finalizat' && !t.resp).length : 0;
+  const nealoc = S.setari.catSpec && ts === S.sarcini ? S.sarcini.filter(t => eSpec(t) && t.stare !== 'Finalizat' && !t.resp).length : 0;
   carduri.push(`<section class="card"><div class="ch"><h2>Responsabili</h2><span class="mut">${cu.length ? `${cu.length} cu sarcini deschise` : ''}</span><span class="sp"></span><button class="lnk" data-act="go" data-v="liste">Lista →</button></div>
     ${cu.length ? cu.slice(0, cate('rs', cu.length)).map(x => `<div class="prow" data-act="go" data-v="sarcini" data-f="deschise" data-q="${esc(x.n)}" title="Arată sarcinile deschise ale lui ${esc(x.n)}">
       <div class="pn"><span class="tn">${esc(x.n)}</span><small>${x.ts.length} ${x.ts.length === 1 ? 'sarcină deschisă' : 'sarcini deschise'}${x.urm ? ` · următorul termen ${fmtSc(x.urm.termen)} (${esc(x.urm.nume)}, ${esc(cod(x.urm))})` : ''}</small></div>
@@ -677,7 +752,7 @@ VIEWS.proiecte = () => {
   };
   return `
   <header class="ph"><div><h1>Proiecte</h1><div class="sub">${n.active} active · <span class="${n.risc ? 'late' : ''}">${n.risc} în întârziere sau depășite</span>${n.faraTermen ? ` · ${n.faraTermen} fără termen final` : ''}</div></div>
-    <button class="btn pri" data-act="nouP">+ Proiect nou</button></header>
+    <button class="btn pri" data-act="nouP">${ICON.plus}Proiect nou</button></header>
   <div class="tb">
     <label class="srch">${ICON.cauta}<input class="in" id="qp" placeholder="Caută proiect, cod, localitate…" value="${esc(ui.fp.q)}"></label>
     <div class="seg">${segb('active', 'Active', n.active)}${segb('risc', 'În întârziere / depășite', n.risc)}${segb('inchise', 'Finalizate / suspendate', n.inchise)}${segb('toate', 'Toate')}</div>
@@ -755,7 +830,7 @@ VIEWS.sarcini = () => {
   }
   return `
   <header class="ph"><div><h1>Sarcini</h1><div class="sub">${cnt('deschise')} deschise · <span class="${cnt('intarziate') ? 'late' : ''}">${cnt('intarziate')} întârziate</span> · ${cnt('7zile')} în următoarele 7 zile</div></div>
-    <div style="display:flex;gap:8px"><button class="btn ghost" data-act="bulk">+ Mai multe deodată</button><button class="btn pri" data-act="nouT">+ Sarcină nouă</button></div></header>
+    <div style="display:flex;gap:8px"><button class="btn ghost" data-act="bulk">+ Mai multe deodată</button><button class="btn pri" data-act="nouT">${ICON.plus}Sarcină nouă</button></div></header>
   <div class="tb">
     <label class="srch">${ICON.cauta}<input class="in" id="qs" placeholder="Caută sarcină, proiect, observații…" value="${esc(ui.fs.q)}"></label>
     <select class="in" id="fpr" data-chg="fproiect" style="max-width:240px"><option value="">Toate proiectele</option><option value="-" ${fp === '-' ? 'selected' : ''}>— fără proiect —</option>${S.proiecte.map(p => `<option value="${p.id}" ${p.id === fp ? 'selected' : ''}>${esc(p.nume)}</option>`).join('')}</select>
@@ -898,7 +973,7 @@ VIEWS.registre = () => {
   const nNeach = S.registre.verificari.filter(neachitat).length;
   const segb = (v, t, c, x) => `<button class="${tab === v ? 'on' : ''}" data-act="regTab" data-v="${v}">${t}<em>${c}</em>${x || ''}</button>`;
   const cap = `<header class="ph"><div><h1>Registru proiecte</h1><div class="sub">${RO ? 'Registrele de proiecte ale birourilor.' : 'Registrele de proiecte ale birourilor, cu verificările fiecărui proiect.'}</div></div>
-    ${tab === 'VER' ? '<button class="btn pri" data-act="nouV">+ Verificare</button>' : `<button class="btn pri" data-act="nouR">+ Înregistrare nouă · nr. ${esc(nrUrmator(tab))}</button>`}</header>
+    ${tab === 'VER' ? `<button class="btn pri" data-act="nouV">${ICON.plus}Verificare</button>` : `<button class="btn pri" data-act="nouR">${ICON.plus}Înregistrare nouă · nr. ${esc(nrUrmator(tab))}</button>`}</header>
     <div class="tb"><div class="seg">${segb('HH', 'HH Architects', intrariReg('HH').length)}${segb('IP', 'Ideal Proiect', intrariReg('IP').length)}${segb('AD', 'Arhis Design', intrariReg('AD').length)}${RO ? '' : segb('VER', 'Verificări', S.registre.verificari.length, nNeach ? `<span class="bd rd" title="neachitate">${nNeach}</span>` : '')}</div></div>`;
   return cap + (tab === 'VER' ? vVerificari() : vRegistru(tab));
 };
@@ -2198,6 +2273,8 @@ const ACT = {
   fs: el => { ui.fs.stare = el.dataset.v; render(); },
   fsReset: () => { ui.fs.q = ''; ui.fs.proiect = ''; ui.fs.stare = 'deschise'; render(); },
   fpReset: () => { ui.fp.q = ''; ui.fp.f = 'active'; render(); },
+  panouResp: () => { ui.pResp = ''; render(); },
+  tema: el => alegeTema(el.dataset.v),
   pExt: el => { ui.pext = ui.pext || {}; const k = el.dataset.k; if (ui.pext[k]) delete ui.pext[k]; else ui.pext[k] = true; render(); },
   pDesf: el => { ui.pdesf = ui.pdesf || {}; const id = el.dataset.id; if (ui.pdesf[id]) delete ui.pdesf[id]; else ui.pdesf[id] = true; render(); },
   pDesfTot: el => { ui.pdesf = {}; if (el.dataset.v === '1') for (const r of $$('#main tr[data-act="openP"]')) ui.pdesf[r.dataset.id] = true; render(); },
@@ -2275,7 +2352,7 @@ document.addEventListener('click', e => {
   if (RO) { a = ({ openT: 'fisaT', openP: 'fisaP' })[a] || a; if (!ACT_VIZUALIZARE.includes(a)) return; }
   const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); f(el); }
 });
-const ACT_VIZUALIZARE = ['go', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regSt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
+const ACT_VIZUALIZARE = ['go', 'panouResp', 'tema', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regSt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
   'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'progZoom', 'progDesf', 'progDesfTot', 'cont', 'reincearca', 'noutati', 'nvPermisiune'];
 document.addEventListener('mousedown', e => {
   if (cal && !e.target.closest('#cal') && e.target !== cal.inp && !e.target.closest('.db')) inchideCal();
@@ -2283,7 +2360,7 @@ document.addEventListener('mousedown', e => {
 document.addEventListener('change', async e => {
   const el = e.target, k = el.dataset && el.dataset.chg;
   if (el.name === 'achitatSel') { const w = $('#altW'); if (w) { w.hidden = el.value !== 'ALT'; if (el.value === 'ALT') w.querySelector('input').focus(); } return; }
-  if (RO && el.closest('#main') && !['fproiect', 'fstare', 'progResp', 'grupat', 'raportP', 'regAn', 'setareBool'].includes(k) && el.name !== 'progstart' && !['qs', 'qp', 'qr', 'qv'].includes(el.id)) return render();
+  if (RO && el.closest('#main') && !['fproiect', 'fstare', 'progResp', 'panouResp', 'grupat', 'raportP', 'regAn', 'setareBool'].includes(k) && el.name !== 'progstart' && !['qs', 'qp', 'qr', 'qv'].includes(el.id)) return render();
   if (el.name === 'resp' && el.closest('#drawer')) {
     if (el.value !== '__nou') { el.dataset.prev = el.value; return; }
     const v = await respNou(), nume = $('#frm [name="nume"]');
@@ -2293,6 +2370,7 @@ document.addEventListener('change', async e => {
   }
   if (k === 'prioP') { const id = el.dataset.id; modifica(S => { const p = S.proiecte.find(x => x.id === id); if (p) p.prio = el.value; }); return; }
   if (k === 'prio') { const id = el.dataset.id; modifica(S => { const t = S.sarcini.find(x => x.id === id); if (t) t.prio = el.value; }); return; }
+  if (k === 'panouResp') { ui.pResp = el.value; render(); return; }
   if (k === 'progResp') { ui.prog = Object.assign(ui.prog || {}, { resp: el.value, desf: {} }); render(); return; }
   if (k === 'fstare') { ui.fs.stare = el.value || 'deschise'; render(); return; }
   if (k === 'resp') {
