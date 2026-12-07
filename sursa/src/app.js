@@ -5,7 +5,7 @@
    ===================================================================== */
 
 const STARI = ['Neînceput', 'În lucru', 'În așteptare', 'Finalizat'];
-const PRIORITATI = ['Urgent', 'Ridicată', 'Medie', 'Scăzută'];
+const PRIORITATI = ['Urgent', 'Ridicată', 'Medie', 'Scăzută', 'Suspendat'];
 const FAZE_SPECIALE = ['Finalizat', 'Suspendat'];
 const LUNI = ['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
 const LUNI_SC = ['ian.','feb.','mar.','apr.','mai','iun.','iul.','aug.','sept.','oct.','nov.','dec.'];
@@ -55,9 +55,9 @@ const familie = reg => reg === 'AD' ? 'AD' : 'HH';
 const nrVal = s => { const m = String(s || '').match(/^(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : null; };
 const CL_SIT = {'În lucru':'c-gr','În întârziere':'c-am','Depășit':'c-rd','Finalizat':'c-fin','Suspendat':'c-gy'};
 const CL_SEMNAL = {'Întârziat':'c-rd','Azi':'c-or','În 7 zile':'c-am','Finalizat':'c-gr'};
-const COL_PRIO = {'Urgent':'#ef4444','Ridicată':'#fb923c','Medie':'#fbbf24','Scăzută':'#8a8a8a'};
-const SIM_PRIO = {'Urgent':'●','Ridicată':'▲','Medie':'■','Scăzută':'▽'};                 // cerc plin, triunghi plin sus, pătrat plin, triunghi gol jos
-const CL_PRIO = {'Urgent':'p-urg','Ridicată':'p-rid','Medie':'p-med','Scăzută':'p-sca'};
+const COL_PRIO = {'Urgent':'#ef4444','Ridicată':'#fb923c','Medie':'#fbbf24','Scăzută':'#8a8a8a','Suspendat':'#737373'};
+const SIM_PRIO = {'Urgent':'●','Ridicată':'▲','Medie':'■','Scăzută':'▽','Suspendat':'‖'};   // cerc plin, triunghi plin sus, pătrat plin, triunghi gol jos, pauză
+const CL_PRIO = {'Urgent':'p-urg','Ridicată':'p-rid','Medie':'p-med','Scăzută':'p-sca','Suspendat':'p-sus'};
 const COL_STARE = {'Neînceput':'#818181','În lucru':'#ff9900','În așteptare':'#fbbf24','Finalizat':'#4ade80'};
 
 const ICON = {
@@ -492,6 +492,23 @@ function butonFix(tip, x) {
 }
 const prio = p => p ? `<span class="pr ${CL_PRIO[p] || ''}"><i>${SIM_PRIO[p] || '•'}</i>${esc(p)}</span>` : '';
 const urgenteSus = (arr, get) => { const g = get || (x => x); return [...arr.filter(x => g(x).prio === 'Urgent'), ...arr.filter(x => g(x).prio !== 'Urgent')]; };   // urgentele (sarcini sau proiecte) stau mereu primele
+/* proiect suspendat: sarcinile lui deschise trec pe „Suspendat” și își țin minte prioritatea (prioInainte);
+   când proiectul iese din „Suspendat”, o primesc înapoi. Întoarce câte sarcini s-au schimbat. */
+function propagaSuspendare(S, p, prioVeche) {
+  if (!p || p.prio === prioVeche || (p.prio !== 'Suspendat' && prioVeche !== 'Suspendat')) return 0;
+  let n = 0;
+  for (const t of S.sarcini) {
+    if (t.proiect !== p.id || t.stare === 'Finalizat') continue;
+    if (p.prio === 'Suspendat') { if (t.prio !== 'Suspendat') { t.prioInainte = t.prio || ''; t.prio = 'Suspendat'; n++; } }
+    else if (t.prio === 'Suspendat' && 'prioInainte' in t) { t.prio = t.prioInainte; delete t.prioInainte; n++; }
+  }
+  return n;
+}
+const prioPentru = (pid, prio) => (proiectDupaId(pid) || {}).prio === 'Suspendat' ? { prio: 'Suspendat', prioInainte: prio || '' } : { prio: prio || '' };   // sarcină nouă într-un proiect suspendat
+function anuntaSuspendare(p, n) {
+  if (!n || !p) return;
+  toast(p.prio === 'Suspendat' ? `Am suspendat și ${n === 1 ? 'sarcina deschisă' : `cele ${n} sarcini deschise`} ale proiectului.` : `${n === 1 ? 'Sarcina proiectului și-a' : `Cele ${n} sarcini ale proiectului și-au`} primit înapoi prioritatea de dinainte.`);
+}
 function optiuniPrio(val) {
   const l = val && !PRIORITATI.includes(val) ? [...PRIORITATI, val] : PRIORITATI;
   return '<option value="">—</option>' + l.map(p => `<option value="${esc(p)}" ${p === val ? 'selected' : ''}>${SIM_PRIO[p] || '•'} ${esc(p)}</option>`).join('');
@@ -744,7 +761,7 @@ VIEWS.proiecte = () => {
   const rand = ({ p, c }) => {
     const av = sarciniProiect(p.id).filter(eAviz), sp = sarciniProiect(p.id).filter(eSpec), d = !!desf[p.id], fin = p.faza === 'Finalizat';
     const sub = [p.faza, p.benef].filter(Boolean).map(esc).join(' · ');
-    return `<tr class="cl ${fin ? 'fin' : ''} ${p.fixat ? 'fixat' : ''} ${p.prio === 'Urgent' && !fin ? 'urg' : ''} ${d ? 'desf' : ''}" data-act="openP" data-id="${p.id}">
+    return `<tr class="cl ${fin ? 'fin' : ''} ${p.fixat ? 'fixat' : ''} ${p.prio === 'Urgent' && !fin ? 'urg' : ''} ${p.prio === 'Suspendat' && !fin ? 'susp' : ''} ${d ? 'desf' : ''}" data-act="openP" data-id="${p.id}">
     <td class="chv"><button class="chvb" data-act="pDesf" data-id="${p.id}" title="${d ? 'Ascunde detaliile' : 'Arată sarcinile, avizele și specialitățile'}">${d ? '▾' : '▸'}</button></td>
     <td class="pnc"><div class="pnl">${p.cod ? `<span class="cod">${esc(p.cod)}</span>` : ''}<span class="tn">${esc(p.nume)}</span></div>${sub ? `<div class="sline" title="${sub}">${sub}</div>` : ''}</td>
     <td><select class="rsel psel ${p.prio ? CL_PRIO[p.prio] || '' : 'gol'}" data-act="stop" data-chg="prioP" data-id="${p.id}" title="Prioritate">${optiuniPrio(p.prio || '')}</select></td>
@@ -788,7 +805,7 @@ function randSarcina(t, cuProiect) {
   const fin = t.stare === 'Finalizat', z = zileRamase(t), f = flux(t), pr = progresT(t);
   const sub = [cuProiect ? (t.proiect && numeProiect(t.proiect) ? numeProiect(t.proiect) : 'fără proiect') : '', t.cat].filter(Boolean).map(esc).join(' · ');
   const zl = fin || z == null ? '' : z < 0 ? `<div class="zl rd">întârziată ${-z} ${-z === 1 ? 'zi' : 'zile'}</div>` : z === 0 ? '<div class="zl or">azi</div>' : `<div class="zl ${z <= 7 ? 'am' : ''}">${z} ${z === 1 ? 'zi' : 'zile'}</div>`;
-  return `<tr class="cl ${fin ? 'fin' : ''} ${t.fixat ? 'fixat' : ''} ${t.prio === 'Urgent' && !fin ? 'urg' : ''}" data-act="openT" data-id="${t.id}">
+  return `<tr class="cl ${fin ? 'fin' : ''} ${t.fixat ? 'fixat' : ''} ${t.prio === 'Urgent' && !fin ? 'urg' : ''} ${t.prio === 'Suspendat' && !fin ? 'susp' : ''}" data-act="openT" data-id="${t.id}">
     <td class="ckc"><button class="ck ${fin ? 'on' : ''}" data-act="toggleFin" data-id="${t.id}" title="${fin ? 'Redeschide' : 'Marchează finalizată'}">✓</button></td>
     <td class="snc"><span class="tn">${esc(t.nume)}</span>${sub ? `<div class="sline" title="${sub}">${sub}</div>` : ''}</td>
     <td><select class="rsel ${t.resp ? '' : 'gol'}" data-act="stop" data-chg="resp" data-id="${t.id}" title="Responsabil">${optiuniResp(t.resp || '', t.nume, '—')}</select></td>
@@ -1814,7 +1831,7 @@ function sabAplica() {
   if (ti && tf && ti > tf) { tIn.classList.add('bad'); return toast('Termenul e înaintea datei de început.', 'err'); }   // termenul poate fi și în trecut
   const pid = sabCtx.pid, sab = S.liste.sablon;
   inchideModal('ok'); sabCtx = null;
-  modifica(S => sel.forEach(i => { const x = sab[i]; if (x) S.sarcini.push({ id: uid('t'), nume: x.nume.trim(), proiect: pid, cat: x.cat, prio: 'Scăzută', stare: 'Neînceput', inceput: ti, termen: tf, ore: '', obs: '' }); }));
+  modifica(S => sel.forEach(i => { const x = sab[i]; if (x) S.sarcini.push({ id: uid('t'), nume: x.nume.trim(), proiect: pid, cat: x.cat, ...prioPentru(pid, 'Scăzută'), stare: 'Neînceput', inceput: ti, termen: tf, ore: '', obs: '' }); }));
   toast(`Am adăugat ${sel.length} ${sel.length === 1 ? 'sarcină' : 'sarcini'} din șablon${tf ? ', cu termen ' + fmt(tf) : ''}`, '', ['Anulează', anuleaza]);
 }
 function editorSablon() {
@@ -1843,6 +1860,7 @@ function deschideSarcina(id, implicit) {
   if (RO) return;
   const t = id ? S.sarcini.find(x => x.id === id) : Object.assign({ nume: '', proiect: '', cat: '', prio: '', stare: 'Neînceput', inceput: '', termen: '', ore: '', obs: '' }, implicit || {});
   if (!t) return;
+  if (!id && !t.prio && (proiectDupaId(t.proiect) || {}).prio === 'Suspendat') t.prio = 'Suspendat';   // sarcină nouă într-un proiect suspendat
   ui.drawer = { tip: 'sarcina', id, nou: !id, dirty: false, inapoi: ui.drawer && ui.drawer.tip === 'proiect' ? ui.drawer.id : null };
   deschideDrawer(`
     <div class="dh"><div><div class="dk">${id ? 'Sarcină' : 'Sarcină nouă'}</div><h2>${esc(t.nume || 'Sarcină nouă')}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
@@ -1902,7 +1920,9 @@ function salveazaDrawer() {
     if (S.proiecte.some(p => p.id !== d.id && p.nume.toLowerCase() === o.nume.toLowerCase())) { toast('Există deja un proiect cu numele acesta.', 'err'); return; }
     const cuSablon = o.cuSablon; delete o.cuSablon;
     const nid = d.nou ? uid('p') : d.id;
-    modifica(S => { if (d.nou) S.proiecte.push(Object.assign({ id: nid }, o)); else Object.assign(S.proiecte.find(p => p.id === d.id), o); });
+    let nSusp = 0;
+    modifica(S => { if (d.nou) S.proiecte.push(Object.assign({ id: nid }, o)); else { const p = S.proiecte.find(x => x.id === d.id), v = p.prio; Object.assign(p, o); nSusp = propagaSuspendare(S, p, v); } });
+    anuntaSuspendare(proiectDupaId(d.nou ? nid : d.id), nSusp);
     toast(d.nou ? 'Proiect adăugat' : 'Proiect salvat');
     if (d.nou && cuSablon) setTimeout(() => alegeDinSablon(nid), 0);
   } else {
@@ -1910,8 +1930,8 @@ function salveazaDrawer() {
     for (const g of FLUXURI) if (g !== fo) delete o[g.k];
     if (fo) o.stare = fo.stare[o[fo.k] || ''];
     modifica(S => {
-      if (d.nou) { const t = Object.assign({ id: uid('t') }, o); if (t.stare === 'Finalizat') t.fin = azi(); S.sarcini.push(t); }
-      else { const t = S.sarcini.find(x => x.id === d.id); if (o.stare === 'Finalizat' && t.stare !== 'Finalizat') t.fin = azi(); if (o.stare !== 'Finalizat') delete t.fin; Object.assign(t, o); }
+      if (d.nou) { const t = Object.assign({ id: uid('t') }, o); if (t.stare === 'Finalizat') t.fin = azi(); if (t.prio === 'Suspendat' && (proiectDupaId(t.proiect) || {}).prio === 'Suspendat') t.prioInainte = ''; S.sarcini.push(t); }
+      else { const t = S.sarcini.find(x => x.id === d.id); if (o.stare === 'Finalizat' && t.stare !== 'Finalizat') t.fin = azi(); if (o.stare !== 'Finalizat') delete t.fin; Object.assign(t, o); if (t.prio !== 'Suspendat') delete t.prioInainte; }
     });
     toast(d.nou ? 'Sarcină adăugată' : 'Sarcină salvată');
     if (d.inapoi && proiectDupaId(d.inapoi)) { ui.drawer = null; return deschideProiect(d.inapoi); }
@@ -1957,7 +1977,7 @@ function duplica() {
 function adaugaRapid(inp) {
   const nume = inp.value.trim(); if (!nume || !ui.drawer) return;
   const pid = ui.drawer.id;
-  modifica(S => S.sarcini.push({ id: uid('t'), nume, proiect: pid, cat: '', prio: '', stare: 'Neînceput', inceput: '', termen: '', ore: '', obs: '' }));
+  modifica(S => S.sarcini.push({ id: uid('t'), nume, proiect: pid, cat: '', ...prioPentru(pid, ''), stare: 'Neînceput', inceput: '', termen: '', ore: '', obs: '' }));
   inp.value = ''; inp.focus();
 }
 
@@ -1975,7 +1995,7 @@ function deschideBulk() {
     const linii = ($('#bulktxt').value || '').split(/\r?\n/).map(l => l.replace(/^\s*(?:[-*•○●◦☐☑✔✓]|\[[ xX]?\])\s*/, '').trim()).filter(Boolean);
     if (!linii.length) return toast('Nu am găsit niciun rând.', 'err');
     const p = $('#bulkp').value, c = $('#bulkc').value;
-    modifica(S => linii.forEach(n => S.sarcini.push({ id: uid('t'), nume: n, proiect: p, cat: c, prio: '', stare: 'Neînceput', inceput: '', termen: '', ore: '', obs: '' })));
+    modifica(S => linii.forEach(n => S.sarcini.push({ id: uid('t'), nume: n, proiect: p, cat: c, ...prioPentru(p, ''), stare: 'Neînceput', inceput: '', termen: '', ore: '', obs: '' })));
     toast(`Am adăugat ${linii.length} ${linii.length === 1 ? 'sarcină' : 'sarcini'}`);
   });
   setTimeout(() => { const t = $('#bulktxt'); if (t) t.focus(); }, 30);
@@ -2375,8 +2395,8 @@ document.addEventListener('change', async e => {
     if (v) { el.dataset.prev = v; el.dispatchEvent(new Event('input', { bubbles: true })); }
     return;
   }
-  if (k === 'prioP') { const id = el.dataset.id; modifica(S => { const p = S.proiecte.find(x => x.id === id); if (p) p.prio = el.value; }); return; }
-  if (k === 'prio') { const id = el.dataset.id; modifica(S => { const t = S.sarcini.find(x => x.id === id); if (t) t.prio = el.value; }); return; }
+  if (k === 'prioP') { const id = el.dataset.id; let n = 0; modifica(S => { const p = S.proiecte.find(x => x.id === id); if (p) { const v = p.prio; p.prio = el.value; n = propagaSuspendare(S, p, v); } }); anuntaSuspendare(proiectDupaId(id), n); return; }
+  if (k === 'prio') { const id = el.dataset.id; modifica(S => { const t = S.sarcini.find(x => x.id === id); if (t) { t.prio = el.value; if (t.prio !== 'Suspendat') delete t.prioInainte; } }); return; }
   if (k === 'panouResp') { ui.pResp = el.value; render(); return; }
   if (k === 'progResp') { ui.prog = Object.assign(ui.prog || {}, { resp: el.value, desf: {} }); render(); return; }
   if (k === 'fstare') { ui.fs.stare = el.value || 'deschise'; render(); return; }

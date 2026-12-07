@@ -43,7 +43,7 @@
   --zebra:#FBFCFE; --fixbg:#FBFEFE; --dim:#CBD5E1; --amsoft:#FEF3C7; --bll:#BFDBFE; --vil:#DDD6FE; --onacc:#FFFFFF;
   --toastbg:#0F172A; --toasttx:#F8FAFC; --toastline:#1E293B; --scrim:rgba(15,23,42,.32); --scrim2:rgba(15,23,42,.38);
   --navglass:rgba(255,255,255,.92); --bannertx:#92400E; --thumb:#CBD5E1; --thumbh:#94A3B8;
-  --p-urg:#DC2626; --p-rid:#D97706; --p-med:#64748B; --p-sca:#94A3B8;
+  --p-urg:#DC2626; --p-rid:#D97706; --p-med:#64748B; --p-sca:#94A3B8; --p-sus:#A1A1AA;
   --shf:0 12px 32px rgba(15,23,42,.10),0 2px 6px rgba(15,23,42,.05); --scrimf:rgba(15,23,42,.18);   /* ferestre plutitoare */
 }
 /* ---------- tema închisă (doar pe ecran; tipărirea rămâne pe fundal alb) ---------- */
@@ -72,7 +72,7 @@
   --zebra:rgba(255,255,255,.015); --fixbg:rgba(45,212,191,.045); --dim:#3B4A66; --amsoft:rgba(245,158,11,.22); --onacc:#042F2E;
   --toastbg:#1E293B; --toasttx:#F1F5F9; --toastline:#334155; --scrim:rgba(2,6,15,.55); --scrim2:rgba(2,6,15,.62);
   --navglass:rgba(17,26,43,.9); --bannertx:#FCD34D; --thumb:#2E3C57; --thumbh:#475569;
-  --p-urg:#F87171; --p-rid:#FBBF24; --p-med:#94A3B8; --p-sca:#64748B;
+  --p-urg:#F87171; --p-rid:#FBBF24; --p-med:#94A3B8; --p-sca:#64748B; --p-sus:#71717A;
   --shf:0 16px 40px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.28); --scrimf:rgba(2,6,15,.5);
 }
 :root:not([data-tema="luminos"]) .logo,:root:not([data-tema="luminos"]) .lg-logo{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 2px 8px rgba(0,0,0,.35)}
@@ -99,7 +99,7 @@
   --zebra:rgba(255,255,255,.02); --fixbg:rgba(249,115,22,.05); --dim:#525252; --amsoft:#4A3C14; --onacc:#FFFFFF;
   --toastbg:#2A2A2A; --toasttx:#F5F5F5; --toastline:#454545; --scrim:rgba(0,0,0,.45); --scrim2:rgba(0,0,0,.55);
   --navglass:rgba(27,27,27,.92); --bannertx:#FCD34D; --thumb:#3A3A3A; --thumbh:#525252;
-  --p-urg:#EF4444; --p-rid:#FB923C; --p-med:#FBBF24; --p-sca:#9A9A9A;
+  --p-urg:#EF4444; --p-rid:#FB923C; --p-med:#FBBF24; --p-sca:#9A9A9A; --p-sus:#737373;
   --shf:0 16px 40px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.3); --scrimf:rgba(0,0,0,.45);
 }
 :root[data-tema="clasic"] .nav{background:#1B1B1B;--knock:#1B1B1B}
@@ -317,9 +317,9 @@ table.t{width:100%;border-collapse:separate;border-spacing:0}
 /* prioritate */
 .pr{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--tx2)}
 .pr i{font-style:normal;font-size:10.5px;line-height:1;width:12px;text-align:center;color:inherit}
-.p-urg{color:var(--p-urg)} .p-rid{color:var(--p-rid)} .p-med{color:var(--p-med)} .p-sca{color:var(--p-sca)}
-.pr.p-urg,.pr.p-rid,.pr.p-med,.pr.p-sca{color:var(--tx2)}
-.pr.p-urg i{color:var(--p-urg)} .pr.p-rid i{color:var(--p-rid)} .pr.p-med i{color:var(--p-med)} .pr.p-sca i{color:var(--p-sca)}
+.p-urg{color:var(--p-urg)} .p-rid{color:var(--p-rid)} .p-med{color:var(--p-med)} .p-sca{color:var(--p-sca)} .p-sus{color:var(--p-sus)}
+.pr.p-urg,.pr.p-rid,.pr.p-med,.pr.p-sca{color:var(--tx2)} .pr.p-sus{color:var(--mut)}
+.pr.p-urg i{color:var(--p-urg)} .pr.p-rid i{color:var(--p-rid)} .pr.p-med i{color:var(--p-med)} .pr.p-sca i{color:var(--p-sca)} .pr.p-sus i{color:var(--p-sus);font-weight:700}
 
 /* progres */
 .prog{display:flex;align-items:center;gap:9px;min-width:110px}
@@ -820,7 +820,9 @@ td.rbcol .rb{display:inline-grid;vertical-align:middle} td.rbcol .rb+.rb{margin-
 .t td .rsel{display:inline-block;width:auto;-webkit-appearance:none;appearance:none;margin:0 0 0 -5px;max-width:170px;text-overflow:ellipsis;padding:2px 18px 2px 5px;background-repeat:no-repeat;background-position:right 5px center;background-size:8px}
 .t td .rsel.gol{color:var(--mut2)}
 .t td .rsel:hover,.t td .rsel:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%2364748B'/%3E%3C/svg%3E")}
-.t td .psel{max-width:130px} .t td .psel.p-urg{color:var(--p-urg);font-weight:600} .t td .psel.p-rid{color:var(--p-rid);font-weight:500} .t td .psel.p-med{color:var(--tx2)} .t td .psel.p-sca{color:var(--mut)}
+.t td .psel{max-width:130px} .t td .psel.p-urg{color:var(--p-urg);font-weight:600} .t td .psel.p-rid{color:var(--p-rid);font-weight:500} .t td .psel.p-med{color:var(--tx2)} .t td .psel.p-sca{color:var(--mut)} .t td .psel.p-sus{color:var(--mut);font-style:italic}
+/* prioritate „Suspendat”: rândul se estompează */
+.t tr.susp .tn,.t tr.susp .cod{color:var(--mut)} .t tr.susp .sline{color:var(--mut2)} .t tr.susp .pbar,.t tr.susp .prog .tr,.t tr.susp .mbar{opacity:.45}
 td.ac .rb{display:inline-grid;vertical-align:middle;margin-right:6px}
 .rb.gol{visibility:hidden}
 
@@ -1068,7 +1070,7 @@ body.anon .nav nav,body.anon .navfoot .undo,body.colab .navfoot .undo{display:no
 /* colaboratori: codul proiectului rămâne portocaliu (cerut de Dorin) */
 .cb .sline .cod{color:var(--ctat);font-size:12.5px;font-weight:650}
 .cb-p{padding-top:3px;white-space:nowrap} .cb-p .pr{font-size:13px;color:var(--tx2)} .cb-p .pr i{font-size:11.5px}
-.cb-p .pr.p-urg{color:var(--p-urg);font-weight:600} .cb-p .pr.p-rid{color:var(--p-rid)} .cb-p .pr.p-med{color:var(--tx2)} .cb-p .pr.p-sca{color:var(--mut)}
+.cb-p .pr.p-urg{color:var(--p-urg);font-weight:600} .cb-p .pr.p-rid{color:var(--p-rid)} .cb-p .pr.p-med{color:var(--tx2)} .cb-p .pr.p-sca{color:var(--mut)} .cb-p .pr.p-sus{color:var(--mut);font-style:italic}
 .cb-a{display:flex;justify-content:flex-end;align-items:center;gap:8px} .cb-a .rb{flex:none}
 .cb.fixat{background:var(--fixbg);box-shadow:inset 3px 0 0 var(--acc3)}
 .cb.urg{box-shadow:inset 3px 0 0 #EF4444} .cb.urg.fixat{box-shadow:inset 3px 0 0 #EF4444,inset 6px 0 0 var(--acc3)}

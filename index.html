@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="versiune" content="36ea6e86f95a">
+<meta name="versiune" content="c3e2a30917f5">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
@@ -59,7 +59,7 @@
   --zebra:#FBFCFE; --fixbg:#FBFEFE; --dim:#CBD5E1; --amsoft:#FEF3C7; --bll:#BFDBFE; --vil:#DDD6FE; --onacc:#FFFFFF;
   --toastbg:#0F172A; --toasttx:#F8FAFC; --toastline:#1E293B; --scrim:rgba(15,23,42,.32); --scrim2:rgba(15,23,42,.38);
   --navglass:rgba(255,255,255,.92); --bannertx:#92400E; --thumb:#CBD5E1; --thumbh:#94A3B8;
-  --p-urg:#DC2626; --p-rid:#D97706; --p-med:#64748B; --p-sca:#94A3B8;
+  --p-urg:#DC2626; --p-rid:#D97706; --p-med:#64748B; --p-sca:#94A3B8; --p-sus:#A1A1AA;
   --shf:0 12px 32px rgba(15,23,42,.10),0 2px 6px rgba(15,23,42,.05); --scrimf:rgba(15,23,42,.18);   /* ferestre plutitoare */
 }
 /* ---------- tema închisă (doar pe ecran; tipărirea rămâne pe fundal alb) ---------- */
@@ -88,7 +88,7 @@
   --zebra:rgba(255,255,255,.015); --fixbg:rgba(45,212,191,.045); --dim:#3B4A66; --amsoft:rgba(245,158,11,.22); --onacc:#042F2E;
   --toastbg:#1E293B; --toasttx:#F1F5F9; --toastline:#334155; --scrim:rgba(2,6,15,.55); --scrim2:rgba(2,6,15,.62);
   --navglass:rgba(17,26,43,.9); --bannertx:#FCD34D; --thumb:#2E3C57; --thumbh:#475569;
-  --p-urg:#F87171; --p-rid:#FBBF24; --p-med:#94A3B8; --p-sca:#64748B;
+  --p-urg:#F87171; --p-rid:#FBBF24; --p-med:#94A3B8; --p-sca:#64748B; --p-sus:#71717A;
   --shf:0 16px 40px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.28); --scrimf:rgba(2,6,15,.5);
 }
 :root:not([data-tema="luminos"]) .logo,:root:not([data-tema="luminos"]) .lg-logo{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 2px 8px rgba(0,0,0,.35)}
@@ -115,7 +115,7 @@
   --zebra:rgba(255,255,255,.02); --fixbg:rgba(249,115,22,.05); --dim:#525252; --amsoft:#4A3C14; --onacc:#FFFFFF;
   --toastbg:#2A2A2A; --toasttx:#F5F5F5; --toastline:#454545; --scrim:rgba(0,0,0,.45); --scrim2:rgba(0,0,0,.55);
   --navglass:rgba(27,27,27,.92); --bannertx:#FCD34D; --thumb:#3A3A3A; --thumbh:#525252;
-  --p-urg:#EF4444; --p-rid:#FB923C; --p-med:#FBBF24; --p-sca:#9A9A9A;
+  --p-urg:#EF4444; --p-rid:#FB923C; --p-med:#FBBF24; --p-sca:#9A9A9A; --p-sus:#737373;
   --shf:0 16px 40px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.3); --scrimf:rgba(0,0,0,.45);
 }
 :root[data-tema="clasic"] .nav{background:#1B1B1B;--knock:#1B1B1B}
@@ -333,9 +333,9 @@ table.t{width:100%;border-collapse:separate;border-spacing:0}
 /* prioritate */
 .pr{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--tx2)}
 .pr i{font-style:normal;font-size:10.5px;line-height:1;width:12px;text-align:center;color:inherit}
-.p-urg{color:var(--p-urg)} .p-rid{color:var(--p-rid)} .p-med{color:var(--p-med)} .p-sca{color:var(--p-sca)}
-.pr.p-urg,.pr.p-rid,.pr.p-med,.pr.p-sca{color:var(--tx2)}
-.pr.p-urg i{color:var(--p-urg)} .pr.p-rid i{color:var(--p-rid)} .pr.p-med i{color:var(--p-med)} .pr.p-sca i{color:var(--p-sca)}
+.p-urg{color:var(--p-urg)} .p-rid{color:var(--p-rid)} .p-med{color:var(--p-med)} .p-sca{color:var(--p-sca)} .p-sus{color:var(--p-sus)}
+.pr.p-urg,.pr.p-rid,.pr.p-med,.pr.p-sca{color:var(--tx2)} .pr.p-sus{color:var(--mut)}
+.pr.p-urg i{color:var(--p-urg)} .pr.p-rid i{color:var(--p-rid)} .pr.p-med i{color:var(--p-med)} .pr.p-sca i{color:var(--p-sca)} .pr.p-sus i{color:var(--p-sus);font-weight:700}
 
 /* progres */
 .prog{display:flex;align-items:center;gap:9px;min-width:110px}
@@ -836,7 +836,9 @@ td.rbcol .rb{display:inline-grid;vertical-align:middle} td.rbcol .rb+.rb{margin-
 .t td .rsel{display:inline-block;width:auto;-webkit-appearance:none;appearance:none;margin:0 0 0 -5px;max-width:170px;text-overflow:ellipsis;padding:2px 18px 2px 5px;background-repeat:no-repeat;background-position:right 5px center;background-size:8px}
 .t td .rsel.gol{color:var(--mut2)}
 .t td .rsel:hover,.t td .rsel:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%2364748B'/%3E%3C/svg%3E")}
-.t td .psel{max-width:130px} .t td .psel.p-urg{color:var(--p-urg);font-weight:600} .t td .psel.p-rid{color:var(--p-rid);font-weight:500} .t td .psel.p-med{color:var(--tx2)} .t td .psel.p-sca{color:var(--mut)}
+.t td .psel{max-width:130px} .t td .psel.p-urg{color:var(--p-urg);font-weight:600} .t td .psel.p-rid{color:var(--p-rid);font-weight:500} .t td .psel.p-med{color:var(--tx2)} .t td .psel.p-sca{color:var(--mut)} .t td .psel.p-sus{color:var(--mut);font-style:italic}
+/* prioritate „Suspendat”: rândul se estompează */
+.t tr.susp .tn,.t tr.susp .cod{color:var(--mut)} .t tr.susp .sline{color:var(--mut2)} .t tr.susp .pbar,.t tr.susp .prog .tr,.t tr.susp .mbar{opacity:.45}
 td.ac .rb{display:inline-grid;vertical-align:middle;margin-right:6px}
 .rb.gol{visibility:hidden}
 
@@ -1084,7 +1086,7 @@ body.anon .nav nav,body.anon .navfoot .undo,body.colab .navfoot .undo{display:no
 /* colaboratori: codul proiectului rămâne portocaliu (cerut de Dorin) */
 .cb .sline .cod{color:var(--ctat);font-size:12.5px;font-weight:650}
 .cb-p{padding-top:3px;white-space:nowrap} .cb-p .pr{font-size:13px;color:var(--tx2)} .cb-p .pr i{font-size:11.5px}
-.cb-p .pr.p-urg{color:var(--p-urg);font-weight:600} .cb-p .pr.p-rid{color:var(--p-rid)} .cb-p .pr.p-med{color:var(--tx2)} .cb-p .pr.p-sca{color:var(--mut)}
+.cb-p .pr.p-urg{color:var(--p-urg);font-weight:600} .cb-p .pr.p-rid{color:var(--p-rid)} .cb-p .pr.p-med{color:var(--tx2)} .cb-p .pr.p-sca{color:var(--mut)} .cb-p .pr.p-sus{color:var(--mut);font-style:italic}
 .cb-a{display:flex;justify-content:flex-end;align-items:center;gap:8px} .cb-a .rb{flex:none}
 .cb.fixat{background:var(--fixbg);box-shadow:inset 3px 0 0 var(--acc3)}
 .cb.urg{box-shadow:inset 3px 0 0 #EF4444} .cb.urg.fixat{box-shadow:inset 3px 0 0 #EF4444,inset 6px 0 0 var(--acc3)}
@@ -1287,7 +1289,7 @@ function arataEroare() {
 }
 /* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
    cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
-const VERSIUNE = '36ea6e86f95a';
+const VERSIUNE = 'c3e2a30917f5';
 function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
 const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
 async function verificaVersiune() {
@@ -1901,7 +1903,7 @@ async function valDecide(el, aprob) {
    ===================================================================== */
 
 const STARI = ['Neînceput', 'În lucru', 'În așteptare', 'Finalizat'];
-const PRIORITATI = ['Urgent', 'Ridicată', 'Medie', 'Scăzută'];
+const PRIORITATI = ['Urgent', 'Ridicată', 'Medie', 'Scăzută', 'Suspendat'];
 const FAZE_SPECIALE = ['Finalizat', 'Suspendat'];
 const LUNI = ['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
 const LUNI_SC = ['ian.','feb.','mar.','apr.','mai','iun.','iul.','aug.','sept.','oct.','nov.','dec.'];
@@ -1951,9 +1953,9 @@ const familie = reg => reg === 'AD' ? 'AD' : 'HH';
 const nrVal = s => { const m = String(s || '').match(/^(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : null; };
 const CL_SIT = {'În lucru':'c-gr','În întârziere':'c-am','Depășit':'c-rd','Finalizat':'c-fin','Suspendat':'c-gy'};
 const CL_SEMNAL = {'Întârziat':'c-rd','Azi':'c-or','În 7 zile':'c-am','Finalizat':'c-gr'};
-const COL_PRIO = {'Urgent':'#ef4444','Ridicată':'#fb923c','Medie':'#fbbf24','Scăzută':'#8a8a8a'};
-const SIM_PRIO = {'Urgent':'●','Ridicată':'▲','Medie':'■','Scăzută':'▽'};                 // cerc plin, triunghi plin sus, pătrat plin, triunghi gol jos
-const CL_PRIO = {'Urgent':'p-urg','Ridicată':'p-rid','Medie':'p-med','Scăzută':'p-sca'};
+const COL_PRIO = {'Urgent':'#ef4444','Ridicată':'#fb923c','Medie':'#fbbf24','Scăzută':'#8a8a8a','Suspendat':'#737373'};
+const SIM_PRIO = {'Urgent':'●','Ridicată':'▲','Medie':'■','Scăzută':'▽','Suspendat':'‖'};   // cerc plin, triunghi plin sus, pătrat plin, triunghi gol jos, pauză
+const CL_PRIO = {'Urgent':'p-urg','Ridicată':'p-rid','Medie':'p-med','Scăzută':'p-sca','Suspendat':'p-sus'};
 const COL_STARE = {'Neînceput':'#818181','În lucru':'#ff9900','În așteptare':'#fbbf24','Finalizat':'#4ade80'};
 
 const ICON = {
@@ -2388,6 +2390,23 @@ function butonFix(tip, x) {
 }
 const prio = p => p ? `<span class="pr ${CL_PRIO[p] || ''}"><i>${SIM_PRIO[p] || '•'}</i>${esc(p)}</span>` : '';
 const urgenteSus = (arr, get) => { const g = get || (x => x); return [...arr.filter(x => g(x).prio === 'Urgent'), ...arr.filter(x => g(x).prio !== 'Urgent')]; };   // urgentele (sarcini sau proiecte) stau mereu primele
+/* proiect suspendat: sarcinile lui deschise trec pe „Suspendat” și își țin minte prioritatea (prioInainte);
+   când proiectul iese din „Suspendat”, o primesc înapoi. Întoarce câte sarcini s-au schimbat. */
+function propagaSuspendare(S, p, prioVeche) {
+  if (!p || p.prio === prioVeche || (p.prio !== 'Suspendat' && prioVeche !== 'Suspendat')) return 0;
+  let n = 0;
+  for (const t of S.sarcini) {
+    if (t.proiect !== p.id || t.stare === 'Finalizat') continue;
+    if (p.prio === 'Suspendat') { if (t.prio !== 'Suspendat') { t.prioInainte = t.prio || ''; t.prio = 'Suspendat'; n++; } }
+    else if (t.prio === 'Suspendat' && 'prioInainte' in t) { t.prio = t.prioInainte; delete t.prioInainte; n++; }
+  }
+  return n;
+}
+const prioPentru = (pid, prio) => (proiectDupaId(pid) || {}).prio === 'Suspendat' ? { prio: 'Suspendat', prioInainte: prio || '' } : { prio: prio || '' };   // sarcină nouă într-un proiect suspendat
+function anuntaSuspendare(p, n) {
+  if (!n || !p) return;
+  toast(p.prio === 'Suspendat' ? `Am suspendat și ${n === 1 ? 'sarcina deschisă' : `cele ${n} sarcini deschise`} ale proiectului.` : `${n === 1 ? 'Sarcina proiectului și-a' : `Cele ${n} sarcini ale proiectului și-au`} primit înapoi prioritatea de dinainte.`);
+}
 function optiuniPrio(val) {
   const l = val && !PRIORITATI.includes(val) ? [...PRIORITATI, val] : PRIORITATI;
   return '<option value="">—</option>' + l.map(p => `<option value="${esc(p)}" ${p === val ? 'selected' : ''}>${SIM_PRIO[p] || '•'} ${esc(p)}</option>`).join('');
@@ -2640,7 +2659,7 @@ VIEWS.proiecte = () => {
   const rand = ({ p, c }) => {
     const av = sarciniProiect(p.id).filter(eAviz), sp = sarciniProiect(p.id).filter(eSpec), d = !!desf[p.id], fin = p.faza === 'Finalizat';
     const sub = [p.faza, p.benef].filter(Boolean).map(esc).join(' · ');
-    return `<tr class="cl ${fin ? 'fin' : ''} ${p.fixat ? 'fixat' : ''} ${p.prio === 'Urgent' && !fin ? 'urg' : ''} ${d ? 'desf' : ''}" data-act="openP" data-id="${p.id}">
+    return `<tr class="cl ${fin ? 'fin' : ''} ${p.fixat ? 'fixat' : ''} ${p.prio === 'Urgent' && !fin ? 'urg' : ''} ${p.prio === 'Suspendat' && !fin ? 'susp' : ''} ${d ? 'desf' : ''}" data-act="openP" data-id="${p.id}">
     <td class="chv"><button class="chvb" data-act="pDesf" data-id="${p.id}" title="${d ? 'Ascunde detaliile' : 'Arată sarcinile, avizele și specialitățile'}">${d ? '▾' : '▸'}</button></td>
     <td class="pnc"><div class="pnl">${p.cod ? `<span class="cod">${esc(p.cod)}</span>` : ''}<span class="tn">${esc(p.nume)}</span></div>${sub ? `<div class="sline" title="${sub}">${sub}</div>` : ''}</td>
     <td><select class="rsel psel ${p.prio ? CL_PRIO[p.prio] || '' : 'gol'}" data-act="stop" data-chg="prioP" data-id="${p.id}" title="Prioritate">${optiuniPrio(p.prio || '')}</select></td>
@@ -2684,7 +2703,7 @@ function randSarcina(t, cuProiect) {
   const fin = t.stare === 'Finalizat', z = zileRamase(t), f = flux(t), pr = progresT(t);
   const sub = [cuProiect ? (t.proiect && numeProiect(t.proiect) ? numeProiect(t.proiect) : 'fără proiect') : '', t.cat].filter(Boolean).map(esc).join(' · ');
   const zl = fin || z == null ? '' : z < 0 ? `<div class="zl rd">întârziată ${-z} ${-z === 1 ? 'zi' : 'zile'}</div>` : z === 0 ? '<div class="zl or">azi</div>' : `<div class="zl ${z <= 7 ? 'am' : ''}">${z} ${z === 1 ? 'zi' : 'zile'}</div>`;
-  return `<tr class="cl ${fin ? 'fin' : ''} ${t.fixat ? 'fixat' : ''} ${t.prio === 'Urgent' && !fin ? 'urg' : ''}" data-act="openT" data-id="${t.id}">
+  return `<tr class="cl ${fin ? 'fin' : ''} ${t.fixat ? 'fixat' : ''} ${t.prio === 'Urgent' && !fin ? 'urg' : ''} ${t.prio === 'Suspendat' && !fin ? 'susp' : ''}" data-act="openT" data-id="${t.id}">
     <td class="ckc"><button class="ck ${fin ? 'on' : ''}" data-act="toggleFin" data-id="${t.id}" title="${fin ? 'Redeschide' : 'Marchează finalizată'}">✓</button></td>
     <td class="snc"><span class="tn">${esc(t.nume)}</span>${sub ? `<div class="sline" title="${sub}">${sub}</div>` : ''}</td>
     <td><select class="rsel ${t.resp ? '' : 'gol'}" data-act="stop" data-chg="resp" data-id="${t.id}" title="Responsabil">${optiuniResp(t.resp || '', t.nume, '—')}</select></td>
@@ -3710,7 +3729,7 @@ function sabAplica() {
   if (ti && tf && ti > tf) { tIn.classList.add('bad'); return toast('Termenul e înaintea datei de început.', 'err'); }   // termenul poate fi și în trecut
   const pid = sabCtx.pid, sab = S.liste.sablon;
   inchideModal('ok'); sabCtx = null;
-  modifica(S => sel.forEach(i => { const x = sab[i]; if (x) S.sarcini.push({ id: uid('t'), nume: x.nume.trim(), proiect: pid, cat: x.cat, prio: 'Scăzută', stare: 'Neînceput', inceput: ti, termen: tf, ore: '', obs: '' }); }));
+  modifica(S => sel.forEach(i => { const x = sab[i]; if (x) S.sarcini.push({ id: uid('t'), nume: x.nume.trim(), proiect: pid, cat: x.cat, ...prioPentru(pid, 'Scăzută'), stare: 'Neînceput', inceput: ti, termen: tf, ore: '', obs: '' }); }));
   toast(`Am adăugat ${sel.length} ${sel.length === 1 ? 'sarcină' : 'sarcini'} din șablon${tf ? ', cu termen ' + fmt(tf) : ''}`, '', ['Anulează', anuleaza]);
 }
 function editorSablon() {
@@ -3739,6 +3758,7 @@ function deschideSarcina(id, implicit) {
   if (RO) return;
   const t = id ? S.sarcini.find(x => x.id === id) : Object.assign({ nume: '', proiect: '', cat: '', prio: '', stare: 'Neînceput', inceput: '', termen: '', ore: '', obs: '' }, implicit || {});
   if (!t) return;
+  if (!id && !t.prio && (proiectDupaId(t.proiect) || {}).prio === 'Suspendat') t.prio = 'Suspendat';   // sarcină nouă într-un proiect suspendat
   ui.drawer = { tip: 'sarcina', id, nou: !id, dirty: false, inapoi: ui.drawer && ui.drawer.tip === 'proiect' ? ui.drawer.id : null };
   deschideDrawer(`
     <div class="dh"><div><div class="dk">${id ? 'Sarcină' : 'Sarcină nouă'}</div><h2>${esc(t.nume || 'Sarcină nouă')}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
@@ -3798,7 +3818,9 @@ function salveazaDrawer() {
     if (S.proiecte.some(p => p.id !== d.id && p.nume.toLowerCase() === o.nume.toLowerCase())) { toast('Există deja un proiect cu numele acesta.', 'err'); return; }
     const cuSablon = o.cuSablon; delete o.cuSablon;
     const nid = d.nou ? uid('p') : d.id;
-    modifica(S => { if (d.nou) S.proiecte.push(Object.assign({ id: nid }, o)); else Object.assign(S.proiecte.find(p => p.id === d.id), o); });
+    let nSusp = 0;
+    modifica(S => { if (d.nou) S.proiecte.push(Object.assign({ id: nid }, o)); else { const p = S.proiecte.find(x => x.id === d.id), v = p.prio; Object.assign(p, o); nSusp = propagaSuspendare(S, p, v); } });
+    anuntaSuspendare(proiectDupaId(d.nou ? nid : d.id), nSusp);
     toast(d.nou ? 'Proiect adăugat' : 'Proiect salvat');
     if (d.nou && cuSablon) setTimeout(() => alegeDinSablon(nid), 0);
   } else {
@@ -3806,8 +3828,8 @@ function salveazaDrawer() {
     for (const g of FLUXURI) if (g !== fo) delete o[g.k];
     if (fo) o.stare = fo.stare[o[fo.k] || ''];
     modifica(S => {
-      if (d.nou) { const t = Object.assign({ id: uid('t') }, o); if (t.stare === 'Finalizat') t.fin = azi(); S.sarcini.push(t); }
-      else { const t = S.sarcini.find(x => x.id === d.id); if (o.stare === 'Finalizat' && t.stare !== 'Finalizat') t.fin = azi(); if (o.stare !== 'Finalizat') delete t.fin; Object.assign(t, o); }
+      if (d.nou) { const t = Object.assign({ id: uid('t') }, o); if (t.stare === 'Finalizat') t.fin = azi(); if (t.prio === 'Suspendat' && (proiectDupaId(t.proiect) || {}).prio === 'Suspendat') t.prioInainte = ''; S.sarcini.push(t); }
+      else { const t = S.sarcini.find(x => x.id === d.id); if (o.stare === 'Finalizat' && t.stare !== 'Finalizat') t.fin = azi(); if (o.stare !== 'Finalizat') delete t.fin; Object.assign(t, o); if (t.prio !== 'Suspendat') delete t.prioInainte; }
     });
     toast(d.nou ? 'Sarcină adăugată' : 'Sarcină salvată');
     if (d.inapoi && proiectDupaId(d.inapoi)) { ui.drawer = null; return deschideProiect(d.inapoi); }
@@ -3853,7 +3875,7 @@ function duplica() {
 function adaugaRapid(inp) {
   const nume = inp.value.trim(); if (!nume || !ui.drawer) return;
   const pid = ui.drawer.id;
-  modifica(S => S.sarcini.push({ id: uid('t'), nume, proiect: pid, cat: '', prio: '', stare: 'Neînceput', inceput: '', termen: '', ore: '', obs: '' }));
+  modifica(S => S.sarcini.push({ id: uid('t'), nume, proiect: pid, cat: '', ...prioPentru(pid, ''), stare: 'Neînceput', inceput: '', termen: '', ore: '', obs: '' }));
   inp.value = ''; inp.focus();
 }
 
@@ -3871,7 +3893,7 @@ function deschideBulk() {
     const linii = ($('#bulktxt').value || '').split(/\r?\n/).map(l => l.replace(/^\s*(?:[-*•○●◦☐☑✔✓]|\[[ xX]?\])\s*/, '').trim()).filter(Boolean);
     if (!linii.length) return toast('Nu am găsit niciun rând.', 'err');
     const p = $('#bulkp').value, c = $('#bulkc').value;
-    modifica(S => linii.forEach(n => S.sarcini.push({ id: uid('t'), nume: n, proiect: p, cat: c, prio: '', stare: 'Neînceput', inceput: '', termen: '', ore: '', obs: '' })));
+    modifica(S => linii.forEach(n => S.sarcini.push({ id: uid('t'), nume: n, proiect: p, cat: c, ...prioPentru(p, ''), stare: 'Neînceput', inceput: '', termen: '', ore: '', obs: '' })));
     toast(`Am adăugat ${linii.length} ${linii.length === 1 ? 'sarcină' : 'sarcini'}`);
   });
   setTimeout(() => { const t = $('#bulktxt'); if (t) t.focus(); }, 30);
@@ -4271,8 +4293,8 @@ document.addEventListener('change', async e => {
     if (v) { el.dataset.prev = v; el.dispatchEvent(new Event('input', { bubbles: true })); }
     return;
   }
-  if (k === 'prioP') { const id = el.dataset.id; modifica(S => { const p = S.proiecte.find(x => x.id === id); if (p) p.prio = el.value; }); return; }
-  if (k === 'prio') { const id = el.dataset.id; modifica(S => { const t = S.sarcini.find(x => x.id === id); if (t) t.prio = el.value; }); return; }
+  if (k === 'prioP') { const id = el.dataset.id; let n = 0; modifica(S => { const p = S.proiecte.find(x => x.id === id); if (p) { const v = p.prio; p.prio = el.value; n = propagaSuspendare(S, p, v); } }); anuntaSuspendare(proiectDupaId(id), n); return; }
+  if (k === 'prio') { const id = el.dataset.id; modifica(S => { const t = S.sarcini.find(x => x.id === id); if (t) { t.prio = el.value; if (t.prio !== 'Suspendat') delete t.prioInainte; } }); return; }
   if (k === 'panouResp') { ui.pResp = el.value; render(); return; }
   if (k === 'progResp') { ui.prog = Object.assign(ui.prog || {}, { resp: el.value, desf: {} }); render(); return; }
   if (k === 'fstare') { ui.fs.stare = el.value || 'deschise'; render(); return; }
