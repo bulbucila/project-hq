@@ -47,12 +47,12 @@
   --shf:0 12px 32px rgba(15,23,42,.10),0 2px 6px rgba(15,23,42,.05); --scrimf:rgba(15,23,42,.18);   /* ferestre plutitoare */
 }
 /* ---------- tema închisă (doar pe ecran; tipărirea rămâne pe fundal alb) ----------
-   dec. 2026: fundalurile și liniile spre gri (saturație ~30% din ardezia inițială), textul secundar puțin mai neutru */
+   dec. 2026: fundalurile și liniile spre gri (saturație ~30% din ardezia inițială, apoi cu 2 puncte mai luminoase), textul secundar puțin mai neutru */
 @media screen{
 :root[data-tema="inchis"]{
   color-scheme:dark;
-  --bg:#121419; --bg2:#24272E; --panel:#1A1D22; --panel2:#16191E; --hover:#262A30; --hover2:#202329;
-  --line:#2B2E34; --line2:#3C4149; --line3:#25282E; --line2h:#4E535C;
+  --bg:#16191F; --bg2:#282C34; --panel:#1E2228; --panel2:#1A1E24; --hover:#2B2F36; --hover2:#24282F;
+  --line:#30333A; --line2:#41464F; --line3:#2A2D34; --line2h:#535862;
   --tx:#F1F5F9; --tx2:#CFD5DD; --mut:#9BA4B1; --mut2:#6C7583;
   --acc:#2DD4BF; --acc2:#5EEAD4; --acc3:#14B8A6; --accs:rgba(45,212,191,.10); --accb:rgba(45,212,191,.18); --accl:rgba(45,212,191,.36); --acct:#99F6E4;
   --cta:#F97316; --cta2:#EA580C; --ctat:#FDBA74; --ctas:rgba(249,115,22,.12); --ctal:rgba(251,146,60,.38);
@@ -69,10 +69,10 @@
   --sh3:0 14px 36px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3);
   --sh4:0 24px 64px rgba(0,0,0,.6),0 4px 12px rgba(0,0,0,.35);
   --ring:0 0 0 3px rgba(45,212,191,.3);
-  --btn:#20232A; --field:#15171C; --segon:#34383F; --segsh:0 1px 2px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04);
-  --zebra:rgba(255,255,255,.015); --fixbg:rgba(45,212,191,.045); --dim:#4A4F57; --amsoft:rgba(245,158,11,.22); --onacc:#042F2E;
-  --toastbg:#282B31; --toasttx:#F1F5F9; --toastline:#3F4349; --scrim:rgba(7,8,10,.55); --scrim2:rgba(7,8,10,.62);
-  --navglass:rgba(26,29,34,.9); --bannertx:#FCD34D; --thumb:#3C4149; --thumbh:#53575D;
+  --btn:#242830; --field:#191C22; --segon:#393D45; --segsh:0 1px 2px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04);
+  --zebra:rgba(255,255,255,.015); --fixbg:rgba(45,212,191,.045); --dim:#4F545D; --amsoft:rgba(245,158,11,.22); --onacc:#042F2E;
+  --toastbg:#2D3037; --toasttx:#F1F5F9; --toastline:#44484E; --scrim:rgba(7,8,10,.55); --scrim2:rgba(7,8,10,.62);
+  --navglass:rgba(30,34,40,.9); --bannertx:#FCD34D; --thumb:#41464F; --thumbh:#585C62;
   --p-urg:#F87171; --p-rid:#FBBF24; --p-med:#9BA4B1; --p-sca:#6C7583; --p-sus:#71717A;
   --shf:0 16px 40px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.28); --scrimf:rgba(7,8,10,.5);
 }

@@ -2,13 +2,13 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="versiune" content="16c5d154878e">
+<meta name="versiune" content="68f665638785">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#121419">
+<meta name="theme-color" content="#16191F">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-260 -780 3070 3070'%3E%3Crect x='-260' y='-780' width='3070' height='3070' rx='600' fill='%23fff'/%3E%3Crect x='-33.2' y='0' width='149.4' height='1510' fill='%23404040'/%3E%3Crect x='2433.8' y='0' width='149.4' height='1510' fill='%23404040'/%3E%3Crect x='1047.4' y='0' width='151.2' height='1510' fill='%2344b67b'/%3E%3Crect x='1351.4' y='0' width='151.2' height='1510' fill='%2344b67b'/%3E%3Crect x='317' y='680.8' width='848' height='149.4' fill='%2344b67b'/%3E%3Crect x='1385' y='680.8' width='848' height='149.4' fill='%2344b67b'/%3E%3C/svg%3E">
 <script>/* tema aleasă: închisă (implicit), luminoasă sau clasică; pusă înainte de stiluri ca să nu clipească pagina */
 (function () { var t = null; try { t = localStorage.getItem('projecthq.tema'); } catch (e) {} document.documentElement.dataset.tema = t === 'luminos' || t === 'clasic' ? t : 'inchis'; })();
@@ -63,12 +63,12 @@
   --shf:0 12px 32px rgba(15,23,42,.10),0 2px 6px rgba(15,23,42,.05); --scrimf:rgba(15,23,42,.18);   /* ferestre plutitoare */
 }
 /* ---------- tema închisă (doar pe ecran; tipărirea rămâne pe fundal alb) ----------
-   dec. 2026: fundalurile și liniile spre gri (saturație ~30% din ardezia inițială), textul secundar puțin mai neutru */
+   dec. 2026: fundalurile și liniile spre gri (saturație ~30% din ardezia inițială, apoi cu 2 puncte mai luminoase), textul secundar puțin mai neutru */
 @media screen{
 :root[data-tema="inchis"]{
   color-scheme:dark;
-  --bg:#121419; --bg2:#24272E; --panel:#1A1D22; --panel2:#16191E; --hover:#262A30; --hover2:#202329;
-  --line:#2B2E34; --line2:#3C4149; --line3:#25282E; --line2h:#4E535C;
+  --bg:#16191F; --bg2:#282C34; --panel:#1E2228; --panel2:#1A1E24; --hover:#2B2F36; --hover2:#24282F;
+  --line:#30333A; --line2:#41464F; --line3:#2A2D34; --line2h:#535862;
   --tx:#F1F5F9; --tx2:#CFD5DD; --mut:#9BA4B1; --mut2:#6C7583;
   --acc:#2DD4BF; --acc2:#5EEAD4; --acc3:#14B8A6; --accs:rgba(45,212,191,.10); --accb:rgba(45,212,191,.18); --accl:rgba(45,212,191,.36); --acct:#99F6E4;
   --cta:#F97316; --cta2:#EA580C; --ctat:#FDBA74; --ctas:rgba(249,115,22,.12); --ctal:rgba(251,146,60,.38);
@@ -85,10 +85,10 @@
   --sh3:0 14px 36px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3);
   --sh4:0 24px 64px rgba(0,0,0,.6),0 4px 12px rgba(0,0,0,.35);
   --ring:0 0 0 3px rgba(45,212,191,.3);
-  --btn:#20232A; --field:#15171C; --segon:#34383F; --segsh:0 1px 2px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04);
-  --zebra:rgba(255,255,255,.015); --fixbg:rgba(45,212,191,.045); --dim:#4A4F57; --amsoft:rgba(245,158,11,.22); --onacc:#042F2E;
-  --toastbg:#282B31; --toasttx:#F1F5F9; --toastline:#3F4349; --scrim:rgba(7,8,10,.55); --scrim2:rgba(7,8,10,.62);
-  --navglass:rgba(26,29,34,.9); --bannertx:#FCD34D; --thumb:#3C4149; --thumbh:#53575D;
+  --btn:#242830; --field:#191C22; --segon:#393D45; --segsh:0 1px 2px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04);
+  --zebra:rgba(255,255,255,.015); --fixbg:rgba(45,212,191,.045); --dim:#4F545D; --amsoft:rgba(245,158,11,.22); --onacc:#042F2E;
+  --toastbg:#2D3037; --toasttx:#F1F5F9; --toastline:#44484E; --scrim:rgba(7,8,10,.55); --scrim2:rgba(7,8,10,.62);
+  --navglass:rgba(30,34,40,.9); --bannertx:#FCD34D; --thumb:#41464F; --thumbh:#585C62;
   --p-urg:#F87171; --p-rid:#FBBF24; --p-med:#9BA4B1; --p-sca:#6C7583; --p-sus:#71717A;
   --shf:0 16px 40px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.28); --scrimf:rgba(7,8,10,.5);
 }
@@ -1290,7 +1290,7 @@ function arataEroare() {
 }
 /* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
    cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
-const VERSIUNE = '16c5d154878e';
+const VERSIUNE = '68f665638785';
 function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
 const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
 async function verificaVersiune() {
@@ -2421,7 +2421,7 @@ function renderNav() {
   stare();
 }
 /* tema: închisă (implicit), luminoasă sau clasică (paleta de dinainte); alegerea se ține minte pe fiecare dispozitiv */
-const LS_TEMA = 'projecthq.tema', TEME = { inchis: '#121419', luminos: '#F8FAFC', clasic: '#1B1B1B' };   // tema → culoarea barei browserului
+const LS_TEMA = 'projecthq.tema', TEME = { inchis: '#16191F', luminos: '#F8FAFC', clasic: '#1B1B1B' };   // tema → culoarea barei browserului
 const temaCurenta = () => document.documentElement.dataset.tema in TEME ? document.documentElement.dataset.tema : 'inchis';
 function temaUI() {
   const t = temaCurenta(), m = $('meta[name="theme-color"]');

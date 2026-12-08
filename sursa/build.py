@@ -19,7 +19,7 @@ def construieste(online):
         html = html.replace("/*__FIREBASE__*/", json.dumps(cfg))
         html = html.replace("/*__DATE__*/", "null").replace("/*__REGISTRE__*/", "null")     # online: datele vin din Firebase, nu din pagină
         html = html.replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"')
-        html = html.replace('</title>', '</title>\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n<meta name="theme-color" content="#121419">', 1)   # instalare ca aplicație (manifest + iconițe în rădăcina depozitului)
+        html = html.replace('</title>', '</title>\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n<meta name="theme-color" content="#16191F">', 1)   # instalare ca aplicație (manifest + iconițe în rădăcina depozitului)
     else:
         data = json.loads((root / "data.json").read_text(encoding="utf-8"))
         html = html.replace("<!--__FIREBASE_SDK__-->", "")
