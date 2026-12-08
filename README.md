@@ -10,7 +10,7 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 
 ## Proiecte finalizate
 
-- Un proiect pus pe faza „Finalizat” își finalizează și sarcinile deschise (avizele trec pe „predat”, specialitățile pe „finalizat”).
+- Butonul „Finalizează proiectul” (în fișa proiectului și bifa de pe rândul din Proiecte, la trecerea cu mouse-ul) sau faza „Finalizat” în fișa de editare trec proiectul pe „Finalizat” și finalizează toate sarcinile deschise (avizele trec pe „predat”, specialitățile pe „finalizat”), și la un proiect care era deja „Finalizat”. „Redeschide proiectul” îl readuce la faza de dinainte; sarcinile rămân finalizate.
 - Când se finalizează ultima sarcină deschisă a unui proiect, proiectul trece singur pe „Finalizat” (anunțul are butonul „Nu-l finaliza”); dacă primește din nou o sarcină deschisă, revine la faza de dinainte (`fazaAnt`).
 - Un proiect fără sarcini deschise are progresul 100%.
 - La prima deschidere după actualizare (dec. 2026), proiectele care aveau deja toate sarcinile finalizate au trecut o singură dată pe „Finalizat” (`setari.finalizareAuto`).

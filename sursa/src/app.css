@@ -740,6 +740,7 @@ td.rbcol .rb{display:inline-grid;vertical-align:middle} td.rbcol .rb+.rb{margin-
 .rb{width:28px;height:28px;border:1px solid var(--line);border-radius:8px;background:var(--btn);color:var(--mut);display:grid;place-items:center;padding:0;box-shadow:var(--sh1);transition:all .15s var(--ease)}
 .rb svg{width:14px;height:14px}
 .rb:hover{color:var(--acc2);background:var(--accs);border-color:var(--accl)}
+.rb.rb-gata:hover{color:var(--grtx);background:var(--grbg);border-color:var(--grl)}
 
 /* raportul proiectului / fișa în aplicație (card luminos) */
 .dark-r .paper{background:var(--panel);color:var(--tx2);box-shadow:var(--sh1);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:var(--r);width:auto;max-width:1400px;font:13px/1.5 var(--font);padding:28px 34px 32px}
@@ -1003,7 +1004,7 @@ td.pinc .rb svg{width:13px;height:13px}
 .tp2 th.w-pr{min-width:92px} .tp2 th.w-pg{min-width:150px} .tp2 th.w-av{min-width:92px} .tp2 th.w-tm{min-width:88px} .tp2 th.w-si{min-width:100px}
 .tp2 td.avc{white-space:nowrap;font-size:13px;color:var(--tx2)} .tp2 td.tmc>span{white-space:nowrap} .tp2 td.tmc .zl{max-width:96px}
 .tp2 th.w-o{min-width:200px} .tp2 td.obc .obs{max-width:340px;font-size:13px}
-.tp2 th.w-acr{width:72px} .tp2 td.acr{white-space:nowrap;text-align:right;padding-left:0}
+.tp2 th.w-acr{width:106px} .tp2 td.acr{white-space:nowrap;text-align:right;padding-left:0}
 .tp2 td.acr .rb{display:inline-grid;vertical-align:middle;margin-left:5px;width:28px;height:28px}
 @media (hover:hover){ .tp2 td.acr .rb{opacity:0;transition:opacity .15s} .tp2 tr:hover td.acr .rb,.tp2 td.acr .rb:focus-visible,.tp2 td.acr .rb.pin.on{opacity:1} }
 .tp2 td .rsel{max-width:104px}
