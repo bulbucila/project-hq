@@ -89,6 +89,7 @@ function aboneaza() {
     if (!primul && editor) { istoric.length = 0; toast('Am încărcat modificările făcute pe alt dispozitiv.'); }
     primul = false;
     render(); stare();
+    if (editor) setTimeout(finalizeazaProiecteIncheiate, 0);   // o singură dată: proiectele cu toate sarcinile finalizate → „Finalizat”
   }, err => {
     console.error(err);
     if (editor && err.code === 'permission-denied') {

@@ -225,7 +225,8 @@ function semnal(t) {
 }
 function calcP(p) {
   const ts = sarciniProiect(p.id), desch = ts.filter(deschisa), fin = ts.length - desch.length, a = azi();
-  const prog = ts.length ? ts.reduce((x, t) => x + progresT(t), 0) / ts.length / 100 : null;   // media progresului sarcinilor
+  // media progresului sarcinilor; fără sarcini deschise (toate finalizate, sau proiect finalizat fără sarcini) e 100%, și când avizele au rămas la „predat” / „depus”
+  const prog = !desch.length && (ts.length || p.faza === 'Finalizat') ? 1 : ts.length ? ts.reduce((x, t) => x + progresT(t), 0) / ts.length / 100 : null;
   const urm = desch.filter(t => t.termen).map(t => t.termen).sort()[0] || '';
   const zr = p.termen ? dif(a, p.termen) : null;
   let sit;
@@ -258,7 +259,66 @@ function dupaTermen(ts) {
 function modifica(fn) {
   if (RO) { toast('Doar vizualizare. Autentifică-te ca să poți modifica.'); render(); return; }
   istoric.push(JSON.stringify(S)); if (istoric.length > 30) istoric.shift();
-  fn(S); sincFluxuri(S); S.modificat = acum(); salveaza(); render();
+  const inainte = numaraSarcini(S);
+  fn(S); sincFluxuri(S);
+  const anunt = legaFinalizari(S, inainte);
+  S.modificat = acum(); salveaza(); render();
+  anuntaFinalizari(anunt);
+}
+
+/* ---------------- proiect finalizat ↔ sarcini finalizate (dec. 2026) ----------------
+   – proiectul pus pe „Finalizat” își finalizează și sarcinile deschise (avizele trec pe „predat”, specialitățile pe „finalizat”);
+   – când se finalizează ultima sarcină deschisă, proiectul trece singur pe „Finalizat”;
+   – un proiect finalizat care primește din nou o sarcină deschisă (redeschisă, adăugată sau mutată la el) revine la faza de dinainte.
+   Faza de dinainte stă în p.fazaAnt cât timp proiectul e finalizat. Regulile pornesc doar de la schimbarea făcută acum,
+   deci un proiect scos de mână din „Finalizat” rămâne cum l-ai pus, chiar dacă are toate sarcinile încheiate. */
+function numaraSarcini(S) {
+  const m = new Map(S.proiecte.map(p => [p.id, { faza: p.faza, desch: 0, fin: 0 }]));
+  for (const t of S.sarcini) { const x = m.get(t.proiect); if (x) x[t.stare === 'Finalizat' ? 'fin' : 'desch']++; }
+  return m;
+}
+function finalizeazaSarcina(S, t) {
+  if (t.stare === 'Finalizat') return false;
+  const f = fluxD(t, S);
+  if (f) { t[f.k + 'Ant'] = t[f.k]; setStadiu(t, f.final, f); }       // ca bifa de finalizare: stadiul de închidere, cu revenire la cel vechi
+  else { t.stareAnt = t.stare; t.stare = 'Finalizat'; t.fin = azi(); }
+  return true;
+}
+function legaFinalizari(S, inainte) {
+  const dupa = numaraSarcini(S), r = { sarcini: [], auto: [], redeschise: [] };
+  for (const p of S.proiecte) {
+    const o = inainte.get(p.id), x = dupa.get(p.id);
+    if (p.faza === 'Finalizat' && (!o || o.faza !== 'Finalizat')) {                       // pus acum pe „Finalizat”
+      p.fazaAnt = o ? o.faza || '' : '';
+      let n = 0; for (const t of S.sarcini) if (t.proiect === p.id && finalizeazaSarcina(S, t)) n++;
+      if (n) r.sarcini.push({ p, n });
+    } else if (o && p.faza !== 'Finalizat' && o.faza === p.faza && o.desch > 0 && x.desch === 0 && x.fin > o.fin) {   // s-a finalizat ultima sarcină deschisă
+      p.fazaAnt = p.faza || ''; p.faza = 'Finalizat'; r.auto.push(p);
+    } else if (o && p.faza === 'Finalizat' && o.faza === 'Finalizat' && o.desch === 0 && x.desch > 0) {               // finalizat, dar are iar o sarcină deschisă
+      p.faza = p.fazaAnt || ''; r.redeschise.push(p);
+    }
+    if (p.faza !== 'Finalizat') delete p.fazaAnt;
+  }
+  return r;
+}
+function anuntaFinalizari(r) {
+  if (!r) return;
+  for (const { p, n } of r.sarcini) toast(`Proiectul „${p.nume}” e finalizat: am finalizat și ${n === 1 ? 'sarcina deschisă' : `cele ${n} sarcini deschise`}.`);
+  if (r.auto.length === 1) {
+    const p = r.auto[0], id = p.id, faza = p.fazaAnt;
+    toast(`Toate sarcinile proiectului „${p.nume}” sunt finalizate, deci l-am trecut pe „Finalizat”.`, '', ['Nu-l finaliza', () => modifica(S => { const q = S.proiecte.find(y => y.id === id); if (q && q.faza === 'Finalizat') q.faza = faza || ''; })]);
+  } else if (r.auto.length) toast(`Proiectele ${r.auto.map(p => '„' + p.nume + '”').join(', ')} au toate sarcinile finalizate, deci le-am trecut pe „Finalizat”.`);
+  for (const p of r.redeschise) toast(`Proiectul „${p.nume}” are din nou sarcini deschise, deci nu mai e finalizat${p.faza ? `: l-am readus la faza „${p.faza}”` : '. Alege-i faza în fișa proiectului'}.`);
+}
+/* o singură dată, la prima deschidere după actualizare: proiectele care au deja toate sarcinile finalizate trec pe „Finalizat” */
+function finalizeazaProiecteIncheiate() {
+  if (RO || !S || S.setari.finalizareAuto) return;
+  const de = S.proiecte.filter(p => p.faza !== 'Finalizat' && (ts => ts.length && ts.every(t => t.stare === 'Finalizat'))(sarciniProiect(p.id)));
+  const faze = new Map(de.map(p => [p.id, p.faza || '']));
+  modifica(S => { S.setari.finalizareAuto = true; for (const p of S.proiecte) if (faze.has(p.id)) p.faza = 'Finalizat'; });
+  if (!de.length) { istoric.pop(); return; }                                  // doar bifa setării: nu e o modificare de anulat
+  toast(de.length === 1 ? `Proiectul „${de[0].nume}” are toate sarcinile finalizate, deci l-am trecut pe „Finalizat”.` : `${de.length} proiecte au toate sarcinile finalizate, deci le-am trecut pe „Finalizat”: ${de.map(p => '„' + p.nume + '”').join(', ')}.`, '',
+    [de.length === 1 ? 'Nu-l finaliza' : 'Nu le finaliza', () => modifica(S => { for (const p of S.proiecte) if (faze.has(p.id) && p.faza === 'Finalizat') p.faza = faze.get(p.id); })]);
 }
 function anuleaza() {
   if (RO) return;
@@ -461,7 +521,7 @@ function renderNav() {
   stare();
 }
 /* tema: închisă (implicit), luminoasă sau clasică (paleta de dinainte); alegerea se ține minte pe fiecare dispozitiv */
-const LS_TEMA = 'projecthq.tema', TEME = { inchis: '#0B1120', luminos: '#F8FAFC', clasic: '#1B1B1B' };   // tema → culoarea barei browserului
+const LS_TEMA = 'projecthq.tema', TEME = { inchis: '#121419', luminos: '#F8FAFC', clasic: '#1B1B1B' };   // tema → culoarea barei browserului
 const temaCurenta = () => document.documentElement.dataset.tema in TEME ? document.documentElement.dataset.tema : 'inchis';
 function temaUI() {
   const t = temaCurenta(), m = $('meta[name="theme-color"]');
@@ -1408,7 +1468,7 @@ function raportProiectHTML(p, intern) {
       <div class="s">${info.map(([k, v]) => `${k}: <b>${esc(v)}</b>`).join(' &nbsp;·&nbsp; ')}</div></div>
       <div class="gen">Generat: <b>${fmtL(a)}</b><div>${esc([S.setari.firma, S.setari.autor].filter(Boolean).join(' · '))}</div></div></div>
     <div class="rk txt"><div><span>Fază</span><b>${esc(p.faza) || '—'}</b></div><div><span>Situație</span><b>${rs(c.sit)}</b></div>
-      <div><span>Progres</span><b>${c.prog == null ? 'fără sarcini' : `${pct(c.prog)} <small>· ${c.fin} din ${c.fin + c.desch} sarcini finalizate</small>`}</b></div>
+      <div><span>Progres</span><b>${c.prog == null ? 'fără sarcini' : `${pct(c.prog)}${c.fin + c.desch ? ` <small>· ${c.fin} din ${c.fin + c.desch} sarcini finalizate</small>` : ''}`}</b></div>
       <div><span>Termen final</span><b>${termenFinal}</b></div><div><span>Următorul termen</span><b>${c.urm ? fmtSc(c.urm) : '—'}</b></div></div>
     ${p.obs ? `<div class="robs"><span>Observații</span>${esc(p.obs)}</div>` : ''}
     ${av.length ? `<h2>Avize și autorizații (${av.filter(obtinut).length} din ${av.length} obținute)</h2>
@@ -1447,7 +1507,7 @@ function editorLista(cheie, titlu, folosire) {
       <button class="ib del" data-act="listaSterge" data-l="${cheie}" data-i="${i}" ${sp ? 'disabled' : ''} title="Șterge">✕</button></div>`; }).join('')}</div>
     <div class="lr"><span class="lpad"></span><input class="in" placeholder="+ Adaugă și apasă Enter" data-add="${cheie}"></div>
     ${(() => { const n = valoriOrfane(cheie).length; return `<div class="acts"><button class="btn sm ${n ? 'pri' : ''}" data-act="actualizeaza" data-l="${cheie}">⟳ Actualizează ${cheie === 'faze' ? 'proiectele' : 'sarcinile'}${n ? ` · ${n} ${n === 1 ? 'valoare' : 'valori'} de potrivit` : ''}</button></div>`; })()}
-    ${cheie === 'responsabili' ? '<p class="note">Specialiștii cu care lucrezi; poți scrie și specialitatea lângă nume, ex. „ing. Ionescu (rezistență)”. Îi alegi în fișa sarcinii sau direct în coloana Responsabil din tabelul Sarcini. Cifra arată câte sarcini are fiecare; redenumirea de aici se aplică la toate sarcinile.</p>' : cheie === 'faze' ? '<p class="note">„Finalizat” și „Suspendat” sunt folosite de calculul situației proiectului, deci rămân fixe. Când redenumești o fază aici, se schimbă automat la toate proiectele. Butonul de mai sus potrivește proiectele care au rămas cu faze scoase din listă și mută proiectele dintr-o fază în alta.</p>' : '<p class="note">Cifra din dreapta arată câte sarcini folosesc categoria. Când redenumești o categorie aici, se schimbă automat la toate sarcinile și în șablon. Butonul de mai sus potrivește sarcinile rămase cu categorii scoase din listă și mută sarcinile dintr-o categorie în alta.</p>'}
+    ${cheie === 'responsabili' ? '<p class="note">Specialiștii cu care lucrezi; poți scrie și specialitatea lângă nume, ex. „ing. Ionescu (rezistență)”. Îi alegi în fișa sarcinii sau direct în coloana Responsabil din tabelul Sarcini. Cifra arată câte sarcini are fiecare; redenumirea de aici se aplică la toate sarcinile.</p>' : cheie === 'faze' ? '<p class="note">„Finalizat” și „Suspendat” sunt folosite de calculul situației proiectului, deci rămân fixe. Un proiect pus pe „Finalizat” își finalizează și sarcinile deschise; când se finalizează ultima sarcină a unui proiect, el trece singur pe „Finalizat” (cu progres 100%), iar dacă primește din nou o sarcină deschisă, revine la faza de dinainte. Când redenumești o fază aici, se schimbă automat la toate proiectele. Butonul de mai sus potrivește proiectele care au rămas cu faze scoase din listă și mută proiectele dintr-o fază în alta.</p>' : '<p class="note">Cifra din dreapta arată câte sarcini folosesc categoria. Când redenumești o categorie aici, se schimbă automat la toate sarcinile și în șablon. Butonul de mai sus potrivește sarcinile rămase cu categorii scoase din listă și mută sarcinile dintr-o categorie în alta.</p>'}
   </section>`;
 }
 /* ---------- reordonare: bife (Shift = interval), bară de mutare, tragere cu mânerul ⠿ ---------- */
@@ -2021,7 +2081,7 @@ function textWA(p, o) {
   if (p.loc) L.push(`Localitate: ${p.loc}`);
   if (p.faza) L.push(`Fază: ${p.faza}`);
   L.push(`Situație: ${c.sit}`);
-  if (c.prog != null) L.push(`Progres: ${pct(c.prog)} (${c.fin} din ${c.fin + c.desch} sarcini finalizate)`);
+  if (c.prog != null) L.push(`Progres: ${pct(c.prog)}${c.fin + c.desch ? ` (${c.fin} din ${c.fin + c.desch} sarcini finalizate)` : ''}`);
   if (p.termen) L.push(`Termen final: ${fmt(p.termen)}${c.zr < 0 ? ` (depășit cu ${-c.zr} ${-c.zr === 1 ? 'zi' : 'zile'})` : ` (${c.zr === 0 ? 'azi' : 'mai sunt ' + c.zr + (c.zr === 1 ? ' zi' : ' zile')})`}`);
   if (c.urm) L.push(`Următorul termen: ${fmt(c.urm)}`);
   const av = ts.filter(t => eAviz(t));
@@ -2526,6 +2586,7 @@ setInterval(() => { if (azi() !== ziCurenta) { ziCurenta = azi(); render(); } },
   render();
   await initStocare();
   stare(); render();
+  finalizeazaProiecteIncheiate();
 })();
 function citesteUI() {
   try { const u = JSON.parse(localStorage.getItem(LS_UI) || 'null'); if (u) Object.assign(ui, { view: u.view || 'panou', fs: Object.assign(ui.fs, { grupat: !!(u.fs && u.fs.grupat) }), sort: u.sort || {}, raportP: u.raportP || '', restranse: u.restranse || {}, reg: u.reg || 'HH' }); } catch (_) {}

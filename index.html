@@ -2,13 +2,13 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="versiune" content="c3e2a30917f5">
+<meta name="versiune" content="16c5d154878e">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#0B1120">
+<meta name="theme-color" content="#121419">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-260 -780 3070 3070'%3E%3Crect x='-260' y='-780' width='3070' height='3070' rx='600' fill='%23fff'/%3E%3Crect x='-33.2' y='0' width='149.4' height='1510' fill='%23404040'/%3E%3Crect x='2433.8' y='0' width='149.4' height='1510' fill='%23404040'/%3E%3Crect x='1047.4' y='0' width='151.2' height='1510' fill='%2344b67b'/%3E%3Crect x='1351.4' y='0' width='151.2' height='1510' fill='%2344b67b'/%3E%3Crect x='317' y='680.8' width='848' height='149.4' fill='%2344b67b'/%3E%3Crect x='1385' y='680.8' width='848' height='149.4' fill='%2344b67b'/%3E%3C/svg%3E">
 <script>/* tema aleasă: închisă (implicit), luminoasă sau clasică; pusă înainte de stiluri ca să nu clipească pagina */
 (function () { var t = null; try { t = localStorage.getItem('projecthq.tema'); } catch (e) {} document.documentElement.dataset.tema = t === 'luminos' || t === 'clasic' ? t : 'inchis'; })();
@@ -62,20 +62,21 @@
   --p-urg:#DC2626; --p-rid:#D97706; --p-med:#64748B; --p-sca:#94A3B8; --p-sus:#A1A1AA;
   --shf:0 12px 32px rgba(15,23,42,.10),0 2px 6px rgba(15,23,42,.05); --scrimf:rgba(15,23,42,.18);   /* ferestre plutitoare */
 }
-/* ---------- tema închisă (doar pe ecran; tipărirea rămâne pe fundal alb) ---------- */
+/* ---------- tema închisă (doar pe ecran; tipărirea rămâne pe fundal alb) ----------
+   dec. 2026: fundalurile și liniile spre gri (saturație ~30% din ardezia inițială), textul secundar puțin mai neutru */
 @media screen{
 :root[data-tema="inchis"]{
   color-scheme:dark;
-  --bg:#0B1120; --bg2:#1A2438; --panel:#111A2B; --panel2:#0E1626; --hover:#1B263B; --hover2:#142035;
-  --line:#1F2B40; --line2:#2E3C57; --line3:#19243A; --line2h:#3E4E6C;
-  --tx:#F1F5F9; --tx2:#CBD5E1; --mut:#94A3B8; --mut2:#64748B;
+  --bg:#121419; --bg2:#24272E; --panel:#1A1D22; --panel2:#16191E; --hover:#262A30; --hover2:#202329;
+  --line:#2B2E34; --line2:#3C4149; --line3:#25282E; --line2h:#4E535C;
+  --tx:#F1F5F9; --tx2:#CFD5DD; --mut:#9BA4B1; --mut2:#6C7583;
   --acc:#2DD4BF; --acc2:#5EEAD4; --acc3:#14B8A6; --accs:rgba(45,212,191,.10); --accb:rgba(45,212,191,.18); --accl:rgba(45,212,191,.36); --acct:#99F6E4;
   --cta:#F97316; --cta2:#EA580C; --ctat:#FDBA74; --ctas:rgba(249,115,22,.12); --ctal:rgba(251,146,60,.38);
   --gr:#22C55E; --grbg:rgba(34,197,94,.12); --grtx:#86EFAC; --grl:rgba(134,239,172,.26);
   --am:#F59E0B; --ambg:rgba(245,158,11,.12); --amtx:#FCD34D; --aml:rgba(252,211,77,.28);
   --or:#2DD4BF; --orbg:rgba(45,212,191,.10); --ortx:#5EEAD4; --orl:rgba(94,234,212,.28);
   --rd:#F87171; --rdbg:rgba(248,113,113,.12); --rdtx:#FCA5A5; --rdl:rgba(252,165,165,.28);
-  --gy:#64748B; --gybg:rgba(148,163,184,.12); --gytx:#CBD5E1;
+  --gy:#6C7583; --gybg:rgba(155,164,177,.12); --gytx:#CFD5DD;
   --bl:#60A5FA; --blbg:rgba(96,165,250,.12); --bltx:#93C5FD; --bll:rgba(147,197,253,.28);
   --tlbg:#2DD4BF; --tltx:#042F2E;
   --vi:#A78BFA; --vibg:rgba(167,139,250,.14); --vitx:#C4B5FD; --vil:rgba(196,181,253,.3);
@@ -84,12 +85,12 @@
   --sh3:0 14px 36px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3);
   --sh4:0 24px 64px rgba(0,0,0,.6),0 4px 12px rgba(0,0,0,.35);
   --ring:0 0 0 3px rgba(45,212,191,.3);
-  --btn:#162034; --field:#0D1524; --segon:#26334D; --segsh:0 1px 2px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04);
-  --zebra:rgba(255,255,255,.015); --fixbg:rgba(45,212,191,.045); --dim:#3B4A66; --amsoft:rgba(245,158,11,.22); --onacc:#042F2E;
-  --toastbg:#1E293B; --toasttx:#F1F5F9; --toastline:#334155; --scrim:rgba(2,6,15,.55); --scrim2:rgba(2,6,15,.62);
-  --navglass:rgba(17,26,43,.9); --bannertx:#FCD34D; --thumb:#2E3C57; --thumbh:#475569;
-  --p-urg:#F87171; --p-rid:#FBBF24; --p-med:#94A3B8; --p-sca:#64748B; --p-sus:#71717A;
-  --shf:0 16px 40px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.28); --scrimf:rgba(2,6,15,.5);
+  --btn:#20232A; --field:#15171C; --segon:#34383F; --segsh:0 1px 2px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04);
+  --zebra:rgba(255,255,255,.015); --fixbg:rgba(45,212,191,.045); --dim:#4A4F57; --amsoft:rgba(245,158,11,.22); --onacc:#042F2E;
+  --toastbg:#282B31; --toasttx:#F1F5F9; --toastline:#3F4349; --scrim:rgba(7,8,10,.55); --scrim2:rgba(7,8,10,.62);
+  --navglass:rgba(26,29,34,.9); --bannertx:#FCD34D; --thumb:#3C4149; --thumbh:#53575D;
+  --p-urg:#F87171; --p-rid:#FBBF24; --p-med:#9BA4B1; --p-sca:#6C7583; --p-sus:#71717A;
+  --shf:0 16px 40px rgba(0,0,0,.42),0 2px 8px rgba(0,0,0,.28); --scrimf:rgba(7,8,10,.5);
 }
 :root:not([data-tema="luminos"]) .logo,:root:not([data-tema="luminos"]) .lg-logo{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 2px 8px rgba(0,0,0,.35)}
 :root[data-tema="inchis"] .btn.pri{box-shadow:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(249,115,22,.18),inset 0 1px 0 rgba(255,255,255,.18)}
@@ -1289,7 +1290,7 @@ function arataEroare() {
 }
 /* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
    cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
-const VERSIUNE = 'c3e2a30917f5';
+const VERSIUNE = '16c5d154878e';
 function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
 const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
 async function verificaVersiune() {
@@ -1358,6 +1359,7 @@ function aboneaza() {
     if (!primul && editor) { istoric.length = 0; toast('Am încărcat modificările făcute pe alt dispozitiv.'); }
     primul = false;
     render(); stare();
+    if (editor) setTimeout(finalizeazaProiecteIncheiate, 0);   // o singură dată: proiectele cu toate sarcinile finalizate → „Finalizat”
   }, err => {
     console.error(err);
     if (editor && err.code === 'permission-denied') {
@@ -2123,7 +2125,8 @@ function semnal(t) {
 }
 function calcP(p) {
   const ts = sarciniProiect(p.id), desch = ts.filter(deschisa), fin = ts.length - desch.length, a = azi();
-  const prog = ts.length ? ts.reduce((x, t) => x + progresT(t), 0) / ts.length / 100 : null;   // media progresului sarcinilor
+  // media progresului sarcinilor; fără sarcini deschise (toate finalizate, sau proiect finalizat fără sarcini) e 100%, și când avizele au rămas la „predat” / „depus”
+  const prog = !desch.length && (ts.length || p.faza === 'Finalizat') ? 1 : ts.length ? ts.reduce((x, t) => x + progresT(t), 0) / ts.length / 100 : null;
   const urm = desch.filter(t => t.termen).map(t => t.termen).sort()[0] || '';
   const zr = p.termen ? dif(a, p.termen) : null;
   let sit;
@@ -2156,7 +2159,66 @@ function dupaTermen(ts) {
 function modifica(fn) {
   if (RO) { toast('Doar vizualizare. Autentifică-te ca să poți modifica.'); render(); return; }
   istoric.push(JSON.stringify(S)); if (istoric.length > 30) istoric.shift();
-  fn(S); sincFluxuri(S); S.modificat = acum(); salveaza(); render();
+  const inainte = numaraSarcini(S);
+  fn(S); sincFluxuri(S);
+  const anunt = legaFinalizari(S, inainte);
+  S.modificat = acum(); salveaza(); render();
+  anuntaFinalizari(anunt);
+}
+
+/* ---------------- proiect finalizat ↔ sarcini finalizate (dec. 2026) ----------------
+   – proiectul pus pe „Finalizat” își finalizează și sarcinile deschise (avizele trec pe „predat”, specialitățile pe „finalizat”);
+   – când se finalizează ultima sarcină deschisă, proiectul trece singur pe „Finalizat”;
+   – un proiect finalizat care primește din nou o sarcină deschisă (redeschisă, adăugată sau mutată la el) revine la faza de dinainte.
+   Faza de dinainte stă în p.fazaAnt cât timp proiectul e finalizat. Regulile pornesc doar de la schimbarea făcută acum,
+   deci un proiect scos de mână din „Finalizat” rămâne cum l-ai pus, chiar dacă are toate sarcinile încheiate. */
+function numaraSarcini(S) {
+  const m = new Map(S.proiecte.map(p => [p.id, { faza: p.faza, desch: 0, fin: 0 }]));
+  for (const t of S.sarcini) { const x = m.get(t.proiect); if (x) x[t.stare === 'Finalizat' ? 'fin' : 'desch']++; }
+  return m;
+}
+function finalizeazaSarcina(S, t) {
+  if (t.stare === 'Finalizat') return false;
+  const f = fluxD(t, S);
+  if (f) { t[f.k + 'Ant'] = t[f.k]; setStadiu(t, f.final, f); }       // ca bifa de finalizare: stadiul de închidere, cu revenire la cel vechi
+  else { t.stareAnt = t.stare; t.stare = 'Finalizat'; t.fin = azi(); }
+  return true;
+}
+function legaFinalizari(S, inainte) {
+  const dupa = numaraSarcini(S), r = { sarcini: [], auto: [], redeschise: [] };
+  for (const p of S.proiecte) {
+    const o = inainte.get(p.id), x = dupa.get(p.id);
+    if (p.faza === 'Finalizat' && (!o || o.faza !== 'Finalizat')) {                       // pus acum pe „Finalizat”
+      p.fazaAnt = o ? o.faza || '' : '';
+      let n = 0; for (const t of S.sarcini) if (t.proiect === p.id && finalizeazaSarcina(S, t)) n++;
+      if (n) r.sarcini.push({ p, n });
+    } else if (o && p.faza !== 'Finalizat' && o.faza === p.faza && o.desch > 0 && x.desch === 0 && x.fin > o.fin) {   // s-a finalizat ultima sarcină deschisă
+      p.fazaAnt = p.faza || ''; p.faza = 'Finalizat'; r.auto.push(p);
+    } else if (o && p.faza === 'Finalizat' && o.faza === 'Finalizat' && o.desch === 0 && x.desch > 0) {               // finalizat, dar are iar o sarcină deschisă
+      p.faza = p.fazaAnt || ''; r.redeschise.push(p);
+    }
+    if (p.faza !== 'Finalizat') delete p.fazaAnt;
+  }
+  return r;
+}
+function anuntaFinalizari(r) {
+  if (!r) return;
+  for (const { p, n } of r.sarcini) toast(`Proiectul „${p.nume}” e finalizat: am finalizat și ${n === 1 ? 'sarcina deschisă' : `cele ${n} sarcini deschise`}.`);
+  if (r.auto.length === 1) {
+    const p = r.auto[0], id = p.id, faza = p.fazaAnt;
+    toast(`Toate sarcinile proiectului „${p.nume}” sunt finalizate, deci l-am trecut pe „Finalizat”.`, '', ['Nu-l finaliza', () => modifica(S => { const q = S.proiecte.find(y => y.id === id); if (q && q.faza === 'Finalizat') q.faza = faza || ''; })]);
+  } else if (r.auto.length) toast(`Proiectele ${r.auto.map(p => '„' + p.nume + '”').join(', ')} au toate sarcinile finalizate, deci le-am trecut pe „Finalizat”.`);
+  for (const p of r.redeschise) toast(`Proiectul „${p.nume}” are din nou sarcini deschise, deci nu mai e finalizat${p.faza ? `: l-am readus la faza „${p.faza}”` : '. Alege-i faza în fișa proiectului'}.`);
+}
+/* o singură dată, la prima deschidere după actualizare: proiectele care au deja toate sarcinile finalizate trec pe „Finalizat” */
+function finalizeazaProiecteIncheiate() {
+  if (RO || !S || S.setari.finalizareAuto) return;
+  const de = S.proiecte.filter(p => p.faza !== 'Finalizat' && (ts => ts.length && ts.every(t => t.stare === 'Finalizat'))(sarciniProiect(p.id)));
+  const faze = new Map(de.map(p => [p.id, p.faza || '']));
+  modifica(S => { S.setari.finalizareAuto = true; for (const p of S.proiecte) if (faze.has(p.id)) p.faza = 'Finalizat'; });
+  if (!de.length) { istoric.pop(); return; }                                  // doar bifa setării: nu e o modificare de anulat
+  toast(de.length === 1 ? `Proiectul „${de[0].nume}” are toate sarcinile finalizate, deci l-am trecut pe „Finalizat”.` : `${de.length} proiecte au toate sarcinile finalizate, deci le-am trecut pe „Finalizat”: ${de.map(p => '„' + p.nume + '”').join(', ')}.`, '',
+    [de.length === 1 ? 'Nu-l finaliza' : 'Nu le finaliza', () => modifica(S => { for (const p of S.proiecte) if (faze.has(p.id) && p.faza === 'Finalizat') p.faza = faze.get(p.id); })]);
 }
 function anuleaza() {
   if (RO) return;
@@ -2359,7 +2421,7 @@ function renderNav() {
   stare();
 }
 /* tema: închisă (implicit), luminoasă sau clasică (paleta de dinainte); alegerea se ține minte pe fiecare dispozitiv */
-const LS_TEMA = 'projecthq.tema', TEME = { inchis: '#0B1120', luminos: '#F8FAFC', clasic: '#1B1B1B' };   // tema → culoarea barei browserului
+const LS_TEMA = 'projecthq.tema', TEME = { inchis: '#121419', luminos: '#F8FAFC', clasic: '#1B1B1B' };   // tema → culoarea barei browserului
 const temaCurenta = () => document.documentElement.dataset.tema in TEME ? document.documentElement.dataset.tema : 'inchis';
 function temaUI() {
   const t = temaCurenta(), m = $('meta[name="theme-color"]');
@@ -3306,7 +3368,7 @@ function raportProiectHTML(p, intern) {
       <div class="s">${info.map(([k, v]) => `${k}: <b>${esc(v)}</b>`).join(' &nbsp;·&nbsp; ')}</div></div>
       <div class="gen">Generat: <b>${fmtL(a)}</b><div>${esc([S.setari.firma, S.setari.autor].filter(Boolean).join(' · '))}</div></div></div>
     <div class="rk txt"><div><span>Fază</span><b>${esc(p.faza) || '—'}</b></div><div><span>Situație</span><b>${rs(c.sit)}</b></div>
-      <div><span>Progres</span><b>${c.prog == null ? 'fără sarcini' : `${pct(c.prog)} <small>· ${c.fin} din ${c.fin + c.desch} sarcini finalizate</small>`}</b></div>
+      <div><span>Progres</span><b>${c.prog == null ? 'fără sarcini' : `${pct(c.prog)}${c.fin + c.desch ? ` <small>· ${c.fin} din ${c.fin + c.desch} sarcini finalizate</small>` : ''}`}</b></div>
       <div><span>Termen final</span><b>${termenFinal}</b></div><div><span>Următorul termen</span><b>${c.urm ? fmtSc(c.urm) : '—'}</b></div></div>
     ${p.obs ? `<div class="robs"><span>Observații</span>${esc(p.obs)}</div>` : ''}
     ${av.length ? `<h2>Avize și autorizații (${av.filter(obtinut).length} din ${av.length} obținute)</h2>
@@ -3345,7 +3407,7 @@ function editorLista(cheie, titlu, folosire) {
       <button class="ib del" data-act="listaSterge" data-l="${cheie}" data-i="${i}" ${sp ? 'disabled' : ''} title="Șterge">✕</button></div>`; }).join('')}</div>
     <div class="lr"><span class="lpad"></span><input class="in" placeholder="+ Adaugă și apasă Enter" data-add="${cheie}"></div>
     ${(() => { const n = valoriOrfane(cheie).length; return `<div class="acts"><button class="btn sm ${n ? 'pri' : ''}" data-act="actualizeaza" data-l="${cheie}">⟳ Actualizează ${cheie === 'faze' ? 'proiectele' : 'sarcinile'}${n ? ` · ${n} ${n === 1 ? 'valoare' : 'valori'} de potrivit` : ''}</button></div>`; })()}
-    ${cheie === 'responsabili' ? '<p class="note">Specialiștii cu care lucrezi; poți scrie și specialitatea lângă nume, ex. „ing. Ionescu (rezistență)”. Îi alegi în fișa sarcinii sau direct în coloana Responsabil din tabelul Sarcini. Cifra arată câte sarcini are fiecare; redenumirea de aici se aplică la toate sarcinile.</p>' : cheie === 'faze' ? '<p class="note">„Finalizat” și „Suspendat” sunt folosite de calculul situației proiectului, deci rămân fixe. Când redenumești o fază aici, se schimbă automat la toate proiectele. Butonul de mai sus potrivește proiectele care au rămas cu faze scoase din listă și mută proiectele dintr-o fază în alta.</p>' : '<p class="note">Cifra din dreapta arată câte sarcini folosesc categoria. Când redenumești o categorie aici, se schimbă automat la toate sarcinile și în șablon. Butonul de mai sus potrivește sarcinile rămase cu categorii scoase din listă și mută sarcinile dintr-o categorie în alta.</p>'}
+    ${cheie === 'responsabili' ? '<p class="note">Specialiștii cu care lucrezi; poți scrie și specialitatea lângă nume, ex. „ing. Ionescu (rezistență)”. Îi alegi în fișa sarcinii sau direct în coloana Responsabil din tabelul Sarcini. Cifra arată câte sarcini are fiecare; redenumirea de aici se aplică la toate sarcinile.</p>' : cheie === 'faze' ? '<p class="note">„Finalizat” și „Suspendat” sunt folosite de calculul situației proiectului, deci rămân fixe. Un proiect pus pe „Finalizat” își finalizează și sarcinile deschise; când se finalizează ultima sarcină a unui proiect, el trece singur pe „Finalizat” (cu progres 100%), iar dacă primește din nou o sarcină deschisă, revine la faza de dinainte. Când redenumești o fază aici, se schimbă automat la toate proiectele. Butonul de mai sus potrivește proiectele care au rămas cu faze scoase din listă și mută proiectele dintr-o fază în alta.</p>' : '<p class="note">Cifra din dreapta arată câte sarcini folosesc categoria. Când redenumești o categorie aici, se schimbă automat la toate sarcinile și în șablon. Butonul de mai sus potrivește sarcinile rămase cu categorii scoase din listă și mută sarcinile dintr-o categorie în alta.</p>'}
   </section>`;
 }
 /* ---------- reordonare: bife (Shift = interval), bară de mutare, tragere cu mânerul ⠿ ---------- */
@@ -3919,7 +3981,7 @@ function textWA(p, o) {
   if (p.loc) L.push(`Localitate: ${p.loc}`);
   if (p.faza) L.push(`Fază: ${p.faza}`);
   L.push(`Situație: ${c.sit}`);
-  if (c.prog != null) L.push(`Progres: ${pct(c.prog)} (${c.fin} din ${c.fin + c.desch} sarcini finalizate)`);
+  if (c.prog != null) L.push(`Progres: ${pct(c.prog)}${c.fin + c.desch ? ` (${c.fin} din ${c.fin + c.desch} sarcini finalizate)` : ''}`);
   if (p.termen) L.push(`Termen final: ${fmt(p.termen)}${c.zr < 0 ? ` (depășit cu ${-c.zr} ${-c.zr === 1 ? 'zi' : 'zile'})` : ` (${c.zr === 0 ? 'azi' : 'mai sunt ' + c.zr + (c.zr === 1 ? ' zi' : ' zile')})`}`);
   if (c.urm) L.push(`Următorul termen: ${fmt(c.urm)}`);
   const av = ts.filter(t => eAviz(t));
@@ -4424,6 +4486,7 @@ setInterval(() => { if (azi() !== ziCurenta) { ziCurenta = azi(); render(); } },
   render();
   await initStocare();
   stare(); render();
+  finalizeazaProiecteIncheiate();
 })();
 function citesteUI() {
   try { const u = JSON.parse(localStorage.getItem(LS_UI) || 'null'); if (u) Object.assign(ui, { view: u.view || 'panou', fs: Object.assign(ui.fs, { grupat: !!(u.fs && u.fs.grupat) }), sort: u.sort || {}, raportP: u.raportP || '', restranse: u.restranse || {}, reg: u.reg || 'HH' }); } catch (_) {}

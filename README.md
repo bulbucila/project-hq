@@ -8,6 +8,13 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 - Se poate instala ca aplicație (Edge/Chrome → Instalează); `manifest.webmanifest` și iconițele `icon-*.png` sunt în rădăcină.
 - Editarea cere autentificare cu contul proprietarului; regulile Firestore permit scrierea doar acestui cont.
 
+## Proiecte finalizate
+
+- Un proiect pus pe faza „Finalizat” își finalizează și sarcinile deschise (avizele trec pe „predat”, specialitățile pe „finalizat”).
+- Când se finalizează ultima sarcină deschisă a unui proiect, proiectul trece singur pe „Finalizat” (anunțul are butonul „Nu-l finaliza”); dacă primește din nou o sarcină deschisă, revine la faza de dinainte (`fazaAnt`).
+- Un proiect fără sarcini deschise are progresul 100%.
+- La prima deschidere după actualizare (dec. 2026), proiectele care aveau deja toate sarcinile finalizate au trecut o singură dată pe „Finalizat” (`setari.finalizareAuto`).
+
 ## Noutăți și raportul săptămânal
 
 - La fiecare salvare online, aplicația scrie în `jurnal/` ce s-a schimbat; editorii văd modificările celorlalți la **Noutăți** (cât e deschisă aplicația, și notificare pe ecran). `citit/<uid>` ține minte ce a văzut fiecare.
@@ -17,4 +24,4 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 
 `sursa/sigla-hh.png` e sigla originală; în pagină semnul HH e redesenat vectorial (SVG) după ea.
 
-`sursa/src/` conține codul (app.js, online.js, app.css, shell.html) și fontul Inter (`src/fonts/`, inclus în pagină la build). Aspectul (dec. 2026): trei teme, alese din josul meniului și ținute minte pe fiecare dispozitiv — **Închisă** (implicit) și **Luminoasă** (ardezie, turcoaz pentru stări active și grafice, portocaliu doar pentru butoanele principale și notificări) și **Clasică** (paleta de dinainte: gri închis și portocaliu). La tipărire se folosește mereu fundalul alb. `python3 sursa/build.py` produce `sursa/dist/web/index.html`, care se copiază ca `index.html` în rădăcina depozitului. Datele nu fac parte din depozit.
+`sursa/src/` conține codul (app.js, online.js, app.css, shell.html) și fontul Inter (`src/fonts/`, inclus în pagină la build). Aspectul (dec. 2026): trei teme, alese din josul meniului și ținute minte pe fiecare dispozitiv — **Închisă** (implicit; fundaluri gri închis, ușor reci) și **Luminoasă** (ardezie, turcoaz pentru stări active și grafice, portocaliu doar pentru butoanele principale și notificări) și **Clasică** (paleta de dinainte: gri închis și portocaliu). La tipărire se folosește mereu fundalul alb. `python3 sursa/build.py` produce `sursa/dist/web/index.html`, care se copiază ca `index.html` în rădăcina depozitului. Datele nu fac parte din depozit.
