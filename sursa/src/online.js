@@ -227,6 +227,7 @@ function copieDescarca(el) {
    ===================================================================== */
 const EDITORI = { 'dragoi.dorin@gmail.com': 'Dorin', 'ciprian@hison.ro': 'Ciprian', 'elena@hison.ro': 'Elena' };
 const numeEditor = e => EDITORI[(e || '').toLowerCase()] || ((e || '').split('@')[0].replace(/^./, c => c.toUpperCase())) || 'Cineva';
+const semnReg = x => JSON.stringify(x, (k, v) => ['creatDe', 'creatLa', 'modificatDe', 'modificatLa', 'stergere'].includes(k) ? undefined : v);   // conținutul unei înregistrări, fără autor și cereri
 const nou = { lista: [], citit: '', unsub: null, unsubC: null, gata: false };
 
 function diferente(v, n) {
@@ -261,12 +262,21 @@ function diferente(v, n) {
   }
   for (const [id, t] of vt) if (!nt.has(id)) L.push({ t: `a șters sarcina „${t.nume}”${t.proiect && numeP(t.proiect) ? ` (${numeP(t.proiect)})` : ''}`, tip: '', id });
   const rv = v.registre || {}, rn = n.registre || {};
-  for (const [k, et] of [['intrari', 'registrele de proiecte'], ['verificari', 'evidența verificărilor']]) {
+  const descR = e => `nr. ${e.nr}${e.denumire ? ` „${e.denumire}”` : ''} (registrul ${(typeof REGISTRE !== 'undefined' && REGISTRE[e.reg] || {}).titlu || e.reg})`;
+  const descV = x => `verificarea ${x.verificator}${x.referat ? ` (ref. ${x.referat})` : ''} la ${x.prefix} ${x.nr}`;
+  for (const [k, et, tip, desc, gen] of [['intrari', 'registrele de proiecte', 'r', descR, e => 'înregistrării ' + descR(e)], ['verificari', 'evidența verificărilor', 'v', descV, x => descV(x).replace(/^verificarea/, 'verificării')]]) {
     const a = ix(rv[k]), b = ix(rn[k]);
-    const ad = [...b.keys()].filter(x => !a.has(x)).length, sterse = [...a.keys()].filter(x => !b.has(x)).length;
-    const mod = [...b.keys()].filter(x => a.has(x) && JSON.stringify(a.get(x)) !== JSON.stringify(b.get(x))).length;
-    const parti = [ad && `${ad} ${ad === 1 ? 'înregistrare adăugată' : 'înregistrări adăugate'}`, mod && `${mod} ${mod === 1 ? 'modificată' : 'modificate'}`, sterse && `${sterse} ${sterse === 1 ? 'ștearsă' : 'șterse'}`].filter(Boolean);
-    if (parti.length) L.push({ t: `a lucrat în ${et}: ${parti.join(', ')}`, tip: '' });
+    const ad = [...b.keys()].filter(x => !a.has(x)), sterse = [...a.keys()].filter(x => !b.has(x));
+    const mod = [...b.keys()].filter(x => a.has(x) && semnReg(a.get(x)) !== semnReg(b.get(x)));
+    if (ad.length + mod.length + sterse.length <= 5) {     // puține: fiecare pe rândul ei (cu link)
+      for (const id of ad) L.push({ t: `a adăugat ${desc(b.get(id))}`, tip, id });
+      for (const id of mod) L.push({ t: `a modificat ${desc(b.get(id))}`, tip, id });
+      for (const id of sterse) L.push({ t: `a șters ${desc(a.get(id))}`, tip: '', id });
+    } else {
+      const parti = [ad.length && `${ad.length} ${ad.length === 1 ? 'înregistrare adăugată' : 'înregistrări adăugate'}`, mod.length && `${mod.length} ${mod.length === 1 ? 'modificată' : 'modificate'}`, sterse.length && `${sterse.length} ${sterse.length === 1 ? 'ștearsă' : 'șterse'}`].filter(Boolean);
+      L.push({ t: `a lucrat în ${et}: ${parti.join(', ')}`, tip: '' });
+    }
+    for (const id of [...b.keys()]) if (a.has(id) && !!a.get(id).stergere !== !!b.get(id).stergere) L.push({ t: linieStergere(a.get(id), b.get(id), gen(b.get(id))), tip, id });
   }
   if (JSON.stringify(v.liste) !== JSON.stringify(n.liste)) L.push({ t: 'a modificat listele (faze, categorii, responsabili sau șablonul)', tip: '' });
   return L.length > 25 ? [...L.slice(0, 24), { t: `și încă ${L.length - 24} modificări`, tip: '' }] : L;
@@ -369,11 +379,11 @@ function deschideNoutati() {
     (cb ? salveazaPersonal({ citit: lista[0].la }) : nor.db.doc('citit/' + nor.user.uid).set({ la: lista[0].la }, { merge: true })).catch(e => console.warn('citit', e.code || e));
   }
 }
-function nvDeschide(el) {
-  const id = el.dataset.id, tip = el.dataset.tip;
-  if (tip === 'p' ? !proiectDupaId(id) : !S.sarcini.some(t => t.id === id)) return toast(tip === 'p' ? 'Proiectul nu mai există.' : 'Sarcina nu mai există.', 'err');
+function nvDeschide(el) { deschideElement(el.dataset.tip, el.dataset.id); }
+function deschideElement(tip, id) {                       // din Noutăți și De validat: proiect, sarcină, înregistrare din registru sau verificare
+  if (!elementSterg(tip, id)) return toast(({ p: 'Proiectul nu mai există.', t: 'Sarcina nu mai există.', r: 'Înregistrarea nu mai există în registru.', v: 'Verificarea nu mai există.' })[tip] || 'Nu mai există.', 'err');
   inchideModal('ok');
-  if (tip === 'p') deschideProiect(id); else deschideSarcina(id);
+  if (tip === 'p') deschideProiect(id); else if (tip === 't') deschideSarcina(id); else if (tip === 'r') deschideIntrare(id); else deschideVerif(id);
 }
 async function nvPermisiune() {
   try { const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Notificările pe ecran sunt active.' : 'Notificările pe ecran nu au fost permise.', r === 'granted' ? '' : 'err'); }
@@ -625,9 +635,9 @@ function deschideValidari() {
   if (!esteValidator()) return;
   const L = val.lista, C = cereriStergere();
   const cereri = C.map(({ tip, x }) => {
-    const p = tip === 't' ? proiectDupaId(x.proiect) : null, a = `data-tip="${tip}" data-id="${x.id}"`;
+    const a = `data-tip="${tip}" data-id="${x.id}"`;
     return `<div class="vp vp-del"><div class="nv-h"><b>${esc(x.stergere.nume || 'Cineva')}</b><span>${esc(cand(x.stergere.la))}</span></div>
-      <div class="vp-t" data-act="stDeschide" ${a}>${tip === 'p' ? 'Proiectul' : 'Sarcina'} „${esc(x.nume)}” ${p ? `<small>${esc(p.nume)}</small>` : ''}</div>
+      <div class="vp-t" data-act="stDeschide" ${a}>${titluSterg(tip, x)}</div>
       <ul><li>cere ștergerea ${esc(ceSeSterge(tip, x))}</li></ul>
       <div class="vp-a"><button class="btn sm danger" data-act="stAproba" ${a}>Aprobă ștergerea</button><button class="btn sm" data-act="stRespinge" ${a}>Respinge</button></div></div>`;
   }).join('');

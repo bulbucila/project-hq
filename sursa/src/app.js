@@ -261,10 +261,18 @@ function dupaTermen(ts) {
 function modifica(fn) {
   if (RO) { toast('Doar vizualizare. Autentifică-te ca să poți modifica.'); render(); return; }
   istoric.push(JSON.stringify(S)); if (istoric.length > 30) istoric.shift();
-  const inainte = numaraSarcini(S), existente = new Set([...S.proiecte, ...S.sarcini].map(x => x.id));
+  const inainte = numaraSarcini(S), reg = D => D.registre ? [...D.registre.intrari, ...D.registre.verificari] : [];
+  const existente = new Set([...S.proiecte, ...S.sarcini].map(x => x.id)), regInainte = new Map(reg(S).map(x => [x.id, semnReg(x)]));
   fn(S); sincFluxuri(S);
-  const eu = emailMeu();                                    // cine a creat proiectele și sarcinile noi (online)
-  if (eu) for (const x of [...S.proiecte, ...S.sarcini]) if (!existente.has(x.id)) { x.creatDe = eu; delete x.stergere; }
+  const eu = emailMeu();                                    // online: cine a creat proiectele, sarcinile și înregistrările noi
+  if (eu) {
+    const la = acum();
+    for (const x of [...S.proiecte, ...S.sarcini]) if (!existente.has(x.id)) { x.creatDe = eu; x.creatLa = la; delete x.stergere; }
+    for (const x of reg(S)) {                               // registre: autorul și cine a modificat ultima dată
+      if (!regInainte.has(x.id)) { x.creatDe = eu; x.creatLa = la; delete x.modificatDe; delete x.modificatLa; delete x.stergere; }
+      else if (regInainte.get(x.id) !== semnReg(x)) { x.modificatDe = eu; x.modificatLa = la; }
+    }
+  }
   const anunt = legaFinalizari(S, inainte);
   S.modificat = acum(); salveaza(); render();
   anuntaFinalizari(anunt);
@@ -1105,8 +1113,8 @@ function vRegistru(reg) {
     return `<tr class="cl" data-act="openR" data-id="${e.id}">
     <td class="rbcol">${pl ? `<button class="rb" data-act="fisaP" data-id="${pl.id}" title="Proiect activ: ${esc(pl.nume)}">${ICON.proiecte}</button>` : ''}</td>
     <td class="nowrap"><span class="cod">${esc(e.nr) || '—'}</span>${contractRedundant(e) ? '' : `<div class="rsub" title="Nr. contract">${esc(e.contract)}</div>`}</td>
-    <td class="nowrap">${dataC(e)}</td>
-    <td class="rden2"><div class="rnm" title="${esc(e.denumire)}">${esc(e.denumire)}</div>${sub ? `<div class="rsub rsl" title="${esc(sub)}">${esc(sub)}</div>` : ''}</td>
+    <td class="nowrap">${dataC(e)}${subAutor(e, 'Înregistrată')}</td>
+    <td class="rden2"><div class="rnm" title="${esc(e.denumire)}">${esc(e.denumire)}</div>${sub ? `<div class="rsub rsl" title="${esc(sub)}">${esc(sub)}</div>` : ''}${e.stergere ? `<div>${chipSterg(e)}</div>` : ''}</td>
     ${ad ? '' : `<td class="mut nowrap">${esc(e.faza)}</td>`}
     <td class="rstc">${e.obs ? (cuStare && st ? `<span class="chip xs rst ${st[3]}" title="${esc(e.obs)}">${esc(e.obs)}</span>` : `<span class="robs3" title="${esc(e.obs)}">${esc(e.obs)}</span>`) : ''}</td>
     ${RO ? '' : `<td class="vcol">${vs.map(chipVerif).join('')}</td>`}</tr>`; };
@@ -1160,8 +1168,8 @@ function vVerificari() {
     ${lista.map(v => { const i = info(v); return `<tr class="cl${bifata(v.id) ? ' sel' : ''}" data-act="openV" data-id="${v.id}">
       <td class="nowrap">${esc(v.verificator)}</td>
       <td class="nowrap">${i.e ? `<button class="lnk" data-act="openR" data-id="${i.e.id}" title="Deschide înregistrarea din registru">${esc(v.prefix)} ${esc(v.nr)}</button>` : `<span class="cod">${esc(v.prefix)} ${esc(v.nr)}</span> <span class="late" title="Nu am găsit numărul în registru">?</span>`}</td>
-      <td class="rden"><span class="tn">${esc(i.den)}</span></td><td class="mut">${esc(i.ben)}</td><td class="nowrap">${esc(v.referat)}</td>
-      <td class="nowrap">${v.data ? fmt(v.data) : ''}</td><td class="mut nowrap">${esc(v.faza)}</td><td class="mut">${esc(v.det)}</td>
+      <td class="rden"><span class="tn">${esc(i.den)}</span>${chipSterg(v)}</td><td class="mut">${esc(i.ben)}</td><td class="nowrap">${esc(v.referat)}</td>
+      <td class="nowrap">${v.data ? fmt(v.data) : ''}${subAutor(v, 'Adăugată')}</td><td class="mut nowrap">${esc(v.faza)}</td><td class="mut">${esc(v.det)}</td>
       <td class="ach"><label class="vck" data-act="stop" title="Bifează ca s-o achiți împreună cu altele (Shift+click = interval)"><input type="checkbox" class="vsel" data-id="${v.id}" ${bifata(v.id) ? 'checked' : ''}></label>${chipAch(v)}</td>
       <td class="nowrap mut">${/^\d{4}-/.test(v.dataAchitare) ? fmt(v.dataAchitare) : esc(v.dataAchitare)}</td><td><div class="obs">${esc(v.obs)}</div></td></tr>`; }).join('') || '<tr><td colspan="11" class="empty">Nicio verificare pentru filtrele alese.</td></tr>'}
     </tbody></table></div>
@@ -1231,7 +1239,7 @@ function deschideIntrare(id, reg) {
   deschideDrawer(`
     <div class="dh"><div><div class="dk">${nou ? 'Înregistrare nouă' : 'Registru ' + REGISTRE[e.reg].titlu}</div><h2>${esc(e.denumire || (nou ? 'Proiect nou în registru' : codIntrare(e)))}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
     ${nou ? '' : `<div class="dacts">${pl ? `<button class="btn sm" data-act="fisaP" data-id="${pl.id}">${ICON.proiecte}Proiectul activ: ${esc(pl.cod)}</button>` : `<button class="btn sm" data-act="proiectDinRegistru" data-id="${e.id}" title="Creează proiectul în pagina Proiecte, cu datele din registru">${ICON.proiecte}Creează în Proiecte</button>`}</div>`}
-    <div class="db-body"><form class="f" id="frm" autocomplete="off" onsubmit="return false">
+    <div class="db-body">${nou ? '' : `${linieAutor(e, 'Înregistrată')}<div id="delnota">${notaStergere('r', e)}</div>`}<form class="f" id="frm" autocomplete="off" onsubmit="return false">
       <div class="r3"><div><label>Registru</label>${ad ? '<input class="in" value="Arhis Design" disabled><input type="hidden" name="reg" value="AD">' : `<select class="in" name="reg">${['HH', 'IP'].map(r => `<option value="${r}" ${r === e.reg ? 'selected' : ''}>${REGISTRE[r].titlu}</option>`).join('')}</select>`}</div>
         <div><label>Nr. proiect</label><input class="in" name="nr" value="${esc(e.nr)}"></div>
         <div><label>Data</label>${dataIn('data', e.data)}${e.dataTxt ? `<div class="hint">în Excel: „${esc(e.dataTxt)}”</div>` : ''}</div></div>
@@ -1247,16 +1255,17 @@ function deschideIntrare(id, reg) {
       <datalist id="dlFaze">${['D.T.A.C.', 'P.Th.', 'D.T.A.C. + P.Th.', 'P.T.E.', 'S.F.', 'D.A.L.I.', 'P.U.Z.', 'P.U.D.', 'D.T.A.D.', 'Releveu', 'Amenajare'].map(x => `<option value="${x}">`).join('')}</datalist>
     </form>
     ${nou ? '<p class="hint">Numărul următor și contractul se completează automat; le poți schimba.</p>' : `<div class="ds"><div class="dsh"><h3>Verificări</h3><span class="mut">${vs.length ? `${vs.length} · ${vs.filter(achitat).length} achitate` : ''}</span><span class="sp"></span><button class="btn sm" data-act="nouV" data-intrare="${e.id}">+ Verificare</button></div>
-      ${vs.map(v => `<div class="tl vl" data-act="openV" data-id="${v.id}"><span class="tn">${esc(v.verificator)}<small class="tc">ref. ${esc(v.referat || '—')} · ${v.data ? fmt(v.data) : '—'}${v.faza ? ' · ' + esc(v.faza) : ''}${v.det ? ' · ' + esc(v.det) : ''}</small></span>${chipAch(v)}</div>`).join('') || '<p class="mut" style="margin:6px 0">Nicio verificare.</p>'}</div>`}
+      ${vs.map(v => `<div class="tl vl" data-act="openV" data-id="${v.id}"><span class="tn">${esc(v.verificator)}<small class="tc">ref. ${esc(v.referat || '—')} · ${v.data ? fmt(v.data) : '—'}${v.faza ? ' · ' + esc(v.faza) : ''}${v.det ? ' · ' + esc(v.det) : ''}</small></span>${chipSterg(v)}${chipAch(v)}</div>`).join('') || '<p class="mut" style="margin:6px 0">Nicio verificare.</p>'}</div>`}
     </div>
     <div class="df"><button class="btn pri" data-act="salveaza">Salvează</button><button class="btn" data-act="inchide">Anulează</button><span class="sp"></span>
-      ${nou ? '' : '<button class="btn danger" data-act="stergeIntrare">Șterge</button>'}</div>`);
+      ${nou ? '' : `<span id="dfdel" class="dfdel">${butoaneStergere('r', e)}</span>`}</div>`);
 }
 function salveazaIntrare(d, o) {
   if (!o.nr) { toast('Completează numărul proiectului.', 'err'); return false; }
   if (o.dataPred) { const dp = parseData(o.dataPred); if (dp) o.dataPred = dp; }
   const dub = S.registre.intrari.find(e => e.id !== d.id && familie(e.reg) === familie(o.reg) && e.nr === o.nr);
   if (dub && d.nou) toast(`Atenție: nr. ${o.nr} există deja („${dub.denumire.slice(0, 40)}”).`, 'err');
+  if (!d.nou) { const e = intrareDupaId(d.id), x = Object.assign({}, e, o); if (o.data) x.dataTxt = ''; if (e && semnReg(x) === semnReg(e)) return true; }   // nimic schimbat: nu o marchez ca modificată
   modifica(S => {
     if (d.nou) S.registre.intrari.push(Object.assign({ id: uid('r'), dataTxt: '', oar: '', pv: '', dataPred: '', faza: '' }, o));
     else { const e = S.registre.intrari.find(x => x.id === d.id); if (o.data) o.dataTxt = ''; Object.assign(e, o); }
@@ -1267,6 +1276,7 @@ function salveazaIntrare(d, o) {
 }
 async function stergeIntrare() {
   const d = ui.drawer, e = intrareDupaId(d.id); if (!e) return;
+  if (cuAprobareReg()) return cereStergereReg('r', e);
   const vs = verifIntrare(e.id);
   if (vs.length) { const r = await intreaba(`Ștergi nr. ${e.nr} din registru?`, `<p>Are ${vs.length} ${vs.length === 1 ? 'verificare' : 'verificări'}. Le șterg și pe ele?</p>`, [['tot', 'Șterge tot', 'danger'], ['nu', 'Renunță']]); if (r !== 'tot') return; }
   modifica(S => { S.registre.intrari = S.registre.intrari.filter(x => x.id !== e.id); S.registre.verificari = S.registre.verificari.filter(v => v.intrare !== e.id); });
@@ -1293,6 +1303,7 @@ function deschideVerif(id, intrareId) {
   const verificatori = [...new Set(S.registre.verificari.map(x => x.verificator).filter(Boolean))];
   intreaba(id ? 'Verificare' : 'Verificare nouă', `
     ${e ? `<p class="mut">${esc(codIntrare(e))} · ${esc(e.denumire)}${e.benef ? ' · ' + esc(e.benef) : ''}</p>` : ''}
+    ${v ? `${linieAutor(v, 'Adăugată')}<div id="vdelnota">${notaStergere('v', v)}</div>` : ''}
     <form class="f" id="vfrm" autocomplete="off" onsubmit="return false">
       <div class="r2"><div><label>Verificator</label><input class="in" name="verificator" value="${esc(o.verificator)}" list="dlVer" placeholder="ex. M. Cloșcă"><datalist id="dlVer">${verificatori.map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
         <div><label>Nr. proiect</label><div class="vnr"><select class="in" name="prefix">${['HH', 'IP', 'AD'].map(p => `<option ${p === o.prefix ? 'selected' : ''}>${p}</option>`).join('')}</select><input class="in" name="nr" value="${esc(o.nr)}"></div></div></div>
@@ -1305,7 +1316,7 @@ function deschideVerif(id, intrareId) {
       <div class="r2"><div><label>Data achitării</label><input class="in" name="dataAchitare" value="${esc(/^\d{4}-/.test(o.dataAchitare) ? fmt(o.dataAchitare) : o.dataAchitare)}" placeholder="zz.ll.aaaa"></div><div></div></div>
       <label>Observații</label><textarea class="in" name="obs" rows="2">${esc(o.obs)}</textarea>
     </form>
-    <div class="acts"><button class="btn pri" data-act="verSalveaza">Salvează</button><button class="btn" data-modal="nu">Închide</button><span class="sp"></span>${id ? '<button class="btn danger" data-act="verSterge">Șterge</button>' : ''}</div>`, [], 'lat');
+    <div class="acts"><button class="btn pri" data-act="verSalveaza">Salvează</button><button class="btn" data-modal="nu">Închide</button><span class="sp"></span>${v ? `<span id="vfdel" class="dfdel">${butoaneStergere('v', v)}</span>` : ''}</div>`, [], 'lat');
   setTimeout(() => { const i = $('#vfrm [name="verificator"]'); if (i && !id) i.focus(); }, 30);
 }
 function verSalveaza() {
@@ -1325,12 +1336,19 @@ function verSalveaza() {
   if (!o.intrare) toast(`Nu am găsit ${o.prefix} ${o.nr} în registru; verificarea rămâne nelegată.`, 'err');
   const e = intrareDupaId(o.intrare); if (e) { o.den = e.denumire; o.ben = e.benef; }
   inchideModal('ok'); verCtx = null;
+  if (ex && semnReg(Object.assign({}, ex, o)) === semnReg(ex)) { if (ctx.dinFisa && intrareDupaId(ctx.dinFisa)) { ui.drawer = null; deschideIntrare(ctx.dinFisa); } return; }   // nimic schimbat
   modifica(S => { if (ex) Object.assign(S.registre.verificari.find(x => x.id === ex.id), o); else S.registre.verificari.push(Object.assign({ id: uid('v'), den: '', ben: '' }, o)); });
   toast(ex ? 'Verificare salvată' : 'Verificare adăugată');
   if (ctx.dinFisa && intrareDupaId(ctx.dinFisa)) { ui.drawer = null; deschideIntrare(ctx.dinFisa); }
 }
-function verSterge() {
+async function verSterge() {
   if (!verCtx || !verCtx.id) return;
+  if (cuAprobareReg()) {                                   // Ciprian / Elena: cerere de ștergere, apoi revin la verificare
+    const id = verCtx.id, v = elementSterg('v', id); if (!v) return;
+    await cereStergereReg('v', v);
+    if (elementSterg('v', id)) deschideVerif(id);
+    return;
+  }
   const ctx = verCtx; inchideModal('ok'); verCtx = null;
   modifica(S => { S.registre.verificari = S.registre.verificari.filter(v => v.id !== ctx.id); });
   toast('Verificare ștearsă', '', ['Anulează', anuleaza]);
@@ -2084,10 +2102,28 @@ const emailMeu = () => ((nor.user && nor.user.email) || '').toLowerCase();
 const numeDorin = () => numeEditor(VALIDATORI[0]);
 const creatDeDorin = x => !x.creatDe || VALIDATORI.includes(String(x.creatDe).toLowerCase());
 const protejat = x => !!x && MOD === 'editor' && !!nor.user && !esteValidator() && creatDeDorin(x);
-const elementSterg = (tip, id) => (tip === 'p' ? S.proiecte : S.sarcini).find(x => x.id === id);
+const cuAprobareReg = () => MOD === 'editor' && !!nor.user && !esteValidator();   // registre: orice ștergere a lui Ciprian / Elena
+const listaSterg = (D, tip) => tip === 'p' ? D.proiecte : tip === 't' ? D.sarcini : tip === 'r' ? D.registre.intrari : D.registre.verificari;   // r = înregistrare, v = verificare
+const elementSterg = (tip, id) => listaSterg(S, tip).find(x => x.id === id);
 function cereStergere(tip, id, extra) {
-  modifica(S => { const x = (tip === 'p' ? S.proiecte : S.sarcini).find(y => y.id === id); if (x) x.stergere = Object.assign({ de: emailMeu(), nume: numeEditor(emailMeu()), la: acum() }, extra || {}); });
+  modifica(S => { const x = listaSterg(S, tip).find(y => y.id === id); if (x) x.stergere = Object.assign({ de: emailMeu(), nume: numeEditor(emailMeu()), la: acum() }, extra || {}); });
 }
+async function cereStergereReg(tip, x) {                    // înregistrare ('r') sau verificare ('v') din registre
+  if (x.stergere) { toast(`Ștergerea e deja cerută; așteaptă răspunsul lui ${numeDorin()}.`); return false; }
+  const r = await intreaba(tip === 'r' ? `Ștergi nr. ${x.nr} din registru?` : 'Ștergi verificarea?', `<p>În registre, ștergerile se fac doar cu aprobarea lui ${esc(numeDorin())}. Îi trimit cererea de ștergere a ${esc(ceSeSterge(tip, x))}?</p>`,
+    [['da', 'Trimite cererea', 'pri'], ['nu', 'Renunță']]);
+  if (r !== 'da') return false;
+  cereStergere(tip, x.id);
+  toast(`Am trimis cererea. ${tip === 'r' ? 'Înregistrarea' : 'Verificarea'} se șterge după ce o aprobă ${numeDorin()}.`, '', ['Anulează', anuleaza]);
+  return true;
+}
+const momentAut = iso => { const d = iso ? new Date(iso) : null; if (!d || isNaN(d)) return ''; const z = n => String(n).padStart(2, '0'); return `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()}, ${z(d.getHours())}:${z(d.getMinutes())}`; };
+function linieAutor(x, ce) {                                // „Înregistrată de Ciprian · 09.12.2026, 16:20 · modificată ultima dată de Elena …”
+  const a = x.creatDe ? `${ce} de <b>${esc(numeEditor(x.creatDe))}</b>${x.creatLa ? ' · ' + momentAut(x.creatLa) : ''}` : `${ce} înainte să se noteze autorii`;
+  const m = x.modificatDe ? ` · modificată ultima dată de <b>${esc(numeEditor(x.modificatDe))}</b>${x.modificatLa ? ' · ' + momentAut(x.modificatLa) : ''}` : '';
+  return `<p class="aut">${a}${m}</p>`;
+}
+const subAutor = (x, ce) => x.creatDe ? `<div class="rsub raut" title="${ce} de ${esc(numeEditor(x.creatDe))}${x.creatLa ? ', ' + momentAut(x.creatLa) : ''}${x.modificatDe ? ` · modificată ultima dată de ${esc(numeEditor(x.modificatDe))}${x.modificatLa ? ', ' + momentAut(x.modificatLa) : ''}` : ''}">de ${esc(numeEditor(x.creatDe))}</div>` : '';
 async function cereStergereSarcina(t) {
   if (t.stergere) return toast(`Ștergerea sarcinii e deja cerută; așteaptă răspunsul lui ${numeDorin()}.`);
   const r = await intreaba('Ștergi sarcina „' + t.nume + '”?', `<p>Sarcina a fost creată de ${esc(numeDorin())}, deci se șterge doar cu aprobarea lui. Îi trimit cererea de ștergere?</p>`,
@@ -2096,10 +2132,18 @@ async function cereStergereSarcina(t) {
   cereStergere('t', t.id);
   toast(`Am trimis cererea. Sarcina se șterge după ce o aprobă ${numeDorin()}.`, '', ['Anulează', anuleaza]);
 }
-const cereriStergere = () => !S ? [] : [...S.proiecte.filter(p => p.stergere).map(x => ({ tip: 'p', x })), ...S.sarcini.filter(t => t.stergere).map(x => ({ tip: 't', x }))]
+const cereriStergere = () => !S ? [] : ['p', 't', 'r', 'v'].flatMap(tip => listaSterg(S, tip).filter(x => x.stergere).map(x => ({ tip, x })))
   .sort((a, b) => (a.x.stergere.la || '') < (b.x.stergere.la || '') ? -1 : 1);
+function titluSterg(tip, x) {                               // în „De validat”
+  if (tip === 'p') return `Proiectul „${esc(x.nume)}”`;
+  if (tip === 't') { const p = proiectDupaId(x.proiect); return `Sarcina „${esc(x.nume)}”${p ? ` <small>${esc(p.nume)}</small>` : ''}`; }
+  if (tip === 'r') return `Registrul ${esc((REGISTRE[x.reg] || {}).titlu || x.reg)} · nr. ${esc(x.nr)} <small>${esc(x.denumire)}</small>`;
+  const e = intrareDupaId(x.intrare); return `Verificarea ${esc(x.verificator)} · ${esc(x.prefix)} ${esc(x.nr)}${e ? ` <small>${esc(e.denumire)}</small>` : ''}`;
+}
 function ceSeSterge(tip, x) {                               // „proiectului, împreună cu cele 3 sarcini” etc.
   if (tip === 't') return 'sarcinii';
+  if (tip === 'r') { const n = verifIntrare(x.id).length; return `înregistrării nr. ${x.nr} din registrul ${(REGISTRE[x.reg] || {}).titlu || x.reg}` + (n ? `, împreună cu ${n === 1 ? 'verificarea ei' : `cele ${n} verificări ale ei`}` : ''); }
+  if (tip === 'v') return `verificării ${x.verificator}${x.referat ? ` (ref. ${x.referat})` : ''} la ${x.prefix} ${x.nr}`;
   const n = sarciniProiect(x.id).length, m = (x.stergere || {}).sarcini;
   return 'proiectului' + (!n ? '' : m === 'pastreaza' ? `; ${n === 1 ? 'sarcina lui rămâne' : `cele ${n} sarcini ale lui rămân`} fără proiect` : `, împreună cu ${n === 1 ? 'sarcina lui' : `cele ${n} sarcini ale lui`}`);
 }
@@ -2112,18 +2156,34 @@ function butoaneStergere(tip, x) {
   const c = x.stergere, a = `data-tip="${tip}" data-id="${x.id}"`;
   if (c && esteValidator()) return `<button class="btn" data-act="stRespinge" ${a}>Respinge</button><button class="btn danger" data-act="stAproba" ${a}>Aprobă ștergerea</button>`;
   if (c) return (c.de || '') === emailMeu() ? `<button class="btn" data-act="stRetrage" ${a}>Retrage cererea</button>` : '';
+  if (tip === 'r' || tip === 'v') return `<button class="btn danger" data-act="${tip === 'r' ? 'stergeIntrare' : 'verSterge'}"${cuAprobareReg() ? ` title="Se șterge doar cu aprobarea lui ${esc(numeDorin())}"` : ''}>Șterge</button>`;
   const titlu = protejat(x) ? ` title="Creat${tip === 't' ? 'ă' : ''} de ${esc(numeDorin())}: se șterge doar cu aprobarea lui"` : '';
   return tip === 'p' ? `<button class="btn danger" data-act="stergeProiect"${titlu}>Șterge proiectul</button>` : `<button class="btn danger" data-act="stergeSarcina"${titlu}>Șterge</button>`;
 }
-function actStergereDrawer() {                              // nota și butoanele din fișa de editare, după orice modificare (și cele venite online)
-  const d = ui.drawer; if (!d || d.nou || (d.tip !== 'proiect' && d.tip !== 'sarcina')) return;
-  const tip = d.tip === 'proiect' ? 'p' : 't', x = elementSterg(tip, d.id); if (!x) return;
-  const n = $('#delnota'), b = $('#dfdel');
-  if (n) n.innerHTML = notaStergere(tip, x);
-  if (b) b.innerHTML = butoaneStergere(tip, x);
+function actStergereDrawer() {                              // nota și butoanele din fișa de editare / fereastra verificării, după orice modificare (și cele venite online)
+  const d = ui.drawer, tip = d && !d.nou && { proiect: 'p', sarcina: 't', intrare: 'r' }[d.tip], x = tip && elementSterg(tip, d.id);
+  if (x) { const n = $('#delnota'), b = $('#dfdel'); if (n) n.innerHTML = notaStergere(tip, x); if (b) b.innerHTML = butoaneStergere(tip, x); }
+  const v = verCtx && verCtx.id && elementSterg('v', verCtx.id);
+  if (v) { const n = $('#vdelnota'), b = $('#vfdel'); if (n) n.innerHTML = notaStergere('v', v); if (b) b.innerHTML = butoaneStergere('v', v); }
 }
 async function aprobaStergere(tip, x) {
   const id = x.id;
+  if (tip === 'r') {
+    const nv = verifIntrare(id).length;
+    if (nv) { const r = await intreaba(`Ștergi nr. ${x.nr} din registru?`, `<p>${esc(x.stergere.nume || 'Cineva')} cere ștergerea ${esc(ceSeSterge('r', x))}.</p>`, [['da', 'Șterge tot', 'danger'], ['nu', 'Renunță']]); if (r !== 'da') return false; }
+    modifica(S => { S.registre.intrari = S.registre.intrari.filter(e => e.id !== id); S.registre.verificari = S.registre.verificari.filter(v => v.intrare !== id); });
+    if (ui.drawer && ui.drawer.id === id) inchideDrawer(true);
+    toast(`Am șters nr. ${x.nr} din registru`, '', ['Anulează', anuleaza]);
+    return true;
+  }
+  if (tip === 'v') {
+    const ctx = verCtx && verCtx.id === id ? verCtx : null;
+    if (ctx) { inchideModal('ok'); verCtx = null; }
+    modifica(S => { S.registre.verificari = S.registre.verificari.filter(v => v.id !== id); });
+    toast('Verificare ștearsă', '', ['Anulează', anuleaza]);
+    if (ctx && ctx.dinFisa && intrareDupaId(ctx.dinFisa)) { ui.drawer = null; deschideIntrare(ctx.dinFisa); }
+    return true;
+  }
   if (tip === 'p') {
     const ts = sarciniProiect(id), mod = x.stergere.sarcini === 'pastreaza' ? 'pastreaza' : 'tot';
     const r = await intreaba('Ștergi proiectul „' + x.nume + '”?', `<p>${esc(x.stergere.nume || 'Cineva')} cere ștergerea ${esc(ceSeSterge('p', x))}.</p>`, [['da', 'Șterge proiectul', 'danger'], ['nu', 'Renunță']]);
@@ -2138,13 +2198,13 @@ async function aprobaStergere(tip, x) {
   return true;
 }
 async function decideStergere(el, ce) {                     // ce: 'aproba' | 'respinge' (Dorin) | 'retrage' (cine a cerut)
-  const tip = el.dataset.tip, id = el.dataset.id, panou = !!el.closest('.vl'), x = elementSterg(tip, id);
+  const tip = el.dataset.tip, id = el.dataset.id, panou = !!el.closest('#modal .vl'), x = elementSterg(tip, id);
   if (!x || !x.stergere) { toast('Cererea de ștergere nu mai există.'); if (panou) deschideValidari(); return; }
   if (ce !== 'retrage' && !esteValidator()) return;
   if (ce === 'retrage' && (x.stergere.de || '') !== emailMeu()) return;
   if (ce === 'aproba') await aprobaStergere(tip, x);
   else {
-    modifica(S => { const y = (tip === 'p' ? S.proiecte : S.sarcini).find(z => z.id === id); if (y) delete y.stergere; });
+    modifica(S => { const y = listaSterg(S, tip).find(z => z.id === id); if (y) delete y.stergere; });
     toast(ce === 'respinge' ? 'Am respins cererea de ștergere.' : 'Am retras cererea de ștergere.');
   }
   if (panou) deschideValidari();
@@ -2487,7 +2547,7 @@ const ACT = {
   noutati: () => deschideNoutati(), validari: () => deschideValidari(), valAproba: el => valDecide(el, true), valRespinge: el => valDecide(el, false),
   valFisa: el => { inchideModal('ok'); deschideFisaT(el.dataset.id); },
   stAproba: el => decideStergere(el, 'aproba'), stRespinge: el => decideStergere(el, 'respinge'), stRetrage: el => decideStergere(el, 'retrage'),
-  stDeschide: el => { const tip = el.dataset.tip, id = el.dataset.id; if (!elementSterg(tip, id)) return toast(tip === 'p' ? 'Proiectul nu mai există.' : 'Sarcina nu mai există.', 'err'); inchideModal('ok'); if (tip === 'p') deschideProiect(id); else deschideSarcina(id); },
+  stDeschide: el => deschideElement(el.dataset.tip, el.dataset.id),
   colabPropune: el => colabPropune(el), colabAnuleaza: el => colabAnuleaza(el), colabFixeaza: el => colabFixeaza(el), colabNotif: () => colabNotif(), colabFin: () => { colab.fin = !colab.fin; render(); }, nvDeschide: el => nvDeschide(el), nvPermisiune: () => nvPermisiune(),
   cont: () => cont(), reincearca: () => ONLINE ? reincarcaFaraCache() : location.reload(), copiiCloud: () => copiiCloud(), copieDescarca: el => copieDescarca(el),
   salveazaAcum: () => { if (ONLINE) { nor.err = null; nor.pending = true; return scrieCloud(); } st.err = null; st.pending = true; meta.dirty = true; scrieFisier().then(() => { if (st.perm === 'granted' && !st.err) toast('Salvat în „' + FISIER + '”'); }); },
