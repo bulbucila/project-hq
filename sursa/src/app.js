@@ -63,6 +63,7 @@ const COL_STARE = {'Neînceput':'#818181','În lucru':'#ff9900','În așteptare'
 const ICON = {
   gata:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.6l3.1 3.1 6.5-7.2"/></svg>',
   edit:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.1 2.4l2.5 2.5-8.1 8.1-3.1.6.6-3.1z"/><path d="M9.6 3.9l2.5 2.5"/></svg>',
+  mesaj:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.75 2.25h8.5a1.5 1.5 0 0 1 1.5 1.5v5.5a1.5 1.5 0 0 1-1.5 1.5H7.3L4.25 13.4v-2.65h-.5a1.5 1.5 0 0 1-1.5-1.5v-5.5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M5.25 5.5h5.5M5.25 7.75h3.5"/></svg>',
   clopotel:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.25V7a4 4 0 0 1 8 0v4.25l1.25 1.25H2.75z"/><path d="M6.5 14.25a1.6 1.6 0 0 0 3 0"/></svg>',
   pin:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M9.6 1.8l4.6 4.6-1.4.6-2.7 2.7.2 2.8-1.1 1.1-6.9-6.9 1.1-1.1 2.8.2 2.7-2.7z"/><path d="M5.6 10.4l-3.6 3.6"/></svg>',
   panou:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.75" y="1.75" width="5.5" height="5.5" rx="1.2"/><rect x="8.75" y="1.75" width="5.5" height="3.5" rx="1.2"/><rect x="8.75" y="6.75" width="5.5" height="7.5" rx="1.2"/><rect x="1.75" y="8.75" width="5.5" height="5.5" rx="1.2"/></svg>',
@@ -493,7 +494,7 @@ function stare() {
   el.className = 'stat ' + i.c; el.dataset.act = i.a || '';
   el.title = ONLINE ? i.title || '' : st.perm === 'granted' ? 'Datele se salvează automat în „' + FISIER + '”' : '';
   el.innerHTML = `<i></i><span>${esc(i.t)}<small>${esc(i.s)}</small></span>`;
-  renderNoutati(); renderValidari();
+  renderNoutati(); renderValidari(); renderMesaje();
 }
 function banner() {
   if (ONLINE) return bannerOnline();
@@ -1377,6 +1378,7 @@ VIEWS.fisaT = () => {
     ${l.length > 1 ? `<button class="btn sm" data-act="fisaNavT" data-n="-1" ${i > 0 ? '' : 'disabled'} title="Sarcina anterioară din listă">◄</button><span class="mut">${i + 1} / ${l.length}</span>
     <button class="btn sm" data-act="fisaNavT" data-n="1" ${i < l.length - 1 ? '' : 'disabled'} title="Sarcina următoare din listă">►</button>` : ''}
     <span class="sp"></span>
+    ${ONLINE && MOD === 'editor' ? `<button class="btn" data-act="msgNou" data-t="${t.id}" title="${t.resp ? 'Mesaj către ' + esc(t.resp) + '; îl primește ca notificare în aplicație' : 'Mesaj despre această sarcină'}">${ICON.mesaj}Mesaj</button>` : ''}
     <button class="btn" data-act="toggleFin" data-id="${t.id}">${fin ? '↺ Redeschide' : '✓ Marchează finalizată'}</button>
     <button class="btn pri" data-act="openT" data-id="${t.id}">Editează sarcina</button>
     <button class="x" data-act="fisaInapoi" title="Închide și revino la ${inapoi} (Esc)" aria-label="Închide">×</button></div>
@@ -1445,6 +1447,7 @@ VIEWS.fisaP = () => {
     ${RO ? '' : deFinalizat(p) ? `<button class="btn" data-act="finalizeazaP" data-id="${p.id}" title="Trece proiectul pe „Finalizat” și finalizează toate sarcinile lui">${ICON.gata}${p.faza === 'Finalizat' ? 'Finalizează sarcinile rămase' : 'Finalizează proiectul'}</button>`
       : `<button class="btn" data-act="redeschideP" data-id="${p.id}" title="Scoate proiectul din „Finalizat”${p.fazaAnt ? ` și îl readuce în faza „${esc(p.fazaAnt)}”` : ''}; sarcinile rămân finalizate">Redeschide proiectul</button>`}
     <button class="btn" data-act="openP" data-id="${p.id}">Editează proiectul</button>
+    ${ONLINE && MOD === 'editor' ? `<button class="btn" data-act="msgNou" data-p="${p.id}" title="Mesaj către responsabilii proiectului; îl primesc ca notificare în aplicație">${ICON.mesaj}Mesaj</button>` : ''}
     <button class="btn wa" data-act="waP" data-id="${p.id}">${ICON.wa}WhatsApp</button>
     <button class="btn pri" data-act="raportP" data-id="${p.id}" title="Varianta albă, pentru tipărire">${ICON.raport}Raport PDF</button>
     <button class="x" data-act="fisaInapoi" title="Închide și revino la ${({ proiecte: 'Proiecte', sarcini: 'Sarcini', registre: 'Registru proiecte', panou: 'Panou' })[(ui.fisaDin || {}).v] || 'Proiecte'} (Esc)" aria-label="Închide">×</button></div>
@@ -1833,7 +1836,7 @@ function deschideProiect(id) {
   const c = id ? calcP(p) : null;
   deschideDrawer(`
     <div class="dh"><div><div class="dk">${id ? 'Proiect' : 'Proiect nou'}</div><h2>${esc(p.nume || 'Proiect nou')}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
-    ${id ? `<div class="dacts"><button class="btn sm" data-act="raportP" data-id="${id}">${ICON.raport}Raport PDF</button><button class="btn sm wa" data-act="waP" data-id="${id}">${ICON.wa}Trimite pe WhatsApp</button></div>` : ''}
+    ${id ? `<div class="dacts"><button class="btn sm" data-act="raportP" data-id="${id}">${ICON.raport}Raport PDF</button><button class="btn sm wa" data-act="waP" data-id="${id}">${ICON.wa}Trimite pe WhatsApp</button>${ONLINE && MOD === 'editor' ? `<button class="btn sm" data-act="msgNou" data-p="${id}">${ICON.mesaj}Mesaj către responsabili</button>` : ''}</div>` : ''}
     <div class="db-body"><form class="f" id="frm" autocomplete="off" onsubmit="return false">
       <div class="r2"><div><label>Cod</label><input class="in" name="cod" value="${esc(p.cod)}" placeholder="ex. HH 459"></div>
         <div><label>Localitate</label><input class="in" name="loc" value="${esc(p.loc)}"></div></div>
@@ -2390,6 +2393,8 @@ const ACT = {
   pDesfTot: el => { ui.pdesf = {}; if (el.dataset.v === '1') for (const r of $$('#main tr[data-act="openP"]')) ui.pdesf[r.dataset.id] = true; render(); },
   fp: el => { ui.fp.f = el.dataset.v; render(); },
   folder: () => alegeFolder(), permite: () => permiteAcces(),
+  mesaje: () => deschideMesaje(), msgRaspunde: el => msgRaspunde(el), msgCitit: el => msgCitit(el), msgRetrage: el => msgRetrage(el), msgCtx: el => msgCtx(el), msgPermisiune: () => msgPermisiune(),
+  msgNou: el => { const panou = !!$('#modal .ml') && !$('#modal').hidden; mesajNou({ pid: el.dataset.p || '', tid: el.dataset.t || '' }).then(() => { if (panou) deschideMesaje(); }); },
   noutati: () => deschideNoutati(), validari: () => deschideValidari(), valAproba: el => valDecide(el, true), valRespinge: el => valDecide(el, false),
   valFisa: el => { inchideModal('ok'); deschideFisaT(el.dataset.id); },
   colabPropune: el => colabPropune(el), colabAnuleaza: el => colabAnuleaza(el), colabFixeaza: el => colabFixeaza(el), colabNotif: () => colabNotif(), colabFin: () => { colab.fin = !colab.fin; render(); }, nvDeschide: el => nvDeschide(el), nvPermisiune: () => nvPermisiune(),
@@ -2466,7 +2471,7 @@ document.addEventListener('click', e => {
   const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); f(el); }
 });
 const ACT_VIZUALIZARE = ['go', 'panouResp', 'tema', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regSt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
-  'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'progZoom', 'progDesf', 'progDesfTot', 'cont', 'reincearca', 'noutati', 'nvPermisiune'];
+  'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'progZoom', 'progDesf', 'progDesfTot', 'cont', 'reincearca', 'noutati', 'nvPermisiune', 'mesaje', 'msgRaspunde', 'msgCitit', 'msgRetrage', 'msgPermisiune'];
 document.addEventListener('mousedown', e => {
   if (cal && !e.target.closest('#cal') && e.target !== cal.inp && !e.target.closest('.db')) inchideCal();
 });

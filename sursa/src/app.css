@@ -971,6 +971,34 @@ td.pinc .rb svg{width:13px;height:13px}
 .nv li.cl{cursor:pointer} .nv li.cl:hover{color:var(--acc2);text-decoration:underline}
 .nv-perm{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-top:12px;padding:10px 13px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:13px}
 
+/* ---------- mesaje către responsabili ---------- */
+.ml-top{display:flex;align-items:flex-start;gap:12px;justify-content:space-between} .ml-top p{margin:0} .ml-top .btn{flex:none}
+.ms{border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:var(--panel)}
+.ms.out{background:var(--panel2)}
+.ms.nou{border-color:var(--ctal);background:var(--ctas)}
+.ms-sg{color:var(--mut);font-weight:400;margin:0 2px}
+.ms-c{margin-top:5px;font-size:12.5px;color:var(--tx2);line-height:1.45}
+.ms-c .cod{color:var(--ctat);font-weight:650;margin-right:6px}
+.ms-c .ms-s::before{content:'·';margin:0 6px;color:var(--mut)}
+.ms-c.cl{cursor:pointer} .ms-c.cl:hover{color:var(--acc2)} .ms-c.cl:hover .ms-s,.ms-c.cl:hover>:not(.cod){text-decoration:underline}
+.ms-q{margin-top:6px;padding-left:9px;border-left:2px solid var(--line2);color:var(--mut);font-size:12.5px}
+.ms-t{margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.55;color:var(--tx)}
+.ms-f{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:8px;font-size:12px;color:var(--mut)} .ms-f:empty{display:none}
+.ms-v.ok{color:var(--grtx)} .ms-f .lnk{font-size:12px}
+.mb>.ms{margin:4px 0 2px}
+.mdest{display:flex;flex-direction:column;gap:6px}
+.f label.md{display:flex;align-items:flex-start;gap:10px;margin:0;padding:8px 11px;border:1px solid var(--line);border-radius:9px;font-size:13.5px;font-weight:400;color:var(--tx);cursor:pointer;transition:border-color .12s,background .12s}
+.f label.md:hover{border-color:var(--line2)}
+.f label.md:has(input:checked){border-color:var(--accl);background:var(--accs)}
+.md input{accent-color:var(--acc);width:16px;height:16px;margin:2px 0 0;flex:none}
+.md b{font-weight:600} .md small{display:block;color:var(--mut);font-size:12px;margin-top:1px}
+.mdest .md-f{margin:2px 0 0}
+.mdest select:disabled,#mSc:disabled{opacity:.55}
+.msb{margin:0 0 20px;padding:12px 14px 14px;border:1px solid var(--ctal);border-radius:var(--r);background:var(--ctas);box-shadow:var(--sh1)}
+.msb-h{display:flex;align-items:center;gap:9px;margin-bottom:10px;font-size:15px}
+.msb-h svg{width:17px;height:17px;color:var(--cta2)} .msb-h b{font-weight:650} .msb-h .lnk{margin-left:auto}
+.msb-l{display:flex;flex-direction:column;gap:8px} .msb .ms.nou{background:var(--panel);border-color:var(--ctal)}
+
 /* ---------- tabelul Sarcini ---------- */
 .ts2 th.w-ck{width:40px} .ts2 td.ckc{width:40px;padding-right:0}
 .ts2 th.w-s{min-width:328px} .ts2 td.snc{min-width:328px;max-width:560px}

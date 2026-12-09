@@ -1,0 +1,77 @@
+rules_version = '2';
+
+// Proiecte HH: linkul e privat. Editorii (Dorin, Ciprian) văd și modifică tot;
+// colaboratorii văd doar sarcinile lor și propun modificări, pe care le validează Dorin.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function editorUid(u) {
+      return u in [
+        'yLty755U1KNSSyVdXolvaJdh6Ex2',  // Dorin
+        'CuSyTujbtacCcC3Q8QDn7dGNMzZ2'   // Ciprian (ciprian@hison.ro)
+      ];
+    }
+    function proprietar() {
+      return request.auth != null && editorUid(request.auth.uid);
+    }
+    function colaborator() {
+      return request.auth != null && request.auth.uid in [
+        'EbMxbvV4AfWC66takDRgKbnmrQJ2',  // Marian Rodu (marianrodu@gmail.com)
+        'CWyP8zhQWqPmrDocsoEEEOzLKa72'   // Andrei Popovici (popoviciandreiarh@gmail.com)
+      ];
+    }
+    match /hq/public {                   // fosta copie publică: acum doar editorii
+      allow read, write: if proprietar();
+    }
+    match /hq/privat {
+      allow read, write: if proprietar();
+    }
+    match /backup/{zi} {
+      allow read, write: if proprietar();
+    }
+    match /jurnal/{id} {                 // Noutăți: ce a schimbat fiecare editor; nu se modifică după scriere
+      allow read, create: if proprietar();
+    }
+    match /citit/{uid} {                 // până unde a văzut fiecare editor noutățile
+      allow read, write: if proprietar() && request.auth.uid == uid;
+    }
+    match /config/{doc} {                // setări tehnice (cheia copiei pentru raport)
+      allow read, write: if proprietar();
+    }
+    match /raport/{cheie} {              // copia pentru e-mailul de duminică: se citește doar știind cheia
+      allow get: if true;
+      allow list: if false;
+      allow write: if proprietar();
+    }
+    match /colab/{uid} {                 // sarcinile fiecărui colaborator
+      allow read: if proprietar() || (colaborator() && request.auth.uid == uid);
+      allow write: if proprietar();
+    }
+    match /personal/{uid} {              // fiecare colaborator: sarcinile fixate și cele deja văzute (notificare la sarcină nouă)
+      allow read, write: if colaborator() && request.auth.uid == uid;
+    }
+    match /noutati/{uid}/intrari/{id} {   // Noutăți pentru colaborator: ce au schimbat editorii la sarcinile lui
+      allow read: if proprietar() || (colaborator() && request.auth.uid == uid);
+      allow create: if proprietar();
+    }
+    match /propuneri/{id} {              // modificări propuse de colaboratori
+      allow read: if proprietar() || (colaborator() && resource.data.uid == request.auth.uid);
+      allow create: if colaborator() && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'nou'
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'nume', 'tid', 'sarcina', 'proiect', 'flux', 'la', 'status', 'vechi', 'nou']);
+      allow delete: if proprietar() || (colaborator() && resource.data.uid == request.auth.uid && resource.data.status == 'nou');
+      allow update: if proprietar();
+    }
+    match /mesaje/{id} {                 // mesaje despre proiecte: le văd doar expeditorul și destinatarul; colaboratorii scriu doar editorilor
+      allow read: if (proprietar() || colaborator()) && (resource.data.catre == request.auth.uid || resource.data.de == request.auth.uid);
+      allow create: if (proprietar() || colaborator())
+        && request.resource.data.de == request.auth.uid
+        && request.resource.data.catre is string && request.resource.data.catre != request.auth.uid
+        && (proprietar() || editorUid(request.resource.data.catre))
+        && request.resource.data.citit == ''
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 4000
+        && request.resource.data.keys().hasOnly(['de', 'deEmail', 'deNume', 'catre', 'catreNume', 'pid', 'proiect', 'cod', 'pnume', 'tid', 'sarcina', 'text', 'la', 'citit', 'raspunsLa']);
+      allow update: if (proprietar() || colaborator()) && resource.data.catre == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['citit']);
+      allow delete: if request.auth != null && resource.data.de == request.auth.uid && resource.data.citit == '';   // retras înainte să fie văzut
+    }
+  }
+}

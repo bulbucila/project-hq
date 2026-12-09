@@ -8,6 +8,14 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 - Se poate instala ca aplicație (Edge/Chrome → Instalează); `manifest.webmanifest` și iconițele `icon-*.png` sunt în rădăcină.
 - Editarea cere autentificare cu contul proprietarului; regulile Firestore permit scrierea doar acestui cont.
 
+## Mesaje către responsabili
+
+- Butonul **Mesaj** din fișa proiectului, fișa sarcinii și formularul proiectului (și „Mesaj nou” din panoul **Mesaje**) trimite un mesaj despre proiect sau o sarcină. Destinatarii sunt conturile din aplicație, cu responsabilii proiectului primii; responsabilii fără cont apar ca listă, pentru WhatsApp.
+- Destinatarul vede mesajul ca notificare: insigna de pe butonul **Mesaje**, numărul pe fila browserului, anunț pe ecran și notificarea sistemului cât aplicația e deschisă (și minimizată). Dacă aplicația era închisă, îl vede la următoarea deschidere. Colaboratorii au mesajele necitite sus în „Sarcinile mele”, cu „Am citit” și „Răspunde”.
+- Expeditorul vede „Văzut” sau „Nevăzut încă”; un mesaj nevăzut se poate retrage. Colaboratorii scriu doar editorilor (răspunsuri).
+- Date: `mesaje/<auto>` `{ de, deEmail, deNume, catre, catreNume, pid, proiect, cod, pnume, tid, sarcina, text, la, citit, raspunsLa }`; le citesc doar expeditorul și destinatarul. Conturile editorilor (UID și cuvintele după care sunt găsiți în lista de responsabili) sunt în `EDITORI_CONTURI` (online.js).
+- `sursa/firestore.rules` e copia regulilor publicate în Firebase (Firestore → Rules); la o modificare se actualizează în ambele locuri.
+
 ## Proiecte finalizate
 
 - Butonul „Finalizează proiectul” (în fișa proiectului și bifa de pe rândul din Proiecte, la trecerea cu mouse-ul) sau faza „Finalizat” în fișa de editare trec proiectul pe „Finalizat” și finalizează toate sarcinile deschise (avizele trec pe „predat”, specialitățile pe „finalizat”), și la un proiect care era deja „Finalizat”. „Redeschide proiectul” îl readuce la faza de dinainte; sarcinile rămân finalizate.

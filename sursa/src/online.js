@@ -58,7 +58,7 @@ function pornesteOnline() {
 }
 function aboneaza() {
   if (nor.unsub) { nor.unsub(); nor.unsub = null; }
-  opresteColab(); opresteValidari();
+  opresteColab(); opresteValidari(); opresteMesaje();
   const colab = nor.user ? colaboratorDupaUid(nor.user.uid) : null;
   const editor = !!nor.user && !colab;
   RO = !editor; nor.gata = false; nor.gol = false; nor.rev = 0; nor.ultim = null; nor.err = null;
@@ -102,7 +102,7 @@ function aboneaza() {
     nor.eroare = err.code === 'permission-denied' ? 'Accesul la date nu e permis.' : 'Nu mă pot conecta la baza de date (' + (err.code || err.message) + ').';
     arataEroare();
   });
-  aboneazaNoutati(); aboneazaValidari(); pregatesteCopii();
+  aboneazaNoutati(); aboneazaValidari(); aboneazaMesaje(); pregatesteCopii();
   if (S) render();
   stare();
 }
@@ -425,7 +425,7 @@ function aboneazaColab(c) {
     if (d.citit && d.citit > nou.citit) { nou.citit = d.citit; renderNoutati(); }
     colab.gataU = true; verificaNoiColab(); render();
   }, e => { console.warn('personal', e.code || e); colab.local = true; colab.gataU = true; verificaNoiColab(); render(); });   // fără acces: fixările și „văzutele” țin doar cât e deschisă pagina
-  aboneazaNoutati();
+  aboneazaNoutati(); aboneazaMesaje();
   render(); stare();
 }
 function salveazaPersonal(p) {
@@ -459,7 +459,7 @@ function anuntaSarciniNoi(noi, live) {
   } catch (e) { console.warn(e); }
 }
 async function colabNotif() {
-  try { const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Primești notificare pe ecran când ți se dă o sarcină nouă.' : 'Notificările pe ecran nu au fost permise.', r === 'granted' ? '' : 'err'); }
+  try { const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Primești notificare pe ecran când ți se dă o sarcină nouă sau primești un mesaj.' : 'Notificările pe ecran nu au fost permise.', r === 'granted' ? '' : 'err'); }
   catch (e) { toast('Browserul nu permite notificări.', 'err'); }
   render();
 }
@@ -526,7 +526,8 @@ function vColab() {                                   // VIEWS.colab (VIEWS se d
   };
   const perm = 'Notification' in window ? Notification.permission : 'nu';
   return `<header class="ph"><div><h1>Sarcinile mele</h1><div class="sub">${esc(c.nume || '')} · ${desch.length} ${desch.length === 1 ? 'deschisă' : 'deschise'}${fin.length ? ` · ${fin.length} finalizate` : ''}${colab.salvat ? ` · actualizat ${esc(cand(colab.salvat))}` : ''}</div></div>
-    ${perm === 'default' ? '<button class="btn sm cb-notif" data-act="colabNotif" title="Notificare pe ecran când ți se dă o sarcină nouă, cât aplicația e deschisă">Activează notificările</button>' : ''}</header>
+    ${perm === 'default' ? '<button class="btn sm cb-notif" data-act="colabNotif" title="Notificare pe ecran când ți se dă o sarcină nouă sau primești un mesaj, cât aplicația e deschisă">Activează notificările</button>' : ''}</header>
+  ${mesajeColabHTML()}
   <p class="hint cb-hint">Propui starea, progresul sau o observație; modificarea intră după ce o validează Dorin. Cu pinul fixezi o sarcină sus în listă (doar pentru tine).${perm === 'denied' ? ' Notificările pe ecran sunt blocate din setările browserului.' : ''}</p>
   ${desch.length ? grupuriColab(desch).map(g => `<section class="cbg"><div class="cbg-h">${g.sus ? '<b>Urgente și fixate</b>' : `${g.cod ? `<span class="cod">${esc(g.cod)}</span>` : ''}<b>${esc(g.nume || 'Fără proiect')}</b>`}<small>${g.ts.length}</small></div>
     <div class="cbl">${g.ts.map(t => rand(t, !g.sus)).join('')}</div></section>`).join('') : '<div class="cbl"><div class="empty">Nu ai sarcini deschise.</div></div>'}
@@ -626,4 +627,226 @@ async function valDecide(el, aprob) {
   }
   try { await nor.db.doc('propuneri/' + p.id).update({ status: aprob ? 'aprobat' : 'respins', decis: acum(), decisDe: nor.user.email || '' }); toast(aprob ? 'Am aprobat modificarea.' : 'Am respins propunerea.'); }
   catch (e) { toast('Nu am putut salva decizia (' + (e.code || e.message) + ').', 'err'); }
+}
+
+/* =====================================================================
+   MESAJE — editorii scriu responsabililor despre un proiect sau o sarcină; destinatarul vede mesajul
+   ca notificare (insigna „Mesaje”, anunț pe ecran și notificarea sistemului cât aplicația e deschisă,
+   iar la următoarea deschidere, dacă era închisă) și poate răspunde. Colaboratorii scriu doar editorilor.
+   mesaje/<auto>  { de, deEmail, deNume, catre, catreNume, pid, proiect, cod, pnume, tid, sarcina, text, la, citit: '' | iso, raspunsLa }
+   ===================================================================== */
+// potrivire: cuvintele care trebuie să apară în numele din lista de responsabili, ca sarcinile lui să-i fie atribuite
+const EDITORI_CONTURI = [
+  { uid: 'yLty755U1KNSSyVdXolvaJdh6Ex2', email: 'dragoi.dorin@gmail.com', nume: 'Dorin', potrivire: ['dorin', 'dragoi'] },
+  { uid: 'CuSyTujbtacCcC3Q8QDn7dGNMzZ2', email: 'ciprian@hison.ro', nume: 'Ciprian', potrivire: ['ciprian'] }
+];
+const TEXT_MAX = 2000;
+const msg = { primite: [], trimise: [], unsubP: null, unsubT: null, gata: false, evid: new Set() };   // evid: necitite la deschiderea panoului (rămân evidențiate cât e deschis)
+const conturiMesaje = () => [...EDITORI_CONTURI.map(e => Object.assign({ rol: 'editor', resp: [] }, e)),
+  ...COLABORATORI.filter(c => c.uid && !c.uid.startsWith('__')).map(c => Object.assign({ rol: 'colab' }, c))];
+function contDupaResp(n) {                                // contul din aplicație al unui nume din lista de responsabili
+  if (!n) return null;
+  const k = cheieText(n), cuv = k.split(' '), L = conturiMesaje();
+  return L.find(c => (c.resp || []).some(r => r === n || cheieText(r) === k)) || L.find(c => c.potrivire && c.potrivire.every(w => cuv.includes(w))) || null;
+}
+const numeMeu = () => MOD === 'colab' && colab.c ? colab.c.nume : ((EDITORI_CONTURI.find(e => nor.user && e.uid === nor.user.uid) || {}).nume || numeEditor(nor.user && nor.user.email));
+const necititeM = () => msg.primite.filter(m => !m.citit);
+const dupaLa = (a, b) => a.la < b.la ? 1 : a.la > b.la ? -1 : 0;
+
+function opresteMesaje() {
+  for (const k of ['unsubP', 'unsubT']) { if (msg[k]) msg[k](); msg[k] = null; }
+  msg.primite = []; msg.trimise = []; msg.gata = false;
+  renderMesaje();
+}
+function aboneazaMesaje() {
+  opresteMesaje();
+  if (!ONLINE || !nor.user || MOD === 'anon') return;
+  const eu = nor.user.uid;
+  let primul = true;
+  msg.unsubP = nor.db.collection('mesaje').where('catre', '==', eu).onSnapshot(q => {
+    const vechi = new Set(msg.primite.map(x => x.id));
+    msg.primite = q.docs.map(d => Object.assign({ id: d.id }, d.data())).sort(dupaLa);
+    const noi = msg.primite.filter(x => !x.citit && !vechi.has(x.id));
+    if (primul) {                                          // mesaje sosite cât aplicația a fost închisă
+      const n = noi.length;
+      if (n && MOD !== 'colab') setTimeout(() => toast(`Ai ${n === 1 ? 'un mesaj necitit' : n + ' mesaje necitite'}`, '', ['Vezi', deschideMesaje]), 1200);   // colaboratorii le văd sus, în „Sarcinile mele”
+    } else if (noi.length) anuntaMesaje(noi);
+    primul = false; msg.gata = true;
+    renderMesaje(); reimprospateazaMesaje();
+    if (MOD === 'colab') render();
+  }, e => { console.warn('mesaje', e.code || e); msg.gata = false; renderMesaje(); });
+  msg.unsubT = nor.db.collection('mesaje').where('de', '==', eu).onSnapshot(q => {
+    msg.trimise = q.docs.map(d => Object.assign({ id: d.id }, d.data())).sort(dupaLa);
+    reimprospateazaMesaje();
+  }, e => console.warn('mesaje trimise', e.code || e));
+}
+function renderMesaje() {
+  const b = $('#mesg'); if (!b) return;
+  const viz = ONLINE && !!nor.user && MOD !== 'anon' && msg.gata;
+  b.hidden = !viz;
+  const n = viz ? necititeM().length : 0;
+  if (ONLINE && !/^Raport /.test(document.title)) document.title = (n ? `(${n}) ` : '') + 'Proiecte HH';   // numărul se vede și pe fila din browser (nu în timpul tipăririi)
+  if (!viz) return;
+  b.classList.toggle('are', n > 0);
+  b.title = n ? `${n} ${n === 1 ? 'mesaj necitit' : 'mesaje necitite'}` : MOD === 'colab' ? 'Mesajele primite și răspunsurile tale' : 'Mesajele către responsabili și răspunsurile lor';
+  b.innerHTML = `${ICON.mesaj}<span>Mesaje</span>${n ? `<em>${n}</em>` : ''}`;
+}
+function anuntaMesaje(noi) {
+  const x = noi[0], scurt = s => s.length > 90 ? s.slice(0, 90) + '…' : s;
+  toast(noi.length === 1 ? `Mesaj de la ${x.deNume}: ${scurt(x.text)}` : `${noi.length} mesaje noi`, '', ['Vezi', deschideMesaje]);
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  if (!document.hidden && document.hasFocus()) return;                       // aplicația e în față: ajunge anunțul din colț
+  try {
+    const ctx = [x.cod || x.pnume || x.proiect, x.sarcina].filter(Boolean).join(' · ');
+    const n = new Notification(noi.length === 1 ? `Proiecte HH · mesaj de la ${x.deNume}` : `Proiecte HH · ${noi.length} mesaje noi`,
+      { body: noi.length === 1 ? (ctx ? ctx + '\n' : '') + x.text.slice(0, 240) : noi.slice(0, 4).map(y => `${y.deNume}: ${y.text.slice(0, 70)}`).join('\n'), icon: 'icon-192.png', tag: 'proiecte-hh-mesaje', requireInteraction: true });
+    n.onclick = () => { window.focus(); deschideMesaje(); n.close(); };
+  } catch (e) { console.warn(e); }
+}
+function marcheazaCitite(lista) {
+  const L = lista.filter(m => !m.citit); if (!L.length) return;
+  const la = acum(), b = nor.db.batch();
+  for (const m of L) { m.citit = la; b.update(nor.db.doc('mesaje/' + m.id), { citit: la }); }
+  renderMesaje();
+  b.commit().catch(e => console.warn('mesaje citit', e.code || e));
+}
+
+/* contextul mesajului: proiectul (codul portocaliu) și sarcina; editorii îl pot deschide */
+function ctxMesaj(m, faraClick) {
+  if (!m.proiect && !m.sarcina) return '';
+  const cl = !faraClick && MOD === 'editor' && ((m.tid && S.sarcini.some(t => t.id === m.tid)) || (m.pid && proiectDupaId(m.pid)));
+  const pr = m.cod != null ? `${m.cod ? `<span class="cod">${esc(m.cod)}</span>` : ''}${esc(m.pnume || '')}` : esc(m.proiect || '');
+  return `<div class="ms-c ${cl ? 'cl' : ''}" ${cl ? `data-act="msgCtx" data-id="${m.id}"` : ''}>${pr || '<span class="mut2">fără proiect</span>'}${m.sarcina ? `<span class="ms-s">${esc(m.sarcina)}</span>` : ''}</div>`;
+}
+function cardMesaj(m, opt) {
+  const primit = nor.user && m.catre === nor.user.uid, nou = primit && (!m.citit || msg.evid.has(m.id)), toate = [...msg.primite, ...msg.trimise];
+  const orig = m.raspunsLa && toate.find(x => x.id === m.raspunsLa);
+  const stare = primit ? '' : m.citit ? `<span class="ms-v ok">✓ Văzut ${esc(cand(m.citit))}</span>` : `<span class="ms-v">Nevăzut încă</span><button class="lnk" data-act="msgRetrage" data-id="${m.id}" title="Șterge mesajul; destinatarul nu-l mai vede">Retrage</button>`;
+  return `<div class="ms ${primit ? 'in' : 'out'} ${nou ? 'nou' : ''}">
+    <div class="nv-h"><b>${primit ? esc(m.deNume || 'Cineva') : `Tu <span class="ms-sg">→</span> ${esc(m.catreNume || '')}`}</b><span>${esc(cand(m.la))}</span>${nou ? '<i>nou</i>' : ''}</div>
+    ${ctxMesaj(m)}
+    ${orig ? `<div class="ms-q">Răspuns la: „${esc(orig.text.length > 90 ? orig.text.slice(0, 90) + '…' : orig.text)}”</div>` : ''}
+    <div class="ms-t">${esc(m.text)}</div>
+    <div class="ms-f">${primit ? `${opt && opt.citit && !m.citit ? `<button class="btn sm" data-act="msgCitit" data-id="${m.id}">Am citit</button>` : ''}<button class="btn sm ${opt && opt.citit ? 'pri' : ''}" data-act="msgRaspunde" data-id="${m.id}">Răspunde</button>` : stare}</div></div>`;
+}
+let msgPanouDeschis = false;
+function deschideMesaje(reimprospatare) {
+  if (!ONLINE || !nor.user || MOD === 'anon') return;
+  if (reimprospatare !== true) msg.evid = new Set();
+  necititeM().forEach(m => msg.evid.add(m.id));
+  const L = [...msg.primite, ...msg.trimise].sort(dupaLa).slice(0, 80);
+  const perm = 'Notification' in window ? Notification.permission : 'nu', ed = MOD === 'editor';
+  const sy = $('#modal .ml') ? $('#modal .ml').scrollTop : 0;
+  msgPanouDeschis = true;
+  intreaba('Mesaje', `
+    <div class="ml-top"><p class="mut">${ed ? 'Mesajele trimise responsabililor și răspunsurile lor' : 'Mesajele primite despre proiecte și răspunsurile tale'}, cele mai noi primele.</p>
+      ${ed ? `<button class="btn sm pri" data-act="msgNou">${ICON.plus}Mesaj nou</button>` : ''}</div>
+    ${perm === 'default' ? '<div class="nv-perm"><span>Vrei notificare pe ecran când primești un mesaj, cât aplicația e deschisă (și minimizată)?</span><button class="btn sm pri" data-act="msgPermisiune">Activează</button></div>' : ''}
+    ${perm === 'denied' ? '<p class="note">Notificările pe ecran sunt blocate pentru această pagină din setările browserului.</p>' : ''}
+    <div class="nvl ml">${L.length ? L.map(m => cardMesaj(m)).join('') : `<div class="empty">${ed ? 'Niciun mesaj deocamdată. Scrie-le responsabililor din fișa proiectului sau a sarcinii, ori cu „Mesaj nou”.' : 'Niciun mesaj deocamdată.'}</div>`}</div>`,
+    [['ok', 'Închide', 'pri']], 'lat').then(() => { if ($('#modal').hidden || !$('#modal .ml')) msgPanouDeschis = false; });
+  const ml = $('#modal .ml'); if (ml) ml.scrollTop = sy;
+  marcheazaCitite(msg.primite);
+}
+function reimprospateazaMesaje() {                         // panoul deschis se actualizează când sosește ceva
+  if (msgPanouDeschis && $('#modal .ml') && !$('#modal').hidden) deschideMesaje(true);
+}
+async function msgPermisiune() {
+  try { const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Notificările pe ecran sunt active.' : 'Notificările pe ecran nu au fost permise.', r === 'granted' ? '' : 'err'); }
+  catch (e) { toast('Browserul nu permite notificări.', 'err'); }
+  deschideMesaje();
+}
+function msgCtx(el) {
+  const m = [...msg.primite, ...msg.trimise].find(x => x.id === el.dataset.id); if (!m || MOD !== 'editor') return;
+  inchideModal('ok');
+  if (m.tid && S.sarcini.some(t => t.id === m.tid)) deschideFisaT(m.tid);
+  else if (m.pid && proiectDupaId(m.pid)) deschideFisa(m.pid, null);
+}
+async function msgRetrage(el) {
+  const m = msg.trimise.find(x => x.id === el.dataset.id); if (!m) return;
+  if (m.citit) return toast('Mesajul a fost deja văzut.', 'err');
+  try { await nor.db.doc('mesaje/' + m.id).delete(); toast('Am retras mesajul.'); }
+  catch (e) { toast('Nu am putut retrage mesajul (' + (e.code || e.message) + ').', 'err'); }
+}
+function msgCitit(el) { const m = msg.primite.find(x => x.id === el.dataset.id); if (m) { marcheazaCitite([m]); if (MOD === 'colab') render(); } }
+
+/* scrierea unui mesaj (editori): destinatarii sunt conturile din aplicație, cu responsabilii proiectului primii */
+function destinatariProiect(pid) {
+  const eu = nor.user.uid, ts = pid ? S.sarcini.filter(t => t.proiect === pid && deschisa(t)) : [];
+  const L = conturiMesaje().filter(c => c.uid !== eu).map(c => ({ c, n: ts.filter(t => (contDupaResp(t.resp) || {}).uid === c.uid).length }))
+    .sort((a, b) => b.n - a.n || a.c.nume.localeCompare(b.c.nume, 'ro'));
+  const faraCont = [...new Set(ts.map(t => t.resp).filter(r => r && !contDupaResp(r)))];
+  return { L, faraCont };
+}
+function htmlDestinatari(pid, bifa) {
+  const { L, faraCont } = destinatariProiect(pid);
+  return L.map(x => `<label class="md"><input type="checkbox" value="${x.c.uid}" ${bifa.has(x.c.uid) ? 'checked' : ''}><span><b>${esc(x.c.nume)}</b>${x.n ? `<small>responsabil la ${x.n} ${x.n === 1 ? 'sarcină deschisă' : 'sarcini deschise'} din proiect</small>` : ''}</span></label>`).join('')
+    + (faraCont.length ? `<p class="note md-f">Fără cont în aplicație: ${faraCont.map(esc).join(', ')}. Lor le poți scrie pe WhatsApp.</p>` : '');
+}
+function optSarciniMesaj(pid, tid) {
+  if (!pid) return '<option value="">—</option>';
+  const ts = S.sarcini.filter(t => t.proiect === pid), d = ts.filter(deschisa), f = ts.filter(t => !deschisa(t));
+  const o = t => `<option value="${t.id}" ${t.id === tid ? 'selected' : ''}>${esc(t.nume)}${t.resp ? ' — ' + esc(t.resp) : ''}</option>`;
+  return `<option value="">— proiectul în general —</option>${d.map(o).join('')}${f.length ? `<optgroup label="Finalizate">${f.map(o).join('')}</optgroup>` : ''}`;
+}
+async function mesajNou(o) {
+  if (MOD !== 'editor' || !nor.user) return;
+  if (ui.drawer && ui.drawer.dirty) return toast('Salvează întâi modificările din formular.', 'err');
+  o = o || {};
+  const eu = nor.user.uid, t0 = o.tid ? S.sarcini.find(x => x.id === o.tid) : null;
+  const pid = t0 ? t0.proiect || '' : o.pid || '';
+  const bifa = new Set();
+  if (o.dest) o.dest.forEach(u => bifa.add(u));
+  else if (t0) { const c = contDupaResp(t0.resp); if (c && c.uid !== eu) bifa.add(c.uid); }
+  else if (pid) { const L = destinatariProiect(pid).L.filter(x => x.n); if (L.length === 1) bifa.add(L[0].c.uid); }
+  const pr = S.proiecte.filter(p => p.faza !== 'Finalizat' || p.id === pid);
+  setTimeout(() => {
+    const sp = $('#mPr'), ss = $('#mSc'), sd = $('#mDest'), tx = $('#mTxt'); if (!sp) return;
+    const bifati = () => new Set($$('#mDest input:checked').map(i => i.value));
+    sp.onchange = () => { const b = bifati(); ss.innerHTML = optSarciniMesaj(sp.value, ''); ss.disabled = !sp.value; sd.innerHTML = htmlDestinatari(sp.value, b); };
+    ss.onchange = () => { const t = S.sarcini.find(x => x.id === ss.value), c = t && contDupaResp(t.resp); if (c && c.uid !== eu) { const i = sd.querySelector(`input[value="${c.uid}"]`); if (i) i.checked = true; } };
+    if (tx) { if (o.text) tx.value = o.text; tx.focus(); }
+  }, 30);
+  const r = await intreaba('Mesaj către responsabili', `<form class="f" onsubmit="return false">
+      <label>Către</label><div class="mdest" id="mDest">${htmlDestinatari(pid, bifa)}</div>
+      <div class="r2"><div><label>Proiect</label><select class="in" id="mPr"><option value="">— fără proiect —</option>${pr.map(p => `<option value="${p.id}" ${p.id === pid ? 'selected' : ''}>${esc([p.cod, p.nume].filter(Boolean).join(' · '))}</option>`).join('')}</select></div>
+        <div><label>Sarcina</label><select class="in" id="mSc" ${pid ? '' : 'disabled'}>${optSarciniMesaj(pid, t0 ? t0.id : '')}</select></div></div>
+      <label>Mesaj</label><textarea class="in" id="mTxt" rows="5" maxlength="${TEXT_MAX}" placeholder="ex. Te rog să trimiți planșele pentru aviz până vineri."></textarea></form>
+    <p class="note">Destinatarul vede mesajul ca notificare în Proiecte HH și îți poate răspunde. Ctrl+Enter trimite.</p>`, [['ok', 'Trimite', 'pri'], ['nu', 'Renunță']], 'lat');
+  if (r !== 'ok') return;
+  const dest = $$('#mDest input:checked').map(i => i.value), p = proiectDupaId(($('#mPr') || {}).value || ''), t = S.sarcini.find(x => x.id === (($('#mSc') || {}).value || ''));
+  const text = (($('#mTxt') || {}).value || '').trim();
+  if (!dest.length || !text) {                              // păstrez ce a scris: redeschid cu textul și alegerile lui
+    toast(!dest.length ? 'Alege cel puțin un destinatar.' : 'Mesajul e gol.', 'err');
+    return mesajNou({ pid: p ? p.id : '', tid: t ? t.id : '', text, dest });
+  }
+  return trimiteMesaje(dest.map(uid => ({ catre: uid, catreNume: (conturiMesaje().find(c => c.uid === uid) || {}).nume || '' })), {
+    pid: p ? p.id : '', proiect: p ? [p.cod, p.nume].filter(Boolean).join(' · ') : '', cod: p ? p.cod || '' : '', pnume: p ? p.nume || '' : '',
+    tid: t ? t.id : '', sarcina: t ? t.nume : '', text: text.slice(0, TEXT_MAX) });
+}
+async function trimiteMesaje(dest, m) {
+  const b = nor.db.batch(), la = acum();
+  for (const d of dest) b.set(nor.db.collection('mesaje').doc(), Object.assign({ de: nor.user.uid, deEmail: nor.user.email || '', deNume: numeMeu(), la, citit: '' }, m, d));
+  try { await b.commit(); toast(dest.length === 1 ? `Am trimis mesajul către ${dest[0].catreNume}.` : `Am trimis mesajul către ${dest.length} persoane.`); return true; }
+  catch (e) { toast('Nu am putut trimite mesajul (' + (e.code || e.message) + ').', 'err'); return false; }
+}
+async function msgRaspunde(el) {
+  const m = msg.primite.find(x => x.id === el.dataset.id); if (!m) return;
+  const dinPanou = msgPanouDeschis && !!$('#modal .ml');
+  marcheazaCitite([m]);
+  setTimeout(() => { const x = $('#mTxt'); if (x) x.focus(); }, 30);
+  const r = await intreaba(`Răspuns către ${m.deNume}`, `<div class="ms in">${ctxMesaj(m, true)}<div class="ms-t">${esc(m.text)}</div></div>
+    <form class="f" onsubmit="return false"><label>Răspunsul tău</label><textarea class="in" id="mTxt" rows="4" maxlength="${TEXT_MAX}"></textarea></form>
+    <p class="note">Ctrl+Enter trimite.</p>`, [['ok', 'Trimite', 'pri'], ['nu', 'Renunță']], 'lat');
+  const text = r === 'ok' ? (($('#mTxt') || {}).value || '').trim() : '';
+  if (r === 'ok' && !text) toast('Răspunsul e gol.', 'err');
+  if (text) await trimiteMesaje([{ catre: m.de, catreNume: m.deNume }], { pid: m.pid || '', proiect: m.proiect || '', cod: m.cod || '', pnume: m.pnume || '', tid: m.tid || '', sarcina: m.sarcina || '', text: text.slice(0, TEXT_MAX), raspunsLa: m.id });
+  if (dinPanou) deschideMesaje(); else if (MOD === 'colab') render();
+}
+
+/* colaboratorii: mesajele necitite stau sus în „Sarcinile mele”, până le citesc sau le răspund */
+function mesajeColabHTML() {
+  const L = necititeM(); if (!L.length) return '';
+  return `<section class="msb"><div class="msb-h">${ICON.mesaj}<b>${L.length === 1 ? 'Mesaj nou' : L.length + ' mesaje noi'}</b><button class="lnk" data-act="mesaje">Toate mesajele</button></div>
+    <div class="msb-l">${L.map(m => cardMesaj(m, { citit: true })).join('')}</div></section>`;
 }
