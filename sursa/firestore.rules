@@ -1,13 +1,14 @@
 rules_version = '2';
 
-// Proiecte HH: linkul e privat. Editorii (Dorin, Ciprian) văd și modifică tot;
+// Proiecte HH: linkul e privat. Editorii (Dorin, Ciprian, Elena) văd și modifică tot;
 // colaboratorii văd doar sarcinile lor și propun modificări, pe care le validează Dorin.
 service cloud.firestore {
   match /databases/{database}/documents {
     function editorUid(u) {
       return u in [
         'yLty755U1KNSSyVdXolvaJdh6Ex2',  // Dorin
-        'CuSyTujbtacCcC3Q8QDn7dGNMzZ2'   // Ciprian (ciprian@hison.ro)
+        'CuSyTujbtacCcC3Q8QDn7dGNMzZ2',  // Ciprian (ciprian@hison.ro)
+        'WdNiQfezrfY6GCarAqUE2V5LD5y1'   // Elena (elena@hison.ro)
       ];
     }
     function proprietar() {

@@ -6,7 +6,7 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 - Linkul e privat: fără cont se vede doar ecranul de autentificare.
 - Colaboratorii (Marian Rodu, Andrei Popovici) văd doar sarcinile lor (`colab/<uid>`) și propun modificări (`propuneri/`), pe care le validează Dorin la „De validat”. Își fixează sarcini sus (doar pentru ei) și primesc notificare la o sarcină nouă cât aplicația e deschisă (`personal/<uid>`: fixate, văzute, citit). La **Noutăți** văd ce au schimbat editorii la sarcinile lor (`noutati/<uid>/intrari`, scris de editori la salvare). Un colaborator nou: cont în Firebase Authentication, UID-ul în `COLABORATORI` (online.js) și în `colaborator()` din regulile Firestore.
 - Se poate instala ca aplicație (Edge/Chrome → Instalează); `manifest.webmanifest` și iconițele `icon-*.png` sunt în rădăcină.
-- Editarea cere autentificare cu contul proprietarului; regulile Firestore permit scrierea doar acestui cont.
+- Editorii (Dorin, Ciprian, arh. Elena Hison) văd și modifică tot; regulile Firestore permit scrierea doar acestor conturi. Un editor nou: cont în Firebase Authentication, e-mailul în `EDITORI` și UID-ul în `EDITORI_CONTURI` (online.js), apoi UID-ul în `editorUid()` din regulile Firestore.
 
 ## Mesaje către responsabili
 

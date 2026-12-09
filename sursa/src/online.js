@@ -204,7 +204,7 @@ function copieDescarca(el) {
    jurnal/<auto>  { la, de, nume, linii: [{ t, tip, id }] }   scris după fiecare salvare
    citit/<uid>    { la }                                       până unde a văzut fiecare editor
    ===================================================================== */
-const EDITORI = { 'dragoi.dorin@gmail.com': 'Dorin', 'ciprian@hison.ro': 'Ciprian' };
+const EDITORI = { 'dragoi.dorin@gmail.com': 'Dorin', 'ciprian@hison.ro': 'Ciprian', 'elena@hison.ro': 'Elena' };
 const numeEditor = e => EDITORI[(e || '').toLowerCase()] || ((e || '').split('@')[0].replace(/^./, c => c.toUpperCase())) || 'Cineva';
 const nou = { lista: [], citit: '', unsub: null, unsubC: null, gata: false };
 
@@ -638,7 +638,8 @@ async function valDecide(el, aprob) {
 // potrivire: cuvintele care trebuie să apară în numele din lista de responsabili, ca sarcinile lui să-i fie atribuite
 const EDITORI_CONTURI = [
   { uid: 'yLty755U1KNSSyVdXolvaJdh6Ex2', email: 'dragoi.dorin@gmail.com', nume: 'Dorin', potrivire: ['dorin', 'dragoi'] },
-  { uid: 'CuSyTujbtacCcC3Q8QDn7dGNMzZ2', email: 'ciprian@hison.ro', nume: 'Ciprian', potrivire: ['ciprian'] }
+  { uid: 'CuSyTujbtacCcC3Q8QDn7dGNMzZ2', email: 'ciprian@hison.ro', nume: 'Ciprian', potrivire: ['ciprian'] },
+  { uid: 'WdNiQfezrfY6GCarAqUE2V5LD5y1', email: 'elena@hison.ro', nume: 'Elena', potrivire: ['elena', 'hison'] }
 ];
 const TEXT_MAX = 2000;
 const msg = { primite: [], trimise: [], unsubP: null, unsubT: null, gata: false, evid: new Set() };   // evid: necitite la deschiderea panoului (rămân evidențiate cât e deschis)
