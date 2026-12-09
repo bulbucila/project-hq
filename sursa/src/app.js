@@ -261,8 +261,10 @@ function dupaTermen(ts) {
 function modifica(fn) {
   if (RO) { toast('Doar vizualizare. Autentifică-te ca să poți modifica.'); render(); return; }
   istoric.push(JSON.stringify(S)); if (istoric.length > 30) istoric.shift();
-  const inainte = numaraSarcini(S);
+  const inainte = numaraSarcini(S), existente = new Set([...S.proiecte, ...S.sarcini].map(x => x.id));
   fn(S); sincFluxuri(S);
+  const eu = emailMeu();                                    // cine a creat proiectele și sarcinile noi (online)
+  if (eu) for (const x of [...S.proiecte, ...S.sarcini]) if (!existente.has(x.id)) { x.creatDe = eu; delete x.stergere; }
   const anunt = legaFinalizari(S, inainte);
   S.modificat = acum(); salveaza(); render();
   anuntaFinalizari(anunt);
@@ -531,6 +533,7 @@ function render() {
   else if (g2 && ui.view === 'program') g2.scrollLeft = 0;
   if (idA) { const e = document.getElementById(idA); if (e && e !== document.activeElement) { e.focus(); try { e.setSelectionRange(selA, selB); } catch (_) {} } }
   if (ui.drawer && ui.drawer.tip === 'proiect' && !ui.drawer.nou) { const l = $('#dsarcini'); if (l) l.innerHTML = listaSarciniProiect(ui.drawer.id); }
+  actStergereDrawer();
   try { localStorage.setItem(LS_UI, JSON.stringify({ view: ui.view, fs: ui.fs, fp: ui.fp, sort: ui.sort, raportP: ui.raportP, restranse: ui.restranse || {}, reg: ui.reg })); } catch (_) {}
 }
 function renderNav() {
@@ -844,7 +847,7 @@ VIEWS.proiecte = () => {
     const sub = [p.faza, p.benef].filter(Boolean).map(esc).join(' · ');
     return `<tr class="cl ${fin ? 'fin' : ''} ${p.fixat ? 'fixat' : ''} ${p.prio === 'Urgent' && !fin ? 'urg' : ''} ${p.prio === 'Suspendat' && !fin ? 'susp' : ''} ${d ? 'desf' : ''}" data-act="openP" data-id="${p.id}">
     <td class="chv"><button class="chvb" data-act="pDesf" data-id="${p.id}" title="${d ? 'Ascunde detaliile' : 'Arată sarcinile, avizele și specialitățile'}">${d ? '▾' : '▸'}</button></td>
-    <td class="pnc"><div class="pnl">${p.cod ? `<span class="cod">${esc(p.cod)}</span>` : ''}<span class="tn">${esc(p.nume)}</span></div>${sub ? `<div class="sline" title="${sub}">${sub}</div>` : ''}</td>
+    <td class="pnc"><div class="pnl">${p.cod ? `<span class="cod">${esc(p.cod)}</span>` : ''}<span class="tn">${esc(p.nume)}</span>${chipSterg(p)}</div>${sub ? `<div class="sline" title="${sub}">${sub}</div>` : ''}</td>
     <td><select class="rsel psel ${p.prio ? CL_PRIO[p.prio] || '' : 'gol'}" data-act="stop" data-chg="prioP" data-id="${p.id}" title="Prioritate">${optiuniPrio(p.prio || '')}</select></td>
     <td>${progres(c.prog)}${c.desch || c.fin ? `<div class="zl">${c.desch ? `${c.desch} ${c.desch === 1 ? 'deschisă' : 'deschise'}` : 'toate finalizate'}</div>` : ''}</td>
     <td class="avc">${av.length ? `avize ${av.filter(obtinut).length}/${av.length}` : '<span class="mut2">—</span>'}${sp.length ? `<div class="zl">spec. ${sp.filter(gata).length}/${sp.length} · ${procentSpecii(sp)}%</div>` : ''}</td>
@@ -888,7 +891,7 @@ function randSarcina(t, cuProiect) {
   const zl = fin || z == null ? '' : z < 0 ? `<div class="zl rd">întârziată ${-z} ${-z === 1 ? 'zi' : 'zile'}</div>` : z === 0 ? '<div class="zl or">azi</div>' : `<div class="zl ${z <= 7 ? 'am' : ''}">${z} ${z === 1 ? 'zi' : 'zile'}</div>`;
   return `<tr class="cl ${fin ? 'fin' : ''} ${t.fixat ? 'fixat' : ''} ${t.prio === 'Urgent' && !fin ? 'urg' : ''} ${t.prio === 'Suspendat' && !fin ? 'susp' : ''}" data-act="openT" data-id="${t.id}">
     <td class="ckc"><button class="ck ${fin ? 'on' : ''}" data-act="toggleFin" data-id="${t.id}" title="${fin ? 'Redeschide' : 'Marchează finalizată'}">✓</button></td>
-    <td class="snc"><span class="tn">${esc(t.nume)}</span>${sub ? `<div class="sline" title="${sub}">${sub}</div>` : ''}</td>
+    <td class="snc"><span class="tn">${esc(t.nume)}</span>${chipSterg(t)}${sub ? `<div class="sline" title="${sub}">${sub}</div>` : ''}</td>
     <td><select class="rsel ${t.resp ? '' : 'gol'}" data-act="stop" data-chg="resp" data-id="${t.id}" title="Responsabil">${optiuniResp(t.resp || '', t.nume, '—')}</select></td>
     <td><select class="rsel psel ${t.prio ? CL_PRIO[t.prio] || '' : 'gol'}" data-act="stop" data-chg="prio" data-id="${t.id}" title="Prioritate">${optiuniPrio(t.prio || '')}</select></td>
     <td class="stc">${f
@@ -1837,7 +1840,7 @@ function deschideProiect(id) {
   deschideDrawer(`
     <div class="dh"><div><div class="dk">${id ? 'Proiect' : 'Proiect nou'}</div><h2>${esc(p.nume || 'Proiect nou')}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
     ${id ? `<div class="dacts"><button class="btn sm" data-act="raportP" data-id="${id}">${ICON.raport}Raport PDF</button><button class="btn sm wa" data-act="waP" data-id="${id}">${ICON.wa}Trimite pe WhatsApp</button>${ONLINE && MOD === 'editor' ? `<button class="btn sm" data-act="msgNou" data-p="${id}">${ICON.mesaj}Mesaj către responsabili</button>` : ''}</div>` : ''}
-    <div class="db-body"><form class="f" id="frm" autocomplete="off" onsubmit="return false">
+    <div class="db-body"><div id="delnota">${id ? notaStergere('p', p) : ''}</div><form class="f" id="frm" autocomplete="off" onsubmit="return false">
       <div class="r2"><div><label>Cod</label><input class="in" name="cod" value="${esc(p.cod)}" placeholder="ex. HH 459"></div>
         <div><label>Localitate</label><input class="in" name="loc" value="${esc(p.loc)}"></div></div>
       <label>Proiect</label><input class="in" name="nume" value="${esc(p.nume)}" placeholder="ex. Locuință Popescu – Suceava">
@@ -1858,14 +1861,14 @@ function deschideProiect(id) {
       <p class="hint">După ce salvezi proiectul, îi poți adăuga și alte sarcini de aici.</p>`}
     </div>
     <div class="df"><button class="btn pri" data-act="salveaza">Salvează</button><button class="btn" data-act="inchide">Anulează</button><span class="sp"></span>
-      ${id ? '<button class="btn danger" data-act="stergeProiect">Șterge proiectul</button>' : ''}</div>`);
+      ${id ? `<span id="dfdel" class="dfdel">${butoaneStergere('p', p)}</span>` : ''}</div>`);
 }
 function listaSarciniProiect(id) {
   const ts = sarciniProiect(id);
   const c = $('#dscnt'); if (c) c.textContent = ts.length ? `${ts.filter(deschisa).length} deschise · ${ts.length - ts.filter(deschisa).length} finalizate` : '';
   if (!ts.length) return '<p class="mut" style="margin:6px 0">Nicio sarcină încă.</p>';
   return ts.map(t => `<div class="tl ${t.stare === 'Finalizat' ? 'fin' : ''}"><button class="del" data-act="delT" data-id="${t.id}" title="Șterge sarcina">${ICON.cos}</button><button class="ck ${t.stare === 'Finalizat' ? 'on' : ''}" data-act="toggleFin" data-id="${t.id}">✓</button>
-    <span class="tn" data-act="openT" data-id="${t.id}">${esc(t.nume)}${t.cat ? `<small class="tc">${esc(t.cat)}</small>` : ''}</span>${inFlux(t) ? chipT(t) : t.stare !== 'Finalizat' ? chipStare(t.stare) : ''}<span class="mut">${t.termen ? fmt(t.termen) : ''}</span></div>`).join('');
+    <span class="tn" data-act="openT" data-id="${t.id}">${esc(t.nume)}${t.cat ? `<small class="tc">${esc(t.cat)}</small>` : ''}${chipSterg(t)}</span>${inFlux(t) ? chipT(t) : t.stare !== 'Finalizat' ? chipStare(t.stare) : ''}<span class="mut">${t.termen ? fmt(t.termen) : ''}</span></div>`).join('');
 }
 /* ---------- șablonul de sarcini ---------- */
 const lunaText = n => n === 1 ? '1 lună' : n + ' luni';
@@ -1950,7 +1953,7 @@ function deschideSarcina(id, implicit) {
   ui.drawer = { tip: 'sarcina', id, nou: !id, dirty: false, inapoi: ui.drawer && ui.drawer.tip === 'proiect' ? ui.drawer.id : null };
   deschideDrawer(`
     <div class="dh"><div><div class="dk">${id ? 'Sarcină' : 'Sarcină nouă'}</div><h2>${esc(t.nume || 'Sarcină nouă')}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
-    <div class="db-body"><form class="f" id="frm" autocomplete="off" onsubmit="return false">
+    <div class="db-body"><div id="delnota">${id ? notaStergere('t', t) : ''}</div><form class="f" id="frm" autocomplete="off" onsubmit="return false">
       <label>Sarcină</label><input class="in" name="nume" value="${esc(t.nume)}" placeholder="ex. De pregătit PAC">
       <label>Proiect</label><select class="in" name="proiect">${optiuniProiecte(t.proiect)}</select>
       <div class="r2"><div><label>Categorie</label><select class="in" name="cat">${optiuni(S.liste.categorii, t.cat, '—')}</select></div>
@@ -1969,7 +1972,7 @@ function deschideSarcina(id, implicit) {
       ${id && t.fin ? `<p class="hint">Finalizată pe ${fmt(t.fin)}.</p>` : ''}
     </form></div>
     <div class="df"><button class="btn pri" data-act="salveaza">Salvează</button><button class="btn" data-act="inchide">Anulează</button><span class="sp"></span>
-      ${id ? '<button class="btn ghost" data-act="duplica">Duplică</button><button class="btn danger" data-act="stergeSarcina">Șterge</button>' : ''}</div>`);
+      ${id ? `<button class="btn ghost" data-act="duplica">Duplică</button><span id="dfdel" class="dfdel">${butoaneStergere('t', t)}</span>` : ''}</div>`);
 }
 function citesteForm() {
   const f = $('#frm'); const o = {};
@@ -2036,11 +2039,21 @@ function toggleFinalizat(id) {
 }
 async function stergeProiect() {
   const d = ui.drawer, p = proiectDupaId(d.id), ts = sarciniProiect(d.id);
+  if (!p) return;
+  if (p.stergere && !esteValidator()) return toast(`Ștergerea proiectului e deja cerută; așteaptă răspunsul lui ${numeDorin()}.`);
   let mod = 'tot';
   if (ts.length) {
     mod = await intreaba('Ștergi proiectul „' + p.nume + '”?', `<p>Proiectul are ${ts.length} ${ts.length === 1 ? 'sarcină' : 'sarcini'}. Ce fac cu ${ts.length === 1 ? 'ea' : 'ele'}?</p>`,
       [['tot', 'Șterge și sarcinile', 'danger'], ['pastreaza', 'Păstrează sarcinile (fără proiect)'], ['nu', 'Renunță']]);
     if (!mod || mod === 'nu') return;
+  }
+  const prot = protejat(p) ? 'p' : mod === 'tot' && ts.some(protejat) ? 't' : '';
+  if (prot) {                                              // creat de Dorin (sau are sarcini create de el): doar cu aprobarea lui
+    const r = await intreaba('Ștergi proiectul „' + p.nume + '”?', `<p>${prot === 'p' ? 'Proiectul a fost creat' : 'Unele sarcini ale proiectului au fost create'} de ${esc(numeDorin())}, deci se șterge doar cu aprobarea lui. Îi trimit cererea de ștergere${ts.length ? mod === 'tot' ? ' (proiectul împreună cu sarcinile)' : ' (sarcinile rămân, fără proiect)' : ''}?</p>`,
+      [['da', 'Trimite cererea', 'pri'], ['nu', 'Renunță']]);
+    if (r !== 'da') return;
+    cereStergere('p', p.id, ts.length ? { sarcini: mod } : null);
+    return toast(`Am trimis cererea. Proiectul se șterge după ce o aprobă ${numeDorin()}.`, '', ['Anulează', anuleaza]);
   }
   modifica(S => {
     S.proiecte = S.proiecte.filter(x => x.id !== d.id);
@@ -2051,7 +2064,8 @@ async function stergeProiect() {
   toast('Proiectul a fost șters', '', ['Anulează', anuleaza]);
 }
 function stergeSarcina() {
-  const d = ui.drawer;
+  const d = ui.drawer, t = S.sarcini.find(x => x.id === d.id); if (!t) return;
+  if (protejat(t)) return cereStergereSarcina(t);
   modifica(S => { S.sarcini = S.sarcini.filter(t => t.id !== d.id); });
   inchideDrawer(true);
   toast('Sarcina a fost ștearsă', '', ['Anulează', anuleaza]);
@@ -2060,6 +2074,80 @@ function duplica() {
   const d = ui.drawer; const t = S.sarcini.find(x => x.id === d.id); if (!t) return;
   const c = Object.assign({}, t, { nume: t.nume + ' (copie)', stare: 'Neînceput' }); delete c.id; delete c.fin; delete c.stareAnt; delete c.avizAnt; delete c.specAnt; if ('aviz' in c) c.aviz = ''; if ('spec' in c) c.spec = ''; c.proc = '';
   ui.drawer = null; deschideSarcina(null, c); ui.drawer.dirty = true;
+}
+
+/* ---------- proiectele și sarcinile create de Dorin (dec. 2026) ----------
+   Ceilalți editori (Ciprian, Elena) nu le șterg direct: trimit o cerere de ștergere (x.stergere = { de, nume, la, sarcini? }),
+   pe care Dorin o aprobă sau o respinge la „De validat” sau în fișa de editare. Autorul stă în x.creatDe (e-mail), pus la creare;
+   elementele mai vechi, fără creatDe, sunt ale lui Dorin. La proiect, „sarcini” spune ce se face cu sarcinile: 'tot' sau 'pastreaza'. */
+const emailMeu = () => ((nor.user && nor.user.email) || '').toLowerCase();
+const numeDorin = () => numeEditor(VALIDATORI[0]);
+const creatDeDorin = x => !x.creatDe || VALIDATORI.includes(String(x.creatDe).toLowerCase());
+const protejat = x => !!x && MOD === 'editor' && !!nor.user && !esteValidator() && creatDeDorin(x);
+const elementSterg = (tip, id) => (tip === 'p' ? S.proiecte : S.sarcini).find(x => x.id === id);
+function cereStergere(tip, id, extra) {
+  modifica(S => { const x = (tip === 'p' ? S.proiecte : S.sarcini).find(y => y.id === id); if (x) x.stergere = Object.assign({ de: emailMeu(), nume: numeEditor(emailMeu()), la: acum() }, extra || {}); });
+}
+async function cereStergereSarcina(t) {
+  if (t.stergere) return toast(`Ștergerea sarcinii e deja cerută; așteaptă răspunsul lui ${numeDorin()}.`);
+  const r = await intreaba('Ștergi sarcina „' + t.nume + '”?', `<p>Sarcina a fost creată de ${esc(numeDorin())}, deci se șterge doar cu aprobarea lui. Îi trimit cererea de ștergere?</p>`,
+    [['da', 'Trimite cererea', 'pri'], ['nu', 'Renunță']]);
+  if (r !== 'da') return;
+  cereStergere('t', t.id);
+  toast(`Am trimis cererea. Sarcina se șterge după ce o aprobă ${numeDorin()}.`, '', ['Anulează', anuleaza]);
+}
+const cereriStergere = () => !S ? [] : [...S.proiecte.filter(p => p.stergere).map(x => ({ tip: 'p', x })), ...S.sarcini.filter(t => t.stergere).map(x => ({ tip: 't', x }))]
+  .sort((a, b) => (a.x.stergere.la || '') < (b.x.stergere.la || '') ? -1 : 1);
+function ceSeSterge(tip, x) {                               // „proiectului, împreună cu cele 3 sarcini” etc.
+  if (tip === 't') return 'sarcinii';
+  const n = sarciniProiect(x.id).length, m = (x.stergere || {}).sarcini;
+  return 'proiectului' + (!n ? '' : m === 'pastreaza' ? `; ${n === 1 ? 'sarcina lui rămâne' : `cele ${n} sarcini ale lui rămân`} fără proiect` : `, împreună cu ${n === 1 ? 'sarcina lui' : `cele ${n} sarcini ale lui`}`);
+}
+const chipSterg = x => x.stergere ? ` <span class="chip xs c-del" title="Ștergere cerută de ${esc(x.stergere.nume || '')}, ${esc(cand(x.stergere.la))}">ștergere cerută</span>` : '';
+function notaStergere(tip, x) {
+  const c = x.stergere; if (!c) return '';
+  return `<div class="del-n"><b>${esc(c.nume || 'Cineva')}</b> cere ștergerea ${esc(ceSeSterge(tip, x))}.<small>${esc(cand(c.la))} · ${esteValidator() ? 'Aprobi sau respingi din butoanele de jos.' : `Așteaptă aprobarea lui ${esc(numeDorin())}.`}</small></div>`;
+}
+function butoaneStergere(tip, x) {
+  const c = x.stergere, a = `data-tip="${tip}" data-id="${x.id}"`;
+  if (c && esteValidator()) return `<button class="btn" data-act="stRespinge" ${a}>Respinge</button><button class="btn danger" data-act="stAproba" ${a}>Aprobă ștergerea</button>`;
+  if (c) return (c.de || '') === emailMeu() ? `<button class="btn" data-act="stRetrage" ${a}>Retrage cererea</button>` : '';
+  const titlu = protejat(x) ? ` title="Creat${tip === 't' ? 'ă' : ''} de ${esc(numeDorin())}: se șterge doar cu aprobarea lui"` : '';
+  return tip === 'p' ? `<button class="btn danger" data-act="stergeProiect"${titlu}>Șterge proiectul</button>` : `<button class="btn danger" data-act="stergeSarcina"${titlu}>Șterge</button>`;
+}
+function actStergereDrawer() {                              // nota și butoanele din fișa de editare, după orice modificare (și cele venite online)
+  const d = ui.drawer; if (!d || d.nou || (d.tip !== 'proiect' && d.tip !== 'sarcina')) return;
+  const tip = d.tip === 'proiect' ? 'p' : 't', x = elementSterg(tip, d.id); if (!x) return;
+  const n = $('#delnota'), b = $('#dfdel');
+  if (n) n.innerHTML = notaStergere(tip, x);
+  if (b) b.innerHTML = butoaneStergere(tip, x);
+}
+async function aprobaStergere(tip, x) {
+  const id = x.id;
+  if (tip === 'p') {
+    const ts = sarciniProiect(id), mod = x.stergere.sarcini === 'pastreaza' ? 'pastreaza' : 'tot';
+    const r = await intreaba('Ștergi proiectul „' + x.nume + '”?', `<p>${esc(x.stergere.nume || 'Cineva')} cere ștergerea ${esc(ceSeSterge('p', x))}.</p>`, [['da', 'Șterge proiectul', 'danger'], ['nu', 'Renunță']]);
+    if (r !== 'da') return false;
+    modifica(S => {
+      S.proiecte = S.proiecte.filter(p => p.id !== id);
+      if (mod === 'tot') S.sarcini = S.sarcini.filter(t => t.proiect !== id); else S.sarcini.forEach(t => { if (t.proiect === id) t.proiect = ''; });
+    });
+  } else modifica(S => { S.sarcini = S.sarcini.filter(t => t.id !== id); });
+  if (ui.drawer && ui.drawer.id === id) inchideDrawer(true);
+  toast(tip === 'p' ? 'Proiectul a fost șters' : 'Sarcina a fost ștearsă', '', ['Anulează', anuleaza]);
+  return true;
+}
+async function decideStergere(el, ce) {                     // ce: 'aproba' | 'respinge' (Dorin) | 'retrage' (cine a cerut)
+  const tip = el.dataset.tip, id = el.dataset.id, panou = !!el.closest('.vl'), x = elementSterg(tip, id);
+  if (!x || !x.stergere) { toast('Cererea de ștergere nu mai există.'); if (panou) deschideValidari(); return; }
+  if (ce !== 'retrage' && !esteValidator()) return;
+  if (ce === 'retrage' && (x.stergere.de || '') !== emailMeu()) return;
+  if (ce === 'aproba') await aprobaStergere(tip, x);
+  else {
+    modifica(S => { const y = (tip === 'p' ? S.proiecte : S.sarcini).find(z => z.id === id); if (y) delete y.stergere; });
+    toast(ce === 'respinge' ? 'Am respins cererea de ștergere.' : 'Am retras cererea de ștergere.');
+  }
+  if (panou) deschideValidari();
 }
 function adaugaRapid(inp) {
   const nume = inp.value.trim(); if (!nume || !ui.drawer) return;
@@ -2375,6 +2463,7 @@ const ACT = {
   fixeaza: el => modifica(S => { const x = S[el.dataset.tip === 'p' ? 'proiecte' : 'sarcini'].find(y => y.id === el.dataset.id); if (!x) return; if (x.fixat) delete x.fixat; else x.fixat = true; }),
   delT: el => {
     const t = S.sarcini.find(x => x.id === el.dataset.id); if (!t) return;
+    if (protejat(t)) return cereStergereSarcina(t);
     modifica(S => { S.sarcini = S.sarcini.filter(x => x.id !== t.id); });
     toast(`Am șters „${t.nume.length > 40 ? t.nume.slice(0, 40) + '…' : t.nume}”`, '', ['Anulează', anuleaza]);
   },
@@ -2397,6 +2486,8 @@ const ACT = {
   msgNou: el => { const panou = !!$('#modal .ml') && !$('#modal').hidden; mesajNou({ pid: el.dataset.p || '', tid: el.dataset.t || '' }).then(() => { if (panou) deschideMesaje(); }); },
   noutati: () => deschideNoutati(), validari: () => deschideValidari(), valAproba: el => valDecide(el, true), valRespinge: el => valDecide(el, false),
   valFisa: el => { inchideModal('ok'); deschideFisaT(el.dataset.id); },
+  stAproba: el => decideStergere(el, 'aproba'), stRespinge: el => decideStergere(el, 'respinge'), stRetrage: el => decideStergere(el, 'retrage'),
+  stDeschide: el => { const tip = el.dataset.tip, id = el.dataset.id; if (!elementSterg(tip, id)) return toast(tip === 'p' ? 'Proiectul nu mai există.' : 'Sarcina nu mai există.', 'err'); inchideModal('ok'); if (tip === 'p') deschideProiect(id); else deschideSarcina(id); },
   colabPropune: el => colabPropune(el), colabAnuleaza: el => colabAnuleaza(el), colabFixeaza: el => colabFixeaza(el), colabNotif: () => colabNotif(), colabFin: () => { colab.fin = !colab.fin; render(); }, nvDeschide: el => nvDeschide(el), nvPermisiune: () => nvPermisiune(),
   cont: () => cont(), reincearca: () => ONLINE ? reincarcaFaraCache() : location.reload(), copiiCloud: () => copiiCloud(), copieDescarca: el => copieDescarca(el),
   salveazaAcum: () => { if (ONLINE) { nor.err = null; nor.pending = true; return scrieCloud(); } st.err = null; st.pending = true; meta.dirty = true; scrieFisier().then(() => { if (st.perm === 'granted' && !st.err) toast('Salvat în „' + FISIER + '”'); }); },

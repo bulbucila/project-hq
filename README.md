@@ -16,6 +16,13 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 - Date: `mesaje/<auto>` `{ de, deEmail, deNume, catre, catreNume, pid, proiect, cod, pnume, tid, sarcina, text, la, citit, raspunsLa }`; le citesc doar expeditorul și destinatarul. Conturile editorilor (UID și cuvintele după care sunt găsiți în lista de responsabili) sunt în `EDITORI_CONTURI` (online.js).
 - `sursa/firestore.rules` e copia regulilor publicate în Firebase (Firestore → Rules); la o modificare se actualizează în ambele locuri.
 
+## Ștergerea proiectelor și sarcinilor lui Dorin
+
+- Ciprian și Elena nu pot șterge direct proiectele și sarcinile create de Dorin (nici un proiect al lor care are sarcini create de Dorin, dacă le șterge împreună cu sarcinile). „Șterge” trimite o cerere de ștergere (`stergere: { de, nume, la, sarcini }` pe proiect sau sarcină); elementul rămâne, cu eticheta „ștergere cerută”, până decide Dorin.
+- Dorin vede cererile la **De validat** și în fișa de editare („Aprobă ștergerea” / „Respinge”); cererile apar și la **Noutăți**. Cine a cerut își poate retrage cererea.
+- Autorul stă în `creatDe` (e-mail), pus automat la creare (`modifica`). Elementele mai vechi, fără `creatDe`, sunt ale lui Dorin; cele adăugate de alți editori au primit autorul o singură dată din jurnal (`setari.autoriJurnal`).
+- Protecția e în aplicație, nu în regulile Firestore: toate datele stau într-un singur document (`hq/privat`), pe care regulile nu-l pot verifica pe bucăți. Rămân copiile zilnice (`backup/`) și jurnalul.
+
 ## Proiecte finalizate
 
 - Butonul „Finalizează proiectul” (în fișa proiectului și bifa de pe rândul din Proiecte, la trecerea cu mouse-ul) sau faza „Finalizat” în fișa de editare trec proiectul pe „Finalizat” și finalizează toate sarcinile deschise (avizele trec pe „predat”, specialitățile pe „finalizat”), și la un proiect care era deja „Finalizat”. „Redeschide proiectul” îl readuce la faza de dinainte; sarcinile rămân finalizate.

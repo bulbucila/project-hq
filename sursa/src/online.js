@@ -90,6 +90,7 @@ function aboneaza() {
     primul = false;
     render(); stare();
     if (editor) setTimeout(finalizeazaProiecteIncheiate, 0);   // o singură dată: proiectele cu toate sarcinile finalizate → „Finalizat”
+    if (editor) setTimeout(completeazaAutori, 1500);           // o singură dată: cine a creat proiectele și sarcinile adăugate de alți editori
   }, err => {
     console.error(err);
     if (editor && err.code === 'permission-denied') {
@@ -105,6 +106,26 @@ function aboneaza() {
   aboneazaNoutati(); aboneazaValidari(); aboneazaMesaje(); pregatesteCopii();
   if (S) render();
   stare();
+}
+
+/* o singură dată (dec. 2026): proiectele și sarcinile adăugate de alți editori primesc autorul din jurnal;
+   restul, fără creatDe, rămân ale lui Dorin (vezi „proiectele și sarcinile create de Dorin” în app.js) */
+let autoriInCurs = false;
+async function completeazaAutori() {
+  if (autoriInCurs || RO || MOD !== 'editor' || !S || S.setari.autoriJurnal) return;
+  autoriInCurs = true;
+  try {
+    const q = await nor.db.collection('jurnal').get(), m = new Map();
+    for (const d of q.docs) {
+      const j = d.data(), de = (j.de || '').toLowerCase();
+      if (!de || VALIDATORI.includes(de) || !Array.isArray(j.linii)) continue;
+      for (const l of j.linii) if (l && l.id && /^a adăugat (proiectul|sarcina) /.test(l.t || '')) m.set(l.id, de);
+    }
+    if (RO || !S || S.setari.autoriJurnal) return;
+    modifica(S => { S.setari.autoriJurnal = true; for (const x of [...S.proiecte, ...S.sarcini]) if (!x.creatDe && m.has(x.id)) x.creatDe = m.get(x.id); });
+    istoric.pop();                                                 // nu e o modificare de anulat
+  } catch (e) { console.warn('autori', e.code || e); }
+  finally { autoriInCurs = false; }
 }
 
 /* salvare: după fiecare modificare (grupate la 0,7 s) */
@@ -220,6 +241,7 @@ function diferente(v, n) {
     for (const k in CP) if ((o[k] || '') !== (p[k] || '')) L.push({ t: `a schimbat ${CP[k]} la ${k === 'nume' ? 'proiectul „' + o.nume + '”' : cine}: ${k === 'inceput' || k === 'termen' ? fd(o[k]) + ' → ' + fd(p[k]) : val(o[k]) + ' → ' + val(p[k])}`, tip: 'p', id });
     if ((o.obs || '') !== (p.obs || '')) L.push({ t: `a modificat observațiile la ${cine}`, tip: 'p', id });
     if (!!o.fixat !== !!p.fixat) L.push({ t: `${p.fixat ? 'a fixat sus' : 'a desprins'} ${cine}`, tip: 'p', id });
+    if (!!o.stergere !== !!p.stergere) L.push({ t: linieStergere(o, p, `proiectului „${p.nume}”`), tip: 'p', id });
   }
   for (const [id, p] of vp) if (!np.has(id)) L.push({ t: `a șters proiectul „${p.nume}”`, tip: '', id });
   const CT = { cat: 'categoria', resp: 'responsabilul', prio: 'prioritatea', inceput: 'data de început', termen: 'termenul', ore: 'orele estimate' };
@@ -235,6 +257,7 @@ function diferente(v, n) {
     if (val(o.proc) !== val(t.proc) && t.stare !== 'Finalizat') L.push({ t: `a schimbat progresul la sarcina ${cine}: ${t.proc === '' || t.proc == null ? 'automat' : t.proc + '%'}`, tip: 't', id });
     if ((o.obs || '') !== (t.obs || '')) L.push({ t: `a modificat observațiile la sarcina ${cine}`, tip: 't', id });
     if (!!o.fixat !== !!t.fixat) L.push({ t: `${t.fixat ? 'a fixat sus' : 'a desprins'} sarcina ${cine}`, tip: 't', id });
+    if (!!o.stergere !== !!t.stergere) L.push({ t: linieStergere(o, t, `sarcinii ${cine}`), tip: 't', id });
   }
   for (const [id, t] of vt) if (!nt.has(id)) L.push({ t: `a șters sarcina „${t.nume}”${t.proiect && numeP(t.proiect) ? ` (${numeP(t.proiect)})` : ''}`, tip: '', id });
   const rv = v.registre || {}, rn = n.registre || {};
@@ -248,6 +271,7 @@ function diferente(v, n) {
   if (JSON.stringify(v.liste) !== JSON.stringify(n.liste)) L.push({ t: 'a modificat listele (faze, categorii, responsabili sau șablonul)', tip: '' });
   return L.length > 25 ? [...L.slice(0, 24), { t: `și încă ${L.length - 24} modificări`, tip: '' }] : L;
 }
+const linieStergere = (o, n, ce) => n.stergere ? `a cerut ștergerea ${ce}` : (o.stergere.de || '') === ((nor.user && nor.user.email) || '').toLowerCase() ? `și-a retras cererea de ștergere a ${ce}` : `a respins cererea de ștergere a ${ce}`;
 function scrieJurnal(inainte, dupa, la) {
   if (!inainte || !nor.user) return;
   let linii;
@@ -270,7 +294,7 @@ function liniiColab(c, v, n) {
   const resp = [].concat(c.resp || []), al = t => !!(t && t.resp && resp.includes(t.resp));
   const ids = new Set([...v.sarcini.filter(al), ...n.sarcini.filter(al)].map(t => t.id));
   if (!ids.size) return [];
-  const curat = t => { const x = Object.assign({}, t); delete x.fixat; if (al(x)) x.resp = resp[0]; return x; };
+  const curat = t => { const x = Object.assign({}, t); delete x.fixat; delete x.stergere; if (al(x)) x.resp = resp[0]; return x; };
   const sel = d => ({ setari: d.setari, proiecte: n.proiecte, sarcini: d.sarcini.filter(t => ids.has(t.id)).map(curat), registre: n.registre, liste: n.liste });
   return diferente(sel(v), sel(n));
 }
@@ -592,16 +616,23 @@ function aboneazaValidari() {
 }
 function renderValidari() {
   const b = $('#valid'); if (!b) return;
-  const n = val.lista.length, viz = esteValidator() && val.gata && n > 0;
-  b.hidden = !viz; if (!viz) return;
+  const v = esteValidator(), np = v && val.gata ? val.lista.length : 0, nc = v ? cereriStergere().length : 0, n = np + nc;
+  b.hidden = !(v && n > 0); if (b.hidden) return;
   b.innerHTML = `${ICON.sarcini}<span>De validat</span><em>${n}</em>`;
-  b.title = `${n} ${n === 1 ? 'propunere' : 'propuneri'} de la colaboratori`;
+  b.title = [nc && `${nc} ${nc === 1 ? 'cerere' : 'cereri'} de ștergere`, np && `${np} ${np === 1 ? 'propunere' : 'propuneri'} de la colaboratori`].filter(Boolean).join(' · ');
 }
 function deschideValidari() {
   if (!esteValidator()) return;
-  const L = val.lista;
-  mesaj('De validat', `<p class="mut">Modificările propuse de colaboratori. Intră în date doar după ce le aprobi.</p>
-    <div class="vl">${L.length ? L.map(p => {
+  const L = val.lista, C = cereriStergere();
+  const cereri = C.map(({ tip, x }) => {
+    const p = tip === 't' ? proiectDupaId(x.proiect) : null, a = `data-tip="${tip}" data-id="${x.id}"`;
+    return `<div class="vp vp-del"><div class="nv-h"><b>${esc(x.stergere.nume || 'Cineva')}</b><span>${esc(cand(x.stergere.la))}</span></div>
+      <div class="vp-t" data-act="stDeschide" ${a}>${tip === 'p' ? 'Proiectul' : 'Sarcina'} „${esc(x.nume)}” ${p ? `<small>${esc(p.nume)}</small>` : ''}</div>
+      <ul><li>cere ștergerea ${esc(ceSeSterge(tip, x))}</li></ul>
+      <div class="vp-a"><button class="btn sm danger" data-act="stAproba" ${a}>Aprobă ștergerea</button><button class="btn sm" data-act="stRespinge" ${a}>Respinge</button></div></div>`;
+  }).join('');
+  mesaj('De validat', `<p class="mut">Cererile de ștergere de la ceilalți editori și modificările propuse de colaboratori. Intră în date doar după ce le aprobi.</p>
+    <div class="vl">${cereri}${L.length ? L.map(p => {
       const t = S.sarcini.find(x => x.id === p.tid), f = t && flux(t);
       const schimbat = t && (f ? (t[f.k] || '') !== (p.vechi || {}).stadiu : t.stare !== (p.vechi || {}).stare);
       return `<div class="vp"><div class="nv-h"><b>${esc(p.nume)}</b><span>${esc(cand(p.la))}</span></div>
@@ -609,7 +640,7 @@ function deschideValidari() {
         <ul>${textPropunere(p, true).map(x => `<li>${x}</li>`).join('')}</ul>
         ${!t ? '<p class="note">Sarcina nu mai există.</p>' : schimbat ? `<p class="note">Atenție: între timp starea sarcinii s-a schimbat (acum: ${esc(f ? stadiuTxt(t[f.k]) : t.stare)}).</p>` : ''}
         <div class="vp-a">${t ? `<button class="btn sm pri" data-act="valAproba" data-id="${p.id}">Aprobă</button>` : ''}<button class="btn sm" data-act="valRespinge" data-id="${p.id}">Respinge</button></div></div>`;
-    }).join('') : '<div class="empty">Nicio propunere de validat.</div>'}</div>`, [['ok', 'Închide', 'pri']]);
+    }).join('') : C.length ? '' : '<div class="empty">Nimic de validat.</div>'}</div>`, [['ok', 'Închide', 'pri']]);
 }
 async function valDecide(el, aprob) {
   const p = val.lista.find(x => x.id === el.dataset.id); if (!p) return;

@@ -1115,6 +1115,11 @@ body.anon .nav nav,body.anon .navfoot .undo,body.colab .navfoot .undo{display:no
 .vp-t{font-weight:600;margin-top:4px;cursor:pointer} .vp-t small{font-weight:400;color:var(--mut);margin-left:6px}
 .vp ul{margin:6px 0 0;padding-left:18px;color:var(--tx2);font-size:13px;line-height:1.6}
 .vp-a{display:flex;gap:8px;margin-top:10px}
+.vp-del{border-color:var(--rdl)}
+.chip.c-del{background:var(--rdbg);color:var(--rdtx);box-shadow:inset 0 0 0 1px var(--rdl);margin-left:6px;vertical-align:1px}
+.del-n{margin:16px 0 4px;padding:10px 12px;border-radius:10px;background:var(--rdbg);color:var(--rdtx);font-size:13px;line-height:1.5;box-shadow:inset 0 0 0 1px var(--rdl)}
+.dfdel{display:contents} .df:has(.dfdel){flex-wrap:wrap;row-gap:8px}
+.del-n small{display:block;margin-top:2px;font-size:12px;opacity:.85}
 @media (max-width:900px){ .cb-m{grid-template-columns:1fr;gap:8px} .cb-a{justify-content:flex-start} .cb-p{padding-top:0} }
 
 /* ---------- Registru proiecte ---------- */
