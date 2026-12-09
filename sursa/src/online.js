@@ -90,7 +90,7 @@ function aboneaza() {
     primul = false;
     render(); stare();
     if (editor) setTimeout(finalizeazaProiecteIncheiate, 0);   // o singură dată: proiectele cu toate sarcinile finalizate → „Finalizat”
-    if (editor) setTimeout(completeazaAutori, 1500);           // o singură dată: cine a creat proiectele și sarcinile adăugate de alți editori
+    if (editor) setTimeout(autoriDorin, 300);                  // o singură dată: tot ce exista înainte să se noteze autorii e al lui Dorin
   }, err => {
     console.error(err);
     if (editor && err.code === 'permission-denied') {
@@ -108,24 +108,13 @@ function aboneaza() {
   stare();
 }
 
-/* o singură dată (dec. 2026): proiectele și sarcinile adăugate de alți editori primesc autorul din jurnal;
-   restul, fără creatDe, rămân ale lui Dorin (vezi „proiectele și sarcinile create de Dorin” în app.js) */
-let autoriInCurs = false;
-async function completeazaAutori() {
-  if (autoriInCurs || RO || MOD !== 'editor' || !S || S.setari.autoriJurnal) return;
-  autoriInCurs = true;
-  try {
-    const q = await nor.db.collection('jurnal').get(), m = new Map();
-    for (const d of q.docs) {
-      const j = d.data(), de = (j.de || '').toLowerCase();
-      if (!de || VALIDATORI.includes(de) || !Array.isArray(j.linii)) continue;
-      for (const l of j.linii) if (l && l.id && /^a adăugat (proiectul|sarcina) /.test(l.t || '')) m.set(l.id, de);
-    }
-    if (RO || !S || S.setari.autoriJurnal) return;
-    modifica(S => { S.setari.autoriJurnal = true; for (const x of [...S.proiecte, ...S.sarcini]) if (!x.creatDe && m.has(x.id)) x.creatDe = m.get(x.id); });
-    istoric.pop();                                                 // nu e o modificare de anulat
-  } catch (e) { console.warn('autori', e.code || e); }
-  finally { autoriInCurs = false; }
+/* o singură dată (dec. 2026): tot ce exista înainte să se noteze autorii (proiecte, sarcini, înregistrări și verificări) e al lui Dorin.
+   Rămân neatinse doar elementele care au și data creării (creatLa), adică cele create după ce aplicația a început să noteze autorul. */
+function autoriDorin() {
+  if (RO || MOD !== 'editor' || !S || S.setari.autoriDorin) return;
+  const d = VALIDATORI[0];
+  modifica(S => { S.setari.autoriDorin = true; delete S.setari.autoriJurnal; for (const x of [...S.proiecte, ...S.sarcini, ...S.registre.intrari, ...S.registre.verificari]) if (!x.creatLa) x.creatDe = d; });
+  istoric.pop();                                                 // nu e o modificare de anulat
 }
 
 /* salvare: după fiecare modificare (grupate la 0,7 s) */

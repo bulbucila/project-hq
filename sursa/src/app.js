@@ -1276,8 +1276,8 @@ function salveazaIntrare(d, o) {
 }
 async function stergeIntrare() {
   const d = ui.drawer, e = intrareDupaId(d.id); if (!e) return;
-  if (cuAprobareReg()) return cereStergereReg('r', e);
   const vs = verifIntrare(e.id);
+  if (protejat(e) || vs.some(protejat)) return cereStergereReg('r', e, protejat(e) ? '' : 'Unele verificări ale înregistrării au fost adăugate');   // a lui Dorin (sau cu verificări de-ale lui): doar cu aprobarea lui
   if (vs.length) { const r = await intreaba(`Ștergi nr. ${e.nr} din registru?`, `<p>Are ${vs.length} ${vs.length === 1 ? 'verificare' : 'verificări'}. Le șterg și pe ele?</p>`, [['tot', 'Șterge tot', 'danger'], ['nu', 'Renunță']]); if (r !== 'tot') return; }
   modifica(S => { S.registre.intrari = S.registre.intrari.filter(x => x.id !== e.id); S.registre.verificari = S.registre.verificari.filter(v => v.intrare !== e.id); });
   inchideDrawer(true); toast(`Am șters nr. ${e.nr} din registru`, '', ['Anulează', anuleaza]);
@@ -1343,7 +1343,7 @@ function verSalveaza() {
 }
 async function verSterge() {
   if (!verCtx || !verCtx.id) return;
-  if (cuAprobareReg()) {                                   // Ciprian / Elena: cerere de ștergere, apoi revin la verificare
+  if (protejat(elementSterg('v', verCtx.id))) {           // verificare a lui Dorin: cerere de ștergere, apoi revin la verificare
     const id = verCtx.id, v = elementSterg('v', id); if (!v) return;
     await cereStergereReg('v', v);
     if (elementSterg('v', id)) deschideVerif(id);
@@ -2097,20 +2097,19 @@ function duplica() {
 /* ---------- proiectele și sarcinile create de Dorin (dec. 2026) ----------
    Ceilalți editori (Ciprian, Elena) nu le șterg direct: trimit o cerere de ștergere (x.stergere = { de, nume, la, sarcini? }),
    pe care Dorin o aprobă sau o respinge la „De validat” sau în fișa de editare. Autorul stă în x.creatDe (e-mail), pus la creare;
-   elementele mai vechi, fără creatDe, sunt ale lui Dorin. La proiect, „sarcini” spune ce se face cu sarcinile: 'tot' sau 'pastreaza'. */
+   elementele fără creatDe (create înainte de dec. 2026 sau offline) sunt ale lui Dorin. La proiect, „sarcini” spune ce se face cu sarcinile: 'tot' sau 'pastreaza'. */
 const emailMeu = () => ((nor.user && nor.user.email) || '').toLowerCase();
 const numeDorin = () => numeEditor(VALIDATORI[0]);
 const creatDeDorin = x => !x.creatDe || VALIDATORI.includes(String(x.creatDe).toLowerCase());
 const protejat = x => !!x && MOD === 'editor' && !!nor.user && !esteValidator() && creatDeDorin(x);
-const cuAprobareReg = () => MOD === 'editor' && !!nor.user && !esteValidator();   // registre: orice ștergere a lui Ciprian / Elena
 const listaSterg = (D, tip) => tip === 'p' ? D.proiecte : tip === 't' ? D.sarcini : tip === 'r' ? D.registre.intrari : D.registre.verificari;   // r = înregistrare, v = verificare
 const elementSterg = (tip, id) => listaSterg(S, tip).find(x => x.id === id);
 function cereStergere(tip, id, extra) {
   modifica(S => { const x = listaSterg(S, tip).find(y => y.id === id); if (x) x.stergere = Object.assign({ de: emailMeu(), nume: numeEditor(emailMeu()), la: acum() }, extra || {}); });
 }
-async function cereStergereReg(tip, x) {                    // înregistrare ('r') sau verificare ('v') din registre
+async function cereStergereReg(tip, x, motiv) {             // înregistrare ('r') sau verificare ('v') din registre
   if (x.stergere) { toast(`Ștergerea e deja cerută; așteaptă răspunsul lui ${numeDorin()}.`); return false; }
-  const r = await intreaba(tip === 'r' ? `Ștergi nr. ${x.nr} din registru?` : 'Ștergi verificarea?', `<p>În registre, ștergerile se fac doar cu aprobarea lui ${esc(numeDorin())}. Îi trimit cererea de ștergere a ${esc(ceSeSterge(tip, x))}?</p>`,
+  const r = await intreaba(tip === 'r' ? `Ștergi nr. ${x.nr} din registru?` : 'Ștergi verificarea?', `<p>${motiv || (tip === 'r' ? 'Înregistrarea a fost făcută' : 'Verificarea a fost adăugată')} de ${esc(numeDorin())}, deci se șterge doar cu aprobarea lui. Îi trimit cererea de ștergere a ${esc(ceSeSterge(tip, x))}?</p>`,
     [['da', 'Trimite cererea', 'pri'], ['nu', 'Renunță']]);
   if (r !== 'da') return false;
   cereStergere(tip, x.id);
@@ -2119,11 +2118,12 @@ async function cereStergereReg(tip, x) {                    // înregistrare ('r
 }
 const momentAut = iso => { const d = iso ? new Date(iso) : null; if (!d || isNaN(d)) return ''; const z = n => String(n).padStart(2, '0'); return `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()}, ${z(d.getHours())}:${z(d.getMinutes())}`; };
 function linieAutor(x, ce) {                                // „Înregistrată de Ciprian · 09.12.2026, 16:20 · modificată ultima dată de Elena …”
-  const a = x.creatDe ? `${ce} de <b>${esc(numeEditor(x.creatDe))}</b>${x.creatLa ? ' · ' + momentAut(x.creatLa) : ''}` : `${ce} înainte să se noteze autorii`;
+  const a = `${ce} de <b>${esc(numeEditor(x.creatDe || VALIDATORI[0]))}</b>${x.creatLa ? ' · ' + momentAut(x.creatLa) : ''}`;
   const m = x.modificatDe ? ` · modificată ultima dată de <b>${esc(numeEditor(x.modificatDe))}</b>${x.modificatLa ? ' · ' + momentAut(x.modificatLa) : ''}` : '';
   return `<p class="aut">${a}${m}</p>`;
 }
-const subAutor = (x, ce) => x.creatDe ? `<div class="rsub raut" title="${ce} de ${esc(numeEditor(x.creatDe))}${x.creatLa ? ', ' + momentAut(x.creatLa) : ''}${x.modificatDe ? ` · modificată ultima dată de ${esc(numeEditor(x.modificatDe))}${x.modificatLa ? ', ' + momentAut(x.modificatLa) : ''}` : ''}">de ${esc(numeEditor(x.creatDe))}</div>` : '';
+const subAutor = (x, ce) => { const n = esc(numeEditor(x.creatDe || VALIDATORI[0]));
+  return `<div class="rsub raut" title="${ce} de ${n}${x.creatLa ? ', ' + momentAut(x.creatLa) : ''}${x.modificatDe ? ` · modificată ultima dată de ${esc(numeEditor(x.modificatDe))}${x.modificatLa ? ', ' + momentAut(x.modificatLa) : ''}` : ''}">de ${n}</div>`; };
 async function cereStergereSarcina(t) {
   if (t.stergere) return toast(`Ștergerea sarcinii e deja cerută; așteaptă răspunsul lui ${numeDorin()}.`);
   const r = await intreaba('Ștergi sarcina „' + t.nume + '”?', `<p>Sarcina a fost creată de ${esc(numeDorin())}, deci se șterge doar cu aprobarea lui. Îi trimit cererea de ștergere?</p>`,
@@ -2156,7 +2156,7 @@ function butoaneStergere(tip, x) {
   const c = x.stergere, a = `data-tip="${tip}" data-id="${x.id}"`;
   if (c && esteValidator()) return `<button class="btn" data-act="stRespinge" ${a}>Respinge</button><button class="btn danger" data-act="stAproba" ${a}>Aprobă ștergerea</button>`;
   if (c) return (c.de || '') === emailMeu() ? `<button class="btn" data-act="stRetrage" ${a}>Retrage cererea</button>` : '';
-  if (tip === 'r' || tip === 'v') return `<button class="btn danger" data-act="${tip === 'r' ? 'stergeIntrare' : 'verSterge'}"${cuAprobareReg() ? ` title="Se șterge doar cu aprobarea lui ${esc(numeDorin())}"` : ''}>Șterge</button>`;
+  if (tip === 'r' || tip === 'v') return `<button class="btn danger" data-act="${tip === 'r' ? 'stergeIntrare' : 'verSterge'}"${protejat(x) ? ` title="${tip === 'r' ? 'Făcută' : 'Adăugată'} de ${esc(numeDorin())}: se șterge doar cu aprobarea lui"` : ''}>Șterge</button>`;
   const titlu = protejat(x) ? ` title="Creat${tip === 't' ? 'ă' : ''} de ${esc(numeDorin())}: se șterge doar cu aprobarea lui"` : '';
   return tip === 'p' ? `<button class="btn danger" data-act="stergeProiect"${titlu}>Șterge proiectul</button>` : `<button class="btn danger" data-act="stergeSarcina"${titlu}>Șterge</button>`;
 }
