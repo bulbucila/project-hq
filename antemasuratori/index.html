@@ -930,6 +930,7 @@ body[data-mod=proiect] .fe-lay { grid-template-columns: 450px minmax(0, 1fr); }
 .fe-tabs > button.on { color: var(--acct, var(--acc)); border-bottom-color: var(--acc); }
 .fe-tabs .sp { flex: 1; }
 .fe-tabs .fe-vzl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--acc); margin-right: 8px; }
+.fe-meniu button.fe-mdel { color: var(--rdtx, #b91c1c); border-top: 1px solid var(--line); border-radius: 0 0 7px 7px; margin-top: 4px; }
 /* noduri restrângibile în arbore */
 #feTree .dv-n { position: relative; }
 #feTree .fe-tcb > .dv-n.l1 { padding-left: 28px; }
@@ -3745,9 +3746,9 @@ async function libRedenumeste(prNume, fisier) {
   await libCiteste(); await actualizeazaLocLib(); toast('Lista se numește acum ' + nume);
 }
 /* „ștergerea” mută lista în folderul _Coș al librăriei, de unde se poate recupera */
-async function libSterge(prNume, fisier) {
+async function libSterge(prNume, fisier, faraConfirm) {
   const pr = gasestePr(prNume); const L = pr && pr.liste.find((x) => x.nume === fisier); if (!L) return;
-  const ok = await confirma('Șterge lista', `<p>Lista <b>${esc(fisier.replace(/\.json$/i, ''))}</b> din proiectul <b>${esc(prNume)}</b> se mută în folderul <b>${COS}</b> al librăriei. De acolo o poți recupera oricând, cu Explorer.</p>`, 'Mută în ' + COS, true);
+  const ok = faraConfirm || await confirma('Șterge lista', `<p>Lista <b>${esc(fisier.replace(/\.json$/i, ''))}</b> din proiectul <b>${esc(prNume)}</b> se mută în folderul <b>${COS}</b> al librăriei. De acolo o poți recupera oricând, cu Explorer.</p>`, 'Mută în ' + COS, true);
   if (!ok) return;
   const cos = await (await libDir.getDirectoryHandle(COS, { create: true })).getDirectoryHandle(prNume, { create: true });
   const d = new Date(), z = (x) => String(x).padStart(2, '0');
@@ -3902,7 +3903,7 @@ async function libClick(ev) {
     else if (a === 'deschide') await libDeschideLista(pr, fis);
     else if (a === 'duplica') await libDuplica(pr, fis);
     else if (a === 'redenumeste') await libRedenumeste(pr, fis);
-    else if (a === 'sterge') await libSterge(pr, fis);
+    else if (a === 'sterge') await feStergeLista(pr, fis);
     else if (a === 'alt') await libDeschideAlt(pr, b.dataset.n);
   } catch (e) {
     console.error(e);
@@ -5470,7 +5471,7 @@ czPeCorpuri('click', async (ev) => {
   else if (c === 'ob-sus' || c === 'ob-jos') { if (muta(CZ.obiecte, o, c === 'ob-sus' ? -1 : 1, (y) => y.cap === o.cap)) czSchimbat(true); }
   else if (c === 'ob-x') { if (await confirma('Șterg obiectul?', `<p>Obiectul <b>${esc(czTextOb(o) || 'fără nume')}</b> și rândurile lui F2 dispar din centralizatoare. Listele F3 rămân neatinse în proiect.</p>`, 'Șterge', true)) { CZ.obiecte.splice(CZ.obiecte.indexOf(o), 1); czSchimbat(true); } }
   else if (c === 'l+') { const ult = czLiniiOrd(o).slice(-1)[0]; o.linii.push({ id: nid(), slot: ult ? ult.slot : '4.1.3', den: '', lista: '', val: '' }); czSchimbat(true); }
-  else if (c === 'l-x') { o.linii.splice(o.linii.indexOf(l), 1); czSchimbat(true); }
+  else if (c === 'l-x') await feStergeRand(o, l);
   else if (c === 'l-sus' || c === 'l-jos') { if (muta(o.linii, l, c === 'l-sus' ? -1 : 1, (y) => y.slot === l.slot)) czSchimbat(true); }
   else if (c === 'a+h') { (l.art = l.art || []).push({ id: nid(), tip: 'h', den: '' }); czSchimbat(true); const i = $$(`tr.cz-f4r[data-l="${l.id}"] input[data-af=den]`).pop(); if (i) i.focus(); }
   else if (c === 'a+') { (l.art = l.art || []).push(CZ_SIII.includes(l.slot) ? { id: nid(), den: '', cant: '', um: 'buc', pret: '', fisa: true } : { id: nid(), tip: 'q', den: '', cant: '', um: 'buc', pret: '' }); czSchimbat(true); const i = $$(`tr.cz-f4r[data-l="${l.id}"] input[data-af=den]`).pop(); if (i) i.focus(); }
@@ -6656,7 +6657,7 @@ function feMeniuLista(btn) {
   const m = document.createElement('div'); m.className = 'fe-meniu';
   const inLib = !!libCur;
   m.innerHTML = (inLib ? `<button data-fm="ren">Redenumește…</button><button data-fm="dup">Duplică…</button>${CZ && czPr === libCur.proiect ? '<button data-fm="muta">Mută la alt obiect…</button>' : ''}` : '<button data-fm="salv">Salvează într-un proiect…</button>')
-    + `<button data-fm="disc">Copie pe disc (.json)</button>`;
+    + `<button data-fm="disc">Copie pe disc (.json)</button>` + (inLib ? `<button data-fm="sterge" class="fe-mdel">Șterge lista…</button>` : '');
   document.body.appendChild(m);
   const r = btn.getBoundingClientRect(); m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + 'px';
   const inchide = (ev) => { if (!m.contains(ev.target) && ev.target !== btn) { m.remove(); document.removeEventListener('mousedown', inchide); } };
@@ -6668,6 +6669,7 @@ function feMeniuLista(btn) {
       if (a === 'ren') { await libRedenumeste(libCur.proiect, libCur.fisier); feBar(); }
       else if (a === 'dup') await libDuplica(libCur.proiect, libCur.fisier);
       else if (a === 'muta') await feMutaLista();
+      else if (a === 'sterge') await feStergeLista(libCur.proiect, libCur.fisier);
       else if (a === 'salv') await libSalveazaCurenta();
       else if (a === 'disc') { const bl = new Blob([JSON.stringify(P, null, 1)], { type: 'application/json' }); const x = document.createElement('a'); x.href = URL.createObjectURL(bl); x.download = (libCur ? libCur.fisier : (fileName || numeImplicit())); document.body.appendChild(x); x.click(); x.remove(); setTimeout(() => URL.revokeObjectURL(x.href), 2000); toast('Am descărcat o copie a listei.'); }
     } catch (e) { console.error(e); alertModal('Operația nu a reușit', '<p>' + esc(e.message) + '</p>'); }
@@ -7352,6 +7354,38 @@ document.addEventListener('click', (ev) => {
   if (s.has(k)) s.delete(k); else s.add(k);
   store.set('fe-ns:' + czPr, [...s]); dvTreeRender();
 }, true);
+/* ștergerea unei liste F3 (din pagina ei, din rândul F2 sau din lista listelor): lista se mută în coș,
+   iar rândurile din F2 / devize care o foloseau dispar; dacă era deschisă, se închide */
+const feListaExista = (pr, fis) => { const p = gasestePr(pr); return !!(p && p.liste.some((L) => L.nume === fis)); };
+async function feStergeLista(pr, fis, faraConfirm) {
+  if (!feListaExista(pr, fis)) return false;
+  const eDeschisa = !!(libCur && libCur.proiect === pr && libCur.fisier === fis);
+  await libSterge(pr, fis, faraConfirm);
+  if (feListaExista(pr, fis)) return false;
+  if (CZ && czPr === pr) {
+    let n = 0;
+    for (const o of CZ.obiecte) for (const l of [...o.linii]) if (l.lista === fis) { o.linii.splice(o.linii.indexOf(l), 1); n++; }
+    if (CZ.listeVazute) CZ.listeVazute = CZ.listeVazute.filter((x) => x !== fis);
+    if (n) { czMod = true; czNou = false; await czSalveaza(); }
+  }
+  if (eDeschisa) { incarcaProiect(proiectNou(), '', null); store.del('antem-autosave'); setDirty(false); dvAlege('ph'); }
+  else if (document.body.dataset.mod === 'proiect') czRedeseneaza();
+  return true;
+}
+/* ✕ pe un rând F2 legat de o listă: doar rândul sau rândul și lista */
+async function feStergeRand(o, l) {
+  if (!l.lista || !feListaExista(czPr, l.lista)) { o.linii.splice(o.linii.indexOf(l), 1); czSchimbat(true); return; }
+  const nume = l.lista.replace(/\.json$/i, '');
+  const r = await new Promise((res) => {
+    const bg = document.createElement('div'); bg.className = 'modal-bg';
+    bg.innerHTML = `<div class="modal"><h3>Șterg rândul?</h3><p>Rândul <b>${esc(l.den || l.slot)}</b> folosește lista <b>${esc(nume)}</b>.</p><p class="mut">Dacă ștergi și lista, ea se mută în ${esc(COS)} (de unde se poate recupera).</p><div class="mact"><button class="ghost" data-a="0">Renunță</button><button data-a="r">Doar rândul</button><button class="danger" data-a="l">Rândul și lista</button></div></div>`;
+    bg.addEventListener('click', (ev) => { const b = ev.target.closest('button[data-a]'); if (!b) return; bg.parentNode.removeChild(bg); res(b.dataset.a); });
+    document.body.appendChild(bg);
+  });
+  if (r === '0') return;
+  if (r === 'r') { o.linii.splice(o.linii.indexOf(l), 1); czSchimbat(true); return; }
+  await feStergeLista(czPr, l.lista, true);
+}
 
 /* ---------- editorul de sub documentul unui obiect / al unei liste F4 ---------- */
 function dvHtmlF4Ed(o, l) {
