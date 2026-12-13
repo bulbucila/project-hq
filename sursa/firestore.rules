@@ -74,5 +74,52 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['citit']);
       allow delete: if request.auth != null && resource.data.de == request.auth.uid && resource.data.citit == '';   // retras înainte să fie văzut
     }
+
+    /* ---------- Antemăsurători (dec. 2026) ----------
+       Baza WinDoc (articole, rețete, prețuri) și materialele proprii: le citesc toți cei 5; le scrie doar Dorin.
+       Datele unui proiect (liste, centralizatoare, devize): doar Dorin și cine are în proiect sarcina
+       „Liste de cantități de lucrări” sau o sarcină din categoria „Cantități (F3) / Devize”.
+       Lista acelor conturi (acces/<pid>) o scrie Proiecte HH la fiecare salvare a unui editor. */
+    function adminAntem() {
+      return request.auth != null && request.auth.uid == 'yLty755U1KNSSyVdXolvaJdh6Ex2';   // Dorin
+    }
+    function membruAntem() {
+      return proprietar() || colaborator();
+    }
+    function areProiect(pid) {
+      return adminAntem() || (membruAntem()
+        && exists(/databases/$(database)/documents/acces/$(pid))
+        && request.auth.uid in get(/databases/$(database)/documents/acces/$(pid)).data.uids);
+    }
+    match /acces/{pid} {                 // { uids, cod, nume, la }: cine lucrează la antemăsurătorile proiectului
+      allow read: if proprietar() || adminAntem() || (membruAntem() && request.auth.uid in resource.data.uids);
+      allow write: if proprietar();
+    }
+    match /windoc/{doc} {                // baza WinDoc, în bucăți: meta + articole-0…, retete-0…, preturi-0
+      allow read: if membruAntem();
+      allow write: if adminAntem();
+    }
+    match /materiale/{doc} {             // materialele proprii (coduri care nu sunt în WinDoc)
+      allow read: if membruAntem();
+      allow write: if adminAntem();
+    }
+    match /propuneriMateriale/{id} {     // material nou propus de un coleg; îl acceptă Dorin
+      allow read: if adminAntem() || (membruAntem() && resource.data.uid == request.auth.uid);
+      allow create: if membruAntem() && request.resource.data.uid == request.auth.uid;
+      allow delete, update: if adminAntem();
+    }
+    match /antem/{pid} {                 // proiectul: datele lui și centralizatoarele, blocarea listelor
+      allow read, write: if areProiect(pid);
+      match /liste/{lid} {               // câte un document pe listă (F3 + antemăsurătoare)
+        allow read, write: if areProiect(pid);
+      }
+      match /blocari/{lid} {             // cine are lista deschisă acum (doar avertisment)
+        allow read, write: if areProiect(pid);
+      }
+      match /copii/{cid} {               // versiunile anterioare ale listelor
+        allow read, create: if areProiect(pid);
+        allow delete: if adminAntem();
+      }
+    }
   }
 }

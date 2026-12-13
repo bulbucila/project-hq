@@ -1468,6 +1468,7 @@ VIEWS.fisaP = () => {
     ${RO ? '' : deFinalizat(p) ? `<button class="btn" data-act="finalizeazaP" data-id="${p.id}" title="Trece proiectul pe „Finalizat” și finalizează toate sarcinile lui">${ICON.gata}${p.faza === 'Finalizat' ? 'Finalizează sarcinile rămase' : 'Finalizează proiectul'}</button>`
       : `<button class="btn" data-act="redeschideP" data-id="${p.id}" title="Scoate proiectul din „Finalizat”${p.fazaAnt ? ` și îl readuce în faza „${esc(p.fazaAnt)}”` : ''}; sarcinile rămân finalizate">Redeschide proiectul</button>`}
     <button class="btn" data-act="openP" data-id="${p.id}">Editează proiectul</button>
+    ${butonAntem(p.id)}
     ${ONLINE && MOD === 'editor' ? `<button class="btn" data-act="msgNou" data-p="${p.id}" title="Mesaj către responsabilii proiectului; îl primesc ca notificare în aplicație">${ICON.mesaj}Mesaj</button>` : ''}
     <button class="btn wa" data-act="waP" data-id="${p.id}">${ICON.wa}WhatsApp</button>
     <button class="btn pri" data-act="raportP" data-id="${p.id}" title="Varianta albă, pentru tipărire">${ICON.raport}Raport PDF</button>
@@ -1857,7 +1858,7 @@ function deschideProiect(id) {
   const c = id ? calcP(p) : null;
   deschideDrawer(`
     <div class="dh"><div><div class="dk">${id ? 'Proiect' : 'Proiect nou'}</div><h2>${esc(p.nume || 'Proiect nou')}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
-    ${id ? `<div class="dacts"><button class="btn sm" data-act="raportP" data-id="${id}">${ICON.raport}Raport PDF</button><button class="btn sm wa" data-act="waP" data-id="${id}">${ICON.wa}Trimite pe WhatsApp</button>${ONLINE && MOD === 'editor' ? `<button class="btn sm" data-act="msgNou" data-p="${id}">${ICON.mesaj}Mesaj către responsabili</button>` : ''}</div>` : ''}
+    ${id ? `<div class="dacts">${butonAntem(id, 'sm')}<button class="btn sm" data-act="raportP" data-id="${id}">${ICON.raport}Raport PDF</button><button class="btn sm wa" data-act="waP" data-id="${id}">${ICON.wa}Trimite pe WhatsApp</button>${ONLINE && MOD === 'editor' ? `<button class="btn sm" data-act="msgNou" data-p="${id}">${ICON.mesaj}Mesaj către responsabili</button>` : ''}</div>` : ''}
     <div class="db-body"><div id="delnota">${id ? notaStergere('p', p) : ''}</div><form class="f" id="frm" autocomplete="off" onsubmit="return false">
       <div class="r2"><div><label>Cod</label><input class="in" name="cod" value="${esc(p.cod)}" placeholder="ex. HH 459"></div>
         <div><label>Localitate</label><input class="in" name="loc" value="${esc(p.loc)}"></div></div>
@@ -2565,6 +2566,7 @@ const ACT = {
   sablon: el => { if (ui.drawer && ui.drawer.dirty) return toast('Salvează întâi modificările proiectului.', 'err'); alegeDinSablon(el.dataset.id); },
   sabAplica, sabToate: () => sabBifeaza(true), sabNiciuna: () => sabBifeaza(false),
   sabAdauga,
+  antemP: el => deschideAntem(el.dataset.id),
   waP: el => { if (ui.drawer && ui.drawer.dirty) return toast('Salvează întâi modificările proiectului.', 'err'); deschideWA(el.dataset.id); },
   waTrimite, waCopiaza,
   regTab: el => { ui.reg = el.dataset.v; ui.fr.st = ''; render(); $('#main').scrollTop = 0; },
@@ -2621,7 +2623,7 @@ document.addEventListener('click', e => {
   if (RO) { a = ({ openT: 'fisaT', openP: 'fisaP' })[a] || a; if (!ACT_VIZUALIZARE.includes(a)) return; }
   const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); f(el); }
 });
-const ACT_VIZUALIZARE = ['go', 'panouResp', 'tema', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regSt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
+const ACT_VIZUALIZARE = ['antemP', 'go', 'panouResp', 'tema', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regSt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
   'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'progZoom', 'progDesf', 'progDesfTot', 'cont', 'reincearca', 'noutati', 'nvPermisiune', 'mesaje', 'msgRaspunde', 'msgCitit', 'msgRetrage', 'msgPermisiune'];
 document.addEventListener('mousedown', e => {
   if (cal && !e.target.closest('#cal') && e.target !== cal.inp && !e.target.closest('.db')) inchideCal();

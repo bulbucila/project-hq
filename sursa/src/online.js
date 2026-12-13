@@ -419,11 +419,59 @@ async function pregatesteCopii() {                     // editorii: află cheia 
 }
 function scrieCopii(rev, salvat) {
   if (MOD !== 'editor' || !S) return;
+  scrieAccesAntem();
   const b = nor.db.batch();
   if (nor.cheie) b.set(nor.db.doc('raport/' + nor.cheie), { json: JSON.stringify(publicDin(S)), rev, modificat: S.modificat || '', salvat });
   for (const c of COLABORATORI) if (c.uid && !c.uid.startsWith('__')) b.set(nor.db.doc('colab/' + c.uid), { json: JSON.stringify(sarciniColab(c)), rev, salvat });
   b.commit().catch(e => console.warn('copii', e.code || e));
 }
+
+/* =====================================================================
+   ANTEMĂSURĂTORI (antemasuratori/) — listele de cantități ale unui proiect le deschid doar cei care au în proiect
+   sarcina „Liste de cantități de lucrări” sau o sarcină din categoria „Cantități (F3) / Devize” (plus Dorin, la toate).
+   acces/<pid>  { uids, cod, nume } — scris de editori la salvare, doar când se schimbă
+   ===================================================================== */
+const eSarcinaAntem = t => !!t && (cheieText(t.nume || '') === 'liste de cantitati de lucrari' || cheieText(t.cat || '') === 'cantitati f3 devize');
+function accesAntem() {
+  const m = {};
+  for (const p of S.proiecte) m[p.id] = { uids: [], cod: p.cod || '', nume: p.nume || '' };
+  for (const t of S.sarcini) {
+    const a = t.proiect && m[t.proiect]; if (!a || !eSarcinaAntem(t)) continue;
+    const c = contDupaResp(t.resp); if (c && c.uid && !c.uid.startsWith('__') && !a.uids.includes(c.uid)) a.uids.push(c.uid);
+  }
+  for (const a of Object.values(m)) a.uids.sort();
+  return m;
+}
+async function scrieAccesAntem() {
+  if (MOD !== 'editor' || !S || nor.accesScrie) return;
+  nor.accesScrie = true;
+  try {
+    if (!nor.acces) {                                   // prima dată în sesiune: ce e deja scris
+      const q = await nor.db.collection('acces').get(), v = {};
+      q.forEach(d => { const x = d.data(); v[d.id] = JSON.stringify({ uids: (x.uids || []).slice().sort(), cod: x.cod || '', nume: x.nume || '' }); });
+      nor.acces = v;
+    }
+    const m = accesAntem(), op = [];
+    for (const [pid, a] of Object.entries(m)) { const j = JSON.stringify(a); if (nor.acces[pid] !== j) op.push([pid, a, j]); }
+    for (const pid of Object.keys(nor.acces)) if (!m[pid]) op.push([pid, null, null]);   // proiect șters: listele rămân, dar nu mai apar
+    for (let i = 0; i < op.length; i += 400) {
+      const b = nor.db.batch();
+      for (const [pid, a] of op.slice(i, i + 400)) a ? b.set(nor.db.doc('acces/' + pid), a) : b.delete(nor.db.doc('acces/' + pid));
+      await b.commit();
+      for (const [pid, a, j] of op.slice(i, i + 400)) { if (a) nor.acces[pid] = j; else delete nor.acces[pid]; }
+    }
+  } catch (e) { nor.acces = null; console.warn('acces', e.code || e); }
+  finally { nor.accesScrie = false; }
+}
+/* butonul „Antemăsurători”: Dorin la toate proiectele, ceilalți unde au sarcina de cantități */
+function areAntem(pid) {
+  if (!ONLINE || !nor.user || !pid) return false;
+  if (VALIDATORI.includes(nor.user.email)) return true;
+  if (MOD === 'colab') return colab.sarcini.some(t => t.pid === pid && eSarcinaAntem(t));
+  return S.sarcini.some(t => t.proiect === pid && eSarcinaAntem(t) && (contDupaResp(t.resp) || {}).uid === nor.user.uid);
+}
+const butonAntem = (pid, cl) => areAntem(pid) ? `<button class="btn ${cl || ''}" data-act="antemP" data-id="${esc(pid)}" title="Deschide listele de cantități și devizele proiectului (fereastră nouă)">Antemăsurători</button>` : '';
+function deschideAntem(pid) { window.open('antemasuratori/?p=' + encodeURIComponent(pid), 'antem-' + pid); }
 
 /* --- partea colaboratorului */
 function opresteColab() {
@@ -545,7 +593,7 @@ function vColab() {                                   // VIEWS.colab (VIEWS se d
         <div class="cb-p">${t.prio ? `<span class="pr ${CL_PRIO[t.prio] || ''}"><i>${SIM_PRIO[t.prio] || '•'}</i>${esc(t.prio)}</span>` : '<span class="mut2">—</span>'}</div>
         <div class="cb-s"><span class="chip ${clColab(t)}">${esc(stareColab(t))}</span>${t.stare !== 'Finalizat' ? `<div class="mbar" title="Progres ${t.proc}%"><i style="width:${t.proc}%"></i></div><small>${t.proc}%</small>` : ''}</div>
         <div class="cb-d">${t.termen ? `<span class="${z != null && z < 0 ? 'late' : ''}">${dataScurta(t.termen)}</span>${zl}` : '<span class="mut2">fără termen</span>'}</div>
-        <div class="cb-a">${p && p.status === 'nou' ? '' : `<button class="btn sm" data-act="colabPropune" data-id="${t.id}">Propune o modificare</button>`}${pin}</div></div>${nota}</div>`;
+        <div class="cb-a">${eSarcinaAntem(t) && t.pid ? butonAntem(t.pid, 'sm') : ''}${p && p.status === 'nou' ? '' : `<button class="btn sm" data-act="colabPropune" data-id="${t.id}">Propune o modificare</button>`}${pin}</div></div>${nota}</div>`;
   };
   const perm = 'Notification' in window ? Notification.permission : 'nu';
   return `<header class="ph"><div><h1>Sarcinile mele</h1><div class="sub">${esc(c.nume || '')} · ${desch.length} ${desch.length === 1 ? 'deschisă' : 'deschise'}${fin.length ? ` · ${fin.length} finalizate` : ''}${colab.salvat ? ` · actualizat ${esc(cand(colab.salvat))}` : ''}</div></div>
