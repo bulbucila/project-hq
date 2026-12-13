@@ -43,6 +43,29 @@ rep("async function libInit() {\n",
 # cine mai are deschisă aceeași listă (avertisment)
 rep("  setDirty(dirty);\n  if (tab === 'lib') renderLib();\n}\nfunction numeAfisat() {",
     "  setDirty(dirty);\n  if (window.ONLINE) window.ONLINE.deschisa(libCurDir, libCur && libCur.fisier);\n  if (tab === 'lib') renderLib();\n}\nfunction numeAfisat() {")
+# „Salvează”: lista nouă intră direct în proiectul curent; „Salvează ca…”: alegi proiectul și numele (nu pe disc)
+rep("async function salveaza(ca) {\n  const json = JSON.stringify(P, null, 1);\n",
+    "async function salveaza(ca) {\n  const json = JSON.stringify(P, null, 1);\n"
+    "  if (window.ONLINE && libDir && (ca || !fileHandle)) return salveazaOnline(ca);   // online: totul în librăria din Firebase\n")
+rep("async function libSalveazaCurenta() {\n",
+    "async function salveazaOnline(ca) {\n"
+    "  const pr = gasestePr((libCur && libCur.proiect) || prCur);\n"
+    "  if (ca || !pr) return libSalveazaCurenta();\n"
+    "  const fis = await numeLiber(pr.dir, numeImplicit().replace(/\\.json$/i, ''), '.json');\n"
+    "  fileHandle = await scrieFisier(pr.dir, fis, JSON.stringify(P, null, 1));\n"
+    "  fileName = fis; fileMtime = (await fileHandle.getFile()).lastModified; setDirty(false); store.del('antem-autosave');\n"
+    "  libDesc.add(pr.nume); store.set('lib-deschise', [...libDesc]);\n"
+    "  await libCiteste(); await actualizeazaLocLib(); toast('Salvat în ' + pr.nume + ' › ' + fis.replace(/\\.json$/i, ''));\n"
+    "}\n"
+    "async function libSalveazaCurenta() {\n")
+rep("const opt = libProiecte.map((p) => `<option${libCur && libCur.proiect === p.nume ? ' selected' : ''}>",
+    "const opt = libProiecte.map((p) => `<option${(libCur ? libCur.proiect : prCur) === p.nume ? ' selected' : ''}>")
+# „Importă listă…” (în locul „Import Excel”): dintr-un alt proiect, dintr-un .json sau dintr-un Excel de pe calculator
+DIN_ALT = (AICI / 'din-alt-proiect.js').read_text(encoding='utf-8')
+rep("async function libDuplica(prNume, fisier) {\n", DIN_ALT + "async function libDuplica(prNume, fisier) {\n")
+rep('<button class="sm" data-l="import" title="Importă o antemăsurătoare din Excel (.xlsm) în acest proiect">Import Excel</button>',
+    '<button class="sm" data-l="din-alt" title="Copiază în acest proiect o listă dintr-un alt proiect sau dintr-un fișier de pe calculator (.json, Excel)">Importă listă…</button>')
+rep("    else if (a === 'import') await libImportExcel(pr);\n", "    else if (a === 'import') await libImportExcel(pr);\n    else if (a === 'din-alt') await libDinAltProiect(pr);\n")
 rep('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"')
 
 DIST.mkdir(exist_ok=True)
