@@ -619,9 +619,9 @@
   .cz-art label.ck { display: inline-flex; gap: 5px; align-items: center; color: var(--tx2); }
   .cz-art input[type=checkbox] { width: 14px; height: 14px; accent-color: var(--acc); }
   .cz-artf { display: flex; gap: 10px; align-items: center; padding: 6px 0 0; font-size: 12px; } .cz-artf .mut { color: var(--mut); }
-  .paper.czp4 { width: 210mm; padding: 0.3in 0.49in 0.35in 0.69in; }
-  .czd.f4 .f4pg { display: flex; flex-direction: column; min-height: calc(297mm - 0.65in - 4mm); }
-  .czd.f4 .f4h, .czd.f4 .f4s { width: 643px; margin-top: 4px; }
+  .paper.czp4 { width: 210mm; padding: 0.16in 0.24in 0.16in 0.44in; }
+  .czd.f4 .f4pg { display: flex; flex-direction: column; min-height: calc(297mm - 0.32in - 4mm); margin-left: 48px; width: 656px; }
+  .czd.f4 .f4h, .czd.f4 .f4s { width: 656px; margin-top: 4px; }
   .czd.f4 .f4t { text-align: center; font-weight: 700; font-size: 14pt; margin-top: 18px; line-height: 1.2; }
   .czd.f4 .f4m { margin-top: 2px; }
   .czd.f4 .f4m tr.th td { height: 58px; font-size: 11pt; line-height: 1.1; }
@@ -697,7 +697,7 @@
     #print-root .czpg.l { page: czl; }
     #print-root .czpg.p4 { page: czf4; }
     #print-root .czpg.dg { page: czdg; }
-    #print-root .czd.f4 .f4pg { min-height: calc(297mm - 0.65in - 3mm); }
+    #print-root .czd.f4 .f4pg { min-height: calc(297mm - 0.32in - 3mm); }
     #print-root .czpg:last-child { break-after: auto; }
     #print-root .czd tr.dr, #print-root .czd tr.th { break-inside: avoid; }
   }
@@ -4857,8 +4857,7 @@ function czHtmlF1(R) {
   let h = `<div class="czd"><table style="width:${W.reduce((a, b) => a + b, 0)}px"><colgroup>${W.map((w) => `<col style="width:${w}px">`).join('')}</colgroup><tbody>
   <tr style="height:16.5pt"><td></td><td colspan="2" class="b">Formularul F1</td><td colspan="2"></td></tr>
   <tr style="height:16.5pt"><td></td><td colspan="2" class="c">Obiectiv:</td><td colspan="2" class="c">Proiectant:</td></tr>
-  <tr><td></td><td colspan="2" class="c b s12 w vt">${esc(A.obiectiv)}</td><td colspan="2" class="c b w vt">${esc(A.proiectantScurt || A.proiectant)}</td></tr>
-  <tr style="height:21.75pt"><td></td><td colspan="2" class="c w vt">${esc(A.adresa)}</td><td colspan="2" class="c vt">${esc(A.inregistrare)}</td></tr>
+  <tr style="height:38pt"><td></td><td colspan="2" class="c w vt"><span class="b s12">${esc(A.obiectiv)}</span>${A.adresa ? '<br>' + esc(A.adresa) : ''}</td><td colspan="2" class="c w vt"><b>${esc(A.proiectantScurt || A.proiectant)}</b>${A.inregistrare ? '<br>' + esc(A.inregistrare) : ''}</td></tr>
   <tr style="height:21.75pt"><td></td><td colspan="4" class="c b s14">CENTRALIZATORUL</td></tr>
   <tr style="height:15.75pt"><td></td><td colspan="4" class="c b s14 vt">cheltuielilor pe obiectiv</td></tr>
   <tr style="height:9pt"><td colspan="5"></td></tr>
@@ -4895,8 +4894,7 @@ function czHtmlF2(o, R) {
   let h = `<div class="czd"><table style="width:${W.reduce((a, b) => a + b, 0)}px"><colgroup>${W.map((w) => `<col style="width:${w}px">`).join('')}</colgroup><tbody>
   <tr style="height:16.5pt"><td></td><td colspan="2" class="b">Formularul F2</td><td></td></tr>
   <tr style="height:16.5pt"><td></td><td colspan="2" class="c">Obiectiv:</td><td class="c">Proiectant:</td></tr>
-  <tr><td></td><td colspan="2" class="c b s12 w vt">${esc(A.obiectiv)}</td><td class="c b w vt">${esc(A.proiectantScurt || A.proiectant)}</td></tr>
-  <tr style="height:15pt"><td></td><td colspan="2" class="c w vt">${esc(A.adresa)}</td><td class="c w vt">${esc(A.inregistrare)}</td></tr>
+  <tr style="height:32pt"><td></td><td colspan="2" class="c w vt"><span class="b s12">${esc(A.obiectiv)}</span>${A.adresa ? '<br>' + esc(A.adresa) : ''}</td><td class="c w vt"><b>${esc(A.proiectantScurt || A.proiectant)}</b>${A.inregistrare ? '<br>' + esc(A.inregistrare) : ''}</td></tr>
   <tr style="height:21.75pt"><td></td><td colspan="3" class="c b s14">CENTRALIZATORUL</td></tr>
   <tr style="height:15.75pt"><td></td><td colspan="3" class="c b s14 vt">cheltuielilor pe obiect și categorii de lucrări</td></tr>
   <tr style="height:18.75pt"><td></td><td colspan="3" class="c s14 w">Obiectul: ${esc(czTextOb(o))}</td></tr>
@@ -4942,8 +4940,7 @@ function czHtmlF6(ed) {
   let h = `<div class="czd f6"><table style="width:${L.tot + (ed ? 170 : 0)}px"><colgroup><col style="width:${L.B}px"><col style="width:${L.C}px">${('<col style="width:' + L.w + 'px">').repeat(n)}${ed ? '<col style="width:170px">' : ''}</colgroup><tbody>
   <tr style="height:26.25pt"><td></td><td class="b">Formularul F6</td>${gol(n)}${ctl}</tr>
   <tr style="height:12.75pt"><td></td><td class="c">Obiectiv:</td>${gol(Z.k + Z.sp)}<td colspan="${Z.dr}" class="c">Proiectant:</td>${ctl}</tr>
-  <tr><td></td><td colspan="${1 + Z.k}" class="c b s12 w vt">${esc(A.obiectiv)}</td>${gol(Z.sp)}<td colspan="${Z.dr}" class="c b s12 w vt">${esc(A.proiectantScurt || A.proiectant)}</td>${ctl}</tr>
-  <tr style="height:15pt"><td></td><td colspan="${1 + Z.k}" class="c w vt">${esc(A.adresa)}</td>${gol(Z.sp)}<td colspan="${Z.dr}" class="c w vt">${esc(A.inregistrare)}</td>${ctl}</tr>
+  <tr style="height:32pt"><td></td><td colspan="${1 + Z.k}" class="c w vt"><span class="b s12">${esc(A.obiectiv)}</span>${A.adresa ? '<br>' + esc(A.adresa) : ''}</td>${gol(Z.sp)}<td colspan="${Z.dr}" class="c w vt"><span class="b s12">${esc(A.proiectantScurt || A.proiectant)}</span>${A.inregistrare ? '<br>' + esc(A.inregistrare) : ''}</td>${ctl}</tr>
   <tr style="height:10pt"><td colspan="${n + 2}"></td>${ctl}</tr>
   <tr style="height:18.75pt"><td></td><td colspan="${n + 1}" class="c b s14">GRAFICUL GENERAL</td>${ctl}</tr>
   <tr style="height:15pt"><td></td><td colspan="${n + 1}" class="c b s14 vt">de realizare a investiției</td>${ctl}</tr>
@@ -5009,12 +5006,12 @@ const czCant = (a) => { const c = czNum(a.cant); if (c == null) return ''; const
 function czHtmlF4(F) {
   const A = CZ.antet, cuP = !!CZ.cuPreturi;
   const pv = (x) => !cuP ? 'X' : (x > 0.004 ? f2(x) : '-');
-  const W = [36, 235, 60, 73, 113, 125];
+  const W = [37, 240, 61, 75, 115, 128];
   let h = `<div class="czd f4"><div class="f4pg">
-  <div class="b s12">Formularul F4</div>
-  <table class="f4h"><colgroup><col style="width:300px"><col style="width:57px"><col style="width:286px"></colgroup><tbody>
-  <tr><td class="c s12">Obiectiv:</td><td></td><td class="c s12">Proiectant:</td></tr>
-  <tr><td class="c s12 vt w"><b>${esc(A.obiectiv)}</b>${A.adresa ? '<br>' + esc(A.adresa) : ''}</td><td></td><td class="c s12 vt w"><b>${esc(A.proiectantScurt || A.proiectant)}</b>${A.inregistrare ? '<br>' + esc(A.inregistrare) : ''}</td></tr></tbody></table>
+  <div class="b">Formularul F4</div>
+  <table class="f4h"><colgroup><col style="width:447px"><col style="width:0px"><col style="width:209px"></colgroup><tbody>
+  <tr><td class="c">Obiectiv:</td><td></td><td class="c">Proiectant:</td></tr>
+  <tr><td class="c vt w"><span class="b s12">${esc(A.obiectiv)}</span>${A.adresa ? '<br>' + esc(A.adresa) : ''}</td><td></td><td class="c vt w"><b>${esc(A.proiectantScurt || A.proiectant)}</b>${A.inregistrare ? '<br>' + esc(A.inregistrare) : ''}</td></tr></tbody></table>
   <div class="f4t">LISTA<br>cu cantitățile de utilaje și echipamente tehnologice,<br>inclusiv dotări și active necorporale</div>
   <div class="f4t">${esc(F.titlu1)}<br>${esc(F.titlu2)}</div>
   <table class="f4m" style="width:${W.reduce((a, b) => a + b, 0)}px"><colgroup>${W.map((w) => `<col style="width:${w}px">`).join('')}</colgroup><tbody>
@@ -5028,7 +5025,7 @@ function czHtmlF4(F) {
     });
   }
   h += `<tr class="tt"><td colspan="4" class="bx c b">TOTAL</td><td class="bx c b s12">${esc(pv(F.tot))}</td><td class="bx"></td></tr></tbody></table>
-  <table class="f4s"><colgroup><col style="width:300px"><col style="width:57px"><col style="width:286px"></colgroup><tbody>
+  <table class="f4s"><colgroup><col style="width:447px"><col style="width:0px"><col style="width:209px"></colgroup><tbody>
   <tr><td></td><td></td><td class="c s12">Proiectant,</td></tr><tr><td></td><td></td><td class="c s12">&nbsp;</td></tr>
   <tr><td></td><td></td><td class="c s12 b">${esc(A.semnatura)}</td></tr><tr><td></td><td></td><td class="c s12">L.S.</td></tr></tbody></table>
   <div class="f4p s10"><b>PRECIZARE:</b><br>${esc(CZ_PREC)}<br>Coloanele 3-5 (X) se completează de către ofertant în cadrul derulării, în condițiile legii, a unei proceduri de achiziție publică.</div>
@@ -5053,7 +5050,7 @@ function czHtmlTipar(ce) {
 }
 function czTipareste(ce) {
   $('#print-root').innerHTML = czHtmlTipar(ce || 'tot');
-  $('#page-style').textContent = '@page { size: A4 portrait; margin: 0.16in 0.24in 0.16in 0.44in; } @page czp { size: A4 portrait; margin: 0.16in 0.24in 0.16in 0.44in; } @page czl { size: A4 landscape; margin: 0.4in 0.2in 0.51in 0.63in; } @page czf4 { size: A4 portrait; margin: 0.3in 0.49in 0.35in 0.69in; }';
+  $('#page-style').textContent = '@page { size: A4 portrait; margin: 0.16in 0.24in 0.16in 0.44in; } @page czp { size: A4 portrait; margin: 0.16in 0.24in 0.16in 0.44in; } @page czl { size: A4 landscape; margin: 0.4in 0.2in 0.51in 0.63in; } @page czf4 { size: A4 portrait; margin: 0.16in 0.24in 0.16in 0.44in; }';
   setTimeout(() => window.print(), 50);
 }
 function czExportPdf(ce) {
@@ -5128,7 +5125,7 @@ async function czExportExcel() {
     const scurt = foi.get(F.o.id).nume.replace(/^F2\s*-?\s*/, '');
     let nm = ('F4 ' + F.k + ' ' + scurt).replace(/[\\/?*[\]:]/g, ' ').slice(0, 28); const b0 = nm; let k = 2; while (numeFoi.has(nm)) nm = (b0 + ' ' + (k++)).slice(0, 31);
     numeFoi.add(nm); foi4.set(F.l.id, { nume: nm, tot: 0 });
-    w4.set(F.l.id, wb.addWorksheet(nm, { views: [{ showGridLines: false }], pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.69, right: 0.49, top: 0.3, bottom: 0.35, header: 0, footer: 0 } } }));
+    w4.set(F.l.id, wb.addWorksheet(nm, { views: [{ showGridLines: false }], pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.44, right: 0.24, top: 0.16, bottom: 0.16, header: 0, footer: 0 } } }));
   });
   const w6 = wb.addWorksheet('F6', { views: [{ showGridLines: false }], pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.63, right: 0.2, top: 0.4, bottom: 0.51, header: 0, footer: 0 } } });
 
