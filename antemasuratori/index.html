@@ -6321,7 +6321,7 @@ function feBar() {
     const pr = libCur ? libCur.proiect : '', A = CZ && czPr === pr ? CZ.antet : null;
     if (pr) {
       h += `<span class="fe-sum" title="${esc((A && A.obiectiv) || pr)}"><b>${esc(pr)}</b>${A && A.faza ? `<span class="fe-faza">${esc(feFazaScurt(A.faza))}</span>` : ''}${A && A.obiectiv ? `<span class="fe-sob">${esc(A.obiectiv)}</span>` : ''}${A && A.beneficiar ? `<span class="fe-sob mut">${esc(A.beneficiar)}</span>` : ''}</span>`;
-      h += `<span class="fe-nav"><button class="sm" data-fe="pr" title="Pagina proiectului">⌂ Home</button><button class="sm" data-fe="dev" title="Devizele proiectului (SF / DALI / PAC)">Devize</button><button class="sm" data-fe="pte" title="Centralizatoarele F1–F6 (PTE)">Centralizatoare</button></span>`;
+      h += `<span class="fe-nav"><button class="sm" data-fe="pr" title="Pagina proiectului">⌂ Home</button><button class="sm" data-fe="dev" title="Completarea devizului general (SF / DALI / PAC)">Devize</button><button class="sm" data-fe="pte" title="Structura proiectului: obiectele și listele din centralizatoare (F1–F6)">Centralizatoare</button></span>`;
     }
     const lg = feLegatura();
     const nume = libCur ? libCur.fisier.replace(/\.json$/i, '') : (fileName || 'Listă nouă').replace(/\.json$/i, '');
@@ -6338,8 +6338,8 @@ document.addEventListener('click', async (ev) => {
   try {
     if (a === 'home') { $('#tabs button[data-tab=lib]').click(); return; }
     if (a === 'pr' || a === 'proiect') { const p = b.dataset.p || (document.body.dataset.mod === 'lista' && libCur ? libCur.proiect : czPr); if (p && p !== prCur) await setPrCur(p, true); dvAlege('ph'); return; }
-    if (a === 'dev') { if (libCur && libCur.proiect !== prCur) await setPrCur(libCur.proiect, true); dvAlege('dg'); return; }
-    if (a === 'pte') { if (libCur && libCur.proiect !== prCur) await setPrCur(libCur.proiect, true); dvAlege('f1'); return; }
+    if (a === 'dev') { if (libCur && libCur.proiect !== prCur) await setPrCur(libCur.proiect, true); dvAlege('ed'); return; }
+    if (a === 'pte') { if (libCur && libCur.proiect !== prCur) await setPrCur(libCur.proiect, true); dvAlege('str'); return; }
     if (a === 'nav') { dvAlege(b.dataset.n); return; }
     if (a === 'ob+') { feObiectNou(); return; }
     if (a === 'ob' || a === 'inapoi') { const lg = feLegatura(); if (libCur && libCur.proiect !== prCur) await setPrCur(libCur.proiect, true); dvAlege(lg ? 'str:' + lg.o.id : 'ph'); return; }
