@@ -73,6 +73,7 @@ const ICON = {
   raport:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3.25 1.75h6.5l3 3v9.5h-9.5z"/><path d="M9.5 1.75v3.25h3.25M5.75 8.5h4.5M5.75 11h4.5"/></svg>',
   wa:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 1.9a6.1 6.1 0 0 0-5.3 9.1L1.9 14.1l3.2-.8A6.1 6.1 0 1 0 8 1.9z"/><path d="M5.9 5.4c.2-.4.6-.4.8 0l.5 1.1c.1.2 0 .4-.1.6l-.4.4c.3.7.9 1.3 1.6 1.6l.4-.4c.2-.1.4-.2.6-.1l1.1.5c.4.2.4.6 0 .8-.5.4-1.2.6-1.9.3A5.2 5.2 0 0 1 5.6 7.3c-.3-.7-.1-1.4.3-1.9z" fill="currentColor" stroke="none"/></svg>',
   registre:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 2.5h8.5a1.5 1.5 0 0 1 1.5 1.5v9.5H4.5A1.5 1.5 0 0 1 3 12z"/><path d="M3 12a1.5 1.5 0 0 1 1.5-1.5H13M6 5.5h4M6 7.5h4"/></svg>',
+  antem:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.75" y="1.75" width="10.5" height="12.5" rx="1.5"/><path d="M5.25 4.75h5.5M5.25 8h1M7.5 8h1M9.75 8h1M5.25 10.75h1M7.5 10.75h1M9.75 10.75h1"/></svg>',
   liste:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/><circle class="kn" cx="5" cy="4" r="1.6"/><circle class="kn" cx="10.5" cy="8" r="1.6"/><circle class="kn" cx="6.5" cy="12" r="1.6"/></svg>',
   cal:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>',
   cos:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.2c0 .7.6 1.3 1.3 1.3h4c.7 0 1.3-.6 1.3-1.3L12 4M6.8 6.8v4.7M9.2 6.8v4.7"/></svg>',
@@ -520,7 +521,8 @@ function banner() {
    ===================================================================== */
 function render() {
   if (!S) return;
-  if (MOD === 'anon') ui.view = 'login'; else if (MOD === 'colab') ui.view = 'colab'; else if (ui.view === 'login' || ui.view === 'colab') ui.view = 'panou';
+  if (MOD === 'anon') ui.view = 'login'; else if (MOD === 'colab') { if (ui.view !== 'antem' || !proiecteAntem().length) ui.view = 'colab'; } else if (ui.view === 'login' || ui.view === 'colab') ui.view = 'panou';
+  if (ui.view === 'antem' && !ONLINE) ui.view = 'panou';
   if (RO && ui.view === 'liste') ui.view = 'panou';
   document.body.classList.toggle('ro', RO);
   const m = $('#main');
@@ -546,7 +548,7 @@ function render() {
 }
 function renderNav() {
   const k = kpi();
-  const it = MOD === 'anon' ? [] : MOD === 'colab' ? [['colab', 'Sarcinile mele', colab.sarcini.filter(t => t.stare !== 'Finalizat').length]] : [['panou','Panou'],['proiecte','Proiecte',S.proiecte.length],['sarcini','Sarcini',k.desch, k.intarz],['program','Program'],['registre','Registru proiecte'],['raport','Raport PDF'],['liste','Liste și setări']];
+  const it = MOD === 'anon' ? [] : MOD === 'colab' ? [['colab', 'Sarcinile mele', colab.sarcini.filter(t => t.stare !== 'Finalizat').length], ...(proiecteAntem().length ? [['antem', 'Antemăsurători']] : [])] : [['panou','Panou'],['proiecte','Proiecte',S.proiecte.length],['sarcini','Sarcini',k.desch, k.intarz],['program','Program'],['registre','Registru proiecte'],['raport','Raport PDF'],...(ONLINE ? [['antem','Antemăsurători']] : []),['liste','Liste și setări']];
   $('#navl').innerHTML = it.filter(([v]) => !(RO && v === 'liste')).map(([v, t, n, r]) => `<button class="nb ${ui.view === v || ((ui.view === 'fisaP' || ui.view === 'fisaT') && v === ((ui.fisaDin || {}).v || (ui.view === 'fisaT' ? 'sarcini' : 'proiecte'))) ? 'on' : ''}" data-act="go" data-v="${v}">${ICON[v] || ICON.sarcini}<span>${t}</span>${r ? `<span class="bd rd" title="întârziate">${r}</span>` : n != null ? `<span class="bd">${n}</span>` : ''}</button>`).join('');
   temaUI();
   $('#brand-sub').textContent = MOD === 'anon' || MOD === 'colab' ? 'HH Architects' : S.setari.firma || 'proiecte și sarcini';
@@ -664,6 +666,7 @@ function sorteaza(view, arr, getters) {
 
 /* ---------- AUTENTIFICARE (linkul e privat) ---------- */
 VIEWS.colab = () => vColab();
+VIEWS.antem = () => vAntem();
 VIEWS.login = () => `<div class="login"><div class="lg-c"><div class="lg-logo">${$('.brand .logo') ? $('.brand .logo').innerHTML : ''}</div>
   <h1>Proiecte HH</h1><p class="mut">Proiectele, sarcinile și registrele HH Architects. Aplicația e privată: intră în cont ca să vezi datele.</p>
   <button class="btn pri" data-act="cont">Intră în cont</button></div></div>`;
@@ -2567,6 +2570,7 @@ const ACT = {
   sabAplica, sabToate: () => sabBifeaza(true), sabNiciuna: () => sabBifeaza(false),
   sabAdauga,
   antemP: el => deschideAntem(el.dataset.id),
+  antemTot: () => deschideAntem(''),
   waP: el => { if (ui.drawer && ui.drawer.dirty) return toast('Salvează întâi modificările proiectului.', 'err'); deschideWA(el.dataset.id); },
   waTrimite, waCopiaza,
   regTab: el => { ui.reg = el.dataset.v; ui.fr.st = ''; render(); $('#main').scrollTop = 0; },
@@ -2623,7 +2627,7 @@ document.addEventListener('click', e => {
   if (RO) { a = ({ openT: 'fisaT', openP: 'fisaP' })[a] || a; if (!ACT_VIZUALIZARE.includes(a)) return; }
   const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); f(el); }
 });
-const ACT_VIZUALIZARE = ['antemP', 'go', 'panouResp', 'tema', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regSt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
+const ACT_VIZUALIZARE = ['antemP', 'antemTot', 'go', 'panouResp', 'tema', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regSt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
   'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'progZoom', 'progDesf', 'progDesfTot', 'cont', 'reincearca', 'noutati', 'nvPermisiune', 'mesaje', 'msgRaspunde', 'msgCitit', 'msgRetrage', 'msgPermisiune'];
 document.addEventListener('mousedown', e => {
   if (cal && !e.target.closest('#cal') && e.target !== cal.inp && !e.target.closest('.db')) inchideCal();
