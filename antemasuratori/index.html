@@ -640,7 +640,7 @@
   .czd.dgd .dgt3 { text-align: center; font-weight: 700; margin-top: 2px; }
   .czd.dgd .dgt4 { text-align: center; font-weight: 700; font-size: 10pt; margin-top: 6px; white-space: pre-wrap; } .czd.dgd .dgt4.sp { margin-top: 14px; }
   .czd.dgd .dgt5 { text-align: center; margin: 2px 0 10px; }
-  .czd.dgd table.dgm { width: 728px; border-collapse: collapse; table-layout: fixed; }
+  .czd.dgd table.dgm { width: 706px; border-collapse: collapse; table-layout: fixed; }
   .czd.dgd .dgm td { border: 1px solid #000; padding: 1px 4px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .czd.dgd .dgm td.tx { text-align: left; white-space: normal; }
   .czd.dgd .dgm td.c { text-align: center; }
@@ -658,7 +658,7 @@
   .czd.dgd .dgm tr.dgo td { font-style: italic; color: #333; }
   .czd.dgd .dgm tr.n3 td.tx { padding-left: 16px; }
   .czd.dgd .dgn { font-size: 7pt; margin-top: 4px; line-height: 1.35; }
-  .czd.dgd table.dgs { width: 728px; margin-top: 14px; border-collapse: collapse; }
+  .czd.dgd table.dgs { width: 706px; margin-top: 14px; border-collapse: collapse; }
   .czd.dgd table.dgs td { width: 50%; text-align: center; font-weight: 700; padding: 1px; }
   .cz-grid label.w2 { grid-column: span 2; }
   .cz-grid label.ck { flex-direction: row; align-items: center; gap: 8px; color: var(--tx2); font-size: 13px; }
@@ -4951,11 +4951,11 @@ function czHtmlF6(ed) {
   <tr class="th">${Array.from({ length: n }, (_, i) => `<td class="bx c b s9 hd b2${i === n - 1 ? ' r2' : ''}">${i + 1}</td>`).join('')}${ctl}</tr>`;
   rows.forEach((r, i) => {
     const ult = i === rows.length - 1;
-    const s = r.s || r.as, d = r.s ? (r.d || 1) : r.ad, auto = !r.s && r.as;
+    const C = f6Cel(r.iv && r.iv.length ? r.iv : (r.aiv || [])), auto = !(r.iv && r.iv.length) && !!r.aiv;
     const cul = czCuloare(r);
     let tds = '';
     for (let k = 1; k <= n; k++) {
-      const pe = s && k >= s && k < s + d;
+      const pe = C.has(k);
       tds += `<td class="bx gc${k === n ? ' r2' : ''}${ult ? ' b2' : ''}${pe ? (auto ? ' auto' : ' on') : ''}" data-k="${k}"${pe ? ` style="--cb:#${cul}"` : ''}></td>`;
     }
     const cNr = ed && r.niv === 0 ? `<input data-f6nr="${esc(r.ref)}" value="${esc(r.nr || '')}">` : esc(r.nr || '');
@@ -4980,7 +4980,7 @@ function czHtmlF6Ed() {
   return `<div class="cz-f6bar"><label>Unitatea de timp <select data-f6="unit">${CZ_UNIT.map((u) => `<option${u === f.unit ? ' selected' : ''}>${u}</option>`).join('')}</select></label>
     <label>Număr de coloane <input data-f6="n" class="czn" value="${esc(f.n)}"></label>
     <button data-c="f6-end">+ Activitate</button>
-    <span class="hint">Trage cu mouse-ul pe grilă ca să desenezi durata; un click pe o bară o șterge. Rândurile vin din obiecte și din rândurile F2; numele le poți schimba aici.</span></div>
+    <span class="hint">Trage pe grilă ca să colorezi perioadele; un rând poate avea mai multe (de ex. la început și la sfârșit). Dacă pornești de pe o celulă colorată, ștergi celulele peste care treci; ⌫ golește rândul. Rândurile vin din obiecte și din rândurile F2; numele le poți schimba aici.</span></div>
     <div class="cz-papers"><div class="paper czl ed">${czHtmlF6(true)}</div></div>`;
 }
 
@@ -5347,9 +5347,9 @@ async function czExportExcel() {
       const nume = (x.niv === 3 ? '        ' + (x.lit ? x.lit + ' ' : '') : '') + (x.den || '');
       put(ws, 'B' + r, x.nr || '', { font: N({ size: 9, bold: x.niv === 0 }), al: AL('center'), bd: { l: 'medium', r: 'thin', t: 'thin', b } });
       put(ws, 'C' + r, nume, { font: N({ size: 9, bold: !!x.b }), al: AL(null, 'middle', true), bd: { l: 'thin', r: 'thin', t: 'thin', b } });
-      const s = x.s || x.as, d = x.s ? (x.d || 1) : x.ad;
+      const C = f6Cel(x.iv && x.iv.length ? x.iv : (x.aiv || []));
       for (let k = 1; k <= n; k++) {
-        const pe = s && k >= s && k < s + d;
+        const pe = C.has(k);
         put(ws, col(k) + r, '', { fill: pe ? czCuloare(x) : null, bd: { l: 'thin', r: k === n ? 'medium' : 'thin', t: 'thin', b } });
       }
       ws.getRow(r).height = Math.max(13.5, 12 * randuri(nume, x.b ? 44 : 50) + 1.5); r++;
@@ -5485,7 +5485,7 @@ czPeCorpuri('click', async (ev) => {
     const tr = b.closest('[data-ref]'); const ref = tr && tr.dataset.ref;
     if (c === 'f6-end') { (CZ.f6.sub.end = CZ.f6.sub.end || []).push({ id: nid(), den: '' }); czSchimbat(true); return; }
     const r = czF6Rand(ref); if (!r) return;
-    if (c === 'f6-clr') { delete r.x.s; delete r.x.d; }
+    if (c === 'f6-clr') { delete r.x.s; delete r.x.d; delete r.x.iv; }
     else if (c === 'f6-sub') { (CZ.f6.sub[ref] = CZ.f6.sub[ref] || []).push({ id: nid(), den: '' }); }
     else if (c === 'f6-del') { r.lista.splice(r.lista.indexOf(r.x), 1); delete CZ.f6.sub[ref]; }
     else if (c === 'f6-ascunde') { r.x.h = !r.x.h; }
@@ -5511,8 +5511,9 @@ document.addEventListener('pointerup', () => {
   if (!czPnt) return;
   const p = czPnt; czPnt = null;
   const r = czF6Rand(p.ref); if (!r) return;
-  if (!p.mutat && p.on) { delete r.x.s; delete r.x.d; }
-  else { r.x.s = Math.min(p.a, p.b); r.x.d = Math.abs(p.b - p.a) + 1; }
+  const S = f6Cel(f6Iv(r.x));
+  for (let k = Math.min(p.a, p.b); k <= Math.max(p.a, p.b); k++) { if (p.on) S.delete(k); else S.add(k); }
+  f6Seteaza(r.x, S);
   czSchimbat(true);
 });
 function czPntArata() {
@@ -5780,7 +5781,7 @@ function dgHtmlDG(M) {
   let h = `<div class="czd dgd">${dgAntetHtml()}
   <div class="dgt1">${titlu}</div><div class="dgt2">(conform HG nr. 907/2016, cu modificările și completările ulterioare)</div>
   <div class="dgt3">al obiectivului de investiții:</div><div class="dgt4">${esc(A.obiectiv)}</div><div class="dgt5">${esc(A.adresa)}</div>
-  <table class="dgm"><colgroup><col style="width:38px"><col style="width:398px"><col style="width:100px"><col style="width:92px"><col style="width:100px"></colgroup><tbody>
+  <table class="dgm"><colgroup><col style="width:38px"><col style="width:376px"><col style="width:100px"><col style="width:92px"><col style="width:100px"></colgroup><tbody>
   <tr class="th"><td rowspan="2" class="hd l2 t2">Nr.<br>crt.</td><td rowspan="2" class="hd t2">Denumirea capitolelor și subcapitolelor<br>de cheltuieli</td><td class="hd t2">Valoare²<br>(fără TVA)</td><td class="hd t2">TVA</td><td class="hd t2 r2">Valoare cu<br>TVA</td></tr>
   <tr class="th"><td class="hd">lei</td><td class="hd">lei</td><td class="hd r2">lei</td></tr>
   <tr class="nrc"><td class="hd l2 b2">1</td><td class="hd b2">2</td><td class="hd b2">3</td><td class="hd b2">4</td><td class="hd r2 b2">5</td></tr>`;
@@ -5804,7 +5805,7 @@ function dgHtmlOb(o, OB) {
   let h = `<div class="czd dgd">${dgAntetHtml()}
   <div class="dgt4 sp">${esc(A.obiectiv)}</div><div class="dgt5">${esc(A.adresa)}</div>
   <div class="dgt1 sp">DEVIZUL</div><div class="dgt3">${esc(dgTitluOb(o, OB))}</div>
-  <table class="dgm"><colgroup><col style="width:44px"><col style="width:392px"><col style="width:100px"><col style="width:92px"><col style="width:100px"></colgroup><tbody>
+  <table class="dgm"><colgroup><col style="width:44px"><col style="width:370px"><col style="width:100px"><col style="width:92px"><col style="width:100px"></colgroup><tbody>
   <tr class="th"><td rowspan="2" class="hd l2 t2">Nr.<br>crt.</td><td rowspan="2" class="hd t2">Denumirea capitolelor și subcapitolelor<br>de cheltuieli</td><td class="hd t2">Valoare¹<br>(fără TVA)</td><td class="hd t2">TVA</td><td class="hd t2 r2">Valoare cu<br>TVA</td></tr>
   <tr class="th"><td class="hd">lei</td><td class="hd">lei</td><td class="hd r2">lei</td></tr>
   <tr class="nrc"><td class="hd l2 b2">1</td><td class="hd b2">2</td><td class="hd b2">3</td><td class="hd b2">4</td><td class="hd r2 b2">5</td></tr>`;
@@ -6872,7 +6873,7 @@ function feHtmlEvEd(l) {
 }
 function dgHtmlEval(L) {
   const A = CZ.antet, curs = czNum(A.curs);
-  const W = [34, 300, 64, 44, 18, 80, 18, 96, curs ? 80 : 0].filter(Boolean);
+  const W = [34, curs ? 272 : 300, 64, 44, 18, 80, 18, 96, curs ? 80 : 0].filter(Boolean);
   const eu = (v) => (curs ? `<td class="ev-eu">${dgF(v / curs)}</td>` : '');
   let h = `<div class="czd dgd ev">${dgAntetHtml()}<div class="dgt1 sp">EVALUAREA LUCRĂRILOR</div><div class="dgt4">${esc(A.obiectiv)}</div><div class="dgt5">${esc(A.adresa)}</div>
   ${curs ? `<div class="ach-c"><span>Curs InforEuro de referință - ${esc(A.preturiLa || '…')}</span><span>1 EURO = ${esc(fmtG(curs))} lei</span></div>` : ''}<div class="ev-n">(prețurile conțin toate taxele exclusiv TVA)</div>
@@ -7417,6 +7418,36 @@ let feDoarNei = false;
   };
 }
 document.addEventListener('click', (ev) => { if (ev.target.closest('[data-fe-nei-inapoi]')) { ev.preventDefault(); dvAlege('ph'); } });
+/* F6: o activitate poate avea mai multe perioade, x.iv = [[început, durată], …];
+   x.s / x.d rămân prima perioadă și întinderea totală (pentru fișierele mai vechi) */
+function f6Iv(x) { if (!x) return []; if (Array.isArray(x.iv) && x.iv.length) return x.iv; return x.s ? [[x.s, x.d || 1]] : []; }
+function f6Cel(iv) { const S = new Set(); for (const [s, d] of iv || []) for (let k = s; k < s + (d || 1); k++) S.add(k); return S; }
+function f6DinCel(S) {
+  const iv = [];
+  for (const k of [...S].sort((a, b) => a - b)) { const u = iv[iv.length - 1]; if (u && u[0] + u[1] === k) u[1]++; else iv.push([k, 1]); }
+  return iv;
+}
+function f6Seteaza(x, S) {
+  const iv = f6DinCel(S);
+  if (!iv.length) { delete x.s; delete x.d; delete x.iv; return; }
+  const u = iv[iv.length - 1];
+  x.iv = iv; x.s = iv[0][0]; x.d = u[0] + u[1] - iv[0][0];
+}
+{
+  const m0 = czModelF6;
+  czModelF6 = function () {
+    const rows = m0(), rd = CZ.f6.rd;
+    for (const r of rows) r.iv = f6Iv(r.sx || rd[r.ref]);
+    /* rândurile cu subactivități și fără perioade proprii arată perioadele subactivităților */
+    rows.forEach((r, i) => {
+      r.aiv = null; if (r.iv.length || !r.copii) return;
+      const S = new Set();
+      for (let j = i + 1; j < rows.length && rows[j].par === r.ref; j++) if (!rows[j].h) for (const k of f6Cel(rows[j].iv)) S.add(k);
+      if (S.size) r.aiv = f6DinCel(S);
+    });
+    return rows;
+  };
+}
 
 /* ---------- editorul de sub documentul unui obiect / al unei liste F4 ---------- */
 function dvHtmlF4Ed(o, l) {
@@ -7428,7 +7459,7 @@ function dvHtmlF4Ed(o, l) {
 /* ---------- devize: lista de achiziții (utilaje, echipamente, dotări), cu TVA ---------- */
 function dgHtmlAchizitii(F) {
   const A = CZ.antet; const curs = czNum(A.curs); const rate = dgTva();
-  const W = [30, 250, 52, 40, 86, 96, 82, 96];
+  const W = [30, 224, 52, 40, 86, 96, 82, 96];
   const t = { d: 0, e: 0 };
   let h = `<div class="czd dgd ach">${dgAntetHtml()}
   <div class="dgt1 sp">LISTĂ DE ACHIZIȚII</div><div class="dgt3">aferente obiectivului de investiții:</div>
