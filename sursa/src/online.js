@@ -471,7 +471,50 @@ function areAntem(pid) {
   return S.sarcini.some(t => t.proiect === pid && eSarcinaAntem(t) && (contDupaResp(t.resp) || {}).uid === nor.user.uid);
 }
 const butonAntem = (pid, cl) => areAntem(pid) ? `<button class="btn ${cl || ''}" data-act="antemP" data-id="${esc(pid)}" title="Deschide listele de cantități și devizele proiectului (fereastră nouă)">Antemăsurători</button>` : '';
-function deschideAntem(pid) { window.open('antemasuratori/?p=' + encodeURIComponent(pid), 'antem-' + pid); }
+function deschideAntem(pid) { window.open('antemasuratori/' + (pid ? '?p=' + encodeURIComponent(pid) : ''), pid ? 'antem-' + pid : 'antem'); }
+
+/* secțiunea „Antemăsurători” din meniu: proiectele cu liste de cantități la care ai acces */
+const antemInfo = { date: {}, la: 0, citeste: false };
+function proiecteAntem() {                              // [{ pid, cod, nume, faza, resp: [nume] }]
+  if (!ONLINE || !nor.user) return [];
+  if (MOD === 'colab') {
+    const m = new Map();
+    for (const t of colab.sarcini) if (t.pid && eSarcinaAntem(t) && !m.has(t.pid)) { const pr = proiectColab(t); m.set(t.pid, { pid: t.pid, cod: pr.cod, nume: pr.nume, faza: '', resp: [] }); }
+    return [...m.values()];
+  }
+  const admin = VALIDATORI.includes(nor.user.email);
+  return S.proiecte.filter(p => admin ? (S.sarcini.some(t => t.proiect === p.id && eSarcinaAntem(t)) || (antemInfo.date[p.id] || {}).n) : areAntem(p.id))
+    .map(p => ({ pid: p.id, cod: p.cod || '', nume: p.nume || '', faza: p.faza || '', resp: [...new Set(S.sarcini.filter(t => t.proiect === p.id && eSarcinaAntem(t) && t.resp).map(t => t.resp))] }));
+}
+async function citesteAntemInfo() {                     // câte liste are fiecare proiect și când s-au modificat (din antem/<pid>)
+  if (antemInfo.citeste || Date.now() - antemInfo.la < 60000) return;
+  antemInfo.citeste = true;
+  try {
+    const d = {}, pune = s => { const f = (s.exists && s.data().fisiere) || {}, L = Object.values(f).filter(x => x && /\.json$/i.test(x.nume || '') && !/^_/.test(x.nume || '')); d[s.id] = { n: L.length, mtime: Math.max(0, ...L.map(x => x.mtime || 0)) }; };
+    if (VALIDATORI.includes(nor.user.email)) (await nor.db.collection('antem').get()).forEach(pune);
+    else await Promise.all(proiecteAntem().map(p => nor.db.doc('antem/' + p.pid).get().then(pune).catch(() => {})));
+    antemInfo.date = d; antemInfo.la = Date.now();
+  } catch (e) { console.warn('antem', e.code || e); }
+  antemInfo.citeste = false;
+  if (ui.view === 'antem') render();
+}
+function vAntem() {
+  if (!ONLINE) return '<div class="empty">Antemăsurătorile sunt doar în varianta online.</div>';
+  citesteAntemInfo();
+  const L = proiecteAntem().sort((a, b) => ((antemInfo.date[b.pid] || {}).mtime || 0) - ((antemInfo.date[a.pid] || {}).mtime || 0) || String(a.cod).localeCompare(String(b.cod), 'ro', { numeric: true }));
+  const admin = VALIDATORI.includes(nor.user.email), cuResp = MOD !== 'colab';
+  const cand = t => t ? new Date(t).toLocaleString('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  const rand = p => { const i = antemInfo.date[p.pid];
+    return `<tr><td class="b">${p.cod ? `<span class="cod">${esc(p.cod)}</span> ` : ''}${esc(p.nume)}</td>${cuResp ? `<td class="m">${esc(p.faza)}</td><td>${esc(p.resp.join(', ')) || '<span class="mut2">—</span>'}</td>` : ''}
+      <td class="c">${i && i.n ? i.n : `<span class="mut2">${antemInfo.la ? 0 : '…'}</span>`}</td><td class="m">${i && i.mtime ? cand(i.mtime) : ''}</td>
+      <td class="r"><button class="btn sm" data-act="antemP" data-id="${esc(p.pid)}">Deschide</button></td></tr>`; };
+  return `<header class="ph"><div><h1>Antemăsurători</h1><div class="sub">Listele de cantități, F3 și devizele proiectelor. Se deschid într-o fereastră separată.</div></div>
+    <button class="btn pri" data-act="antemTot">Deschide antemăsurătorile ↗</button></header>
+  <p class="hint">${admin ? 'Vezi proiectele cu sarcina „Liste de cantități de lucrări” sau din categoria „Cantități (F3) / Devize” și pe cele care au deja liste. Orice alt proiect îl deschizi din fișa lui.' : 'Vezi proiectele în care ai sarcina „Liste de cantități de lucrări” sau o sarcină din categoria „Cantități (F3) / Devize”.'}</p>
+  <div class="tw"><table class="t tantem"><thead><tr><th>Proiect</th>${cuResp ? '<th>Fază</th><th>Responsabil cantități</th>' : ''}<th class="c">Liste</th><th>Modificat</th><th></th></tr></thead><tbody>
+  ${L.map(rand).join('') || `<tr><td colspan="${cuResp ? 6 : 4}" class="empty">Nu ai încă sarcini de cantități.</td></tr>`}
+  </tbody></table></div>`;
+}
 
 /* --- partea colaboratorului */
 function opresteColab() {
