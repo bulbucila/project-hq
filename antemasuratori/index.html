@@ -4947,7 +4947,7 @@ function czHtmlF6(ed) {
   <tr style="height:18.75pt"><td></td><td colspan="${n + 1}" class="c b s14">GRAFICUL GENERAL</td>${ctl}</tr>
   <tr style="height:15pt"><td></td><td colspan="${n + 1}" class="c b s14 vt">de realizare a investiției</td>${ctl}</tr>
   <tr style="height:10pt"><td colspan="${n + 2}"></td>${ctl}</tr>
-  <tr class="th"><td rowspan="2" class="bx l2 t2 c b s10 w hd">Nr. crt.</td><td rowspan="2" class="bx t2 c b s10 hd">Activități</td><td colspan="${n}" class="bx t2 r2 c b s9 hd">Durata de execuție (${esc(unit)})</td>${ctl}</tr>
+  <tr class="th"><td rowspan="2" class="bx l2 t2 b2 c b s10 w hd">Nr. crt.</td><td rowspan="2" class="bx t2 b2 c b s10 hd">Activități</td><td colspan="${n}" class="bx t2 r2 c b s9 hd">Durata de execuție (${esc(unit)})</td>${ctl}</tr>
   <tr class="th">${Array.from({ length: n }, (_, i) => `<td class="bx c b s9 hd b2${i === n - 1 ? ' r2' : ''}">${i + 1}</td>`).join('')}${ctl}</tr>`;
   rows.forEach((r, i) => {
     const ult = i === rows.length - 1;
