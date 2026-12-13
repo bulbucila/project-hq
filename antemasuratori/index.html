@@ -910,6 +910,27 @@ tr.fe-exr > td { padding: 6px 4px 12px 28px !important; background: color-mix(in
 .fe-exob .cz-obh input.cod { width: 110px !important; flex: none; }
 .fe-exob .cz-obh input.den { flex: 1 1 auto; width: auto !important; min-width: 160px; }
 .fe-exob .cz-obh .tot { white-space: nowrap; }
+/* layout: arborele în 4 carduri, mai lat, text mai mare; taburi în mijloc */
+body[data-mod=proiect] .fe-lay { grid-template-columns: 450px minmax(0, 1fr); }
+#feTree.dv-tree { background: none; border: 0; box-shadow: none; padding: 0; font-size: 14.5px; display: flex; flex-direction: column; gap: 12px; }
+#feTree .fe-tc { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh1); padding: 6px 8px 10px; }
+#feTree .fe-tc.inchis { padding-bottom: 6px; }
+#feTree .fe-tc > .fe-sec { margin: 0 0 4px; border-top: 0; border-radius: 7px; padding: 8px 8px; font-size: 12.5px; }
+#feTree .dv-n { padding: 6px 10px; line-height: 20px; }
+#feTree .dv-n .v { font-size: 12.5px; }
+#feTree .dv-n.l2 { font-size: 13.5px; padding-left: 38px; }
+#feTree .dv-n.l3 { font-size: 13px; padding-left: 58px; }
+#feTree .dv-cap { font-size: 11.5px; }
+#feTree .dv-cap.l2 { padding-left: 38px; }
+#feTree .fe-prn { font-size: 16px; }
+#feTree .fe-prs { font-size: 12.5px; }
+.fe-tabs { display: flex; gap: 4px; align-items: center; margin: 14px 0 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.fe-tabs > button:not(.sm) { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 14px; font-weight: 600; color: var(--tx2); font-size: 14px; box-shadow: none; }
+.fe-tabs > button:not(.sm):hover { color: var(--tx); background: var(--hover); }
+.fe-tabs > button.on { color: var(--acct, var(--acc)); border-bottom-color: var(--acc); }
+.fe-tabs .sp { flex: 1; }
+.fe-tabs .fe-vzl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--acc); margin-right: 8px; }
+@media (max-width: 1300px) { body[data-mod=proiect] .fe-lay { grid-template-columns: 380px minmax(0, 1fr); } }
 </style>
 </head>
 <body data-mod="home">
@@ -6180,7 +6201,8 @@ const DV_VEDERI = {                       // nod → [tab, vederea din tab]
   f1: ['cz', 'f1'], f2: ['cz', 'f2'], f4: ['cz', 'f4'], f6: ['cz', 'f6']
 };
 const DV_SECT = { dev: ['vf', 'dg', 'dgv', 'ed', 'el', 'ne', 'ob', 'f4d', 'ev', 'gr'], pte: ['f1', 'f2', 'f4', 'f6'] };
-let feCerut = false;                      // online: pagina s-a deschis din Proiecte HH pe un proiect
+let feCerut = false;
+let feVz = false;                         // vizualizare / tipărire: doar documentele, pe taburi                      // online: pagina s-a deschis din Proiecte HH pe un proiect
 /* datele proiectului din Proiecte HH (doar online): { cod, nume, loc, benef, faza } */
 const dvPHQ = () => (window.ONLINE && window.ONLINE.proiect && czPr ? window.ONLINE.proiect(czPr) : null);
 const feFazaNume = (f) => (DG_FAZE.find((x) => x[0] === f) || [null, f || ''])[1];
@@ -6188,7 +6210,7 @@ const feFazaScurt = (f) => ({ SF: 'SF', DALI: 'DALI', PT: 'PTE', PAC: 'D.T.A.C.'
 /* secțiunile restrânse ale arborelui, pe proiect; implicit se restrânge cea care nu ține de faza proiectului */
 function feSecInchise() {
   const v = store.get('fe-sec:' + czPr, null); if (Array.isArray(v)) return v;
-  return [CZ && CZ.antet.faza === 'PT' ? 'dev' : 'pte'];
+  return [];
 }
 function feSecDeschide(k, inchide) {
   const s = new Set(feSecInchise()); if (inchide) s.add(k); else s.delete(k);
@@ -6199,7 +6221,8 @@ function feSecDeschide(k, inchide) {
 const feExp = new Set();                  // obiectele desfăcute în devizul general / F1
 /* „structura” = documentul principal al fazei: deviz general (SF / DALI / PAC) sau F1 (PTE) */
 const feDocStr = () => (CZ && CZ.antet.faza === 'PT' ? 'f1' : 'dg');
-function dvAlege(sel) {
+function dvAlege(sel, vz) {
+  feVz = !!vz; document.body.classList.toggle('fe-vz', feVz);
   if (sel && /^str(:|$)/.test(sel)) { const id = sel.split(':')[1]; if (id) { feExp.add(id); setTimeout(() => { const x = $(`.fe-exob[data-x="${id}"]`); if (x) x.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 250); } sel = feDocStr(); }
   if (sel) { dvSel = sel; store.set('dv-sel', sel); }
   const [tip, id] = String(dvSel).split(':');
@@ -6228,16 +6251,10 @@ function dvHtmlTree() {
   const R = czCalc(), M = dgModel(); const inch = new Set(feSecInchise()); const A = CZ.antet;
   const nod = (sel, niv, tag, t, val, o) => {
     o = o || {};
-    return `<div class="dv-n l${niv}${dvSel === sel ? ' on' : ''}${o.cls ? ' ' + o.cls : ''}" data-dvn="${esc(sel)}" title="${esc(o.title || t)}">${tag ? `<span class="dv-tag ${tag.c || ''}">${esc(tag.t)}</span>` : ''}${o.k ? `<span class="dv-k">${esc(o.k)}</span>` : ''}<span class="t">${esc(t)}</span>${val != null ? `<span class="v">${esc(f2(val))}</span>` : ''}</div>`;
+    return `<div class="dv-n l${niv}${!feVz && dvSel === sel ? ' on' : ''}${o.cls ? ' ' + o.cls : ''}" data-dvn="${esc(sel)}" title="${esc(o.title || t)}">${tag ? `<span class="dv-tag ${tag.c || ''}">${esc(tag.t)}</span>` : ''}${o.k ? `<span class="dv-k">${esc(o.k)}</span>` : ''}<span class="t">${esc(t)}</span>${val != null ? `<span class="v">${esc(f2(val))}</span>` : ''}</div>`;
   };
   const sec = (k, t, sub, faza) => `<div class="fe-sec${inch.has(k) ? ' inchis' : ''}" data-fes="${k}" title="${inch.has(k) ? 'Deschide' : 'Restrânge'} secțiunea"><span class="car">${inch.has(k) ? '▸' : '▾'}</span><span>${esc(t)}</span>${sub ? `<span class="fe-sub">${esc(sub)}</span>` : ''}${faza ? '<span class="fe-fz" title="Faza proiectului">faza</span>' : ''}</div>`;
-  let h = `<div class="fe-prn${dvSel === 'ph' ? ' on' : ''}" data-dvn="ph" title="Pagina proiectului"><span class="fe-home">⌂</span><span class="t">${esc(czPr)}</span></div>`;
-  if (A.faza || A.obiectiv) h += `<div class="fe-prs">${A.faza ? '<b>' + esc(feFazaScurt(A.faza)) + '</b>' : ''}${A.faza && A.obiectiv ? ' · ' : ''}${esc(String(A.obiectiv || '').slice(0, 90))}</div>`;
-  h += nod('pd', 0, { t: 'D' }, 'Date proiect', null, { title: 'Obiectivul, adresa, beneficiarul, faza, proiectantul, procentele F3' + (dvPHQ() ? ' (parțial din Proiecte HH)' : '') });
-  /* listele proiectului */
-  const nei = czNeincadrate().length, nL = czListe().length;
-  if (nei) h += nod('nei', 0, { t: '!' }, 'Liste neîncadrate (' + nei + ')', null, { cls: 'warn', title: 'Liste din proiect care nu sunt încă pe niciun obiect' });
-  h += nod('liste', 0, { t: 'L' }, 'Toate listele proiectului (' + nL + ')', null, { title: 'Toate listele din proiect: deschide, duplică, redenumește, șterge' });
+  const nei = czNeincadrate().length, nL = czListe().length, pte = A.faza === 'PT';
   /* obiectele și listele lor, sub documentul principal al fazei (deviz general sau F1) */
   const arbOb = () => {
     let h = '';
@@ -6256,38 +6273,39 @@ function dvHtmlTree() {
     h += `<div class="dv-n l2 add" data-dvn="ob+" title="Obiect nou în capitolul 4 (îl muți în alt capitol din rândul lui)">+ Obiect</div>`;
     return h;
   };
-  const pte = A.faza === 'PT';
-  /* devize */
-  h += sec('dev', 'Devize', 'SF · DALI · PAC', A.faza && A.faza !== 'PT');
-  if (!inch.has('dev')) {
-    h += nod('vf', 1, { t: '✓', c: 'el' }, 'Verificări', null, { title: 'Dashboardul devizelor: încadrarea în buget, surse de finanțare, reguli (ex. proiectarea ≤ 10% din 4.1)' });
-    h += nod('dg', 1, { t: 'DG', c: 'f1' }, 'Deviz general', M.tg.d, { title: 'Devizul general editabil: obiectele pe capitole, rândurile și listele lor, cote, procente, eligibilitate' });
-    h += nod('dgv', 2, null, 'Previzualizare (tipar)', null, { cls: 'ed', title: 'Devizul general așa cum se tipărește' });
-    if (!pte) h += arbOb();
-    if (dgElig().on) { const E = dgElSume(M); h += nod('el', 1, { t: 'E', c: 'el' }, 'Cheltuieli eligibile', E.el.d) + nod('ne', 1, { t: 'N', c: 'ne' }, 'Cheltuieli neeligibile', E.ne.d); }
-    if (!feSimplu()) {
-    h += nod('ob', 1, { t: 'DO', c: 'f2' }, 'Devize pe obiect', null, { title: 'Toate devizele pe obiect' });
-    for (const o of czObiecteOrd()) h += nod('ob:' + o.id, 2, null, czTextOb(o) || 'Obiect fără nume', R.get(o.id).tot, { title: 'Devizul obiectului ' + (czTextOb(o) || '') });
+  const card = (k, titlu, sub, faza, corp) => `<div class="fe-tc${inch.has(k) ? ' inchis' : ''}">${sec(k, titlu, sub, faza)}${inch.has(k) ? '' : `<div class="fe-tcb">${corp}</div>`}</div>`;
+  const vz = feVz;
+  /* 1. proiectul */
+  let c1 = `<div class="fe-prn${dvSel === 'ph' ? ' on' : ''}" data-dvn="ph" title="Pagina proiectului"><span class="fe-home">⌂</span><span class="t">${esc(czPr)}</span></div>`;
+  if (A.faza || A.obiectiv) c1 += `<div class="fe-prs">${A.faza ? '<b>' + esc(feFazaScurt(A.faza)) + '</b>' : ''}${A.faza && A.obiectiv ? ' · ' : ''}${esc(String(A.obiectiv || '').slice(0, 90))}</div>`;
+  c1 += nod('pd', 1, { t: 'D' }, 'Date și setări proiect', null, { title: 'Obiectivul, adresa, beneficiarul, faza, proiectantul, procentele F3' + (dvPHQ() ? ' (parțial din Proiecte HH)' : '') });
+  if (nei) c1 += nod('nei', 1, { t: '!' }, 'Liste neîncadrate (' + nei + ')', null, { cls: 'warn', title: 'Liste din proiect care nu sunt încă pe niciun obiect' });
+  c1 += nod('liste', 1, { t: 'L' }, 'Toate listele (' + nL + ')', null, { title: 'Toate listele din proiect: deschide, duplică, redenumește, șterge' });
+  /* 2. devize (editare) */
+  let c2 = nod('vf', 1, { t: '✓', c: 'el' }, 'Verificări', null, { title: 'Dashboardul devizelor: încadrarea în buget, surse de finanțare, reguli' });
+  c2 += nod('dg', 1, { t: 'DG', c: 'f1' }, 'Deviz general', M.tg.d, { title: 'Devizul general editabil: obiectele pe capitole, rândurile și listele lor, cote, procente, eligibilitate', on: !vz && dvSel === 'dg' });
+  if (!pte) c2 += arbOb();
+  if (dgElig().on) { const E = dgElSume(M); c2 += nod('el', 1, { t: 'E', c: 'el' }, 'Cheltuieli eligibile', E.el.d) + nod('ne', 1, { t: 'N', c: 'ne' }, 'Cheltuieli neeligibile', E.ne.d); }
+  if (!feSimplu()) {
+    c2 += nod('ob', 1, { t: 'DO', c: 'f2' }, 'Devize pe obiect', null, { title: 'Toate devizele pe obiect' });
+    for (const o of czObiecteOrd()) c2 += nod('ob:' + o.id, 2, null, czTextOb(o) || 'Obiect fără nume', R.get(o.id).tot, { title: 'Devizul obiectului ' + (czTextOb(o) || '') });
     const F4 = czListeF4();
-    if (F4.length) { h += nod('f4d', 1, { t: 'LA', c: 'f4' }, 'Liste de achiziții', null); for (const F of F4) h += nod('f4d:' + F.l.id, 2, null, (czTextOb(F.o) || 'Obiect') + czSufix(F.l), R.get(F.o.id).V.get(F.l.id).v, { k: F.l.slot }); }
-    const EV = feEvaluari();
-    h += nod('ev', 1, { t: 'Ev', c: 'f4' }, 'Evaluări', null, { title: 'Evaluarea lucrărilor (cantitate × preț, sume, procente), ca foaia „Evaluari”' });
-    for (const { o, l } of EV) h += nod('ev:' + l.id, 2, null, (czTextOb(o) || 'Obiect') + ' › ' + (String(l.den || '').trim() || czSlot(l.slot).t), R.get(o.id).V.get(l.id).v, { k: l.slot });
-    h += nod('gr', 1, { t: 'Gr', c: 'gr' }, 'Eșalonarea costurilor', null, { title: 'Graficul valoric pe luni; cuprinde toate obiectele' });
-    }
+    c2 += nod('f4d', 1, { t: 'LA', c: 'f4' }, 'Liste de achiziții', null); for (const F of F4) c2 += nod('f4d:' + F.l.id, 2, null, (czTextOb(F.o) || 'Obiect') + czSufix(F.l), R.get(F.o.id).V.get(F.l.id).v, { k: F.l.slot });
+    c2 += nod('gr', 1, { t: 'Gr', c: 'gr' }, 'Grafic (eșalonarea costurilor)', null, { title: 'Graficul valoric pe luni; cuprinde toate obiectele' });
+    c2 += nod('ev', 1, { t: 'Ev', c: 'f4' }, 'Evaluări', null, { title: 'Evaluarea lucrărilor (cantitate × preț, sume, procente), ca foaia „Evaluari”' });
+    for (const { o, l } of feEvaluari()) c2 += nod('ev:' + l.id, 2, null, (czTextOb(o) || 'Obiect') + ' › ' + (String(l.den || '').trim() || czSlot(l.slot).t), R.get(o.id).V.get(l.id).v, { k: l.slot });
   }
-  /* formulare F1–F6 */
-  h += sec('pte', 'Formulare F1–F6', 'PTE', A.faza === 'PT');
-  if (!inch.has('pte')) {
-    h += nod('f1', 1, { t: 'F1', c: 'f1' }, 'Centralizatorul pe obiectiv', null, { title: 'F1 editabil: obiectele pe capitole, rândurile F2 și listele lor, alte cheltuieli din F1' });
-    if (pte) h += arbOb();
-    h += nod('f2', 1, { t: 'F2', c: 'f2' }, 'Centralizatoarele pe obiect', null);
-    for (const o of czObiecteOrd()) h += nod('f2:' + o.id, 2, null, czTextOb(o) || 'Obiect fără nume', R.get(o.id).tot);
-    const F4 = czListeF4();
-    h += nod('f4', 1, { t: 'F4', c: 'f4' }, 'Utilaje, echipamente, dotări', null, { title: 'F4 – Listele cu utilaje, echipamente tehnologice, dotări' });
-    for (const F of F4) h += nod('f4:' + F.l.id, 2, null, (czTextOb(F.o) || 'Obiect') + czSufix(F.l), R.get(F.o.id).V.get(F.l.id).v, { k: F.l.slot });
-    h += nod('f6', 1, { t: 'F6', c: 'gr' }, 'Graficul general de realizare', null);
-  }
+  /* 3. centralizatoare (editare) */
+  let c3 = nod('f1', 1, { t: 'F1', c: 'f1' }, 'F1 – Centralizatorul pe obiectiv', null, { title: 'F1 editabil: obiectele pe capitole, rândurile F2 și listele lor, alte cheltuieli din F1' });
+  if (pte) c3 += arbOb();
+  c3 += nod('f2', 1, { t: 'F2', c: 'f2' }, 'F2 – Centralizatoarele pe obiect', null);
+  for (const o of czObiecteOrd()) c3 += nod('f2:' + o.id, 2, null, czTextOb(o) || 'Obiect fără nume', R.get(o.id).tot);
+  c3 += nod('f4', 1, { t: 'F4', c: 'f4' }, 'F4 – Utilaje, echipamente, dotări', null, { title: 'F4 – Listele cu utilaje, echipamente tehnologice, dotări' });
+  for (const F of czListeF4()) c3 += nod('f4:' + F.l.id, 2, null, (czTextOb(F.o) || 'Obiect') + czSufix(F.l), R.get(F.o.id).V.get(F.l.id).v, { k: F.l.slot });
+  c3 += nod('f6', 1, { t: 'F6', c: 'gr' }, 'F6 – Graficul general de realizare', null);
+  /* 4. tipărire / vizualizare */
+  const c4 = `<div class="dv-n l1${vz && tab === 'dg' ? ' on' : ''}" data-dvn="pv:dg" title="Documentele devizelor, ca la tipar, pe taburi"><span class="dv-tag f1">⎙</span><span class="t">Devize</span></div><div class="dv-n l1${vz && tab === 'cz' ? ' on' : ''}" data-dvn="pv:cz" title="Formularele F1–F6, ca la tipar, pe taburi"><span class="dv-tag f1">⎙</span><span class="t">Centralizatoare</span></div>`;
+  let h = card('pr', 'Proiect', '', false, c1) + card('dev', 'Devize', 'editare · SF · DALI · PAC', A.faza && !pte, c2) + card('pte', 'Centralizatoare', 'editare · F1–F6 · PTE', pte, c3) + card('tip', 'Tipărire / vizualizare', '', false, c4);
   return h;
 }
 function dvTreeRender() {
@@ -6316,6 +6334,7 @@ document.addEventListener('click', async (ev) => {
   const p = s.split(':');
   if (p[0] === 'f3') { const o = CZ.obiecte.find((x) => x.id === p[1]); const l = o && o.linii.find((x) => x.id === p[2]); if (l) await feDeschideDinStructura(o, l); return; }
   if (p[0] === 'sl') { dvAlege('str:' + p[1]); feFlash(p[1], p[2]); return; }
+  if (p[0] === 'pv') { dvAlege(p[1] === 'dg' ? 'dgv' : 'f1', true); return; }
   dvAlege(s);
 });
 
@@ -7223,6 +7242,48 @@ czPeCorpuri('click', (ev) => {
   CZ.obiecte.push(o); feExp.add(o.id); czSchimbat(true);
   setTimeout(() => { const i = $(`.fe-exob[data-x="${o.id}"] input.den`); if (i) { i.focus(); i.scrollIntoView({ block: 'center' }); } }, 200);
 });
+
+/* ---------- taburile din mijloc și modul de vizualizare (tipărire) ---------- */
+const FE_TAB_DG = [['dg', 'Deviz general'], ['ob', 'Devize pe obiect'], ['f4d', 'Liste de achiziții'], ['gr', 'Grafic'], ['ev', 'Evaluări']];
+const FE_TAB_CZ = [['f1', 'F1'], ['f2', 'F2-uri'], ['f4', 'F4'], ['f6', 'F6']];
+const feTabCur = (k) => (k === 'dg' ? { ed: 'dg', dg: 'dg', ob: 'ob', f4: 'f4d', gr: 'gr', ev: 'ev' }[dgVedere] : czVedere);
+function feTabs(k) {
+  if (document.body.dataset.mod !== 'proiect' || !CZ || libStare !== 'ok') return '';
+  if (k === 'dg' && feSimplu()) return feVz ? `<div class="fe-tabs vz"><span class="fe-vzl">⎙ Vizualizare</span><button class="on">Deviz general</button><span class="sp"></span><button class="ghost sm" data-fetab="ed">✎ Înapoi la editare</button></div>` : '';
+  const T = k === 'dg' ? FE_TAB_DG : FE_TAB_CZ, cur = feTabCur(k);
+  return `<div class="fe-tabs${feVz ? ' vz' : ''}">${feVz ? '<span class="fe-vzl">⎙ Vizualizare</span>' : ''}${T.map(([s, t]) => `<button class="${s === cur ? 'on' : ''}" data-fetab="${s}">${esc(t)}</button>`).join('')}<span class="sp"></span>${feVz ? '<button class="ghost sm" data-fetab="ed" title="Înapoi la editare">✎ Înapoi la editare</button>' : '<button class="ghost sm" data-fetab="vz" title="Documentele, ca la tipar">⎙ Vizualizare</button>'}</div>`;
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-fetab]'); if (!b || !CZ) return;
+  const s = b.dataset.fetab, k = tab === 'dg' ? 'dg' : 'cz';
+  if (s === 'ed' || s === 'vz') { const c = feTabCur(k) || (k === 'dg' ? 'dg' : 'f1'); dvAlege(s === 'vz' && c === 'dg' ? 'dgv' : c, s === 'vz'); return; }
+  dvAlege(feVz && s === 'dg' ? 'dgv' : s, feVz);
+});
+/* în vizualizare rămân doar documentele: editoarele (.cz-ed) se scot din pagină */
+const feDoarDocumente = (sel) => { for (const x of $$(sel + ' > .cz-ed')) x.parentNode.removeChild(x); };
+{
+  const dgR0 = dgRender;
+  dgRender = function () {
+    if (feVz && dgVedere === 'ed') dgVedere = 'dg';
+    dgR0();
+    const v = $('#dg-body'); if (!v || !CZ || libStare !== 'ok' || !czPr) return;
+    if (feVz) {
+      if (dgVedere === 'gr') v.innerHTML = `<div class="cz-papers"><div class="paper czl">${dgHtmlGrafic(false, dgModel())}</div></div>`;
+      feDoarDocumente('#dg-body');
+    }
+    v.insertAdjacentHTML('afterbegin', feTabs('dg'));
+  };
+  const czR0 = czRender;
+  czRender = function () {
+    czR0();
+    const v = $('#cz-body'); if (!v || !CZ || libStare !== 'ok' || !czPr) return;
+    if (feVz) {
+      if (czVedere === 'f6') v.innerHTML = `<div class="cz-papers"><div class="paper czl">${czHtmlF6(false)}</div></div>`;
+      feDoarDocumente('#cz-body');
+    }
+    v.insertAdjacentHTML('afterbegin', feTabs('cz'));
+  };
+}
 
 /* ---------- editorul de sub documentul unui obiect / al unei liste F4 ---------- */
 function dvHtmlF4Ed(o, l) {
