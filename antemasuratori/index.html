@@ -918,6 +918,7 @@ textarea.in.den { font-size: 16px; line-height: 1.35; }
     <button id="bRedo" class="ghost" title="Refă (Ctrl+Y)">↷</button>
     <button id="bImportL" title="Importă în proiect o listă dintr-un alt proiect sau dintr-un fișier de pe calculator (.json, Excel)">Importă listă…</button>
     <button id="bMeniuL" class="ghost" title="Redenumește, duplică, mută la alt obiect, copie pe disc">⋯</button>
+    <button id="bInchideL" class="ghost" data-fe="inchide" title="Închide lista și mergi la pagina proiectului">✕ Închide</button>
     </span>
     <button id="bCautare" title="Deschide pagina de căutare într-o fereastră alăturată; de acolo articolele se inserează direct aici">Căutare articole ↗</button>
     <div class="temasel" aria-label="Tema aplicației"><button class="tema-btn" type="button" aria-haspopup="true" aria-expanded="false" title="Alege tema aplicației"><span class="tema-sw"></span><span class="tema-nume"></span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button><div class="tema-meniu" role="menu" hidden></div></div>
@@ -6314,6 +6315,23 @@ function feLegatura() {
   for (const o of CZ.obiecte) for (const l of o.linii) if (l.lista === libCur.fisier && !l.f4) return { o, l };
   return null;
 }
+/* închide lista deschisă: întreabă doar dacă are modificări nesalvate */
+async function feInchideLista() {
+  const pr = libCur ? libCur.proiect : (czPr || prCur);
+  if (dirty) {
+    const r = await new Promise((res) => {
+      const bg = document.createElement('div'); bg.className = 'modal-bg';
+      bg.innerHTML = `<div class="modal"><h3>Închid lista?</h3><p>Lista are modificări nesalvate.</p><div class="mact"><button class="ghost" data-a="0">Renunță</button><button class="danger" data-a="x">Închide fără să salvez</button><button class="primary" data-a="s">Salvează și închide</button></div></div>`;
+      bg.addEventListener('click', (ev) => { const b = ev.target.closest('button[data-a]'); if (!b) return; bg.remove(); res(b.dataset.a); });
+      document.body.appendChild(bg);
+    });
+    if (r === '0') return;
+    if (r === 's') { await salveaza(false); if (dirty) return; }
+  }
+  incarcaProiect(proiectNou(), '', null); store.del('antem-autosave');
+  if (pr && pr !== prCur) await setPrCur(pr, true);
+  dvAlege(pr ? 'ph' : 'ph'); if (!pr) $('#tabs button[data-tab=lib]').click();
+}
 function feBar() {
   const c = $('#feCrumb'); if (!c) return;
   const m = document.body.dataset.mod;
@@ -6345,6 +6363,7 @@ document.addEventListener('click', async (ev) => {
     if (a === 'pte') { if (libCur && libCur.proiect !== prCur) await setPrCur(libCur.proiect, true); dvAlege('str'); return; }
     if (a === 'nav') { dvAlege(b.dataset.n); return; }
     if (a === 'ob+') { feObiectNou(); return; }
+    if (a === 'inchide') { await feInchideLista(); return; }
     if (a === 'ob' || a === 'inapoi') { const lg = feLegatura(); if (libCur && libCur.proiect !== prCur) await setPrCur(libCur.proiect, true); dvAlege(lg ? 'str:' + lg.o.id : 'ph'); return; }
     if (a === 'lista') { const p = b.dataset.p, f = b.dataset.f; if (p !== prCur) await setPrCur(p, true); await libDeschideLista(p, f); return; }
     if (a === 'meniu') { feMeniuLista(b); return; }
