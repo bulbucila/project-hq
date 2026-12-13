@@ -576,7 +576,7 @@
   .czd.dgd .gr-w { display: block; color: #B45309; font-size: 7pt; font-style: italic; }
   .czd.dgd table.gr-ani { margin-top: 8px; border-collapse: collapse; } .czd.dgd table.gr-ani td { padding: 1px 8px 1px 0; font-weight: 700; text-align: right; } .czd.dgd table.gr-ani td:first-child { text-align: left; } .czd.dgd table.gr-ani tr.w td { color: #B45309; }
   .paper.czp { width: 210mm; padding: 0.16in 0.24in 0.16in 0.44in; }
-  .paper.czl { width: 297mm; padding: 0.4in 0.2in 0.51in 0.63in; }
+  .paper.czl { width: 297mm; padding: 0.4in 0.42in 0.51in 0.42in; }
   .paper.czl.ed { width: max-content; }
   .czd { font-family: "Arial Narrow", "Liberation Sans Narrow", Arial, sans-serif; font-size: 11pt; color: #000; background: #fff; line-height: 1.15; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .czd table { border-collapse: collapse; table-layout: fixed; }
@@ -627,6 +627,8 @@
   .czd.f4 .f4m tr.th td { height: 58px; font-size: 11pt; line-height: 1.1; }
   .czd.f4 .f4m tr.it td, .czd.f4 .f4m tr.gr td { height: 16pt; }
   .czd.f4 .f4m td { white-space: normal; }
+  .czd.f4 table.f4m { border: 2px solid #000; }
+  .czd.f4 .f4m tr.th td, .czd.f4 .f4m tr.tt td { border-top: 2px solid #000; border-bottom: 2px solid #000; background: #f2f2f2; }
   .czd.f4 .f4s { margin-top: 18px; }
   .czd.f4 .f4p { margin-top: auto; padding-top: 16px; line-height: 1.25; }
   /* ---- devize (deviz general și devize pe obiect) ---- */
@@ -4861,7 +4863,7 @@ function czHtmlF1(R) {
   <tr style="height:21.75pt"><td></td><td colspan="4" class="c b s14">CENTRALIZATORUL</td></tr>
   <tr style="height:15.75pt"><td></td><td colspan="4" class="c b s14 vt">cheltuielilor pe obiectiv</td></tr>
   <tr style="height:9pt"><td colspan="5"></td></tr>
-  <tr class="th"><td></td><td rowspan="2" class="bx l2 t2 c b w hd">Nr. Cap./ subcap. deviz general</td><td rowspan="2" class="bx t2 c b w hd">Denumirea capitolelor de cheltuieli</td><td class="bx t2 c b w hd">Valoarea cheltuielilor pe obiect<br>(exclusiv TVA)</td><td class="bx t2 r2 c b w hd">Din care:<br>C+M</td></tr>
+  <tr class="th"><td></td><td rowspan="2" class="bx l2 t2 b2 c b w hd">Nr. Cap./ subcap. deviz general</td><td rowspan="2" class="bx t2 b2 c b w hd">Denumirea capitolelor de cheltuieli</td><td class="bx t2 c b w hd">Valoarea cheltuielilor pe obiect<br>(exclusiv TVA)</td><td class="bx t2 r2 c b w hd">Din care:<br>C+M</td></tr>
   <tr class="th"><td></td><td class="bx c b hd b2">lei</td><td class="bx c b hd r2 b2">lei</td></tr>
   <tr style="height:10.5pt"><td></td><td class="bx l2 c s8">1</td><td class="bx c s8">2</td><td class="bx c s8">3</td><td class="bx r2 c s8">4</td></tr>`;
   M.G.forEach((g, gi) => {
@@ -4899,7 +4901,7 @@ function czHtmlF2(o, R) {
   <tr style="height:15.75pt"><td></td><td colspan="3" class="c b s14 vt">cheltuielilor pe obiect și categorii de lucrări</td></tr>
   <tr style="height:18.75pt"><td></td><td colspan="3" class="c s14 w">Obiectul: ${esc(czTextOb(o))}</td></tr>
   <tr style="height:9pt"><td colspan="4"></td></tr>
-  <tr class="th"><td></td><td rowspan="2" class="bx l2 t2 c b w hd">Nr. Cap./ subcap.<br>deviz general</td><td rowspan="2" class="bx t2 c b w hd">Denumirea capitolelor de cheltuieli</td><td class="bx t2 r2 c b w hd">Valoarea<br>(exclusiv TVA)</td></tr>
+  <tr class="th"><td></td><td rowspan="2" class="bx l2 t2 b2 c b w hd">Nr. Cap./ subcap.<br>deviz general</td><td rowspan="2" class="bx t2 b2 c b w hd">Denumirea capitolelor de cheltuieli</td><td class="bx t2 r2 c b w hd">Valoarea<br>(exclusiv TVA)</td></tr>
   <tr class="th"><td></td><td class="bx c b hd r2 b2">lei</td></tr>
   <tr style="height:10.5pt"><td></td><td class="bx l2 c s8">1</td><td class="bx c s8">2</td><td class="bx r2 c s8">3</td></tr>`;
   let rest = 0;   // câte rânduri mai acoperă celula îmbinată din coloana B
@@ -4945,7 +4947,7 @@ function czHtmlF6(ed) {
   <tr style="height:18.75pt"><td></td><td colspan="${n + 1}" class="c b s14">GRAFICUL GENERAL</td>${ctl}</tr>
   <tr style="height:15pt"><td></td><td colspan="${n + 1}" class="c b s14 vt">de realizare a investiției</td>${ctl}</tr>
   <tr style="height:10pt"><td colspan="${n + 2}"></td>${ctl}</tr>
-  <tr class="th"><td rowspan="2" class="bx l2 t2 c b s10 w hd">Nr. crt.</td><td rowspan="2" class="bx t2 c b s10 hd">Activități</td><td colspan="${n}" class="bx t2 r2 c b s9 hd">Durata de execuție (${esc(unit)})</td>${ctl}</tr>
+  <tr class="th"><td rowspan="2" class="bx l2 t2 b2 c b s10 w hd">Nr. crt.</td><td rowspan="2" class="bx t2 b2 c b s10 hd">Activități</td><td colspan="${n}" class="bx t2 r2 c b s9 hd">Durata de execuție (${esc(unit)})</td>${ctl}</tr>
   <tr class="th">${Array.from({ length: n }, (_, i) => `<td class="bx c b s9 hd b2${i === n - 1 ? ' r2' : ''}">${i + 1}</td>`).join('')}${ctl}</tr>`;
   rows.forEach((r, i) => {
     const ult = i === rows.length - 1;
@@ -5050,7 +5052,7 @@ function czHtmlTipar(ce) {
 }
 function czTipareste(ce) {
   $('#print-root').innerHTML = czHtmlTipar(ce || 'tot');
-  $('#page-style').textContent = '@page { size: A4 portrait; margin: 0.16in 0.24in 0.16in 0.44in; } @page czp { size: A4 portrait; margin: 0.16in 0.24in 0.16in 0.44in; } @page czl { size: A4 landscape; margin: 0.4in 0.2in 0.51in 0.63in; } @page czf4 { size: A4 portrait; margin: 0.16in 0.24in 0.16in 0.44in; }';
+  $('#page-style').textContent = '@page { size: A4 portrait; margin: 0.16in 0.24in 0.16in 0.44in; } @page czp { size: A4 portrait; margin: 0.16in 0.24in 0.16in 0.44in; } @page czl { size: A4 landscape; margin: 0.4in 0.42in 0.51in 0.42in; } @page czf4 { size: A4 portrait; margin: 0.16in 0.24in 0.16in 0.44in; }';
   setTimeout(() => window.print(), 50);
 }
 function czExportPdf(ce) {
@@ -5127,7 +5129,7 @@ async function czExportExcel() {
     numeFoi.add(nm); foi4.set(F.l.id, { nume: nm, tot: 0 });
     w4.set(F.l.id, wb.addWorksheet(nm, { views: [{ showGridLines: false }], pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.44, right: 0.24, top: 0.16, bottom: 0.16, header: 0, footer: 0 } } }));
   });
-  const w6 = wb.addWorksheet('F6', { views: [{ showGridLines: false }], pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.63, right: 0.2, top: 0.4, bottom: 0.51, header: 0, footer: 0 } } });
+  const w6 = wb.addWorksheet('F6', { views: [{ showGridLines: false }], pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.42, right: 0.42, top: 0.4, bottom: 0.51, header: 0, footer: 0 } } });
 
   /* antetul comun F1/F2 */
   const antet = (ws, f1, ultCol, titlu2, obiect) => {
@@ -5969,7 +5971,7 @@ function dgHtmlTipar(ce) {
 function dgTipareste(ce) {
   $('#print-root').innerHTML = dgHtmlTipar(ce || 'tot');
   const n = dgGr().n; if (n > 24) $$('#print-root .czd.gr').forEach((el) => { el.style.zoom = String(24 / n); });
-  $('#page-style').textContent = '@page { size: A4 portrait; margin: 0.39in 0.2in 0.39in 0.69in; } @page czdg { size: A4 portrait; margin: 0.39in 0.2in 0.39in 0.69in; } @page czl { size: A4 landscape; margin: 0.5in 0.3in 0.3in 0.4in; }';
+  $('#page-style').textContent = '@page { size: A4 portrait; margin: 0.39in 0.2in 0.39in 0.69in; } @page czdg { size: A4 portrait; margin: 0.39in 0.2in 0.39in 0.69in; } @page czl { size: A4 landscape; margin: 0.5in 0.35in 0.3in 0.35in; }';
   setTimeout(() => window.print(), 50);
 }
 function dgExportPdf(ce) {
