@@ -7245,13 +7245,13 @@ czPeCorpuri('click', (ev) => {
 
 /* ---------- taburile din mijloc și modul de vizualizare (tipărire) ---------- */
 /* editarea arată doar editoarele; formularele de tipar apar doar în Vizualizare */
-const FE_TAB_DG = [['dg', 'Deviz general'], ['ob', 'Devize pe obiect'], ['f4d', 'Liste de achiziții'], ['gr', 'Grafic'], ['ev', 'Evaluări']];
+const FE_TAB_DG = () => [['dg', 'Deviz general'], ...czObiecteOrd().map((o) => ['ob:' + o.id, 'Deviz · ' + (o.cod || o.den || 'Obiect'), czTextOb(o)]), ['f4d', 'Liste de achiziții'], ['gr', 'Grafic'], ['ev', 'Evaluări']];
 const feTabsCz = () => [['f1', 'F1'], ...czObiecteOrd().map((o) => ['f2:' + o.id, 'F2 · ' + (o.cod || o.den || 'Obiect'), czTextOb(o)]), ['f4', 'F4'], ['f6', 'F6']];
-const feTabCur = (k) => (k === 'dg' ? { ed: 'dg', dg: 'dg', ob: 'ob', f4: 'f4d', gr: 'gr', ev: 'ev' }[dgVedere] : czVedere === 'f2' && dvFoc ? 'f2:' + dvFoc : czVedere);
+const feTabCur = (k) => (k === 'dg' ? (dgVedere === 'ob' && dvFoc ? 'ob:' + dvFoc : { ed: 'dg', dg: 'dg', ob: 'ob', f4: 'f4d', gr: 'gr', ev: 'ev' }[dgVedere]) : czVedere === 'f2' && dvFoc ? 'f2:' + dvFoc : czVedere);
 function feTabs(k) {
   if (document.body.dataset.mod !== 'proiect' || !CZ || libStare !== 'ok') return '';
   if (k === 'dg' && feSimplu()) return feVz ? `<div class="fe-tabs vz"><span class="fe-vzl">⎙ Vizualizare</span><button class="on">Deviz general</button><span class="sp"></span><button class="ghost sm" data-fetab="ed">✎ Înapoi la editare</button></div>` : '';
-  const T = k === 'dg' ? FE_TAB_DG : feTabsCz(), cur = feTabCur(k);
+  const T = k === 'dg' ? FE_TAB_DG() : feTabsCz(), cur = feTabCur(k);
   return `<div class="fe-tabs${feVz ? ' vz' : ''}">${feVz ? '<span class="fe-vzl">⎙ Vizualizare</span>' : ''}${T.map(([s, t, tt]) => `<button class="${s === cur ? 'on' : ''}" data-fetab="${s}"${tt ? ` title="${esc(tt)}"` : ''}>${esc(t)}</button>`).join('')}<span class="sp"></span>${feVz ? '<button class="ghost sm" data-fetab="ed" title="Înapoi la editare">✎ Înapoi la editare</button>' : '<button class="ghost sm" data-fetab="vz" title="Documentele, ca la tipar">⎙ Vizualizare</button>'}</div>`;
 }
 document.addEventListener('click', (ev) => {
@@ -7273,6 +7273,8 @@ const feF4Ed = (L, gol) => (L.length ? L.map((F) => dvHtmlF4Ed(F.o, F.l)).join('
   const dgR0 = dgRender;
   dgRender = function () {
     if (feVz && dgVedere === 'ed') dgVedere = 'dg';
+    /* fiecare deviz pe obiect are tabul lui: fără obiect ales, se deschide primul */
+    if (CZ && dgVedere === 'ob' && !/^ob:./.test(dvSel) && CZ.obiecte.length) { dvSel = 'ob:' + czObiecteOrd()[0].id; dvFoc = dvSel.slice(3); }
     dgR0();
     const v = $('#dg-body'); if (!v || !CZ || libStare !== 'ok' || !czPr) return;
     if (feVz) {
