@@ -6342,7 +6342,7 @@ document.addEventListener('click', async (ev) => {
   const n = ev.target.closest('#feTree [data-dvn]'); if (!n || !CZ) return;
   const s = n.dataset.dvn;
   if (s === 'ob+') { feObiectNou(); return; }
-  if (s === 'nei') { dvAlege('ph'); setTimeout(() => { const c = $('#fe-nei'); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 200); return; }
+  if (s === 'nei') { dvAlege('ph'); feDoarNei = true; phRender(); dvTreeRender(); return; }
   const p = s.split(':');
   if (p[0] === 'f3') { const o = CZ.obiecte.find((x) => x.id === p[1]); const l = o && o.linii.find((x) => x.id === p[2]); if (l) await feDeschideDinStructura(o, l); return; }
   if (p[0] === 'sl') { dvAlege('str:' + p[1]); feFlash(p[1], p[2]); return; }
@@ -7396,6 +7396,28 @@ document.addEventListener('click', async (ev) => {
     else await libDeschideLista(czPr, tr.dataset.ls);
   } catch (e) { console.error(e); alertModal('Operația nu a reușit', '<p>' + esc(e.message) + '</p>'); }
 }, true);
+/* „Liste neîncadrate” din arbore: o pagină doar cu ele (deschide, pune pe obiect, șterge) */
+let feDoarNei = false;
+{
+  const da0 = dvAlege;
+  dvAlege = function (sel, vz) { feDoarNei = false; return da0(sel, vz); };
+  const ph0 = phRender;
+  phRender = function () {
+    ph0();
+    const v = $('#ph-body'); if (!feDoarNei || !v || !CZ || !czPr || libStare !== 'ok') return;
+    const h = czHtmlNeincadrate();
+    v.innerHTML = `<div class="cz-ed dv-ed"><div class="fe-tabs"><button class="on">Liste neîncadrate</button><span class="sp"></span><button class="ghost sm" data-fe-nei-inapoi>← Pagina proiectului</button></div>`
+      + (h || `<div class="cz-card"><div class="empty-doc"><p><b>Nu ai liste neîncadrate.</b></p><p class="mut">Toate listele proiectului sunt puse pe obiecte.</p></div></div>`)
+      + `<p class="hint">Listele de aici nu sunt pe niciun obiect, deci nu intră în F2 / devize. Le pui pe un obiect din „Pune pe obiectul…”, le deschizi sau le ștergi cu ✕ (se mută în coș).</p></div>`;
+  };
+  const tr1 = dvTreeRender;
+  dvTreeRender = function () {
+    tr1(); if (!feDoarNei) return;
+    for (const x of $$('#feTree .dv-n.on, #feTree .fe-prn.on')) x.classList.toggle('on', false);
+    const n = $('#feTree [data-dvn=nei]'); if (n) n.classList.add('on');
+  };
+}
+document.addEventListener('click', (ev) => { if (ev.target.closest('[data-fe-nei-inapoi]')) { ev.preventDefault(); dvAlege('ph'); } });
 
 /* ---------- editorul de sub documentul unui obiect / al unei liste F4 ---------- */
 function dvHtmlF4Ed(o, l) {
