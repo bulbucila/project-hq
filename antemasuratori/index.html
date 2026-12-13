@@ -4827,7 +4827,7 @@ function czHtmlAlteF1() {
 function czHtmlNeincadrate() {
   const nei = czNeincadrate(); if (!nei.length) return '';
   const optOb = `<option value="">Pune pe obiectul…</option>` + czObiecteOrd().map((o) => `<option value="${o.id}">${esc(czTextOb(o))}</option>`).join('') + `<option value="+">Obiect nou</option>`;
-  return `<div class="cz-card" id="fe-nei"><h3>Liste neîncadrate</h3><table class="cz-lin"><tbody>` + nei.map((L) => `<tr data-ls="${esc(L.nume)}"><td>${esc(L.nume.replace(/\.json$/i, ''))}</td><td class="mut">${esc(czFrumos(L.rez && L.rez.categorie))}${L.rez && L.rez.obiect ? ' · ' + esc(L.rez.obiect) : ''}</td><td class="n">${esc(f2((L.rez && L.rez.vo) || 0))}</td><td style="width:260px"><select data-c="ls-ob">${optOb}</select></td></tr>`).join('') + `</tbody></table></div>`;
+  return `<div class="cz-card" id="fe-nei"><h3>Liste neîncadrate</h3><table class="cz-lin"><tbody>` + nei.map((L) => `<tr data-ls="${esc(L.nume)}"><td>${esc(L.nume.replace(/\.json$/i, ''))}</td><td class="mut">${esc(czFrumos(L.rez && L.rez.categorie))}${L.rez && L.rez.obiect ? ' · ' + esc(L.rez.obiect) : ''}</td><td class="n">${esc(f2((L.rez && L.rez.vo) || 0))}</td><td style="width:260px"><select data-c="ls-ob">${optOb}</select></td><td class="act" style="white-space:nowrap"><button class="sm" data-c="ls-desch" title="Deschide lista">Deschide</button><button class="ghost" data-c="ls-del" title="Șterge lista (se mută în coș)">✕</button></td></tr>`).join('') + `</tbody></table></div>`;
 }
 function czHtmlStructura(R) {
   const oF = dvObFoc();
@@ -7386,6 +7386,16 @@ async function feStergeRand(o, l) {
   if (r === 'r') { o.linii.splice(o.linii.indexOf(l), 1); czSchimbat(true); return; }
   await feStergeLista(czPr, l.lista, true);
 }
+/* listele neîncadrate: deschide / șterge direct din card */
+document.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('#fe-nei [data-c="ls-del"], #fe-nei [data-c="ls-desch"]'); if (!b) return;
+  ev.preventDefault(); ev.stopPropagation();
+  const tr = b.closest('[data-ls]'); if (!tr || !czPr) return;
+  try {
+    if (b.dataset.c === 'ls-del') await feStergeLista(czPr, tr.dataset.ls);
+    else await libDeschideLista(czPr, tr.dataset.ls);
+  } catch (e) { console.error(e); alertModal('Operația nu a reușit', '<p>' + esc(e.message) + '</p>'); }
+}, true);
 
 /* ---------- editorul de sub documentul unui obiect / al unei liste F4 ---------- */
 function dvHtmlF4Ed(o, l) {
