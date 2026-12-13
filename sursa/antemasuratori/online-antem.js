@@ -534,6 +534,7 @@
     are: (src) => !!FISIERE[String(src).split('/').pop()],
     loadScript: (src) => incarcaFisier(String(src).split('/').pop()),
     esteAdmin, incarcaBaza, radacina: () => radacina, proiectCerut,
+    proiect: (dir) => proiecteAcces.find((x) => x.dir === dir) || null,   // datele din Proiecte HH: cod, nume, loc, benef, faza
     deschisa: (dir, fisier) => deschisa(dir && dir.pid, fisier),
     get user() { return user; }, get db() { return db; }, get auth() { return auth; }
   };

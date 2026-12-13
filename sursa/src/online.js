@@ -429,12 +429,13 @@ function scrieCopii(rev, salvat) {
 /* =====================================================================
    ANTEMĂSURĂTORI (antemasuratori/) — listele de cantități ale unui proiect le deschid doar cei care au în proiect
    sarcina „Liste de cantități de lucrări” sau o sarcină din categoria „Cantități (F3) / Devize” (plus Dorin, la toate).
-   acces/<pid>  { uids, cod, nume } — scris de editori la salvare, doar când se schimbă
+   acces/<pid>  { uids, cod, nume, loc, benef, faza } — scris de editori la salvare, doar când se schimbă;
+   localitatea, beneficiarul și faza completează Date proiect din antemăsurători (obiectiv, adresă, beneficiar, faza devizelor)
    ===================================================================== */
 const eSarcinaAntem = t => !!t && (cheieText(t.nume || '') === 'liste de cantitati de lucrari' || cheieText(t.cat || '') === 'cantitati f3 devize');
 function accesAntem() {
   const m = {};
-  for (const p of S.proiecte) m[p.id] = { uids: [], cod: p.cod || '', nume: p.nume || '' };
+  for (const p of S.proiecte) m[p.id] = { uids: [], cod: p.cod || '', nume: p.nume || '', loc: p.loc || '', benef: p.benef || '', faza: p.faza || '' };
   for (const t of S.sarcini) {
     const a = t.proiect && m[t.proiect]; if (!a || !eSarcinaAntem(t)) continue;
     const c = contDupaResp(t.resp); if (c && c.uid && !c.uid.startsWith('__') && !a.uids.includes(c.uid)) a.uids.push(c.uid);
@@ -448,7 +449,7 @@ async function scrieAccesAntem() {
   try {
     if (!nor.acces) {                                   // prima dată în sesiune: ce e deja scris
       const q = await nor.db.collection('acces').get(), v = {};
-      q.forEach(d => { const x = d.data(); v[d.id] = JSON.stringify({ uids: (x.uids || []).slice().sort(), cod: x.cod || '', nume: x.nume || '' }); });
+      q.forEach(d => { const x = d.data(); v[d.id] = JSON.stringify({ uids: (x.uids || []).slice().sort(), cod: x.cod || '', nume: x.nume || '', loc: x.loc || '', benef: x.benef || '', faza: x.faza || '' }); });
       nor.acces = v;
     }
     const m = accesAntem(), op = [];
