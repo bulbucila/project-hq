@@ -534,6 +534,21 @@
     are: (src) => !!FISIERE[String(src).split('/').pop()],
     loadScript: (src) => incarcaFisier(String(src).split('/').pop()),
     esteAdmin, incarcaBaza, radacina: () => radacina, proiectCerut,
+    /* pagina Home (zona lui Dorin): baza WinDoc, importul librăriei de pe NAS, propunerile de materiale */
+    alegeBaza: () => { const i = document.querySelector('#on-baza-f'); if (i) i.click(); },
+    importLibrarie: () => importLibrarie().catch((e) => { if (e.name !== 'AbortError') alert('Importul nu a reușit: ' + e.message); }),
+    propuneri: {
+      async lista() { const x = await db.collection('propuneriMateriale').get(); return x.docs.map((d) => Object.assign({ id: d.id }, d.data())).filter((p) => p.material && p.material.c).sort((a, b) => String(a.la).localeCompare(String(b.la))); },
+      async accepta(id) {
+        const pr = db.collection('propuneriMateriale').doc(id), x = await pr.get(); if (!x.exists) return;
+        const m = x.data().material, ref = db.doc('materiale/proprii'), y = await ref.get();
+        const o = y.exists ? JSON.parse(y.data().t || '{}') : {}; const L = Array.isArray(o.materiale) ? o.materiale : [];
+        if (!L.some((z) => String(z.c).toLowerCase() === String(m.c).toLowerCase())) L.push(m);
+        await ref.set({ t: JSON.stringify({ app: 'antemasuratori-hh', tip: 'materiale-proprii', materiale: L }, null, 1), mtime: Date.now(), de: user.email || '' });
+        await pr.delete();
+      },
+      async respinge(id) { await db.collection('propuneriMateriale').doc(id).delete(); }
+    },
     proiect: (dir) => proiecteAcces.find((x) => x.dir === dir) || null,   // datele din Proiecte HH: cod, nume, loc, benef, faza
     deschisa: (dir, fisier) => deschisa(dir && dir.pid, fisier),
     get user() { return user; }, get db() { return db; }, get auth() { return auth; }

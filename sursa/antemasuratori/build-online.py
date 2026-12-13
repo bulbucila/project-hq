@@ -38,7 +38,7 @@ rep("async function libInit() {\n",
     "async function libInit() {\n"
     "  if (window.ONLINE) {   // online: librăria e în Firebase (proiectele la care ai acces din Proiecte HH)\n"
     "    libDir = window.ONLINE.radacina(); libStare = 'ok'; await libCiteste();\n"
-    "    const cerut = window.ONLINE.proiectCerut(); if (cerut) { await setPrCur(cerut, true); $('#tabs button[data-tab=liste]').click(); }\n"
+    "    const cerut = window.ONLINE.proiectCerut(); if (cerut) { feCerut = true; await setPrCur(cerut, true); dvSel = 'ph'; $('#tabs button[data-tab=ph]').click(); }\n"
     "    return;\n  }\n")
 # cine mai are deschisă aceeași listă (avertisment)
 rep("  setDirty(dirty);\n  if (tab === 'lib') renderLib();\n}\nfunction numeAfisat() {",
