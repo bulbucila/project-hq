@@ -6606,14 +6606,14 @@ async function feListaNoua(oid) {
   if (!r) return;
   if (CZ_SIII.includes(r.slot)) {
     const l = { id: nid(), slot: r.slot, den: r.cat, lista: '', val: '', f4: true, art: [{ id: nid(), den: '', cant: '', um: 'buc', pret: '', fisa: true }] };
-    o.linii.push(l); czSchimbat(false); dvAlege('str:' + o.id); feFlash(o.id, l.id); return;
+    o.linii.push(l); czSchimbat(false); feDupaLista(o); feFlash(o.id, l.id); return;
   }
   const leaga = async (fis, den) => {
     o.linii.push({ id: nid(), slot: r.slot, den: den || czFrumos((gasestePr(czPr).liste.find((L) => L.nume === fis) || {}).rez?.categorie) || fis.replace(/\.json$/i, ''), lista: fis, val: '' });
     CZ.listeVazute = [...new Set([...(CZ.listeVazute || []), fis])];
     czMod = true; czNou = false; await czSalveaza();
   };
-  if (r.src === 'ex') { await leaga(r.ex, r.cat); dvAlege('str:' + o.id); toast('Am pus lista ' + r.ex.replace(/\.json$/i, '') + ' pe ' + (czTextOb(o) || 'obiect') + '.'); return; }
+  if (r.src === 'ex') { await leaga(r.ex, r.cat); feDupaLista(o); toast('Am pus lista ' + r.ex.replace(/\.json$/i, '') + ' pe ' + (czTextOb(o) || 'obiect') + '.'); return; }
   if (r.src === 'imp') {
     await czSalveaza();
     const fis = await feImportaInProiect(czPr); if (!fis) return;
@@ -7244,14 +7244,15 @@ czPeCorpuri('click', (ev) => {
 });
 
 /* ---------- taburile din mijloc și modul de vizualizare (tipărire) ---------- */
+/* editarea arată doar editoarele; formularele de tipar apar doar în Vizualizare */
 const FE_TAB_DG = [['dg', 'Deviz general'], ['ob', 'Devize pe obiect'], ['f4d', 'Liste de achiziții'], ['gr', 'Grafic'], ['ev', 'Evaluări']];
-const FE_TAB_CZ = [['f1', 'F1'], ['f2', 'F2-uri'], ['f4', 'F4'], ['f6', 'F6']];
-const feTabCur = (k) => (k === 'dg' ? { ed: 'dg', dg: 'dg', ob: 'ob', f4: 'f4d', gr: 'gr', ev: 'ev' }[dgVedere] : czVedere);
+const feTabsCz = () => [['f1', 'F1'], ...czObiecteOrd().map((o) => ['f2:' + o.id, 'F2 · ' + (o.cod || o.den || 'Obiect'), czTextOb(o)]), ['f4', 'F4'], ['f6', 'F6']];
+const feTabCur = (k) => (k === 'dg' ? { ed: 'dg', dg: 'dg', ob: 'ob', f4: 'f4d', gr: 'gr', ev: 'ev' }[dgVedere] : czVedere === 'f2' && dvFoc ? 'f2:' + dvFoc : czVedere);
 function feTabs(k) {
   if (document.body.dataset.mod !== 'proiect' || !CZ || libStare !== 'ok') return '';
   if (k === 'dg' && feSimplu()) return feVz ? `<div class="fe-tabs vz"><span class="fe-vzl">⎙ Vizualizare</span><button class="on">Deviz general</button><span class="sp"></span><button class="ghost sm" data-fetab="ed">✎ Înapoi la editare</button></div>` : '';
-  const T = k === 'dg' ? FE_TAB_DG : FE_TAB_CZ, cur = feTabCur(k);
-  return `<div class="fe-tabs${feVz ? ' vz' : ''}">${feVz ? '<span class="fe-vzl">⎙ Vizualizare</span>' : ''}${T.map(([s, t]) => `<button class="${s === cur ? 'on' : ''}" data-fetab="${s}">${esc(t)}</button>`).join('')}<span class="sp"></span>${feVz ? '<button class="ghost sm" data-fetab="ed" title="Înapoi la editare">✎ Înapoi la editare</button>' : '<button class="ghost sm" data-fetab="vz" title="Documentele, ca la tipar">⎙ Vizualizare</button>'}</div>`;
+  const T = k === 'dg' ? FE_TAB_DG : feTabsCz(), cur = feTabCur(k);
+  return `<div class="fe-tabs${feVz ? ' vz' : ''}">${feVz ? '<span class="fe-vzl">⎙ Vizualizare</span>' : ''}${T.map(([s, t, tt]) => `<button class="${s === cur ? 'on' : ''}" data-fetab="${s}"${tt ? ` title="${esc(tt)}"` : ''}>${esc(t)}</button>`).join('')}<span class="sp"></span>${feVz ? '<button class="ghost sm" data-fetab="ed" title="Înapoi la editare">✎ Înapoi la editare</button>' : '<button class="ghost sm" data-fetab="vz" title="Documentele, ca la tipar">⎙ Vizualizare</button>'}</div>`;
 }
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-fetab]'); if (!b || !CZ) return;
@@ -7259,8 +7260,15 @@ document.addEventListener('click', (ev) => {
   if (s === 'ed' || s === 'vz') { const c = feTabCur(k) || (k === 'dg' ? 'dg' : 'f1'); dvAlege(s === 'vz' && c === 'dg' ? 'dgv' : c, s === 'vz'); return; }
   dvAlege(feVz && s === 'dg' ? 'dgv' : s, feVz);
 });
-/* în vizualizare rămân doar documentele: editoarele (.cz-ed) se scot din pagină */
+/* în vizualizare rămân doar documentele: editoarele (.cz-ed) se scot din pagină; la editare, invers */
 const feDoarDocumente = (sel) => { for (const x of $$(sel + ' > .cz-ed')) x.parentNode.removeChild(x); };
+const feFaraDocumente = (sel) => { for (const x of $$(sel + ' > .cz-papers')) x.parentNode.removeChild(x); };
+const feGol = (t) => `<div class="cz-ed dv-ed"><div class="cz-card"><div class="empty-doc">${t}</div></div></div>`;
+/* editorul unui obiect (F2 / deviz pe obiect): rândurile, sursa valorilor și listele, cu + Listă */
+function feHtmlObEd(o, R, ce) {
+  return `<div class="cz-ed dv-ed fe-obed">${czDirtyHint()}<div class="cz-card"><div class="cz-h"><h3>${esc(ce)} – ${esc(czTextOb(o) || 'Obiect')}</h3></div><p class="hint">Rândurile ${ce === 'F2' ? 'formularului F2' : 'devizului pe obiect'}: categoriile de lucrări și de unde vine valoarea fiecăruia. Cu <b>+ Listă</b> inserezi o antemăsurătoare F3 sau o listă F4 pe obiect; cu <b>+ Rând</b> o valoare scrisă de mână.</p>${czHtmlObiecte(R, 'ex', o.id)}</div></div>`;
+}
+const feF4Ed = (L, gol) => (L.length ? L.map((F) => dvHtmlF4Ed(F.o, F.l)).join('') : feGol(gol));
 {
   const dgR0 = dgRender;
   dgRender = function () {
@@ -7270,19 +7278,38 @@ const feDoarDocumente = (sel) => { for (const x of $$(sel + ' > .cz-ed')) x.pare
     if (feVz) {
       if (dgVedere === 'gr') v.innerHTML = `<div class="cz-papers"><div class="paper czl">${dgHtmlGrafic(false, dgModel())}</div></div>`;
       feDoarDocumente('#dg-body');
-    }
+    } else if (dgVedere === 'ob') {
+      const R = czCalc(), oF = dvObFoc(), L = oF ? [oF] : czObiecteOrd();
+      v.innerHTML = L.map((o) => feHtmlObEd(o, R, 'Devizul pe obiect')).join('') || feGol('Nu ai încă obiecte. Le adaugi din <b>Deviz general</b>, cu <b>+ Obiect</b>.');
+    } else if (dgVedere === 'f4') {
+      const lF = dvLinieFoc(); v.innerHTML = feF4Ed(czListeF4().filter((F) => !lF.l || F.l.id === lF.l.id), '<p>Nu ai încă liste de achiziții.</p><p class="mut">La un obiect, pe un rând de la 4.3–4.6 (utilaje, dotări, active necorporale), alege <b>Lista F4</b> ca sursă a valorii.</p>');
+    } else if (dgVedere === 'ev') {
+      const lF = dvLinieFoc(); v.innerHTML = feF4Ed(feEvaluari().filter((x) => !lF.l || x.l.id === lF.l.id), '<p>Nu ai încă evaluări.</p><p class="mut">La un rând al unui obiect (în afară de 4.3–4.6), alege <b>Evaluare (cantitate × preț)</b> ca sursă a valorii.</p>');
+    } else if (dgVedere === 'ed') feFaraDocumente('#dg-body');
     v.insertAdjacentHTML('afterbegin', feTabs('dg'));
   };
   const czR0 = czRender;
   czRender = function () {
+    /* fiecare F2 are tabul lui: fără obiect ales, se deschide primul */
+    if (CZ && czVedere === 'f2' && !/^f2:./.test(dvSel) && CZ.obiecte.length) { dvSel = 'f2:' + czObiecteOrd()[0].id; dvFoc = dvSel.slice(3); }
     czR0();
     const v = $('#cz-body'); if (!v || !CZ || libStare !== 'ok' || !czPr) return;
     if (feVz) {
       if (czVedere === 'f6') v.innerHTML = `<div class="cz-papers"><div class="paper czl">${czHtmlF6(false)}</div></div>`;
       feDoarDocumente('#cz-body');
-    }
+    } else if (czVedere === 'f2') {
+      const oF = dvObFoc();
+      v.innerHTML = oF ? feHtmlObEd(oF, czCalc(), 'F2') : feGol('Nu ai încă obiecte. Le adaugi din <b>F1</b>, cu <b>+ Obiect</b>.');
+    } else if (czVedere === 'f4') {
+      const lF = dvLinieFoc(); v.innerHTML = feF4Ed(czListeF4().filter((F) => !lF.l || F.l.id === lF.l.id), '<p>Nu ai încă liste F4.</p><p class="mut">La un obiect, pe un rând de la 4.3–4.6 (utilaje, dotări, active necorporale), alege <b>Lista F4</b> ca sursă a valorii.</p>');
+    } else if (czVedere === 'f1') feFaraDocumente('#cz-body');
     v.insertAdjacentHTML('afterbegin', feTabs('cz'));
   };
+}
+/* după + Listă: rămâi în F2 / devizul pe obiect dacă lucrezi acolo, altfel arată obiectul desfăcut în F1 / DG */
+function feDupaLista(o) {
+  if (!feVz && ((tab === 'cz' && czVedere === 'f2') || (tab === 'dg' && dgVedere === 'ob'))) { czRedeseneaza(); return; }
+  dvAlege('str:' + o.id);
 }
 
 /* ---------- editorul de sub documentul unui obiect / al unei liste F4 ---------- */
