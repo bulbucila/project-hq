@@ -930,6 +930,17 @@ body[data-mod=proiect] .fe-lay { grid-template-columns: 450px minmax(0, 1fr); }
 .fe-tabs > button.on { color: var(--acct, var(--acc)); border-bottom-color: var(--acc); }
 .fe-tabs .sp { flex: 1; }
 .fe-tabs .fe-vzl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--acc); margin-right: 8px; }
+/* noduri restrângibile în arbore */
+#feTree .dv-n { position: relative; }
+#feTree .fe-tcb > .dv-n.l1 { padding-left: 28px; }
+#feTree .fe-tcb > .dv-n.l2 { padding-left: 52px; }
+#feTree .fe-tcb > .dv-n.l3 { padding-left: 72px; }
+#feTree .fe-tcb > .dv-cap.l2 { padding-left: 52px; }
+#feTree .fe-car { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); width: 20px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--tx2); border-radius: 4px; cursor: pointer; }
+#feTree .dv-n.l2 > .fe-car { left: 30px; }
+#feTree .fe-car:hover { color: var(--tx); background: var(--hover); }
+#feTree .fe-nh { display: none !important; }
+#feTree .fe-sec .car { font-size: 14px; width: 16px; display: inline-block; }
 @media (max-width: 1300px) { body[data-mod=proiect] .fe-lay { grid-template-columns: 380px minmax(0, 1fr); } }
 </style>
 </head>
@@ -7313,6 +7324,34 @@ function feDupaLista(o) {
   if (!feVz && ((tab === 'cz' && czVedere === 'f2') || (tab === 'dg' && dgVedere === 'ob'))) { czRedeseneaza(); return; }
   dvAlege('str:' + o.id);
 }
+/* arborele: fiecare nod cu sub-noduri (Deviz general, Devize pe obiect, F1, F2, F4, un obiect cu listele lui) se restrânge cu ▾ / ▸ */
+const feNodInchise = () => new Set(store.get('fe-ns:' + czPr, []) || []);
+function feArbRestrange() {
+  const inch = feNodInchise();
+  for (const corp of $$('#feTree .fe-tcb')) {
+    const xs = [...corp.children], niv = (x) => { const m = /\bl(\d)\b/.exec(x.className); return m ? +m[1] : 9; };
+    xs.forEach((x, i) => {
+      if (!x.classList.contains('dv-n')) return;
+      const L = niv(x), k = x.dataset.dvn; let j = i + 1; const sub = [];
+      while (j < xs.length && niv(xs[j]) > L) sub.push(xs[j++]);
+      if (!sub.length || !k) return;
+      const inchis = inch.has(k);
+      x.classList.add('fe-par'); x.insertAdjacentHTML('afterbegin', `<span class="fe-car" data-fen="${esc(k)}" title="${inchis ? 'Arată' : 'Ascunde'} ce e dedesubt">${inchis ? '▸' : '▾'}</span>`);
+      if (inchis) for (const y of sub) y.classList.add('fe-nh');
+    });
+  }
+}
+{
+  const tr0 = dvTreeRender;
+  dvTreeRender = function () { tr0(); if (document.body.dataset.mod === 'proiect' && CZ) feArbRestrange(); };
+}
+document.addEventListener('click', (ev) => {
+  const c = ev.target.closest('#feTree .fe-car'); if (!c) return;
+  ev.preventDefault(); ev.stopPropagation();
+  const s = feNodInchise(), k = c.dataset.fen;
+  if (s.has(k)) s.delete(k); else s.add(k);
+  store.set('fe-ns:' + czPr, [...s]); dvTreeRender();
+}, true);
 
 /* ---------- editorul de sub documentul unui obiect / al unei liste F4 ---------- */
 function dvHtmlF4Ed(o, l) {
