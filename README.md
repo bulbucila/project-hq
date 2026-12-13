@@ -42,3 +42,13 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 `sursa/sigla-hh.png` e sigla originală; în pagină semnul HH e redesenat vectorial (SVG) după ea.
 
 `sursa/src/` conține codul (app.js, online.js, app.css, shell.html) și fontul Inter (`src/fonts/`, inclus în pagină la build). Aspectul (dec. 2026): trei teme, alese din josul meniului și ținute minte pe fiecare dispozitiv — **Închisă** (implicit; fundaluri gri închis, ușor reci) și **Luminoasă** (ardezie, turcoaz pentru stări active și grafice, portocaliu doar pentru butoanele principale și notificări) și **Clasică** (paleta de dinainte: gri închis și portocaliu). La tipărire se folosește mereu fundalul alb. `python3 sursa/build.py` produce `sursa/dist/web/index.html`, care se copiază ca `index.html` în rădăcina depozitului. Datele nu fac parte din depozit.
+
+## Antemăsurători (`antemasuratori/`)
+
+Aplicația de antemăsurători și F3 rulează online la `…/project-hq/antemasuratori/`, cu același cont ca Proiecte HH. Se deschide din fișa proiectului (butonul **Antemăsurători**) sau, la colaboratori, de la sarcina de cantități.
+
+- **Cine vede ce.** Baza WinDoc (articole, rețete, prețuri) o citesc toți cei cinci; o versiune nouă o încarcă doar Dorin (meniul contului). Listele unui proiect le deschid doar Dorin și cine are în proiect sarcina „Liste de cantități de lucrări” sau o sarcină din categoria „Cantități (F3) / Devize”. Lista conturilor (`acces/<pid>`) o scrie Proiecte HH la salvarea unui editor.
+- **Unde stau datele.** Toate în Firestore, niciuna în depozit: `windoc/*` (baza WinDoc, în bucăți), `antem/<pid>` (indexul listelor), `antem/<pid>/liste/*` (listele, comprimate gzip), `antem/<pid>/copii/*` (versiuni anterioare și listele șterse), `antem/<pid>/blocari/*` (cine are lista deschisă), `materiale/proprii`, `propuneriMateriale/*`. Regulile sunt în `sursa/firestore.rules`.
+- **Salvare.** La „Salvează” sau automat la 10 minute, dacă lista are modificări. Între salvări lista se păstrează și în browser.
+- **Import și copie.** Dorin importă librăria de pe NAS din meniul contului (folderele se potrivesc cu proiectele după cod și nume). Oricine poate salva pe disc o copie a listelor la care are acces, în aceeași structură de foldere.
+- **Build.** Pagina se construiește din `antemasuratoare.html` (folderul local WinDoc-copie) cu `sursa/antemasuratori/build-online.py`, care adaugă `online-antem.js` (conectarea, baza WinDoc și librăria din Firebase). Fișierele `date-*.js` nu intră niciodată în depozit.
