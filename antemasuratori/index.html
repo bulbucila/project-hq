@@ -897,6 +897,7 @@ td.dv-elc .dv-elsel:disabled { opacity: .45; }
 .fe-rg .dgc2 select { width: auto; flex: 1; }
 .fe-rg td .ck { white-space: nowrap; }
 textarea.in.den { font-size: 16px; line-height: 1.35; }
+.fe-crumb .fe-ret { margin-left: 10px; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-color: var(--acc3, #4a7); }
 </style>
 </head>
 <body data-mod="home">
@@ -3561,6 +3562,7 @@ async function antetProiectSalvat(prNume) {
 }
 $('#prSel').addEventListener('change', (ev) => { setPrCur(ev.target.value).catch((e) => console.error(e)); });
 async function libDeschideLista(prNume, fisier) {
+  if (libCur && libCur.proiect === prNume && libCur.fisier === fisier) { $('#tabs button[data-tab=antem]').click(); return; }   // e chiar lista deschisă: mă întorc la ea
   if (dirty && !(await confirma('Modificări nesalvate', '<p>Lista deschisă acum are modificări nesalvate. Deschizi altă listă fără să le salvezi?</p>', 'Deschide fără să salvez', true))) return;
   const pr = gasestePr(prNume); const L = pr && pr.liste.find((x) => x.nume === fisier); if (!L) return;
   try {
@@ -6317,6 +6319,7 @@ function feBar() {
   const m = document.body.dataset.mod;
   let h = '';
   if (m === 'proiect' && czPr) h = `<span class="fe-sep">›</span><a href="#" data-fe="pr" title="Pagina proiectului">${esc(czPr)}</a>`;
+  if (m !== 'lista' && libCur && libCur.fisier) h += `<button class="sm fe-ret" data-fe="lista" data-p="${esc(libCur.proiect)}" data-f="${esc(libCur.fisier)}" title="Înapoi la lista deschisă${dirty ? ' (are modificări nesalvate)' : ''}">↩ ${esc(libCur.fisier.replace(/\.json$/i, ''))}${dirty ? ' •' : ''}</button>`;
   if (m === 'lista') {
     const pr = libCur ? libCur.proiect : '', A = CZ && czPr === pr ? CZ.antet : null;
     if (pr) {
