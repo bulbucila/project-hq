@@ -12,8 +12,14 @@ const URL_DOC = 'https://firestore.googleapis.com/v1/projects/project-hq-hh/data
 const LINK = 'https://bulbucila.github.io/project-hq/';
 
 function incarcaAplicatia() {
-  const noop = () => {}, el = { addEventListener: noop, querySelector: () => null, querySelectorAll: () => [], classList: { toggle: noop, add: noop, remove: noop } };
-  const ctx = { console, document: Object.assign({ body: el, title: '' }, el), localStorage: { getItem: () => null, setItem: noop }, navigator: { onLine: true },
+  /* DOM minimal: app.js se încarcă fără browser. Fiecare element „gol” acceptă apelurile obișnuite (inclusiv dataset, folosit de temă
+     prin document.documentElement), ca raportul să nu se oprească la fiecare funcție nouă de interfață din aplicație. */
+  const noop = () => {};
+  const element = () => ({ addEventListener: noop, removeEventListener: noop, querySelector: () => null, querySelectorAll: () => [],
+    classList: { toggle: noop, add: noop, remove: noop, contains: () => false }, dataset: {}, style: {},
+    setAttribute: noop, getAttribute: () => null, removeAttribute: noop, appendChild: noop, remove: noop });
+  const doc = Object.assign(element(), { body: element(), head: element(), documentElement: element(), title: '', createElement: () => element() });
+  const ctx = { console, document: doc, localStorage: { getItem: () => null, setItem: noop }, navigator: { onLine: true },
     setInterval: noop, setTimeout: noop, clearTimeout: noop, location: {}, FIREBASE_CONFIG: { raport: true }, DATE_INITIALE: null, REGISTRE_INITIALE: null, pornesteOnline: noop };
   ctx.window = ctx; ctx.addEventListener = noop;
   vm.createContext(ctx);
