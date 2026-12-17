@@ -36,6 +36,11 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 - `sw.js` (în rădăcină) păstrează pagina și Firebase SDK pe calculator: pagina se ia întâi de pe internet, iar fără internet din copie. Firestore are copia locală pornită (`enablePersistence`), așa că aplicația pornește și fără internet, cu datele de la ultima conectare.
 - Modificările făcute fără internet stau și în `localStorage` (`hq-nesalvat:<uid>`, cu versiunea de la care au plecat). Se salvează când revine conexiunea; dacă pagina se închide înainte, la următoarea deschidere se îmbină cu ce e online (ca la salvările simultane) și se salvează.
 
+## Limita de 1 MB
+
+- Un document Firestore are cel mult 1 MB. Când datele depășesc 700 KB, `hq/privat`, copia zilnică `backup/<zi>` și copia pentru raport `raport/<cheie>` se scriu comprimate (gzip + base64 în câmpul `z` în loc de `json`, ca listele de antemăsurători); textul JSON se comprimă de 5–8 ori. Sub prag rămân ca înainte. `raport.js` citește ambele forme.
+- Avertismentul pentru împărțirea în mai multe documente apare abia peste ~6 MB necomprimate.
+
 ## Mesaje către responsabili
 
 - Butonul **Mesaj** din fișa proiectului, fișa sarcinii și formularul proiectului (și „Mesaj nou” din panoul **Mesaje**) trimite un mesaj despre proiect sau o sarcină. Destinatarii sunt conturile din aplicație, cu responsabilii proiectului primii; responsabilii fără cont apar ca listă, pentru WhatsApp.
