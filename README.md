@@ -8,6 +8,13 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 - Se poate instala ca aplicație (Edge/Chrome → Instalează); `manifest.webmanifest` și iconițele `icon-*.png` sunt în rădăcină.
 - Editorii (Dorin, Ciprian, arh. Elena Hison) văd și modifică tot; regulile Firestore permit scrierea doar acestor conturi. Un editor nou: cont în Firebase Authentication, e-mailul în `EDITORI` și UID-ul în `EDITORI_CONTURI` (online.js), apoi UID-ul în `editorUid()` din regulile Firestore.
 
+## Salvarea când lucrează mai mulți deodată
+
+- Salvarea online se face într-o tranzacție. Dacă altcineva a salvat după ce ai încărcat datele, aplicația îmbină cele două variante în loc să o suprascrie pe a celuilalt (`imbina` în online.js, îmbinare în trei: ce ai încărcat, ce ai modificat tu, ce e acum online).
+- Proiectele, sarcinile, înregistrările și verificările se îmbină element cu element și câmp cu câmp: modificările amândurora rămân, la fel elementele adăugate și ștergerile. Listele simple (faze, categorii, responsabili, șablon) păstrează adăugările și ștergerile amândurora.
+- Doar când amândoi ați schimbat același câmp al aceluiași element rămâne varianta celui care salvează al doilea; anunțul spune câte astfel de câmpuri au fost. Un element șters de unul și modificat de celălalt rămâne.
+- Fără internet, salvarea așteaptă conexiunea; la o eroare de rețea reîncearcă singură la 5 secunde.
+
 ## Mesaje către responsabili
 
 - Butonul **Mesaj** din fișa proiectului, fișa sarcinii și formularul proiectului (și „Mesaj nou” din panoul **Mesaje**) trimite un mesaj despre proiect sau o sarcină. Destinatarii sunt conturile din aplicație, cu responsabilii proiectului primii; responsabilii fără cont apar ca listă, pentru WhatsApp.

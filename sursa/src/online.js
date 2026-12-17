@@ -5,7 +5,7 @@
    hq/public    copia pentru cine are linkul: fără telefoane și fără verificări
    backup/<zi>  versiunea de dinaintea primei modificări din fiecare zi
    ===================================================================== */
-const nor = { versiuneNoua: false, auth: null, db: null, user: null, gata: false, gol: false, eroare: null, rev: 0, pending: false, scrie: false, err: null, ultim: null, modificat: '', ziBackup: null, unsub: null, t: null };
+const nor = { versiuneNoua: false, auth: null, db: null, user: null, gata: false, gol: false, eroare: null, rev: 0, pending: false, scrie: false, err: null, ultim: null, modificat: '', ziBackup: null, unsub: null, t: null, tr: null };
 
 function publicDin(d) {                               // ce vede cine are linkul
   const p = JSON.parse(JSON.stringify(d));
@@ -117,39 +117,111 @@ function autoriDorin() {
   istoric.pop();                                                 // nu e o modificare de anulat
 }
 
+/* îmbinare la salvare (dec. 2026): când altcineva a salvat între timp, nu-i mai suprascriu modificările.
+   Îmbinare în trei: baza (ce am încărcat ultima dată), ale mele (S) și ale lor (ce e acum online).
+   Listele de elemente cu id (proiecte, sarcini, înregistrări, verificări) se îmbină element cu element și câmp cu câmp;
+   doar când amândoi am schimbat același câmp al aceluiași element rămâne varianta mea (și se numără ca un conflict). */
+const egal = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+const obiect = x => x && typeof x === 'object' && !Array.isArray(x);
+const cuId = (...L) => L.every(l => Array.isArray(l) && l.every(x => obiect(x) && x.id != null && x.id !== ''));
+function imbina(baza, ale, lor, c) {
+  if (egal(ale, lor)) return ale;
+  if (egal(ale, baza)) return lor;
+  if (egal(lor, baza)) return ale;
+  if (obiect(ale) && obiect(lor)) {
+    const b = obiect(baza) ? baza : {}, r = {};
+    for (const k of new Set([...Object.keys(ale), ...Object.keys(lor)])) {
+      const v = imbina(b[k], ale[k], lor[k], c);
+      if (v !== undefined) r[k] = v;
+    }
+    return r;
+  }
+  if (Array.isArray(ale) && Array.isArray(lor)) return cuId(ale, lor, Array.isArray(baza) ? baza : []) ? imbinaLista(Array.isArray(baza) ? baza : [], ale, lor, c) : imbinaValori(Array.isArray(baza) ? baza : [], ale, lor);
+  c.n++; return ale;                                         // amândoi am schimbat aceeași valoare: rămâne a mea
+}
+function imbinaLista(baza, ale, lor, c) {
+  const B = new Map(baza.map(x => [x.id, x])), A = new Map(ale.map(x => [x.id, x])), L = new Map(lor.map(x => [x.id, x]));
+  const pastreaza = id => {
+    const b = B.get(id), a = A.get(id), l = L.get(id);
+    if (a && l) return imbina(b, a, l, c);
+    if (!b) return a || l;                                   // nou, adăugat de unul dintre noi
+    if (a) { if (egal(a, b)) return undefined; c.n++; return a; }   // l-au șters ei: dacă eu l-am modificat, îl păstrez
+    if (egal(l, b)) return undefined;                        // l-am șters eu și ei nu l-au atins
+    c.n++; return l;                                         // l-am șters eu, dar ei l-au modificat: îl păstrez
+  };
+  const r = [], pus = new Set();
+  const adauga = id => { if (pus.has(id)) return; pus.add(id); const v = pastreaza(id); if (v !== undefined) r.push(v); };
+  // ordinea mea; elementele noi ale lor intră după vecinul lor din lista lor
+  const dupa = new Map(); let ant = null;
+  for (const x of lor) { if (!A.has(x.id) && !B.has(x.id)) { if (!dupa.has(ant)) dupa.set(ant, []); dupa.get(ant).push(x.id); } else ant = x.id; }
+  for (const id of dupa.get(null) || []) adauga(id);
+  for (const x of ale) { adauga(x.id); for (const id of dupa.get(x.id) || []) adauga(id); }
+  for (const x of lor) adauga(x.id);                         // ce a rămas (vecinul lor a dispărut din lista mea)
+  return r;
+}
+function imbinaValori(baza, ale, lor) {                      // liste simple (faze, categorii, responsabili, șablon): adăugările și ștergerile amândurora
+  const k = x => JSON.stringify(x), B = new Set(baza.map(k)), A = new Set(ale.map(k)), L = new Set(lor.map(k));
+  const r = ale.filter(x => !(B.has(k(x)) && !L.has(k(x))));
+  for (const x of lor) if (!A.has(k(x)) && !B.has(k(x))) r.push(x);
+  return r;
+}
+
 /* salvare: după fiecare modificare (grupate la 0,7 s) */
 function salveazaOnline() {
   if (RO || !nor.user) return;
   nor.pending = true; clearTimeout(nor.t); nor.t = setTimeout(scrieCloud, 700); stare();
 }
+const reincearcaCloud = () => { clearTimeout(nor.tr); nor.tr = setTimeout(() => { nor.tr = null; scrieCloud(); }, 5000); };
 async function scrieCloud() {
   clearTimeout(nor.t);
   if (nor.scrie || !nor.pending || !nor.user) return;
+  if (!navigator.onLine) { stare(); return; }                       // salvez când revine conexiunea (evenimentul „online”)
   nor.pending = false; nor.scrie = true; stare();
   try {
-    const json = JSON.stringify(S), rev = Date.now(), zi = azi(), salvat = acum();
-    if (json.length > 900000) toast('Datele se apropie de limita unui document online (1 MB). Spune-i lui Claude să le împartă.', 'err');
-    const b = nor.db.batch();
+    const zi = azi(), salvat = acum(), ref = nor.db.doc('hq/privat');
     if (nor.ziBackup !== zi) {                                     // o copie pe zi a versiunii anterioare
       const bref = nor.db.doc('backup/' + zi);
       const ex = await bref.get().catch(() => null);
-      if (ex && !ex.exists && nor.ultim) b.set(bref, { json: nor.ultim, modificat: nor.modificat || '', salvat });
+      if (ex && !ex.exists && nor.ultim) await bref.set({ json: nor.ultim, modificat: nor.modificat || '', salvat });
       nor.ziBackup = zi;
     }
-    b.set(nor.db.doc('hq/privat'), { json, rev, modificat: S.modificat || '', salvat, de: nor.user.email || '' });
+    // în tranzacție: dacă altcineva a salvat după ce am încărcat eu datele, îmbin modificările noastre în loc să le suprascriu
+    let json, rev, inainte = nor.ultim, imb = null;
+    const trimis = JSON.stringify(S);                               // ce trimit acum (S se poate schimba cât aștept)
+    await nor.db.runTransaction(async tx => {
+      const snap = await tx.get(ref), d = snap.exists ? snap.data() : null;
+      imb = null; inainte = nor.ultim; json = trimis;
+      let modificat = S.modificat || '';
+      if (d && d.json && d.rev !== nor.rev && nor.ultim) {
+        const c = { n: 0 }, fara = x => { delete x.modificat; return x; };   // „modificat” se schimbă la orice salvare: nu e conflict
+        const date = normalizeaza(imbina(fara(normalizeaza(JSON.parse(nor.ultim))), fara(JSON.parse(trimis)), fara(normalizeaza(JSON.parse(d.json))), c));
+        date.modificat = modificat = acum();
+        imb = { date, conflicte: c.n, de: d.de || '' }; inainte = d.json; json = JSON.stringify(date);
+      }
+      rev = Date.now();
+      tx.set(ref, { json, rev, modificat, salvat, de: nor.user.email || '' });
+    });
+    if (json.length > 900000) toast('Datele se apropie de limita unui document online (1 MB). Spune-i lui Claude să le împartă.', 'err');
     nor.rev = rev;
-    const inainte = nor.ultim;
-    await b.commit();
+    if (imb) {                                                     // am primit și modificările altcuiva
+      const acumS = JSON.stringify(S);                             // ce am modificat cât s-a salvat rămâne și se salvează data viitoare
+      S = acumS === trimis ? imb.date : normalizeaza(imbina(JSON.parse(trimis), JSON.parse(acumS), imb.date, { n: 0 }));
+      istoric.length = 0;
+      const cine = numeEditor(imb.de) || imb.de || 'alt dispozitiv';
+      toast(imb.conflicte ? `Am îmbinat modificările tale cu cele ale lui ${cine}. Unde ați schimbat amândoi același câmp (${imb.conflicte}) a rămas varianta ta.` : `Am îmbinat modificările tale cu cele ale lui ${cine}.`);
+      render();
+    }
     scrieJurnal(inainte, json, salvat);
     scrieCopii(rev, salvat);
     nor.ultim = json; nor.modificat = S.modificat || ''; meta.ultimaSalvare = salvat; nor.err = null; nor.gol = false;
   } catch (e) {
     console.error(e);
-    nor.err = e.code === 'permission-denied' ? 'contul nu are drept de scriere' : (e.message || String(e));
     nor.pending = true;
+    if (e.code === 'unavailable' || e.code === 'deadline-exceeded' || e.code === 'aborted') reincearcaCloud();   // rețea slabă: reîncerc singur
+    else nor.err = e.code === 'permission-denied' ? 'contul nu are drept de scriere' : (e.message || String(e));
   }
   nor.scrie = false;
-  if (nor.pending && !nor.err) return scrieCloud();
+  if (nor.pending && !nor.err && !nor.tr) return scrieCloud();
   stare(); if (nor.err) render();
 }
 function infoStareOnline() {
