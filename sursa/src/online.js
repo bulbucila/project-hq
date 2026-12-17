@@ -10,6 +10,7 @@ const nor = { versiuneNoua: false, auth: null, db: null, user: null, gata: false
 function publicDin(d) {                               // ce vede cine are linkul
   const p = JSON.parse(JSON.stringify(d));
   for (const x of p.proiecte) { x.tel = ''; delete x.docs; }
+  for (const x of p.proiecte) { x.tel = ''; delete x.onorariu; }
   p.registre = { intrari: (p.registre && p.registre.intrari) || [], verificari: [] };
   return p;
 }
@@ -303,6 +304,7 @@ function diferente(v, n) {
     for (const k in CP) if ((o[k] || '') !== (p[k] || '')) L.push({ t: `a schimbat ${CP[k]} la ${k === 'nume' ? 'proiectul „' + o.nume + '”' : cine}: ${k === 'inceput' || k === 'termen' ? fd(o[k]) + ' → ' + fd(p[k]) : val(o[k]) + ' → ' + val(p[k])}`, tip: 'p', id });
     if ((o.obs || '') !== (p.obs || '')) L.push({ t: `a modificat observațiile la ${cine}`, tip: 'p', id });
     if ((o.docs || '') !== (p.docs || '')) L.push({ t: `a modificat documentele la ${cine}`, tip: 'p', id });
+    if (JSON.stringify(o.onorariu || null) !== JSON.stringify(p.onorariu || null)) L.push({ t: `a modificat onorariul la ${cine}`, tip: 'p', id });
     if (!!o.fixat !== !!p.fixat) L.push({ t: `${p.fixat ? 'a fixat sus' : 'a desprins'} ${cine}`, tip: 'p', id });
     if (!!o.stergere !== !!p.stergere) L.push({ t: linieStergere(o, p, `proiectului „${p.nume}”`), tip: 'p', id });
   }
