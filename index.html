@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="versiune" content="34eb627f5931">
+<meta name="versiune" content="366cedccf6d3">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
@@ -1291,6 +1291,7 @@ body.anon .nav nav,body.anon .navfoot .undo,body.colab .navfoot .undo{display:no
 .an-c b small{font-weight:400;color:var(--mut);font-size:11.5px}
 .an-av b{color:var(--am,var(--tx))}
 .fw .an-rez{margin:12px 20px 0;border-radius:var(--rb)}
+
 /* documentele proiectului în fișă */
 .doc-rez{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;padding:10px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
 .doc-rez .an-t{font-weight:600;font-size:13.5px;margin-right:8px}
@@ -1359,7 +1360,7 @@ function arataEroare() {
 }
 /* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
    cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
-const VERSIUNE = '34eb627f5931';
+const VERSIUNE = '366cedccf6d3';
 function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
 const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
 async function verificaVersiune() {
