@@ -5514,7 +5514,7 @@ czPeCorpuri('click', async (ev) => {
   if (c === 'dv-str') { dvAlege(b.dataset.o ? 'str:' + b.dataset.o : 'str'); return; }
   if (c === 'fe-impdev') { await feImportDevize(); return; }
   if (c === 'fe-l+') { const o = b.closest('[data-o]'); if (o) await feListaNoua(o.dataset.o); return; }
-  if (c === 'pd-phq') { const n = pdDinPHQ(true); if (n) { if (libCur && libCur.proiect === czPr) aplicaAntetPeLista(CZ.antet); czSchimbat(true); } toast(n ? 'Am preluat datele din Proiecte HH.' : 'Datele sunt deja la fel ca în Proiecte HH.'); return; }
+  if (c === 'pd-phq') { const n = pdDinPHQ(true); if (n) { if (libCur && libCur.proiect === czPr) aplicaAntetPeLista(CZ.antet); czSchimbat(true); } toast(n ? 'Am preluat datele din registru.' : 'Datele sunt deja la fel ca în registru.'); return; }
   if (c === 'gr-auto' || c === 'gr-clr') {
     const G = dgGr();
     if (c === 'gr-clr') { if (!(await confirma('Golesc graficul?', '<p>Se șterg toate barele din eșalonarea costurilor.</p>', 'Golește', true))) return; G.rd = {}; }
@@ -5953,8 +5953,8 @@ function pdHtml() {
   const n = pr ? czListe().length : 0;
   return `<div class="cz-ed">${czDirtyHint()}
   <div class="cz-card"><div class="cz-h"><h3>Date proiect — ${esc(czPr)}</h3><span class="sp"></span><span class="hint" id="pdStare"></span></div>
-  <p class="hint cz-intro fe-expl">Le completezi o singură dată: le preiau antetele listelor F3 și ale antemăsurătorilor din proiect, devizele și centralizatoarele.${dvPHQ() ? ' Obiectivul, adresa, beneficiarul și faza se completează din Proiecte HH când sunt goale; le poți schimba aici.' : ''}</p>
-  ${(() => { const p = dvPHQ(); return p ? `<div class="pd-phq"><span class="mut">În Proiecte HH: <b>${esc(p.nume || '')}</b>${p.loc ? ' · ' + esc(p.loc) : ''}${p.benef ? ' · ' + esc(p.benef) : ''}${p.faza ? ' · ' + esc(p.faza) : ''}</span><button class="sm" data-c="pd-phq" title="Suprascrie obiectivul, adresa, beneficiarul și faza cu datele din Proiecte HH">Preia din Proiecte HH</button></div>` : ''; })()}
+  <p class="hint cz-intro fe-expl">Le completezi o singură dată: le preiau antetele listelor F3 și ale antemăsurătorilor din proiect, devizele și centralizatoarele.${dvPHQ() ? ' Obiectivul, adresa, beneficiarul și faza se iau automat din Registru proiecte (și din fișa proiectului din Proiecte HH) și se actualizează când se schimbă acolo. Dacă schimbi un câmp aici, rămâne cum l-ai scris.' : ''}</p>
+  ${(() => { const p = dvPHQ(); if (!p) return ''; const D = phqDate(p); return `<div class="pd-phq"><span class="mut">${p.reg ? 'În Registru proiecte (' + esc(p.reg.cod || '') + ')' : 'În Proiecte HH (proiectul nu are înregistrare în Registru proiecte)'}: <b>${esc(D.obiectiv)}</b>${D.adresa ? ' · ' + esc(D.adresa) : ''}${D.beneficiar ? ' · ' + esc(D.beneficiar) : ''}${D.faza ? ' · ' + esc(feFazaNume(D.faza)) : ''}</span><button class="sm" data-c="pd-phq" title="Suprascrie obiectivul, adresa, beneficiarul și faza cu datele din Registru proiecte / Proiecte HH">Preia din registru</button></div>`; })()}
   <div class="cz-grid">
     <label class="full">Obiectiv (denumirea investiției)<textarea data-cz="obiectiv" rows="2">${esc(A.obiectiv)}</textarea></label>
     <label class="full">Adresa obiectivului<input data-cz="adresa" value="${esc(A.adresa)}"></label>
@@ -7825,12 +7825,22 @@ function dgFoiExcel(wb, U) {
 
 /* ---------- date din Proiecte HH ---------- */
 const PHQ_FAZA = (f) => { f = String(f || ''); if (/dtac|\bpac\b|autoriz/i.test(f)) return 'PAC'; if (/dali/i.test(f)) return 'DALI'; if (/\bsf\b|fezab/i.test(f)) return 'SF'; if (/\bpt|tehnic/i.test(f)) return 'PT'; return ''; };
-/* tot = suprascrie; altfel completează doar câmpurile goale (și faza la un proiect nou) */
+/* ce dă Proiecte HH pentru Date proiect: întâi înregistrarea din Registru proiecte (denumirea, amplasamentul,
+   beneficiarul din registru), apoi fișa proiectului; faza = faza curentă a proiectului (altfel cea din registru) */
+function phqDate(p) {
+  const r = p.reg || {}; const t = (v) => String(v || '').trim();
+  return { obiectiv: t(r.denumire) || t(p.nume), adresa: t(r.ampl) || t(p.loc), beneficiar: t(r.benef) || t(p.benef), faza: PHQ_FAZA(p.faza) || PHQ_FAZA(r.faza) };
+}
+/* tot = suprascrie. Altfel, automat: un câmp se completează când e gol sau când are încă valoarea preluată data trecută
+   (CZ.phq) — deci urmează registrul cât timp nu l-ai schimbat de mână. Faza: la un proiect nou sau dacă nu ai schimbat-o. */
 function pdDinPHQ(tot) {
   const p = dvPHQ(); if (!p || !CZ) return 0; const A = CZ.antet; let n = 0;
-  const set = (k, v) => { v = String(v || '').trim(); if (!v) return; if (tot ? A[k] !== v : !String(A[k] || '').trim()) { A[k] = v; n++; } };
-  set('obiectiv', p.nume); set('adresa', p.loc); set('beneficiar', p.benef);
-  const fz = PHQ_FAZA(p.faza); if (fz && (tot || czNou) && A.faza !== fz) { A.faza = fz; n++; }
+  const D = phqDate(p), V = CZ.phq || {}, vechi = { obiectiv: p.nume, adresa: p.loc, beneficiar: p.benef };
+  const urmeaza = (k) => { const c = String(A[k] || '').trim(); return !c || (V[k] != null && c === V[k]) || (V[k] == null && c === String(vechi[k] || '').trim()); };
+  for (const k of ['obiectiv', 'adresa', 'beneficiar']) { const v = D[k]; if (!v) continue; if ((tot || czNou || urmeaza(k)) && A[k] !== v) { A[k] = v; n++; } }
+  if (D.faza && (tot || czNou || (V.faza != null && A.faza === V.faza)) && A.faza !== D.faza) { A.faza = D.faza; n++; }
+  const nou = Object.fromEntries(Object.entries(D).filter(([, v]) => v));
+  if (JSON.stringify(nou) !== JSON.stringify(CZ.phq || {})) { CZ.phq = nou; n++; }
   return n;
 }
 
