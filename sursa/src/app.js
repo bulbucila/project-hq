@@ -549,7 +549,7 @@ function render() {
 function renderNav() {
   const k = kpi();
   const it = MOD === 'anon' ? [] : MOD === 'colab' ? [['colab', 'Sarcinile mele', colab.sarcini.filter(t => t.stare !== 'Finalizat').length], ...(proiecteAntem().length ? [['antem', 'Antemăsurători']] : [])] : [['panou','Panou'],['proiecte','Proiecte',S.proiecte.length],['sarcini','Sarcini',k.desch, k.intarz],['program','Program'],['registre','Registru proiecte'],['raport','Raport PDF'],...(ONLINE ? [['antem','Antemăsurători']] : []),['liste','Liste și setări']];
-  $('#navl').innerHTML = it.filter(([v]) => !(RO && v === 'liste')).map(([v, t, n, r]) => `<button class="nb ${ui.view === v || ((ui.view === 'fisaP' || ui.view === 'fisaT') && v === ((ui.fisaDin || {}).v || (ui.view === 'fisaT' ? 'sarcini' : 'proiecte'))) ? 'on' : ''}" data-act="go" data-v="${v}">${ICON[v] || ICON.sarcini}<span>${t}</span>${r ? `<span class="bd rd" title="întârziate">${r}</span>` : n != null ? `<span class="bd">${n}</span>` : ''}</button>`).join('');
+  $('#navl').innerHTML = (poateCauta() ? `<button class="nb ck-nb" data-act="cautare" title="Caută în proiecte, sarcini și registre (Ctrl+K)">${ICON.cauta}<span>Caută</span><kbd>Ctrl K</kbd></button>` : '') + it.filter(([v]) => !(RO && v === 'liste')).map(([v, t, n, r]) => `<button class="nb ${ui.view === v || ((ui.view === 'fisaP' || ui.view === 'fisaT') && v === ((ui.fisaDin || {}).v || (ui.view === 'fisaT' ? 'sarcini' : 'proiecte'))) ? 'on' : ''}" data-act="go" data-v="${v}">${ICON[v] || ICON.sarcini}<span>${t}</span>${r ? `<span class="bd rd" title="întârziate">${r}</span>` : n != null ? `<span class="bd">${n}</span>` : ''}</button>`).join('');
   temaUI();
   $('#brand-sub').textContent = MOD === 'anon' || MOD === 'colab' ? 'HH Architects' : S.setari.firma || 'proiecte și sarcini';
   stare();
@@ -2517,7 +2517,57 @@ function tipareste() { pregatesteTiparire(); setTimeout(() => window.print(), 60
 /* =====================================================================
    EVENIMENTE
    ===================================================================== */
+
+/* ---------------- căutare rapidă (Ctrl+K): proiecte, sarcini, înregistrări, verificări ---------------- */
+const ck = { r: [], i: 0 };
+const poateCauta = () => !!S && MOD !== 'anon' && MOD !== 'colab';
+function cautareRapida() {
+  if (!poateCauta()) return;
+  if (ui.drawer) { if (ui.drawer.dirty) return inchideDrawer(); inchideDrawer(true); }
+  intreaba('Caută', `<label class="srch ck-q">${ICON.cauta}<input class="in" id="ckq" placeholder="Proiect, cod, sarcină, responsabil, nr. înregistrare, beneficiar…" autocomplete="off"></label><div id="ckr" class="ck-r"></div><p class="ck-h"><kbd>↑</kbd> <kbd>↓</kbd> alegi · <kbd>Enter</kbd> deschizi · <kbd>Esc</kbd> închizi</p>`, [], 'cautq');
+  const q = $('#ckq'); ck.i = 0; ckCauta(''); q.focus();
+  q.addEventListener('input', () => { ck.i = 0; ckCauta(q.value); });
+  q.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); if (ck.r.length) { ck.i = (ck.i + (e.key === 'ArrowDown' ? 1 : -1) + ck.r.length) % ck.r.length; ckArata(); } }
+    else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); ckDeschide(ck.i); }
+  });
+}
+function ckCauta(text) {
+  const cuv = cheieText(text || '').split(' ').filter(Boolean), r = [];
+  const potriveste = (...campuri) => { const t = ' ' + cheieText(campuri.filter(Boolean).join(' ')); return cuv.every(c => t.includes(' ' + c) || t.includes(c)); };
+  const scor = (x, prim) => cuv.length && cheieText(prim || '').startsWith(cuv[0]) ? 0 : 1;
+  if (!cuv.length) {                                   // fără text: proiectele active, cele mai recente primele
+    for (const p of S.proiecte.filter(p => p.faza !== 'Finalizat').slice(-8).reverse()) r.push({ tip: 'p', id: p.id, t: (p.cod ? p.cod + ' · ' : '') + p.nume, s: [p.loc, p.benef, p.faza].filter(Boolean).join(' · '), o: 0 });
+  } else {
+    for (const p of S.proiecte) if (potriveste(p.cod, p.nume, p.loc, p.benef, p.faza, p.obs)) r.push({ tip: 'p', id: p.id, t: (p.cod ? p.cod + ' · ' : '') + p.nume, s: [p.loc, p.benef, p.faza].filter(Boolean).join(' · '), o: scor(p, p.cod) && scor(p, p.nume) });
+    for (const t of S.sarcini) { const pr = proiectDupaId(t.proiect); if (potriveste(t.nume, t.resp, t.cat, t.obs, pr && pr.cod, pr && pr.nume)) r.push({ tip: 't', id: t.id, t: t.nume, s: [pr ? (pr.cod ? pr.cod + ' ' : '') + pr.nume : 'fără proiect', t.resp, t.stare, t.termen && t.stare !== 'Finalizat' ? 'termen ' + fmt(t.termen) : ''].filter(Boolean).join(' · '), o: 2 + scor(t, t.nume) }); }
+    if (!RO) {
+      for (const e of S.registre.intrari) if (potriveste(e.reg + e.nr, e.reg + ' ' + e.nr, e.contract, e.denumire, e.benef, e.ampl, e.faza)) r.push({ tip: 'r', id: e.id, t: `${e.reg} ${e.nr} · ${e.denumire || ''}`, s: [e.benef, e.ampl, e.faza, e.data ? fmt(e.data) : e.dataTxt].filter(Boolean).join(' · '), o: 4 });
+      for (const v of S.registre.verificari) if (potriveste(v.verificator, v.prefix + v.nr, v.den, v.ben, v.referat, v.det)) r.push({ tip: 'v', id: v.id, t: `Verificare ${v.verificator || ''} · ${v.den || ''}`, s: [v.prefix + ' ' + v.nr, v.referat ? 'referat ' + v.referat : '', v.achitat === 'DA' ? 'achitat' : 'neachitat'].filter(Boolean).join(' · '), o: 5 });
+    }
+    r.sort((a, b) => a.o - b.o);
+  }
+  ck.r = r.slice(0, 40); ckArata(cuv.length);
+}
+const CK_TIP = { p: 'Proiect', t: 'Sarcină', r: 'Registru', v: 'Verificare' };
+function ckArata(cuText) {
+  const box = $('#ckr'); if (!box) return;
+  box.innerHTML = ck.r.length ? ck.r.map((x, i) => `<button class="ck-i ${i === ck.i ? 'on' : ''}" data-ck="${i}"><span class="ck-t">${CK_TIP[x.tip]}</span><span class="ck-n"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></button>`).join('')
+    : `<div class="ck-gol">${cuText === 0 ? 'Scrie ce cauți.' : 'Nu am găsit nimic.'}</div>`;
+  const on = box.querySelector('.ck-i.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+}
+function ckDeschide(i) {
+  const x = ck.r[i]; if (!x) return;
+  inchideModal(null);
+  if (x.tip === 'p') return deschideFisa(x.id);
+  if (x.tip === 't') return deschideFisaT(x.id);
+  if (x.tip === 'r') { ui.view = 'registre'; render(); return deschideIntrare(x.id); }
+  if (x.tip === 'v') { ui.view = 'registre'; ui.reg = 'VER'; render(); return deschideVerif(x.id); }
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ck]'); if (b) { e.preventDefault(); ckDeschide(+b.dataset.ck); } });
+
 const ACT = {
+  cautare: () => cautareRapida(),
   go: el => { if (ui.drawer && ui.drawer.dirty) return inchideDrawer(); ui.view = el.dataset.v; if (el.dataset.f) { ui.fs.stare = el.dataset.f; ui.fs.q = ''; ui.fs.proiect = ''; } if (el.dataset.p) { ui.fs.proiect = el.dataset.p; ui.fs.stare = 'toate'; ui.fs.q = ''; } if (el.dataset.q != null) ui.fs.q = el.dataset.q; if (ui.drawer) inchideDrawer(true); render(); $('#main').scrollTop = 0; },
   openP: el => deschideProiect(el.dataset.id),
   openT: el => { if (ui.drawer && ui.drawer.dirty) return toast('Salvează sau anulează întâi modificările din formular.', 'err'); deschideSarcina(el.dataset.id); },
@@ -2627,7 +2677,7 @@ document.addEventListener('click', e => {
   if (RO) { a = ({ openT: 'fisaT', openP: 'fisaP' })[a] || a; if (!ACT_VIZUALIZARE.includes(a)) return; }
   const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); f(el); }
 });
-const ACT_VIZUALIZARE = ['antemP', 'antemTot', 'go', 'panouResp', 'tema', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regSt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
+const ACT_VIZUALIZARE = ['cautare', 'antemP', 'antemTot', 'go', 'panouResp', 'tema', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regSt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
   'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'progZoom', 'progDesf', 'progDesfTot', 'cont', 'reincearca', 'noutati', 'nvPermisiune', 'mesaje', 'msgRaspunde', 'msgCitit', 'msgRetrage', 'msgPermisiune'];
 document.addEventListener('mousedown', e => {
   if (cal && !e.target.closest('#cal') && e.target !== cal.inp && !e.target.closest('.db')) inchideCal();
@@ -2730,6 +2780,7 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Enter' && (e.ctrlKey || (t.dataset && t.dataset.enter))) { e.preventDefault(); const p = $('#modal .btn.pri'); if (p) p.click(); }
     return;
   }
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); if (cal) inchideCal(); return cautareRapida(); }
   if (RO && ((e.ctrlKey || e.metaKey) && 'zs'.includes(e.key.toLowerCase()) || (!inField && !e.ctrlKey && (e.key === 'n' || e.key === 'N' || e.key === '7')))) return;
   if (e.key === 'Enter' && t.id === 'qadd') { e.preventDefault(); return adaugaRapid(t); }
   if (e.key === 'Enter' && (t.id === 'sabNou' || t.id === 'sabNouCat')) { e.preventDefault(); return sabAdauga(); }

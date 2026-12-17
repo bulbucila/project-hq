@@ -15,6 +15,10 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 - Doar când amândoi ați schimbat același câmp al aceluiași element rămâne varianta celui care salvează al doilea; anunțul spune câte astfel de câmpuri au fost. Un element șters de unul și modificat de celălalt rămâne.
 - Fără internet, salvarea așteaptă conexiunea; la o eroare de rețea reîncearcă singură la 5 secunde.
 
+## Căutare rapidă
+
+- **Ctrl+K** (sau „Caută” din meniu) deschide căutarea în proiecte (cod, nume, localitate, beneficiar), sarcini (nume, responsabil, categorie, proiect) și, la editori, în Registru proiecte și verificări. Fără diacritice, cuvintele în orice ordine; ↑ ↓ și Enter deschid fișa. Fără text arată proiectele active recente.
+
 ## Mesaje către responsabili
 
 - Butonul **Mesaj** din fișa proiectului, fișa sarcinii și formularul proiectului (și „Mesaj nou” din panoul **Mesaje**) trimite un mesaj despre proiect sau o sarcină. Destinatarii sunt conturile din aplicație, cu responsabilii proiectului primii; responsabilii fără cont apar ca listă, pentru WhatsApp.
