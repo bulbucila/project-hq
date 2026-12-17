@@ -982,6 +982,31 @@ function perioadaProgram() {
   const s0 = st.slice(0, 8) + '01', f = plusLuni(s0, 6);
   return { z, s0, n: dif(s0, f) };
 }
+/* ---------------- termene în calendar: link Google Calendar pe sarcină și export .ics ---------------- */
+const zileCal = s => s.replace(/-/g, '');
+function titluCal(t) { const p = proiectDupaId(t.proiect); return (p ? (p.cod ? p.cod + ' ' : '') + p.nume + ' – ' : '') + t.nume; }
+function detaliiCal(t) { return [t.resp ? 'Responsabil: ' + t.resp : '', t.cat ? 'Categorie: ' + t.cat : '', t.obs || '', 'Proiecte HH'].filter(Boolean).join('\n'); }
+function linkGCal(t) {
+  if (!t.termen) return '';
+  const q = new URLSearchParams({ action: 'TEMPLATE', text: 'Termen: ' + titluCal(t), dates: zileCal(t.termen) + '/' + zileCal(plus(t.termen, 1)), details: detaliiCal(t) });
+  return 'https://calendar.google.com/calendar/render?' + q.toString();
+}
+function exportIcs() {
+  const resp = (ui.prog || {}).resp || '';
+  const esci = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  const fold = l => { const r = []; while (l.length > 74) { r.push(l.slice(0, 74)); l = ' ' + l.slice(74); } r.push(l); return r.join('\r\n'); };
+  const st = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const ev = (uidE, rez, desc, zi) => ['BEGIN:VEVENT', 'UID:' + uidE + '@proiecte-hh', 'DTSTAMP:' + st, 'DTSTART;VALUE=DATE:' + zileCal(zi), 'DTEND;VALUE=DATE:' + zileCal(plus(zi, 1)), 'SUMMARY:' + esci(rez), 'DESCRIPTION:' + esci(desc), 'TRANSP:TRANSPARENT', 'END:VEVENT'];
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HH Architects//Proiecte HH//RO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Termene Proiecte HH'];
+  let n = 0;
+  for (const t of S.sarcini) if (t.termen && t.stare !== 'Finalizat' && (!resp || t.resp === resp)) { L.push(...ev(t.id, 'Termen: ' + titluCal(t), detaliiCal(t), t.termen)); n++; }
+  if (!resp) for (const p of S.proiecte) if (p.termen && p.faza !== 'Finalizat') { L.push(...ev(p.id, 'Termen final: ' + (p.cod ? p.cod + ' ' : '') + p.nume, 'Termenul final al proiectului\nProiecte HH', p.termen)); n++; }
+  L.push('END:VCALENDAR');
+  if (!n) return toast('Nu sunt termene deschise de exportat.');
+  descarca(new Blob([L.map(fold).join('\r\n') + '\r\n'], { type: 'text/calendar;charset=utf-8' }), `Termene Proiecte HH${resp ? ' - ' + resp : ''} ${azi()}.ics`);
+  toast(`Am exportat ${n} ${n === 1 ? 'termen' : 'termene'}. În Google Calendar: Setări → Import și export → Importă fișierul. La un import nou, termenele deja importate se actualizează.`);
+}
+
 VIEWS.program = () => {
   const P = ui.prog = Object.assign({ zoom: 'sapt', resp: '', desf: {} }, ui.prog || {});
   const { z, s0, n } = perioadaProgram(), a = azi(), fin_ = plus(s0, n - 1);
@@ -1045,6 +1070,7 @@ VIEWS.program = () => {
     <select class="in" data-chg="progResp" style="width:auto"><option value="">Toți responsabilii</option>${respuri.map(r => `<option ${r === resp ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>
     <button class="btn sm ghost" data-act="progDesfTot" data-v="${Object.values(desf).some(Boolean) ? 0 : 1}">${Object.values(desf).some(Boolean) ? 'Restrânge tot' : 'Desfășoară tot'}</button>
     <span class="sp"></span>
+    <button class="btn sm" data-act="exportIcs" title="Descarcă termenele deschise${resp ? ' ale lui ' + esc(resp) : ''} ca fișier de calendar (.ics), pentru Google Calendar sau Outlook">${ICON.cal}Export calendar</button>
     <label class="tgl"><input type="checkbox" data-chg="setareBool" data-k="ascundeFinalizate" ${ascF ? 'checked' : ''}>Ascunde finalizate</label>
     <label class="tgl"><input type="checkbox" data-chg="setareBool" data-k="doarCuDate" ${doarD ? 'checked' : ''}>Doar cu date</label>
   </div>
@@ -1404,6 +1430,7 @@ VIEWS.fisaT = () => {
     <button class="btn sm" data-act="fisaNavT" data-n="1" ${i < l.length - 1 ? '' : 'disabled'} title="Sarcina următoare din listă">►</button>` : ''}
     <span class="sp"></span>
     ${ONLINE && MOD === 'editor' ? `<button class="btn" data-act="msgNou" data-t="${t.id}" title="${t.resp ? 'Mesaj către ' + esc(t.resp) + '; îl primește ca notificare în aplicație' : 'Mesaj despre această sarcină'}">${ICON.mesaj}Mesaj</button>` : ''}
+    ${t.termen && !fin ? `<a class="btn" href="${esc(linkGCal(t))}" target="_blank" rel="noopener noreferrer" title="Adaugă termenul în Google Calendar (se deschide o filă nouă, tu confirmi)">${ICON.cal}Google Calendar</a>` : ''}
     <button class="btn" data-act="toggleFin" data-id="${t.id}">${fin ? '↺ Redeschide' : '✓ Marchează finalizată'}</button>
     <button class="btn pri" data-act="openT" data-id="${t.id}">Editează sarcina</button>
     <button class="x" data-act="fisaInapoi" title="Închide și revino la ${inapoi} (Esc)" aria-label="Închide">×</button></div>
@@ -2683,6 +2710,7 @@ function ckDeschide(i) {
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ck]'); if (b) { e.preventDefault(); ckDeschide(+b.dataset.ck); } });
 
 const ACT = {
+  exportIcs: () => exportIcs(),
   cautare: () => cautareRapida(),
   copiazaCale: el => { const v = el.dataset.v || ''; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast('Am copiat calea. Lipește-o în bara de adrese din Explorer (Ctrl+V).'), () => intreaba('Calea documentului', `<input class="in" value="${esc(v)}" readonly onfocus="this.select()">`, [['ok', 'Închide', 'pri']])); },
   go: el => { if (ui.drawer && ui.drawer.dirty) return inchideDrawer(); ui.view = el.dataset.v; if (el.dataset.f) { ui.fs.stare = el.dataset.f; ui.fs.q = ''; ui.fs.proiect = ''; } if (el.dataset.p) { ui.fs.proiect = el.dataset.p; ui.fs.stare = 'toate'; ui.fs.q = ''; } if (el.dataset.q != null) ui.fs.q = el.dataset.q; if (ui.drawer) inchideDrawer(true); render(); $('#main').scrollTop = 0; },
@@ -2795,7 +2823,7 @@ document.addEventListener('click', e => {
   if (RO) { a = ({ openT: 'fisaT', openP: 'fisaP' })[a] || a; if (!ACT_VIZUALIZARE.includes(a)) return; }
   const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); f(el); }
 });
-const ACT_VIZUALIZARE = ['cautare', 'copiazaCale', 'antemP', 'antemTot', 'go', 'panouResp', 'tema', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regSt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
+const ACT_VIZUALIZARE = ['exportIcs', 'cautare', 'copiazaCale', 'antemP', 'antemTot', 'go', 'panouResp', 'tema', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regSt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
   'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'progZoom', 'progDesf', 'progDesfTot', 'cont', 'reincearca', 'noutati', 'nvPermisiune', 'mesaje', 'msgRaspunde', 'msgCitit', 'msgRetrage', 'msgPermisiune'];
 document.addEventListener('mousedown', e => {
   if (cal && !e.target.closest('#cal') && e.target !== cal.inp && !e.target.closest('.db')) inchideCal();
