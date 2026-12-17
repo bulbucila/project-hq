@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="versiune" content="75cd3076ddd2">
+<meta name="versiune" content="456e79e10876">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
@@ -1366,8 +1366,7 @@ const nor = { versiuneNoua: false, auth: null, db: null, user: null, gata: false
 
 function publicDin(d) {                               // ce vede cine are linkul
   const p = JSON.parse(JSON.stringify(d));
-  for (const x of p.proiecte) { x.tel = ''; delete x.docs; }
-  for (const x of p.proiecte) { x.tel = ''; delete x.onorariu; }
+  for (const x of p.proiecte) { x.tel = ''; delete x.docs; delete x.onorariu; }
   p.registre = { intrari: (p.registre && p.registre.intrari) || [], verificari: [] };
   return p;
 }
@@ -1378,7 +1377,7 @@ function arataEroare() {
 }
 /* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
    cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
-const VERSIUNE = '75cd3076ddd2';
+const VERSIUNE = '456e79e10876';
 function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
 const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
 async function verificaVersiune() {

@@ -9,8 +9,7 @@ const nor = { versiuneNoua: false, auth: null, db: null, user: null, gata: false
 
 function publicDin(d) {                               // ce vede cine are linkul
   const p = JSON.parse(JSON.stringify(d));
-  for (const x of p.proiecte) { x.tel = ''; delete x.docs; }
-  for (const x of p.proiecte) { x.tel = ''; delete x.onorariu; }
+  for (const x of p.proiecte) { x.tel = ''; delete x.docs; delete x.onorariu; }
   p.registre = { intrari: (p.registre && p.registre.intrari) || [], verificari: [] };
   return p;
 }
