@@ -135,7 +135,7 @@ function normalizeaza(d) {
   if (!Array.isArray(d.liste.sablon)) d.liste.sablon = SABLON_IMPLICIT.map(x => Object.assign({}, x));
   d.liste.sablon = d.liste.sablon.filter(x => x && typeof x.nume === 'string').map(x => ({ nume: x.nume, cat: x.cat || '' }));
   d.setari = Object.assign({ autor: '', firma: '', programStart: null, ascundeFinalizate: false, doarCuDate: false, waMod: 'app', raportSarcini: true, raportFinalizate: true, sablonLuni: 1 }, d.setari || {});
-  for (const p of d.proiecte) { p.id = p.id || uid('p'); for (const k of ['cod','nume','loc','benef','tel','faza','prio','inceput','termen','obs']) if (p[k] == null) p[k] = ''; }
+  for (const p of d.proiecte) { p.id = p.id || uid('p'); for (const k of ['cod','nume','loc','benef','tel','faza','prio','inceput','termen','obs','docs']) if (p[k] == null) p[k] = ''; }
   for (const t of d.sarcini) {
     t.id = t.id || uid('t');
     for (const k of ['nume','proiect','cat','prio','inceput','termen','ore','obs']) if (t[k] == null) t[k] = '';
@@ -1459,6 +1459,22 @@ function raportHTML() {
       <td class="c ${z != null && z < 0 ? 'rz-rd' : z != null && z <= 7 ? 'rz-am' : ''}">${z == null ? '' : z}</td><td class="m">${esc(t.cat)}</td><td>${esc(t.prio)}</td><td class="o">${esc(t.obs)}</td></tr>`; }).join('') || '<tr><td colspan="8">Nicio sarcină deschisă — totul e la zi.</td></tr>'}
     </tbody></table></div>`;
 }
+/* documentele și linkurile proiectului (p.docs: câte unul pe rând, „nume | adresă” sau doar adresa) */
+function documenteProiect(p) {
+  return String(p.docs || '').split('\n').map(r => r.trim()).filter(Boolean).map(r => {
+    const i = r.lastIndexOf(' | '), nume = i > 0 ? r.slice(0, i).trim() : '', adr = (i > 0 ? r.slice(i + 3) : r).trim();
+    const web = /^https?:\/\//i.test(adr);
+    let et = nume;
+    if (!et) { try { et = web ? new URL(adr).hostname.replace(/^www\./, '') + (/drive\.google|docs\.google/.test(adr) ? ' (Google)' : '') : adr.split(/[\\/]/).filter(Boolean).pop() || adr; } catch (e) { et = adr; } }
+    return { nume: et, adr, web };
+  });
+}
+function documenteHTML(p) {
+  const L = documenteProiect(p); if (!L.length) return '';
+  return `<div class="doc-rez noprint"><span class="an-t">Documente</span>${L.map(d => d.web
+    ? `<a class="btn sm" href="${esc(d.adr)}" target="_blank" rel="noopener noreferrer" title="${esc(d.adr)}">${esc(d.nume)} ↗</a>`
+    : `<button class="btn sm" data-act="copiazaCale" data-v="${esc(d.adr)}" title="${esc(d.adr)} — clic: copiază calea, apoi lipește-o în Explorer">${esc(d.nume)} ⧉</button>`).join('')}</div>`;
+}
 VIEWS.fisaP = () => {
   const p = proiectDupaId(ui.fisaP);
   if (!p) { ui.view = 'proiecte'; return VIEWS.proiecte(); }
@@ -1478,6 +1494,7 @@ VIEWS.fisaP = () => {
     <button class="btn pri" data-act="raportP" data-id="${p.id}" title="Varianta albă, pentru tipărire">${ICON.raport}Raport PDF</button>
     <button class="x" data-act="fisaInapoi" title="Închide și revino la ${({ proiecte: 'Proiecte', sarcini: 'Sarcini', registre: 'Registru proiecte', panou: 'Panou' })[(ui.fisaDin || {}).v] || 'Proiecte'} (Esc)" aria-label="Închide">×</button></div>
   ${typeof antemRezumatHTML === 'function' ? antemRezumatHTML(p.id) : ''}
+  ${documenteHTML(p)}
   <div class="dark-r">${raportProiectHTML(p, true)}</div>`;
 };
 VIEWS.raport = () => {
@@ -1875,6 +1892,8 @@ function deschideProiect(id) {
       <p class="hint">Faza „Finalizat” închide proiectul și finalizează toate sarcinile lui.</p>
       <div class="r2"><div><label>Început</label>${dataIn('inceput', p.inceput)}</div><div><label>Termen final</label>${dataIn('termen', p.termen)}</div></div>
       <label>Observații</label><textarea class="in" name="obs" rows="4">${esc(p.obs)}</textarea>
+      <label>Documente și linkuri</label><textarea class="in" name="docs" rows="3" placeholder="câte unul pe rând, ex.&#10;Planșe | https://drive.google.com/…&#10;Folder NAS | \\\\NAS\\Proiecte\\HH 459">${esc(p.docs || '')}</textarea>
+      <p class="hint">Câte un document pe rând: „nume | adresă” sau doar adresa. Linkurile web se deschid din fișa proiectului; căile de pe NAS sau de pe disc se copiază cu un clic (browserul nu le poate deschide direct).</p>
       ${c ? `<p class="hint">Situație: ${chipSit(c.sit)} &nbsp; Progres: ${pct(c.prog) || '—'} &nbsp; ${c.urm ? 'Următorul termen: ' + fmt(c.urm) : ''}</p>` : ''}
     </form>
     ${id ? `<div class="ds"><div class="dsh"><h3>Sarcini</h3><span class="mut nowrap" id="dscnt"></span><span class="sp"></span><button class="btn sm ghost" data-act="go" data-v="sarcini" data-p="${id}">vezi în Sarcini →</button></div>
@@ -2570,6 +2589,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 
 const ACT = {
   cautare: () => cautareRapida(),
+  copiazaCale: el => { const v = el.dataset.v || ''; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast('Am copiat calea. Lipește-o în bara de adrese din Explorer (Ctrl+V).'), () => intreaba('Calea documentului', `<input class="in" value="${esc(v)}" readonly onfocus="this.select()">`, [['ok', 'Închide', 'pri']])); },
   go: el => { if (ui.drawer && ui.drawer.dirty) return inchideDrawer(); ui.view = el.dataset.v; if (el.dataset.f) { ui.fs.stare = el.dataset.f; ui.fs.q = ''; ui.fs.proiect = ''; } if (el.dataset.p) { ui.fs.proiect = el.dataset.p; ui.fs.stare = 'toate'; ui.fs.q = ''; } if (el.dataset.q != null) ui.fs.q = el.dataset.q; if (ui.drawer) inchideDrawer(true); render(); $('#main').scrollTop = 0; },
   openP: el => deschideProiect(el.dataset.id),
   openT: el => { if (ui.drawer && ui.drawer.dirty) return toast('Salvează sau anulează întâi modificările din formular.', 'err'); deschideSarcina(el.dataset.id); },
@@ -2679,7 +2699,7 @@ document.addEventListener('click', e => {
   if (RO) { a = ({ openT: 'fisaT', openP: 'fisaP' })[a] || a; if (!ACT_VIZUALIZARE.includes(a)) return; }
   const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); f(el); }
 });
-const ACT_VIZUALIZARE = ['cautare', 'antemP', 'antemTot', 'go', 'panouResp', 'tema', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regSt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
+const ACT_VIZUALIZARE = ['cautare', 'copiazaCale', 'antemP', 'antemTot', 'go', 'panouResp', 'tema', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regSt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
   'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'progZoom', 'progDesf', 'progDesfTot', 'cont', 'reincearca', 'noutati', 'nvPermisiune', 'mesaje', 'msgRaspunde', 'msgCitit', 'msgRetrage', 'msgPermisiune'];
 document.addEventListener('mousedown', e => {
   if (cal && !e.target.closest('#cal') && e.target !== cal.inp && !e.target.closest('.db')) inchideCal();
