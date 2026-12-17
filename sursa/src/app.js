@@ -798,6 +798,7 @@ function panouFluxuri(ts) {
         <div class="pn"><span class="tn">${esc(t.nume)}</span><small>${esc(codNume(t))} · ${t.resp ? esc(t.resp) : '<i>fără responsabil</i>'}</small></div>${chipFlux(FLUX.spec, t.spec, 'xs')}<span class="pp">${progresT(t)}%</span></div>`).join('') + maiMulte('sp', sp.length)
         : '<div class="empty">Nicio specialitate în lucru.</div>'}</section>`);
   }
+  if (ts === S.sarcini) { const co = cardOnorarii(); if (co) carduri.push(co); }
   // responsabili: sarcinile deschise ale fiecăruia
   const desch = ts.filter(t => t.stare !== 'Finalizat' && t.resp);
   const nume = ts !== S.sarcini ? [...new Set(desch.map(t => t.resp))] : [...S.liste.responsabili, ...new Set(desch.map(t => t.resp).filter(r => !S.liste.responsabili.includes(r)))];   // cu filtru: doar cine apare în sarcinile filtrate
@@ -1475,6 +1476,99 @@ function documenteHTML(p) {
     ? `<a class="btn sm" href="${esc(d.adr)}" target="_blank" rel="noopener noreferrer" title="${esc(d.adr)}">${esc(d.nume)} ↗</a>`
     : `<button class="btn sm" data-act="copiazaCale" data-v="${esc(d.adr)}" title="${esc(d.adr)} — clic: copiază calea, apoi lipește-o în Explorer">${esc(d.nume)} ⧉</button>`).join('')}</div>`;
 }
+/* ---------------- onorarii și facturi pe proiect (p.onorariu: { valoare, transe: [{ id, den, suma, termen, factura, dataFact, incasat }] }) ---------------- */
+const lei = v => (Math.round((+v || 0) * 100) / 100).toLocaleString('ro-RO', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' lei';
+const numar = s => { const v = parseFloat(String(s || '').replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isFinite(v) ? v : 0; };
+function onorariuCalc(p) {
+  const o = p.onorariu || {}, T = Array.isArray(o.transe) ? o.transe : [], a = azi();
+  const sum = f => T.filter(f).reduce((s, x) => s + (+x.suma || 0), 0);
+  const fact = sum(x => x.factura || x.dataFact), inc = sum(x => x.incasat), plan = sum(() => true);
+  const restante = T.filter(x => !x.incasat && (x.factura || x.dataFact ? true : x.termen && x.termen < a) && x.termen && x.termen < a);
+  return { valoare: +o.valoare || 0, T, fact, inc, plan, rest: (+o.valoare || plan) - inc, restante, deFacturat: T.filter(x => !x.factura && !x.dataFact && x.termen && x.termen <= plus(a, 7)) };
+}
+function onorariuHTML(p) {
+  if (RO || (typeof MOD !== 'undefined' && MOD !== 'editor' && ONLINE)) return '';
+  const c = onorariuCalc(p);
+  const stareT = x => x.incasat ? `<span class="chip xs z-ok">încasată ${fmtSc(x.incasat)}</span>` : x.factura || x.dataFact ? `<span class="chip xs ${x.termen && x.termen < azi() ? 'z-rd' : 'z-am'}">facturată${x.termen && x.termen < azi() ? ', scadență depășită' : ''}</span>` : x.termen && x.termen < azi() ? '<span class="chip xs z-rd">de facturat</span>' : x.termen && x.termen <= plus(azi(), 7) ? '<span class="chip xs z-am">de facturat</span>' : '<span class="chip xs">planificată</span>';
+  if (!c.valoare && !c.T.length) return `<div class="on-rez noprint"><span class="on-tt">Onorariu</span><span class="mut">Nu e completat.</span><span class="sp"></span><button class="btn sm" data-act="onorContract" data-id="${p.id}">Valoarea contractului</button><button class="btn sm" data-act="onorTransa" data-id="${p.id}">+ Tranșă</button></div>`;
+  const cel = (k, v, cl) => `<div class="on-c ${cl || ''}"><span>${k}</span><b>${v}</b></div>`;
+  return `<div class="on-rez noprint">
+    <div class="on-sum"><span class="on-tt">Onorariu</span>
+      ${cel('Contract', c.valoare ? lei(c.valoare) : '<em class="mut">necompletat</em>')}
+      ${cel('Facturat', lei(c.fact))}${cel('Încasat', lei(c.inc))}${cel('Rest de încasat', lei(c.rest), c.restante.length ? 'on-rd' : '')}
+      ${c.valoare && Math.abs(c.plan - c.valoare) > 0.5 && c.T.length ? cel('Tranșe', `${lei(c.plan)} <small>${c.plan < c.valoare ? 'mai puțin' : 'mai mult'} decât contractul</small>`, 'on-am') : ''}
+      <span class="sp"></span><button class="btn sm" data-act="onorContract" data-id="${p.id}">Contract</button><button class="btn sm" data-act="onorTransa" data-id="${p.id}">+ Tranșă</button></div>
+    ${c.T.length ? `<table class="on-t"><thead><tr><th>Tranșă</th><th class="r">Sumă</th><th>Scadență</th><th>Factură</th><th>Stare</th></tr></thead><tbody>${c.T.map(x => `<tr data-act="onorTransa" data-id="${p.id}" data-t="${x.id}" title="Editează tranșa">
+      <td>${esc(x.den || '—')}</td><td class="r">${lei(x.suma)}</td><td>${x.termen ? fmtSc(x.termen) : '—'}</td><td>${esc([x.factura, x.dataFact ? fmtSc(x.dataFact) : ''].filter(Boolean).join(' / ')) || '—'}</td><td>${stareT(x)}</td></tr>`).join('')}</tbody></table>` : ''}
+  </div>`;
+}
+let onorCtx = null;
+function onorContract(el) {
+  const p = proiectDupaId(el.dataset.id); if (!p || RO) return;
+  onorCtx = { pid: p.id, tip: 'contract' };
+  intreaba('Onorariu · ' + p.nume, `<form class="f" id="ofrm" autocomplete="off" onsubmit="return false">
+      <label>Valoarea contractului (lei, fără TVA)</label><input class="in" name="valoare" value="${p.onorariu && p.onorariu.valoare ? esc(String(p.onorariu.valoare).replace('.', ',')) : ''}" placeholder="ex. 45000" data-enter="1">
+      ${!(p.onorariu && (p.onorariu.transe || []).length) ? `<label class="tgl" style="margin-top:12px"><input type="checkbox" name="impart">Împarte în tranșe: avans 30%, la autorizație 40%, la predare 30%</label>` : ''}
+    </form>
+    <div class="acts"><button class="btn pri" data-act="onorSalveaza">Salvează</button><button class="btn" data-modal="nu">Închide</button></div>`, [], '');
+  setTimeout(() => { const i = $('#ofrm [name="valoare"]'); if (i) i.focus(); }, 30);
+}
+function onorTransa(el) {
+  const p = proiectDupaId(el.dataset.id); if (!p || RO) return;
+  const x = el.dataset.t ? ((p.onorariu || {}).transe || []).find(y => y.id === el.dataset.t) : null;
+  const o = x || { den: '', suma: '', termen: '', factura: '', dataFact: '', incasat: '' };
+  onorCtx = { pid: p.id, tip: 'transa', id: x ? x.id : null };
+  intreaba((x ? 'Tranșă' : 'Tranșă nouă') + ' · ' + p.nume, `<form class="f" id="ofrm" autocomplete="off" onsubmit="return false">
+      <div class="r2"><div><label>Denumire</label><input class="in" name="den" value="${esc(o.den)}" placeholder="ex. Avans, DTAC, PTh, predare" list="dlTr"><datalist id="dlTr">${['Avans', 'La depunerea DTAC', 'La obținerea autorizației', 'La predarea PTh', 'Asistență tehnică'].map(v => `<option value="${v}">`).join('')}</datalist></div>
+        <div><label>Sumă (lei)</label><input class="in" name="suma" value="${o.suma !== '' ? esc(String(o.suma).replace('.', ',')) : ''}"></div></div>
+      <div class="r2"><div><label>Scadență</label>${dataIn('termen', o.termen)}</div><div></div></div>
+      <div class="r2"><div><label>Nr. factură</label><input class="in" name="factura" value="${esc(o.factura)}"></div><div><label>Data facturii</label>${dataIn('dataFact', o.dataFact)}</div></div>
+      <div class="r2"><div><label>Încasată la</label>${dataIn('incasat', o.incasat)}</div><div></div></div>
+    </form>
+    <div class="acts"><button class="btn pri" data-act="onorSalveaza">Salvează</button><button class="btn" data-modal="nu">Închide</button><span class="sp"></span>${x ? '<button class="btn danger" data-act="onorSterge">Șterge tranșa</button>' : ''}</div>`, [], 'lat');
+  setTimeout(() => { const i = $('#ofrm [name="den"]'); if (i && !x) i.focus(); }, 30);
+}
+function onorSalveaza() {
+  const f = $('#ofrm'), c = onorCtx; if (!f || !c) return;
+  const v = {}; for (const el of f.elements) if (el.name) v[el.name] = el.type === 'checkbox' ? el.checked : el.value.trim();
+  for (const k of ['termen', 'dataFact', 'incasat']) if (k in v) { const d = parseData(v[k]); if (d === null) { f.elements[k].classList.add('bad'); return toast('Data „' + v[k] + '” nu e validă. Scrie-o ca zz.ll.aaaa.', 'err'); } v[k] = d; }
+  modifica(S => {
+    const p = S.proiecte.find(x => x.id === c.pid); if (!p) return;
+    p.onorariu = Object.assign({ valoare: '', transe: [] }, p.onorariu || {});
+    if (c.tip === 'contract') {
+      p.onorariu.valoare = v.valoare ? numar(v.valoare) : '';
+      if (v.impart && p.onorariu.valoare && !p.onorariu.transe.length) p.onorariu.transe = [['Avans', .3], ['La obținerea autorizației', .4], ['La predare', .3]].map(([den, k]) => ({ id: uid('o'), den, suma: Math.round(p.onorariu.valoare * k * 100) / 100, termen: '', factura: '', dataFact: '', incasat: '' }));
+    } else {
+      const o = { den: v.den, suma: numar(v.suma), termen: v.termen, factura: v.factura, dataFact: v.dataFact, incasat: v.incasat };
+      const x = c.id && p.onorariu.transe.find(y => y.id === c.id);
+      if (x) Object.assign(x, o); else p.onorariu.transe.push(Object.assign({ id: uid('o') }, o));
+    }
+  });
+  inchideModal('ok'); toast('Onorariu salvat');
+}
+async function onorSterge() {
+  const c = onorCtx; if (!c || !c.id) return;
+  modifica(S => { const p = S.proiecte.find(x => x.id === c.pid); if (p && p.onorariu) p.onorariu.transe = (p.onorariu.transe || []).filter(y => y.id !== c.id); });
+  inchideModal('ok'); toast('Tranșa a fost ștearsă. Ctrl+Z o readuce.');
+}
+/* Panou: de încasat (facturi cu scadența depășită) și de facturat (tranșe cu scadența în 7 zile sau trecută) */
+function cardOnorarii() {
+  if (RO || (ONLINE && MOD !== 'editor')) return '';
+  const L = [];
+  for (const p of S.proiecte) { const c = onorariuCalc(p); for (const x of c.T) {
+    if (x.incasat || !x.termen) continue;
+    const fact = x.factura || x.dataFact;
+    if (fact && x.termen < azi()) L.push({ p, x, tip: 'rd', t: 'neîncasată' });
+    else if (!fact && x.termen <= plus(azi(), 7)) L.push({ p, x, tip: x.termen < azi() ? 'rd' : 'am', t: 'de facturat' });
+  } }
+  if (!L.length) return '';
+  L.sort((a, b) => a.x.termen.localeCompare(b.x.termen));
+  const tot = L.filter(y => y.t === 'neîncasată').reduce((s, y) => s + (+y.x.suma || 0), 0);
+  return `<section class="card"><div class="ch"><h2>Onorarii</h2><span class="mut">${tot ? 'neîncasat ' + lei(tot) : ''}</span></div>
+    ${L.slice(0, 8).map(y => `<div class="prow" data-act="fisaP" data-id="${y.p.id}"><div class="pn"><span class="tn">${esc(y.p.cod ? y.p.cod + ' · ' : '')}${esc(y.p.nume)}</span><small>${esc(y.x.den || 'tranșă')} · ${lei(y.x.suma)} · scadență ${fmtSc(y.x.termen)}</small></div><span class="chip xs z-${y.tip}">${y.t}</span><span></span></div>`).join('')}
+    ${L.length > 8 ? `<p class="pnote">și încă ${L.length - 8}</p>` : ''}</section>`;
+}
+
 VIEWS.fisaP = () => {
   const p = proiectDupaId(ui.fisaP);
   if (!p) { ui.view = 'proiecte'; return VIEWS.proiecte(); }
@@ -1495,6 +1589,7 @@ VIEWS.fisaP = () => {
     <button class="x" data-act="fisaInapoi" title="Închide și revino la ${({ proiecte: 'Proiecte', sarcini: 'Sarcini', registre: 'Registru proiecte', panou: 'Panou' })[(ui.fisaDin || {}).v] || 'Proiecte'} (Esc)" aria-label="Închide">×</button></div>
   ${typeof antemRezumatHTML === 'function' ? antemRezumatHTML(p.id) : ''}
   ${documenteHTML(p)}
+  ${onorariuHTML(p)}
   <div class="dark-r">${raportProiectHTML(p, true)}</div>`;
 };
 VIEWS.raport = () => {
@@ -2650,6 +2745,7 @@ const ACT = {
   nouR: () => deschideIntrare(null, ui.reg === 'VER' ? 'HH' : ui.reg),
   openV: el => deschideVerif(el.dataset.id),
   nouV: el => deschideVerif(null, el.dataset.intrare || ''),
+  onorContract, onorTransa, onorSalveaza, onorSterge,
   verSalveaza, verSterge, stergeIntrare, proiectDinRegistru,
   frReset: () => { ui.fr = { q: '', an: '', st: '' }; render(); },
   regSt: el => { ui.fr.st = el.dataset.v; render(); },
