@@ -31,6 +31,10 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 
 - Fișa unei sarcini deschise cu termen are butonul **Google Calendar**: deschide Google Calendar cu evenimentul completat (toată ziua, în ziua termenului), iar tu îl confirmi.
 - **Program → Export calendar** descarcă un fișier `.ics` cu termenele sarcinilor deschise (și termenele finale ale proiectelor), filtrat după responsabilul ales. În Google Calendar: Setări → Import și export. Fiecare termen are un UID stabil (id-ul sarcinii), deci un import nou actualizează termenele deja importate.
+## Fără internet
+
+- `sw.js` (în rădăcină) păstrează pagina și Firebase SDK pe calculator: pagina se ia întâi de pe internet, iar fără internet din copie. Firestore are copia locală pornită (`enablePersistence`), așa că aplicația pornește și fără internet, cu datele de la ultima conectare.
+- Modificările făcute fără internet stau și în `localStorage` (`hq-nesalvat:<uid>`, cu versiunea de la care au plecat). Se salvează când revine conexiunea; dacă pagina se închide înainte, la următoarea deschidere se îmbină cu ce e online (ca la salvările simultane) și se salvează.
 
 ## Mesaje către responsabili
 
