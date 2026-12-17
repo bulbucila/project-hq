@@ -429,13 +429,24 @@ function scrieCopii(rev, salvat) {
 /* =====================================================================
    ANTEMĂSURĂTORI (antemasuratori/) — listele de cantități ale unui proiect le deschid doar cei care au în proiect
    sarcina „Liste de cantități de lucrări” sau o sarcină din categoria „Cantități (F3) / Devize” (plus Dorin, la toate).
-   acces/<pid>  { uids, cod, nume, loc, benef, faza } — scris de editori la salvare, doar când se schimbă;
-   localitatea, beneficiarul și faza completează Date proiect din antemăsurători (obiectiv, adresă, beneficiar, faza devizelor)
+   acces/<pid>  { uids, cod, nume, loc, benef, faza, reg } — scris de editori la salvare, doar când se schimbă;
+   reg = înregistrarea din Registru proiecte cu același cod (cea mai recentă): { cod, denumire, benef, ampl, faza, contract, data }.
+   Din ele se completează automat Date proiect din antemăsurători (obiectiv, adresă, beneficiar, faza devizelor)
    ===================================================================== */
+/* înregistrarea din registru legată de proiect (același prefix HH/IP/AD și număr; la mai multe, cea mai recentă) */
+function regPentruProiect(p) {
+  const m = String(p.cod || '').match(/^(HH|IP|AD)\s*([\d.]+)/i); if (!m || !S.registre) return null;
+  const fam = familie(m[1].toUpperCase());
+  const L = S.registre.intrari.filter(e => familie(e.reg) === fam && e.nr === m[2]);
+  if (!L.length) return null;
+  const e = L.slice().sort((a, b) => (b.data || '').localeCompare(a.data || ''))[0];
+  return { cod: codIntrare(e), denumire: e.denumire || '', benef: e.benef || '', ampl: e.ampl || '', faza: e.faza || '', contract: e.contract || '', data: e.data || e.dataTxt || '' };
+}
+const accesNorm = x => JSON.stringify({ uids: (x.uids || []).slice().sort(), cod: x.cod || '', nume: x.nume || '', loc: x.loc || '', benef: x.benef || '', faza: x.faza || '', reg: x.reg || null });
 const eSarcinaAntem = t => !!t && (cheieText(t.nume || '') === 'liste de cantitati de lucrari' || cheieText(t.cat || '') === 'cantitati f3 devize');
 function accesAntem() {
   const m = {};
-  for (const p of S.proiecte) m[p.id] = { uids: [], cod: p.cod || '', nume: p.nume || '', loc: p.loc || '', benef: p.benef || '', faza: p.faza || '' };
+  for (const p of S.proiecte) m[p.id] = { uids: [], cod: p.cod || '', nume: p.nume || '', loc: p.loc || '', benef: p.benef || '', faza: p.faza || '', reg: regPentruProiect(p) };
   for (const t of S.sarcini) {
     const a = t.proiect && m[t.proiect]; if (!a || !eSarcinaAntem(t)) continue;
     const c = contDupaResp(t.resp); if (c && c.uid && !c.uid.startsWith('__') && !a.uids.includes(c.uid)) a.uids.push(c.uid);
@@ -449,11 +460,11 @@ async function scrieAccesAntem() {
   try {
     if (!nor.acces) {                                   // prima dată în sesiune: ce e deja scris
       const q = await nor.db.collection('acces').get(), v = {};
-      q.forEach(d => { const x = d.data(); v[d.id] = JSON.stringify({ uids: (x.uids || []).slice().sort(), cod: x.cod || '', nume: x.nume || '', loc: x.loc || '', benef: x.benef || '', faza: x.faza || '' }); });
+      q.forEach(d => { v[d.id] = accesNorm(d.data()); });
       nor.acces = v;
     }
     const m = accesAntem(), op = [];
-    for (const [pid, a] of Object.entries(m)) { const j = JSON.stringify(a); if (nor.acces[pid] !== j) op.push([pid, a, j]); }
+    for (const [pid, a] of Object.entries(m)) { const j = accesNorm(a); if (nor.acces[pid] !== j) op.push([pid, a, j]); }
     for (const pid of Object.keys(nor.acces)) if (!m[pid]) op.push([pid, null, null]);   // proiect șters: listele rămân, dar nu mai apar
     for (let i = 0; i < op.length; i += 400) {
       const b = nor.db.batch();
