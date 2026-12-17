@@ -1406,6 +1406,7 @@ VIEWS.fisaT = () => {
     <button class="btn" data-act="toggleFin" data-id="${t.id}">${fin ? '↺ Redeschide' : '✓ Marchează finalizată'}</button>
     <button class="btn pri" data-act="openT" data-id="${t.id}">Editează sarcina</button>
     <button class="x" data-act="fisaInapoi" title="Închide și revino la ${inapoi} (Esc)" aria-label="Închide">×</button></div>
+  ${p && typeof antemRezumatHTML === 'function' && eSarcinaAntem(t) ? antemRezumatHTML(p.id) : ''}
   <div class="tf tf-${cs}">
     <div class="tf-h"><div class="tf-tit">
         <div class="tf-kick">${f === FLUX.aviz ? 'Aviz' : f === FLUX.spec ? 'Specialitate' : 'Sarcină'}${t.cat ? ' · ' + esc(t.cat) : ''}</div>
@@ -1476,6 +1477,7 @@ VIEWS.fisaP = () => {
     <button class="btn wa" data-act="waP" data-id="${p.id}">${ICON.wa}WhatsApp</button>
     <button class="btn pri" data-act="raportP" data-id="${p.id}" title="Varianta albă, pentru tipărire">${ICON.raport}Raport PDF</button>
     <button class="x" data-act="fisaInapoi" title="Închide și revino la ${({ proiecte: 'Proiecte', sarcini: 'Sarcini', registre: 'Registru proiecte', panou: 'Panou' })[(ui.fisaDin || {}).v] || 'Proiecte'} (Esc)" aria-label="Închide">×</button></div>
+  ${typeof antemRezumatHTML === 'function' ? antemRezumatHTML(p.id) : ''}
   <div class="dark-r">${raportProiectHTML(p, true)}</div>`;
 };
 VIEWS.raport = () => {

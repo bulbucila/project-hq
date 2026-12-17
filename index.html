@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="versiune" content="7db882ec7880">
+<meta name="versiune" content="743ab31a7378">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
@@ -1282,6 +1282,15 @@ body.anon .nav nav,body.anon .navfoot .undo,body.colab .navfoot .undo{display:no
 .ck-h{margin:10px 2px 0!important;font-size:11.5px;color:var(--mut)!important}
 .ck-h kbd,.ck-nb kbd{font:inherit;font-size:10.5px;padding:1px 5px;border:1px solid var(--line);border-radius:4px;color:var(--mut)}
 .ck-nb kbd{margin-left:auto}
+/* rezumatul antemăsurătorilor în fișa proiectului / sarcinii */
+.an-rez{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin:0 0 14px;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.an-t{font-weight:600;font-size:13.5px;color:var(--tx)}
+.an-c{display:flex;flex-direction:column;gap:1px}
+.an-c span{font-size:11.5px;color:var(--mut)}
+.an-c b{font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.an-c b small{font-weight:400;color:var(--mut);font-size:11.5px}
+.an-av b{color:var(--am,var(--tx))}
+.fw .an-rez{margin:12px 20px 0;border-radius:var(--rb)}
 
 </style>
 </head>
@@ -1345,7 +1354,7 @@ function arataEroare() {
 }
 /* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
    cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
-const VERSIUNE = '7db882ec7880';
+const VERSIUNE = '743ab31a7378';
 function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
 const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
 async function verificaVersiune() {
@@ -1881,6 +1890,51 @@ function areAntem(pid) {
 }
 const butonAntem = (pid, cl) => areAntem(pid) ? `<button class="btn ${cl || ''}" data-act="antemP" data-id="${esc(pid)}" title="Deschide listele de cantități și devizele proiectului (fereastră nouă)">Antemăsurători</button>` : '';
 function deschideAntem(pid) { window.open('antemasuratori/' + (pid ? '?p=' + encodeURIComponent(pid) : ''), pid ? 'antem-' + pid : 'antem'); }
+
+/* rezumatul antemăsurătorilor în fișa proiectului și a sarcinii de cantități: liste, ultima modificare, devizul general
+   (din antem/<pid> și din _proiect.json, unde aplicația de antemăsurători ține rezumatul pentru Home) */
+const antemRez = {};                                    // pid → { la, gata, n, mtime, de, rez, err }
+async function citesteAntemRez(pid) {
+  const x = antemRez[pid] = Object.assign(antemRez[pid] || {}, { la: Date.now(), citeste: true });
+  try {
+    const s = await nor.db.doc('antem/' + pid).get(), f = (s.exists && s.data().fisiere) || {};
+    const L = Object.values(f).filter(y => y && /\.json$/i.test(y.nume || '') && !/^_/.test(y.nume || ''));
+    const ult = L.reduce((m, y) => (y.mtime || 0) > (m.mtime || 0) ? y : m, {});
+    Object.assign(x, { n: L.length, mtime: ult.mtime || 0, de: ult.de || '', rez: null, err: null });
+    const pr = Object.entries(f).find(([, y]) => y && y.nume === '_proiect.json');
+    if (pr) {
+      const d = await nor.db.doc('antem/' + pid + '/liste/' + pr[0]).get().catch(() => null);
+      const o = d && d.exists ? d.data() : null;
+      let t = o ? o.t || '' : '';
+      if (o && o.z != null) { const b = Uint8Array.from(atob(o.z), c => c.charCodeAt(0)); t = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+      if (t) x.rez = JSON.parse(t).rezumat || null;
+    }
+  } catch (e) { x.err = e.code || e.message || String(e); console.warn('antem rezumat', e); }
+  x.citeste = false; x.gata = true;
+  if ((ui.view === 'fisaP' && ui.fisaP === pid) || ui.view === 'fisaT') render();
+}
+const leiAntem = v => (Math.round(+v || 0)).toLocaleString('ro-RO') + ' lei';
+function antemRezumatHTML(pid) {
+  if (!ONLINE || !nor.user || !areAntem(pid)) return '';
+  const x = antemRez[pid];
+  if (!x || (!x.citeste && Date.now() - x.la > 60000)) citesteAntemRez(pid);
+  if (!x || !x.gata) return `<div class="an-rez noprint"><span class="an-t">Antemăsurători</span><span class="mut">se încarcă…</span></div>`;
+  if (x.err) return '';
+  const r = x.rez, cand = x.mtime ? new Date(x.mtime).toLocaleString('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  const cine = x.de ? (COLABORATORI.find(c => c.email === x.de) || {}).nume || numeEditor(x.de) : '';
+  const av = r ? [r.nLipsa ? `${r.nLipsa} ${r.nLipsa === 1 ? 'listă lipsă' : 'liste lipsă'}` : '', r.nFara ? `${r.nFara} ${r.nFara === 1 ? 'listă fără prețuri' : 'liste fără prețuri'}` : '', r.nNei ? `${r.nNei} ${r.nNei === 1 ? 'listă neîncadrată' : 'liste neîncadrate'}` : ''].filter(Boolean) : [];
+  const cel = (k, v, t) => `<div class="an-c"${t ? ` title="${esc(t)}"` : ''}><span>${k}</span><b>${v}</b></div>`;
+  return `<div class="an-rez noprint">
+    <span class="an-t">Antemăsurători</span>
+    ${cel('Liste', x.n || '0', 'Listele de cantități ale proiectului')}
+    ${cand ? cel('Ultima modificare', esc(cand) + (cine ? ` · ${esc(cine)}` : '')) : ''}
+    ${r && r.dg ? cel('Deviz general', leiAntem(r.dg) + ' <small>fără TVA</small>', 'Cu TVA: ' + leiAntem(r.dgTva)) : ''}
+    ${r && r.cm ? cel('C+M', leiAntem(r.cm)) : ''}
+    ${r && r.nOb ? cel('Obiecte', r.nOb) : ''}
+    ${av.length ? `<div class="an-c an-av"><span>De verificat</span><b>⚠ ${esc(av.join(' · '))}</b></div>` : ''}
+    <span class="sp"></span>
+    <button class="btn sm" data-act="antemP" data-id="${esc(pid)}">Deschide →</button></div>`;
+}
 
 /* secțiunea „Antemăsurători” din meniu: proiectele cu liste de cantități la care ai acces */
 const antemInfo = { date: {}, la: 0, citeste: false };
@@ -3790,6 +3844,7 @@ VIEWS.fisaT = () => {
     <button class="btn" data-act="toggleFin" data-id="${t.id}">${fin ? '↺ Redeschide' : '✓ Marchează finalizată'}</button>
     <button class="btn pri" data-act="openT" data-id="${t.id}">Editează sarcina</button>
     <button class="x" data-act="fisaInapoi" title="Închide și revino la ${inapoi} (Esc)" aria-label="Închide">×</button></div>
+  ${p && typeof antemRezumatHTML === 'function' && eSarcinaAntem(t) ? antemRezumatHTML(p.id) : ''}
   <div class="tf tf-${cs}">
     <div class="tf-h"><div class="tf-tit">
         <div class="tf-kick">${f === FLUX.aviz ? 'Aviz' : f === FLUX.spec ? 'Specialitate' : 'Sarcină'}${t.cat ? ' · ' + esc(t.cat) : ''}</div>
@@ -3860,6 +3915,7 @@ VIEWS.fisaP = () => {
     <button class="btn wa" data-act="waP" data-id="${p.id}">${ICON.wa}WhatsApp</button>
     <button class="btn pri" data-act="raportP" data-id="${p.id}" title="Varianta albă, pentru tipărire">${ICON.raport}Raport PDF</button>
     <button class="x" data-act="fisaInapoi" title="Închide și revino la ${({ proiecte: 'Proiecte', sarcini: 'Sarcini', registre: 'Registru proiecte', panou: 'Panou' })[(ui.fisaDin || {}).v] || 'Proiecte'} (Esc)" aria-label="Închide">×</button></div>
+  ${typeof antemRezumatHTML === 'function' ? antemRezumatHTML(p.id) : ''}
   <div class="dark-r">${raportProiectHTML(p, true)}</div>`;
 };
 VIEWS.raport = () => {
