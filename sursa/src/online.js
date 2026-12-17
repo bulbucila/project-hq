@@ -557,6 +557,51 @@ function areAntem(pid) {
 const butonAntem = (pid, cl) => areAntem(pid) ? `<button class="btn ${cl || ''}" data-act="antemP" data-id="${esc(pid)}" title="Deschide listele de cantități și devizele proiectului (fereastră nouă)">Antemăsurători</button>` : '';
 function deschideAntem(pid) { window.open('antemasuratori/' + (pid ? '?p=' + encodeURIComponent(pid) : ''), pid ? 'antem-' + pid : 'antem'); }
 
+/* rezumatul antemăsurătorilor în fișa proiectului și a sarcinii de cantități: liste, ultima modificare, devizul general
+   (din antem/<pid> și din _proiect.json, unde aplicația de antemăsurători ține rezumatul pentru Home) */
+const antemRez = {};                                    // pid → { la, gata, n, mtime, de, rez, err }
+async function citesteAntemRez(pid) {
+  const x = antemRez[pid] = Object.assign(antemRez[pid] || {}, { la: Date.now(), citeste: true });
+  try {
+    const s = await nor.db.doc('antem/' + pid).get(), f = (s.exists && s.data().fisiere) || {};
+    const L = Object.values(f).filter(y => y && /\.json$/i.test(y.nume || '') && !/^_/.test(y.nume || ''));
+    const ult = L.reduce((m, y) => (y.mtime || 0) > (m.mtime || 0) ? y : m, {});
+    Object.assign(x, { n: L.length, mtime: ult.mtime || 0, de: ult.de || '', rez: null, err: null });
+    const pr = Object.entries(f).find(([, y]) => y && y.nume === '_proiect.json');
+    if (pr) {
+      const d = await nor.db.doc('antem/' + pid + '/liste/' + pr[0]).get().catch(() => null);
+      const o = d && d.exists ? d.data() : null;
+      let t = o ? o.t || '' : '';
+      if (o && o.z != null) { const b = Uint8Array.from(atob(o.z), c => c.charCodeAt(0)); t = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+      if (t) x.rez = JSON.parse(t).rezumat || null;
+    }
+  } catch (e) { x.err = e.code || e.message || String(e); console.warn('antem rezumat', e); }
+  x.citeste = false; x.gata = true;
+  if ((ui.view === 'fisaP' && ui.fisaP === pid) || ui.view === 'fisaT') render();
+}
+const leiAntem = v => (Math.round(+v || 0)).toLocaleString('ro-RO') + ' lei';
+function antemRezumatHTML(pid) {
+  if (!ONLINE || !nor.user || !areAntem(pid)) return '';
+  const x = antemRez[pid];
+  if (!x || (!x.citeste && Date.now() - x.la > 60000)) citesteAntemRez(pid);
+  if (!x || !x.gata) return `<div class="an-rez noprint"><span class="an-t">Antemăsurători</span><span class="mut">se încarcă…</span></div>`;
+  if (x.err) return '';
+  const r = x.rez, cand = x.mtime ? new Date(x.mtime).toLocaleString('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  const cine = x.de ? (COLABORATORI.find(c => c.email === x.de) || {}).nume || numeEditor(x.de) : '';
+  const av = r ? [r.nLipsa ? `${r.nLipsa} ${r.nLipsa === 1 ? 'listă lipsă' : 'liste lipsă'}` : '', r.nFara ? `${r.nFara} ${r.nFara === 1 ? 'listă fără prețuri' : 'liste fără prețuri'}` : '', r.nNei ? `${r.nNei} ${r.nNei === 1 ? 'listă neîncadrată' : 'liste neîncadrate'}` : ''].filter(Boolean) : [];
+  const cel = (k, v, t) => `<div class="an-c"${t ? ` title="${esc(t)}"` : ''}><span>${k}</span><b>${v}</b></div>`;
+  return `<div class="an-rez noprint">
+    <span class="an-t">Antemăsurători</span>
+    ${cel('Liste', x.n || '0', 'Listele de cantități ale proiectului')}
+    ${cand ? cel('Ultima modificare', esc(cand) + (cine ? ` · ${esc(cine)}` : '')) : ''}
+    ${r && r.dg ? cel('Deviz general', leiAntem(r.dg) + ' <small>fără TVA</small>', 'Cu TVA: ' + leiAntem(r.dgTva)) : ''}
+    ${r && r.cm ? cel('C+M', leiAntem(r.cm)) : ''}
+    ${r && r.nOb ? cel('Obiecte', r.nOb) : ''}
+    ${av.length ? `<div class="an-c an-av"><span>De verificat</span><b>⚠ ${esc(av.join(' · '))}</b></div>` : ''}
+    <span class="sp"></span>
+    <button class="btn sm" data-act="antemP" data-id="${esc(pid)}">Deschide →</button></div>`;
+}
+
 /* secțiunea „Antemăsurători” din meniu: proiectele cu liste de cantități la care ai acces */
 const antemInfo = { date: {}, la: 0, citeste: false };
 function proiecteAntem() {                              // [{ pid, cod, nume, faza, resp: [nume] }]
