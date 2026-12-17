@@ -18,6 +18,9 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 ## Căutare rapidă
 
 - **Ctrl+K** (sau „Caută” din meniu) deschide căutarea în proiecte (cod, nume, localitate, beneficiar), sarcini (nume, responsabil, categorie, proiect) și, la editori, în Registru proiecte și verificări. Fără diacritice, cuvintele în orice ordine; ↑ ↓ și Enter deschid fișa. Fără text arată proiectele active recente.
+## Documente pe proiect
+
+- În fișa de editare a proiectului, câmpul **Documente și linkuri** (`docs`): câte unul pe rând, „nume | adresă” sau doar adresa. În fișa proiectului apar ca butoane: linkurile web (Drive, Dropbox, site-uri) se deschid într-o filă nouă; căile de pe NAS sau de pe disc (`\\NAS\…`, `Z:\…`) se copiază cu un clic, pentru Explorer (browserul nu le poate deschide direct). Nu intră în copia pentru raportul săptămânal.
 
 ## Mesaje către responsabili
 
