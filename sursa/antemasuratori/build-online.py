@@ -66,6 +66,17 @@ rep("async function libDuplica(prNume, fisier) {\n", DIN_ALT + "async function l
 rep('<button class="sm" data-l="import" title="Importă o antemăsurătoare din Excel (.xlsm) în acest proiect">Import Excel</button>',
     '<button class="sm" data-l="din-alt" title="Copiază în acest proiect o listă dintr-un alt proiect sau dintr-un fișier de pe calculator (.json, Excel)">Importă listă…</button>')
 rep("    else if (a === 'import') await libImportExcel(pr);\n", "    else if (a === 'import') await libImportExcel(pr);\n    else if (a === 'din-alt') await libDinAltProiect(pr);\n")
+# „Importă articole…” în lista deschisă: unul sau mai multe articole (cu materialele lor) dintr-o altă listă
+ART = (AICI / 'articole-din-alta.js').read_text(encoding='utf-8')
+rep("async function libDuplica(prNume, fisier) {\n", ART + "async function libDuplica(prNume, fisier) {\n")
+rep('    <button id="bImportL" ',
+    '    <button id="bImportArt" title="Copiază în lista deschisă unul sau mai multe articole dintr-o altă antemăsurătoare (din orice proiect la care ai acces sau dintr-un .json)">Importă articole…</button>\n    <button id="bImportL" ')
+rep("$('#bImportL').addEventListener('click', ",
+    "$('#bImportArt').addEventListener('click', () => artDinAltaLista().catch((e) => { console.error(e); alertModal('Importul nu a reușit', '<p>' + esc(e.message) + '</p>'); }));\n$('#bImportL').addEventListener('click', ")
+rep('<button data-a="articol-nou" class="primary">+ Articol</button><button data-a="import">Import Excel</button></div></div>`;',
+    '<button data-a="articol-nou" class="primary">+ Articol</button><button data-a="art-imp">Articole din altă listă…</button><button data-a="import">Import Excel</button></div></div>`;')
+rep("  if (a === 'import') { $('#fImport').click(); return; }\n",
+    "  if (a === 'import') { $('#fImport').click(); return; }\n  if (a === 'art-imp') { artDinAltaLista().catch((e) => { console.error(e); alertModal('Importul nu a reușit', '<p>' + esc(e.message) + '</p>'); }); return; }\n")
 rep('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"')
 
 DIST.mkdir(exist_ok=True)
