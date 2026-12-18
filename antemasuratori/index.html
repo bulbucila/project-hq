@@ -428,6 +428,7 @@
   .f3 .l { text-align: left; }
   .f3 .r { text-align: right; }
   .f3 .j { text-align: justify; }
+  .f3 .f3-expl { display: block; margin-top: 3px; font-size: 9pt; text-align: left; }
   .f3 .vc { vertical-align: middle; }
   .f3 .vt { vertical-align: top; }
   .f3 .s7 { font-size: 7pt; } .f3 .s8 { font-size: 8pt; } .f3 .s9 { font-size: 9pt; } .f3 .s95 { font-size: 9.5pt; }
@@ -2779,7 +2780,7 @@ function renderF3(ed) {
     h += `<tr class="art" style="height:66.75pt">
       <td class="s12 b c vc bx bl2">${esc(nr)}</td>
       <td class="s11 b c vc w bx">${esc(e.simbol)}</td>
-      <td class="s11 j vc w bx">${esc(e.denumire)}</td>
+      <td class="s11 j vc w bx">${esc(e.denumire)}${(e.explicatii || []).filter((x) => String(x).trim()).map((x) => `<span class="f3-expl">${esc(x)}</span>`).join('')}</td>
       <td class="s12 c vc w bx">${esc(e.um)}</td>
       <td class="s11 c vc bx">${esc(f2(q))}</td>
       <td class="fs"><div class="st"><div style="height:12.75pt">${pin(e.id + ':a', a)}</div><div style="height:13.5pt">${pin(e.id + ':b', b)}</div><div style="height:13.5pt">${pin(e.id + ':c', c)}</div><div class="d2" style="height:13.5pt">${pin(e.id + ':d', d)}</div><div class="last">${esc(fz(a + b + c + d))}</div></div></td>
@@ -3238,13 +3239,14 @@ async function exportExcel() {
     if (!mat) {
       const r1 = fr, r5 = fr + 4; const pb = el.preturi || {}; const fpx = faraPreturi();
       const pr = { a: fpx ? 0 : pEf(pb.a), b: fpx ? 0 : pEf(pb.b), c: fpx ? 0 : pEf(pb.c), d: fpx ? 0 : pEf(pb.d) };
-      const linii = Math.max(randuriText(el.denumire, 45), randuriText(el.simbol, 14));
+      const expl = (el.explicatii || []).map((t, k) => ({ t, row: p.expl[k] })).filter((x) => String(x.t).trim());   // observațiile, sub denumire (din foaia Antemasuratoare)
+      const linii = Math.max(randuriText(el.denumire, 45) + expl.reduce((n, x) => n + randuriText(x.t, 50), 0), randuriText(el.simbol, 14));
       [12.75, 13.5, 13.5, 13.5, 13.5].forEach((h, k) => { f3.getRow(r1 + k).height = h; });
       const extra = linii * 12.9 + 4 - 66.75; if (extra > 0) f3.getRow(r5).height = 13.5 + extra;
       const cel = { bd: { all: 'thin' } };
       put(f3, `A${r1}:A${r5}`, fx(sheetRef('A', p.head), nrVal), Object.assign({ font: F({ size: 12, bold: true }), al: AL('center', 'middle') }, { bd: { all: 'thin', l: 'medium' } }));
       put(f3, `B${r1}:B${r5}`, fx(sheetRef('C', p.head), el.simbol), Object.assign({ font: F({ size: 11, bold: true }), al: AL('center', 'middle', true) }, cel));
-      put(f3, `C${r1}:C${r5}`, fx(sheetRef('E', p.head), el.denumire), Object.assign({ font: F({ size: 11 }), al: AL('justify', 'middle', true) }, cel));
+      put(f3, `C${r1}:C${r5}`, fx([sheetRef('E', p.head)].concat(expl.map((x) => sheetRef('E', x.row))).join('&CHAR(10)&'), [el.denumire].concat(expl.map((x) => x.t)).join('\n')), Object.assign({ font: F({ size: 11 }), al: AL(expl.length ? 'left' : 'justify', 'middle', true) }, cel));
       put(f3, `D${r1}:D${r5}`, fx(sheetRef('N', p.head), el.um), Object.assign({ font: F({ size: 12 }), al: AL('center', 'middle', true) }, cel));
       put(f3, `E${r1}:E${r5}`, fx(sheetRef('M', p.head), q), Object.assign({ font: F({ size: 11 }), al: AL('center', 'middle'), nf: NF2 }, cel));
       ['a', 'b', 'c', 'd'].forEach((k, i) => put(f3, 'F' + (r1 + i), +pr[k] || 0, { font: F({ color: { argb: argb(OR) } }), nf: NF0, bd: { l: 'thin', r: 'thin', t: i === 0 ? 'thin' : ['thin', GR15], b: i === 3 ? ['double', GR15] : ['thin', GR15] } }));
