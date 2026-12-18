@@ -71,8 +71,9 @@ function aboneaza() {
   if (MOD === 'anon') { S = normalizeaza({ proiecte: [], sarcini: [] }); nor.gata = true; aboneazaNoutati(); render(); stare(); return; }   // linkul e privat: fără cont nu se citește nimic
   if (MOD === 'colab') return aboneazaColab(colab);
   const ref = nor.db.doc('hq/privat');
-  let primul = true, dinCache = false;
-  nor.unsub = ref.onSnapshot(snap => {
+  let primul = true, dinCache = false, secv = 0;
+  nor.unsub = ref.onSnapshot(async snap => {
+    const nr = ++secv;
     nor.gata = true; nor.eroare = null;
     const cache = snap.metadata.fromCache, cacheAnt = dinCache; dinCache = cache;
     if (snap.metadata.hasPendingWrites) return;                 // ecoul local al propriei salvări
@@ -84,6 +85,7 @@ function aboneaza() {
     const d = snap.data(); memSesiune('hq-reincarcat', null);
     if (editor && d.rev && d.rev === nor.rev) { stare(); return; }   // e chiar salvarea mea
     if (editor && (nor.pending || nor.scrie)) return;                // am modificări pe drum; ele câștigă
+    if (d.z != null) { try { await textDoc(d); } catch (e) { nor.eroare = 'Datele online nu pot fi despachetate (' + e.message + ').'; return arataEroare(); } if (nr !== secv || nor.pending || nor.scrie) return; }
     let nou;
     try { nou = normalizeaza(JSON.parse(d.json)); }
     catch (e) { nor.eroare = 'Datele online nu pot fi citite (' + e.message + ').'; return arataEroare(); }
@@ -170,6 +172,18 @@ function imbinaValori(baza, ale, lor) {                      // liste simple (fa
   return r;
 }
 
+/* limita de 1 MB a unui document: peste 700 KB datele se scriu comprimate (gzip + base64 în câmpul z, ca listele de antemăsurători);
+   sub prag rămân ca text în câmpul json, deci nimic nu se schimbă până nu e nevoie */
+const PRAG_Z = 700000;
+async function gzB64(t) {
+  const b = new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+  let x = ''; for (let i = 0; i < b.length; i += 0x8000) x += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return btoa(x);
+}
+async function dinGzB64(z) { const b = Uint8Array.from(atob(z), c => c.charCodeAt(0)); return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+async function campDate(t) { return t.length > PRAG_Z && typeof CompressionStream !== 'undefined' ? { z: await gzB64(t) } : { json: t }; }
+async function textDoc(d) { if (d && d.z != null && d.json == null) d.json = await dinGzB64(d.z); return d; }
+
 /* modificările încă nesalvate online stau și pe calculator (localStorage), cu versiunea de la care au plecat:
    dacă pagina se închide fără internet, la următoarea deschidere se îmbină cu ce e online și se salvează */
 const cheieNesalvat = () => 'hq-nesalvat:' + ((nor.user && nor.user.uid) || '');
@@ -207,14 +221,14 @@ async function scrieCloud() {
     if (nor.ziBackup !== zi) {                                     // o copie pe zi a versiunii anterioare
       const bref = nor.db.doc('backup/' + zi);
       const ex = await bref.get().catch(() => null);
-      if (ex && !ex.exists && nor.ultim) await bref.set({ json: nor.ultim, modificat: nor.modificat || '', salvat });
+      if (ex && !ex.exists && nor.ultim) await bref.set(Object.assign({ modificat: nor.modificat || '', salvat }, await campDate(nor.ultim)));
       nor.ziBackup = zi;
     }
     // în tranzacție: dacă altcineva a salvat după ce am încărcat eu datele, îmbin modificările noastre în loc să le suprascriu
     let json, rev, inainte = nor.ultim, imb = null;
     const trimis = JSON.stringify(S);                               // ce trimit acum (S se poate schimba cât aștept)
     await nor.db.runTransaction(async tx => {
-      const snap = await tx.get(ref), d = snap.exists ? snap.data() : null;
+      const snap = await tx.get(ref), d = snap.exists ? await textDoc(snap.data()) : null;
       imb = null; inainte = nor.ultim; json = trimis;
       let modificat = S.modificat || '';
       if (d && d.json && d.rev !== nor.rev && nor.ultim) {
@@ -224,9 +238,9 @@ async function scrieCloud() {
         imb = { date, conflicte: c.n, de: d.de || '' }; inainte = d.json; json = JSON.stringify(date);
       }
       rev = Date.now();
-      tx.set(ref, { json, rev, modificat, salvat, de: nor.user.email || '' });
+      tx.set(ref, Object.assign({ rev, modificat, salvat, de: nor.user.email || '' }, await campDate(json)));
     });
-    if (json.length > 900000) toast('Datele se apropie de limita unui document online (1 MB). Spune-i lui Claude să le împartă.', 'err');
+    if (json.length > 6000000) toast('Datele au crescut foarte mult (' + Math.round(json.length / 1e6) + ' MB necomprimate). Spune-i lui Claude să le împartă în mai multe documente.', 'err');
     nor.rev = rev;
     if (imb) {                                                     // am primit și modificările altcuiva
       const acumS = JSON.stringify(S);                             // ce am modificat cât s-a salvat rămâne și se salvează data viitoare
@@ -518,11 +532,11 @@ async function pregatesteCopii() {                     // editorii: află cheia 
   const asteapta = () => S && nor.gata && !nor.gol ? scrieCopii(nor.rev || Date.now(), meta.ultimaSalvare || acum()) : setTimeout(asteapta, 1000);
   asteapta();
 }
-function scrieCopii(rev, salvat) {
+async function scrieCopii(rev, salvat) {
   if (MOD !== 'editor' || !S) return;
   scrieAccesAntem();
   const b = nor.db.batch();
-  if (nor.cheie) b.set(nor.db.doc('raport/' + nor.cheie), { json: JSON.stringify(publicDin(S)), rev, modificat: S.modificat || '', salvat });
+  if (nor.cheie) b.set(nor.db.doc('raport/' + nor.cheie), Object.assign({ rev, modificat: S.modificat || '', salvat }, await campDate(JSON.stringify(publicDin(S)))));
   for (const c of COLABORATORI) if (c.uid && !c.uid.startsWith('__')) b.set(nor.db.doc('colab/' + c.uid), { json: JSON.stringify(sarciniColab(c)), rev, salvat });
   b.commit().catch(e => console.warn('copii', e.code || e));
 }

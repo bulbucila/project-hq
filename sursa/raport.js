@@ -33,7 +33,8 @@ function incarcaAplicatia() {
   const r = await fetch(URL_DOC + cheie);
   if (!r.ok) throw new Error('Nu pot citi datele din Firestore (HTTP ' + r.status + ')');
   const doc = await r.json();
-  const date = JSON.parse(doc.fields.json.stringValue);
+  const f = doc.fields || {};                                                   // peste 700 KB copia e comprimată (gzip + base64, câmpul z)
+  const date = JSON.parse(f.z ? require('zlib').gunzipSync(Buffer.from(f.z.stringValue, 'base64')).toString('utf8') : f.json.stringValue);
   const ctx = incarcaAplicatia();
   ctx.__date = date;
   const rez = vm.runInContext('(' + construieste.toString() + ')(__date, ' + JSON.stringify(LINK) + ')', ctx);
