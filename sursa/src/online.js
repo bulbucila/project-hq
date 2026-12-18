@@ -51,6 +51,8 @@ function pornesteOnline() {
   if (typeof firebase === 'undefined') { nor.eroare = 'Nu am putut încărca Firebase. Verifică conexiunea la internet și reîncarcă pagina.'; return arataEroare(); }
   firebase.initializeApp(FIREBASE_CONFIG);
   nor.auth = firebase.auth(); nor.db = firebase.firestore();
+  try { nor.db.enablePersistence({ synchronizeTabs: true }).catch(e => console.warn('fără copie locală', e.code || e)); } catch (e) { console.warn(e); }   // datele rămân și pe calculator: aplicația pornește și fără internet
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw', e));
   setTimeout(() => { if (!nor.gata && !nor.eroare) { nor.eroare = 'Baza de date nu răspunde. Verifică conexiunea la internet.'; arataEroare(); } }, 20000);
   nor.auth.onAuthStateChanged(u => { nor.user = u; aboneaza(); });
   window.addEventListener('online', () => { stare(); if (nor.pending) scrieCloud(); });
@@ -69,9 +71,10 @@ function aboneaza() {
   if (MOD === 'anon') { S = normalizeaza({ proiecte: [], sarcini: [] }); nor.gata = true; aboneazaNoutati(); render(); stare(); return; }   // linkul e privat: fără cont nu se citește nimic
   if (MOD === 'colab') return aboneazaColab(colab);
   const ref = nor.db.doc('hq/privat');
-  let primul = true;
+  let primul = true, dinCache = false;
   nor.unsub = ref.onSnapshot(snap => {
     nor.gata = true; nor.eroare = null;
+    const cache = snap.metadata.fromCache, cacheAnt = dinCache; dinCache = cache;
     if (snap.metadata.hasPendingWrites) return;                 // ecoul local al propriei salvări
     if (!snap.exists) {
       nor.gol = true;
@@ -86,7 +89,8 @@ function aboneaza() {
     catch (e) { nor.eroare = 'Datele online nu pot fi citite (' + e.message + ').'; return arataEroare(); }
     S = nou; nor.gol = false; nor.rev = d.rev || 0; nor.ultim = editor ? d.json : null; nor.modificat = d.modificat || '';
     meta.ultimaSalvare = d.salvat || d.modificat || null;
-    if (!primul && editor) { istoric.length = 0; toast('Am încărcat modificările făcute pe alt dispozitiv.'); }
+    if (!primul && editor && !cacheAnt) { istoric.length = 0; toast('Am încărcat modificările făcute pe alt dispozitiv.'); }
+    if (primul && editor) recupereazaNesalvate(d);
     primul = false;
     render(); stare();
     if (editor) setTimeout(finalizeazaProiecteIncheiate, 0);   // o singură dată: proiectele cu toate sarcinile finalizate → „Finalizat”
@@ -166,10 +170,31 @@ function imbinaValori(baza, ale, lor) {                      // liste simple (fa
   return r;
 }
 
+/* modificările încă nesalvate online stau și pe calculator (localStorage), cu versiunea de la care au plecat:
+   dacă pagina se închide fără internet, la următoarea deschidere se îmbină cu ce e online și se salvează */
+const cheieNesalvat = () => 'hq-nesalvat:' + ((nor.user && nor.user.uid) || '');
+function memNesalvat() {
+  if (RO || !nor.user || !nor.ultim) return;
+  try { localStorage.setItem(cheieNesalvat(), JSON.stringify({ baza: nor.ultim, rev: nor.rev, date: JSON.stringify(S), la: acum() })); } catch (e) { console.warn('nesalvat', e); }
+}
+function stergeNesalvat() { try { localStorage.removeItem(cheieNesalvat()); } catch (e) { /* nimic */ } }
+function recupereazaNesalvate(d) {
+  let x; try { x = JSON.parse(localStorage.getItem(cheieNesalvat()) || 'null'); } catch (e) { x = null; }
+  if (!x || !x.baza || !x.date || x.date === x.baza) return stergeNesalvat();
+  try {
+    const c = { n: 0 }, fara = o => { delete o.modificat; return o; };
+    const date = normalizeaza(imbina(fara(normalizeaza(JSON.parse(x.baza))), fara(JSON.parse(x.date)), fara(normalizeaza(JSON.parse(d.json))), c));
+    date.modificat = acum();
+    if (JSON.stringify(date) === JSON.stringify(Object.assign(normalizeaza(JSON.parse(d.json)), { modificat: date.modificat }))) return stergeNesalvat();
+    S = date; istoric.length = 0; nor.pending = true; salveazaOnline();
+    toast('Am recuperat modificările care nu ajunseseră online data trecută' + (x.la ? ' (' + ora(x.la) + ')' : '') + ' și le salvez acum.');
+  } catch (e) { console.warn('recuperare', e); }
+}
+
 /* salvare: după fiecare modificare (grupate la 0,7 s) */
 function salveazaOnline() {
   if (RO || !nor.user) return;
-  nor.pending = true; clearTimeout(nor.t); nor.t = setTimeout(scrieCloud, 700); stare();
+  nor.pending = true; memNesalvat(); clearTimeout(nor.t); nor.t = setTimeout(scrieCloud, 700); stare();
 }
 const reincearcaCloud = () => { clearTimeout(nor.tr); nor.tr = setTimeout(() => { nor.tr = null; scrieCloud(); }, 5000); };
 async function scrieCloud() {
@@ -214,6 +239,7 @@ async function scrieCloud() {
     scrieJurnal(inainte, json, salvat);
     scrieCopii(rev, salvat);
     nor.ultim = json; nor.modificat = S.modificat || ''; meta.ultimaSalvare = salvat; nor.err = null; nor.gol = false;
+    if (!nor.pending) stergeNesalvat(); else memNesalvat();
   } catch (e) {
     console.error(e);
     nor.pending = true;
@@ -232,6 +258,7 @@ function infoStareOnline() {
   if (RO) return { c: 'ro', t: 'Doar vizualizare', s: 'Intră în cont ca să editezi', a: 'cont', title: 'Autentificare pentru editare' };
   if (nor.err) return { c: 'err', t: 'Eroare la salvare', s: nor.err.slice(0, 60), a: 'salveazaAcum' };
   if (nor.scrie || nor.pending) return navigator.onLine ? { c: 'busy', t: 'Se salvează…', s: 'online', a: 'cont' } : { c: 'warn', t: 'Fără internet', s: 'salvez când revine conexiunea', a: 'cont' };
+  if (!navigator.onLine) return { c: 'warn', t: 'Fără internet', s: 'lucrezi pe datele de la ultima conectare', a: 'cont' };
   return { c: 'ok', t: 'Salvat online' + (meta.ultimaSalvare ? ' · ' + ora(meta.ultimaSalvare) : ''), s: nor.user ? nor.user.email : '', a: 'cont', title: 'Contul tău · ieșire' };
 }
 function bannerOnline() {
