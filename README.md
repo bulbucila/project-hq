@@ -27,6 +27,11 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 - Panoul are cardul **Onorarii**: facturile neîncasate cu scadența depășită și tranșele de facturat în următoarele 7 zile (sau deja scadente).
 - Date: `onorariu: { valoare, transe: [{ id, den, suma, termen, factura, dataFact, incasat }] }` pe proiect. Nu intră în copia pentru raport și nici la colaboratori.
 
+## Termene în calendar
+
+- Fișa unei sarcini deschise cu termen are butonul **Google Calendar**: deschide Google Calendar cu evenimentul completat (toată ziua, în ziua termenului), iar tu îl confirmi.
+- **Program → Export calendar** descarcă un fișier `.ics` cu termenele sarcinilor deschise (și termenele finale ale proiectelor), filtrat după responsabilul ales. În Google Calendar: Setări → Import și export. Fiecare termen are un UID stabil (id-ul sarcinii), deci un import nou actualizează termenele deja importate.
+
 ## Mesaje către responsabili
 
 - Butonul **Mesaj** din fișa proiectului, fișa sarcinii și formularul proiectului (și „Mesaj nou” din panoul **Mesaje**) trimite un mesaj despre proiect sau o sarcină. Destinatarii sunt conturile din aplicație, cu responsabilii proiectului primii; responsabilii fără cont apar ca listă, pentru WhatsApp.
