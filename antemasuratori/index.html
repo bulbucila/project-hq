@@ -211,6 +211,19 @@
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; position: relative; box-shadow: var(--sh1); }
   .doc-list > .card { content-visibility: auto; contain-intrinsic-size: auto 420px; }   /* listele lungi: se lucrează doar cardurile de pe ecran */
   .card.sel { outline: 2px solid var(--acc3); outline-offset: -1px; }
+  .lq { position: sticky; top: calc(var(--barh, 96px) + 8px); z-index: 11; margin: 0 0 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh1); padding: 8px 10px; }
+  .lq-row { display: flex; gap: 6px; align-items: center; }
+  .lq-row input { flex: 1; border: 1px solid var(--line); border-radius: var(--rb); padding: 6px 9px; background: var(--field); color: var(--tx); font: inherit; font-size: 14px; }
+  .lq-row input:focus { outline: none; border-color: var(--acc3); box-shadow: var(--ring); }
+  .lq-n { font-size: 12.5px; color: var(--mut); min-width: 64px; text-align: center; white-space: nowrap; }
+  .lq-res { margin-top: 6px; max-height: 240px; overflow: auto; display: flex; flex-direction: column; }
+  .lq-res button { display: flex; gap: 10px; text-align: left; border: none; background: none; color: var(--tx); padding: 4px 6px; border-radius: var(--rb); font: inherit; font-size: 13px; cursor: pointer; }
+  .lq-res button:hover, .lq-res button.on { background: var(--hover); }
+  .lq-res .nr { min-width: 38px; color: var(--mut); text-align: right; }
+  .lq-res .sim { min-width: 80px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  .lq-res .unde { color: var(--mut); font-size: 12px; margin-left: auto; white-space: nowrap; }
+  .lq-res mark, .card mark.lqm { background: var(--ambg); color: var(--amtx); border-radius: 2px; }
+  .card.lq-gasit { box-shadow: 0 0 0 2px var(--amtx); }
   /* marcaj „de verificat” */
   .card.marcat { box-shadow: inset 4px 0 0 var(--am, #F59E0B), var(--sh1); }
   .card.sub.marcat { box-shadow: inset 4px 0 0 var(--am, #F59E0B); }
@@ -1030,6 +1043,7 @@ body[data-mod=proiect] .fe-lay { grid-template-columns: 450px minmax(0, 1fr); }
     <button id="bImport" title="Importă o antemăsurătoare din Excel (.xlsm / .xlsx)" hidden>Import Excel</button>
     <button id="bUndo" class="ghost" title="Anulează (Ctrl+Z în afara câmpurilor)">↶</button>
     <button id="bRedo" class="ghost" title="Refă (Ctrl+Y)">↷</button>
+    <button id="bCautaL" title="Caută printre articolele listei deschise (Ctrl+F)">⌕ Caută în listă</button>
     <button id="bImportArt" title="Copiază în lista deschisă unul sau mai multe articole dintr-o altă antemăsurătoare (din orice proiect la care ai acces sau dintr-un .json)">Importă articole…</button>
     <button id="bImportL" title="Importă în proiect o listă dintr-un alt proiect sau dintr-un fișier de pe calculator (.json, Excel)">Importă listă…</button>
     <button id="bMeniuL" class="ghost" title="Redenumește, duplică, mută la alt obiect, copie pe disc">⋯</button>
@@ -1074,6 +1088,7 @@ body[data-mod=proiect] .fe-lay { grid-template-columns: 450px minmax(0, 1fr); }
         <div class="help fe-expl" id="help">
           În <b>Calcul</b> scrii expresia ca în Excel, de ex. <code>2*9*1.40*0.10*0.10</code>. Referințe: <code>r1</code>, <code>r2</code>… = rândurile de calcul ale articolului; <code>[3]</code> = cantitatea articolului 3; <code>[17.1]</code> = materialul 17.1; <code>[7].r1</code> = rândul 1 al articolului 7; <code>[13].s</code> = subtotalul articolului 13, înainte de rotunjire; <code>SUM(r1:r5)</code> = suma rândurilor 1–5 (și <code>SUM(r1:r3;r7)</code>, <code>SUM([7].r1:r5)</code>). <b>Chei:</b> în coloana <b>Cheie</b> scrii o etichetă (ex. <code>10</code> sau <code>alb</code>), iar <code>{10}</code> adună rândurile cu cheia 10 — la un material, din rândurile articolului lui; <code>[13]{alb}</code> le adună din articolul 13, iar <code>[*]{glet}</code> le adună din <b>toată lista</b> (de ex. scrii cheia <code>glet</code> la rândurile din articolele care se gletuiesc și o chemi cu <code>[*]{glet}</code> în articolul de glet; sub rând vezi din ce poziții vin). Coloana <b>Σ</b> alege ce rânduri se adună în total. Butoanele <b>↑ ↓ +</b> mută rândurile sau inserează unul nou (și <b>Enter</b> într-un rând, <b>Alt+↑/↓</b>); rândurile se pot și trage de grip (<b>⠿</b>). Bifează mai multe rânduri (Shift+click pentru un interval) ca să le muți, duplici, marchezi sau ștergi împreună. <b>⚑</b> de la capătul unui rând îl marchează ca de verificat, la fel ca ⚑ de la articol. Referințele se renumerotează singure când muți articole sau rânduri.
         </div>
+        <div class="lq" id="lq" hidden><div class="lq-row"><input type="search" id="lqIn" placeholder="Caută în listă: nr., simbol, denumire, explicații, rânduri de calcul…" autocomplete="off"><span class="lq-n" id="lqN"></span><button class="ghost" id="lqSus" title="Rezultatul anterior (Shift+Enter)">↑</button><button class="ghost" id="lqJos" title="Rezultatul următor (Enter)">↓</button><button class="ghost" id="lqX" title="Închide (Esc)">✕</button></div><div class="lq-res" id="lqRes"></div></div>
         <div class="verif" id="verif" hidden></div><datalist id="dlChei"></datalist>
         <div class="doc-list" id="doc-list"></div>
       </div>
@@ -2173,6 +2188,7 @@ function renderEditor() {
   updTarget();
   renderVerif();
   actualizeazaChei();
+  lqMarcheaza();
 }
 /* redesenează doar articolul el (sau articolul-părinte al unui material) și articolele ale căror formule îl referă;
    întoarce false dacă trebuie redesenată toată lista */
@@ -2403,6 +2419,76 @@ docList.addEventListener('click', (ev) => {
   if (a === 'articol-dupa') { const n = articolNou(); insereazaDupa(n, el.id); dupaSchimbare(true); focusEl(n.id, '.sim'); return; }
   if (a === 'capitol-dupa') { const n = capitolNou(); insereazaDupa(n, el.id); dupaSchimbare(true); focusEl(n.id); return; }
 });
+
+/* ---- căutare în lista deschisă (⌕ Caută în listă, Ctrl+F): nr., simbol, denumire, explicații, rânduri de calcul, capitole ---- */
+let lqRez = [], lqI = -1;
+function lqCauta(q) {
+  const cuv = norm(q.trim()).split(/\s+/).filter(Boolean); lqRez = [];
+  if (!cuv.length) return;
+  const nrQ = /^\d+(\.\d+)?$/.test(q.trim()) ? q.trim() : null;
+  for (const [id, x] of IDX) {
+    const el = x.el;
+    if (nrQ && x.nr === nrQ) { lqRez.unshift({ id, el, nr: x.nr, unde: 'nr.' }); continue; }
+    if (el.tip === 'capitol') { if (cuv.every((w) => norm(el.titlu).includes(w))) lqRez.push({ id, el, nr: '', unde: 'capitol' }); continue; }
+    const parti = [[el.simbol, 'simbol'], [el.denumire, 'denumire']].concat((el.explicatii || []).map((t) => [t, 'explicații'])).concat((el.linii || []).map((L) => [L.desc, 'rând de calcul']));
+    const tot = parti.map((p) => norm(p[0])).join(' ');
+    if (!cuv.every((w) => tot.includes(w))) continue;
+    const prim = parti.find((p) => cuv.some((w) => norm(p[0]).includes(w)));
+    lqRez.push({ id, el, nr: x.nr, unde: prim ? prim[1] : '' });
+  }
+}
+const lqEvid = (s, cuv) => {   // evidențiez cuvintele căutate (fără diacritice, ca la căutare)
+  s = String(s || ''); const n = norm(s); const m = new Array(s.length).fill(false);
+  for (const w of cuv) { let i = n.indexOf(w); while (w && i >= 0) { for (let k = i; k < i + w.length; k++) m[k] = true; i = n.indexOf(w, i + 1); } }
+  let o = '', on = false; for (let k = 0; k < s.length; k++) { if (m[k] !== on) { o += m[k] ? '<mark>' : '</mark>'; on = m[k]; } o += esc(s[k]); } return o + (on ? '</mark>' : '');
+};
+function lqMarcheaza() {
+  $$('.card.lq-gasit', docList).forEach((c) => c.classList.remove('lq-gasit'));
+  if ($('#lq').hidden) return;
+  for (const r of lqRez) { const c = docList.querySelector(`.card[data-id="${r.id}"]`); if (c) c.classList.add('lq-gasit'); }
+}
+function lqDeseneaza() {
+  const q = $('#lqIn').value; const cuv = norm(q.trim()).split(/\s+/).filter(Boolean);
+  $('#lqN').textContent = !cuv.length ? '' : lqRez.length ? (lqI + 1) + ' din ' + lqRez.length : 'nimic găsit';
+  $('#lqSus').disabled = $('#lqJos').disabled = lqRez.length < 2;
+  $('#lqRes').innerHTML = lqRez.slice(0, 60).map((r, k) => {
+    const el = r.el; const den = el.tip === 'capitol' ? el.titlu || 'Capitol fără titlu' : el.denumire;
+    return `<button data-k="${k}"${k === lqI ? ' class="on"' : ''}><span class="nr">${esc(r.nr)}</span><span class="sim">${lqEvid(el.simbol || '', cuv)}</span><span>${lqEvid(den, cuv)}</span><span class="unde">${esc(r.unde)}</span></button>`;
+  }).join('') + (lqRez.length > 60 ? `<div class="lq-n" style="text-align:left;padding:4px 6px">și încă ${lqRez.length - 60}…</div>` : '');
+  lqMarcheaza();
+}
+function lqMergi(k) {
+  if (!lqRez.length) return;
+  lqI = (k + lqRez.length) % lqRez.length; const r = lqRez[lqI];
+  selecteaza(r.id);
+  const c = docList.querySelector(`.card[data-id="${r.id}"]`);
+  if (c) { const top = c.getBoundingClientRect().top + window.scrollY - lqSus() - $('#lq').offsetHeight - 12; window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); }
+  lqDeseneaza();
+  const b = $('#lqRes').querySelector('button.on'); if (b) b.scrollIntoView({ block: 'nearest' });
+}
+function lqSus() {   // sub bara de sus și sub bara de totaluri (amândouă rămân fixe)
+  const bar = $('.bar'), tb = $('.fe-totbar'); let y = bar ? bar.offsetHeight : 96;
+  if (tb && tb.offsetParent) y = Math.max(y, tb.getBoundingClientRect().bottom);
+  $('#lq').style.top = (y + 8) + 'px'; return y + 8;
+}
+function lqDeschide() {
+  if (tab !== 'antem') $('#tabs button[data-tab=antem]').click();
+  $('#lq').hidden = false; lqSus(); const i = $('#lqIn'); i.focus(); i.select();
+  if (i.value.trim()) { lqCauta(i.value); lqDeseneaza(); }
+}
+function lqInchide() { $('#lq').hidden = true; lqRez = []; lqI = -1; $('#lqRes').innerHTML = ''; lqMarcheaza(); }
+$('#bCautaL').addEventListener('click', lqDeschide);
+$('#lqX').addEventListener('click', lqInchide);
+$('#lqSus').addEventListener('click', () => lqMergi(lqI - 1));
+$('#lqJos').addEventListener('click', () => lqMergi(lqI + 1));
+$('#lqIn').addEventListener('input', () => { lqCauta($('#lqIn').value); lqI = -1; if (lqRez.length) lqMergi(0); else lqDeseneaza(); });   // ca la căutarea din browser: sare la primul rezultat
+$('#lqIn').addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape') { ev.preventDefault(); lqInchide(); return; }
+  if (ev.key === 'Enter') { ev.preventDefault(); lqMergi(ev.shiftKey ? lqI - 1 : lqI + 1); }
+  if (ev.key === 'ArrowDown') { ev.preventDefault(); lqMergi(lqI + 1); }
+  if (ev.key === 'ArrowUp') { ev.preventDefault(); lqMergi(lqI - 1); }
+});
+$('#lqRes').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-k]'); if (b) lqMergi(+b.dataset.k); });
 
 /* ---- ștergerea unui articol, material sau capitol: întâi întreabă ---- */
 /* cine folosește elementul în calcule: referințe [n], [n].r…, [n]{cheie} și cheile lui adunate cu [*]{cheie} */
@@ -3462,6 +3548,7 @@ $('#bRedo').addEventListener('click', redo);
 document.addEventListener('keydown', (ev) => {
   const k = ev.key.toLowerCase();
   if ((ev.ctrlKey || ev.metaKey) && k === 's') { ev.preventDefault(); salveaza(false); return; }
+  if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && k === 'f' && document.body.dataset.mod === 'lista') { ev.preventDefault(); lqDeschide(); return; }
   const inField = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName);
   if ((ev.ctrlKey || ev.metaKey) && !inField && k === 'z') { ev.preventDefault(); undo(); }
   if ((ev.ctrlKey || ev.metaKey) && !inField && k === 'y') { ev.preventDefault(); redo(); }
