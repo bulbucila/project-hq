@@ -1070,6 +1070,43 @@ body[data-mod=proiect] .fe-lay { grid-template-columns: 450px minmax(0, 1fr); }
 #feTree .fe-nh { display: none !important; }
 #feTree .fe-sec .car { font-size: 14px; width: 16px; display: inline-block; }
 @media (max-width: 1300px) { body[data-mod=proiect] .fe-lay { grid-template-columns: 380px minmax(0, 1fr); } }
+  /* ---------- export în folder, backup, revizii (dec. 2026) ---------- */
+  .xm-sep { height: 1px; background: var(--line); margin: 4px 2px; }
+  .rev-xm .xm-list { left: 0; right: auto; min-width: 330px; }
+  .rev-btn { font-weight: 600; white-space: nowrap; }
+  .rev-btn.vechi { color: var(--acct); border-color: var(--accb); background: var(--accl); }
+  .rev-list .rv-h { font-size: 11.5px; color: var(--mut); text-transform: uppercase; letter-spacing: .04em; font-weight: 600; padding: 4px 8px 6px; }
+  .rev-list > button { display: flex; gap: 10px; align-items: baseline; text-align: left; font-weight: 400 !important; }
+  .rev-list > button.on { background: var(--hover); box-shadow: inset 3px 0 0 var(--acc); }
+  .rev-list .rv-n { font-weight: 650; min-width: 46px; }
+  .rev-list .rv-t small { display: block; color: var(--mut); font-size: 12px; }
+  .rev-list .rv-sep { height: 1px; background: var(--line); margin: 4px 2px; }
+  .rev-ban { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 14px; margin: 8px 14px 0; border: 1px solid var(--accb); background: var(--accl); color: var(--tx); border-radius: var(--r); font-size: 13px; }
+  .rev-ban[hidden] { display: none; }
+  .rev-ban .sp { flex: 1; }
+  body.rev-ro #dg-body :is(input, select, textarea), body.rev-ro #cz-body :is(input, select, textarea) { pointer-events: none; opacity: .7; }
+  .modal.exp-m { max-width: 880px; }
+  .exp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .exp-ch { display: flex; align-items: center; gap: 6px; font-size: 14px; border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 2px; }
+  .exp-ch .sp { flex: 1; } .exp-ch a { font-size: 12.5px; color: var(--acc2); text-decoration: none; } .exp-ch a:hover { text-decoration: underline; }
+  .exp-g { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--mut); font-weight: 600; margin: 10px 0 4px; }
+  .exp-r { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; font-size: 13.5px; cursor: pointer; }
+  .exp-r input { margin-top: 3px; } .exp-r.off { color: var(--mut); cursor: default; } .exp-r small { color: var(--mut); }
+  .exp-el { margin-top: 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--rb); background: var(--panel2); font-size: 13.5px; }
+  .exp-el > div { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 6px; } .exp-el label { display: flex; gap: 6px; align-items: center; }
+  .exp-el .mut { color: var(--mut); font-size: 12.5px; }
+  .exp-bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 6px 0 10px; } .exp-bar i { display: block; height: 100%; background: var(--acc); transition: width .2s; }
+  .exp-st { font-size: 13.5px; }
+  .exp-fis { max-height: 260px; overflow: auto; font-size: 13px; padding-left: 18px; } .exp-fis .err { color: var(--rdtx, #b91c1c); }
+  .bak-act { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .bak-l { max-height: 300px; overflow: auto; border: 1px solid var(--line); border-radius: var(--rb); padding: 6px 10px; }
+  .bak-l label { display: flex; gap: 8px; padding: 3px 0; font-size: 13.5px; } .bak-l small { color: var(--mut); }
+  .modal .err { color: var(--rdtx, #b91c1c); }
+  @media (max-width: 760px) { .exp-cols { grid-template-columns: 1fr; } }
+  #dgBar, #czBar { flex-wrap: nowrap; }
+  #dgBar .dv-titlu, #czBar .dv-titlu { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #dgBar > :not(.dv-titlu):not(.sp), #czBar > :not(.dv-titlu):not(.sp) { flex-shrink: 0; white-space: nowrap; }
+  .rev-btn { padding-left: 9px; padding-right: 7px; }
   /* ---------- design (dec. 2026): meniul de tipar, starea salvării, explicațiile sub „?”, bara de totaluri ---------- */
   .xm { position: relative; }
   .xm-btn svg { opacity: .7; }
@@ -1409,7 +1446,7 @@ body[data-mod=proiect] .fe-lay { grid-template-columns: 450px minmax(0, 1fr); }
   <section id="tab-tant">
     <div class="view-bar">
       <div class="seg" id="tipCe" role="group" aria-label="Ce tipăresc"><button data-v="ant">Antemăsurătoarea</button><button data-v="f3">F3</button><button data-v="amb">Amândouă</button></div>
-      <div class="xm"><button type="button" class="xm-btn" aria-haspopup="true" aria-expanded="false" title="Tipărește sau exportă (PDF, Excel)">⎙ Tipar și export <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button><div class="xm-list" role="menu" hidden><button id="bTipTot" role="menuitem">⎙ Tipărește</button><button id="bPdfTot" role="menuitem" title="Salvează ca PDF (în fereastra de tipărire: „Salvează ca PDF”)">Export PDF</button><button id="bXlsTot" role="menuitem" title="Fișier Excel cu foile F3 și Antemasuratoare, ca modelul biroului">Export Excel</button></div></div>
+      <div class="xm"><button type="button" class="xm-btn" aria-haspopup="true" aria-expanded="false" title="Tipărește sau exportă (PDF, Excel)">⎙ Tipar și export <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button><div class="xm-list" role="menu" hidden><button id="bTipTot" role="menuitem">⎙ Tipărește</button><button id="bPdfTot" role="menuitem" title="Salvează ca PDF (în fereastra de tipărire: „Salvează ca PDF”)">Export PDF</button><button id="bXlsTot" role="menuitem" title="Fișier Excel cu foile F3 și Antemasuratoare, ca modelul biroului">Export Excel</button><div class="xm-sep"></div><button class="xm-exp" role="menuitem" title="Alegi ce documente vrei (PDF și Excel); se salvează toate într-un folder cu data de azi">⇩ Export…</button><button class="xm-bak" role="menuitem" title="Copie a întregului proiect pe calculator, care se poate încărca înapoi">⛁ Backup / salvare…</button></div></div>
       <span class="hint" id="hintTip"></span>
       <span hidden><button id="bTipAnt"></button><button id="bPdfAnt"></button><button id="bXlsAnt"></button></span>
     </div>
@@ -1432,11 +1469,12 @@ body[data-mod=proiect] .fe-lay { grid-template-columns: 450px minmax(0, 1fr); }
       <button class="ghost" id="dgRec" title="Recitește listele proiectului (dacă le-ai modificat între timp)">↻</button>
       <span class="vb-sep"></span>
       <div class="seg" id="dgSub" role="group" aria-label="Vedere" hidden><button data-v="ed">Completare</button><button data-v="dg">Deviz general</button><button data-v="ob">Devize pe obiect</button></div>
-      <span class="dv-titlu" id="dgTitlu"></span><span class="sp"></span>
+      <span class="dv-titlu" id="dgTitlu"></span><div class="xm rev-xm"><button type="button" class="xm-btn rev-btn" aria-haspopup="true" aria-expanded="false" title="Reviziile devizelor și formularelor: îngheți varianta de acum și continui într-o revizie nouă">Rev00 <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button><div class="xm-list rev-list" role="menu" hidden></div></div><span class="sp"></span>
       <span class="hint fe-stare" id="dgStare"></span>
-      <div class="xm"><button type="button" class="xm-btn" aria-haspopup="true" aria-expanded="false" title="Tipărește sau exportă (PDF, Excel)">⎙ Tipar și export <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button><div class="xm-list" role="menu" hidden><label class="xm-ce">Ce anume<select id="dgCe" class="vb xm-sel" title="Ce tipăresc sau salvez ca PDF"><option value="sel">Documentul afișat</option><option value="tot">Devizul general și devizele pe obiect</option><option value="dg">Doar devizul general</option><option value="ob">Doar devizele pe obiect</option><option value="f4">Listele de achiziții</option><option value="ev">Evaluările</option><option value="el">Devizele eligibil / neeligibil</option><option value="gr">Eșalonarea costurilor (grafic)</option><option value="toate">Toate documentele</option></select></label><button id="dgTip" role="menuitem">⎙ Tipărește</button><button id="dgPdf" role="menuitem">Export PDF</button><button id="dgXls" role="menuitem" title="Devizul general și devizele pe obiect, cu formule">Export Excel</button></div></div>
+      <div class="xm"><button type="button" class="xm-btn" aria-haspopup="true" aria-expanded="false" title="Tipărește sau exportă (PDF, Excel)">⎙ Tipar și export <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button><div class="xm-list" role="menu" hidden><label class="xm-ce">Ce anume<select id="dgCe" class="vb xm-sel" title="Ce tipăresc sau salvez ca PDF"><option value="sel">Documentul afișat</option><option value="tot">Devizul general și devizele pe obiect</option><option value="dg">Doar devizul general</option><option value="ob">Doar devizele pe obiect</option><option value="f4">Listele de achiziții</option><option value="ev">Evaluările</option><option value="el">Devizele eligibil / neeligibil</option><option value="gr">Eșalonarea costurilor (grafic)</option><option value="toate">Toate documentele</option></select></label><button id="dgTip" role="menuitem">⎙ Tipărește</button><button id="dgPdf" role="menuitem">Export PDF</button><button id="dgXls" role="menuitem" title="Devizul general și devizele pe obiect, cu formule">Export Excel</button><div class="xm-sep"></div><button class="xm-exp" role="menuitem" title="Alegi ce documente vrei (PDF și Excel); se salvează toate într-un folder cu data de azi">⇩ Export…</button><button class="xm-bak" role="menuitem" title="Copie a întregului proiect pe calculator, care se poate încărca înapoi">⛁ Backup / salvare…</button></div></div>
       
     </div>
+    <div class="rev-ban" hidden></div>
     <div class="fe-totbar" id="dgTot" hidden></div>
     <div class="cz-wrap" id="dg-body"></div>
    </div>
@@ -1447,13 +1485,14 @@ body[data-mod=proiect] .fe-lay { grid-template-columns: 450px minmax(0, 1fr); }
       <button class="ghost" id="czRec" title="Recitește listele proiectului (dacă le-ai modificat între timp)">↻</button>
       <span class="vb-sep"></span>
       <div class="seg" id="czSub" role="group" aria-label="Formular" hidden><button data-v="str">Structură</button><button data-v="f1">F1</button><button data-v="f2">F2</button><button data-v="f4">F4</button><button data-v="f6">F6</button></div>
-      <span class="dv-titlu" id="czTitlu"></span><span class="sp"></span>
+      <span class="dv-titlu" id="czTitlu"></span><div class="xm rev-xm"><button type="button" class="xm-btn rev-btn" aria-haspopup="true" aria-expanded="false" title="Reviziile devizelor și formularelor: îngheți varianta de acum și continui într-o revizie nouă">Rev00 <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button><div class="xm-list rev-list" role="menu" hidden></div></div><span class="sp"></span>
       <label class="vb-ctl" title="Debifat: valorile apar ca „x” (le completează ofertantul) și „-”"><input type="checkbox" id="czPret"> Cu prețuri</label>
       <span class="vb-sep"></span>
       <span class="hint fe-stare" id="czStare"></span>
-      <div class="xm"><button type="button" class="xm-btn" aria-haspopup="true" aria-expanded="false" title="Tipărește sau exportă (PDF, Excel)">⎙ Tipar și export <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button><div class="xm-list" role="menu" hidden><label class="xm-ce">Ce anume<select id="czCe" class="vb xm-sel" title="Ce tipăresc sau salvez ca PDF"><option value="sel">Formularul afișat</option><option value="tot">Toate formularele</option><option value="f1">Doar F1</option><option value="f2">Doar F2</option><option value="f4">Doar F4</option><option value="f6">Doar F6</option></select></label><button id="czTip" role="menuitem">⎙ Tipărește</button><button id="czPdf" role="menuitem" title="Salvează ca PDF (F1, F2 și F4 portret, F6 vedere)">Export PDF</button><button id="czXls" role="menuitem" title="Un fișier Excel cu foile F1, F2 (câte una pe obiect), F4 (câte una pe listă) și F6">Export Excel</button></div></div>
+      <div class="xm"><button type="button" class="xm-btn" aria-haspopup="true" aria-expanded="false" title="Tipărește sau exportă (PDF, Excel)">⎙ Tipar și export <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button><div class="xm-list" role="menu" hidden><label class="xm-ce">Ce anume<select id="czCe" class="vb xm-sel" title="Ce tipăresc sau salvez ca PDF"><option value="sel">Formularul afișat</option><option value="tot">Toate formularele</option><option value="f1">Doar F1</option><option value="f2">Doar F2</option><option value="f4">Doar F4</option><option value="f6">Doar F6</option></select></label><label class="xm-ce" id="czElL" hidden>Cheltuieli<select id="czEl" class="vb xm-sel" title="După bifa „eligibil” din devize"><option value="">Toate</option><option value="el">Doar eligibile</option><option value="ne">Doar neeligibile</option></select></label><button id="czTip" role="menuitem">⎙ Tipărește</button><button id="czPdf" role="menuitem" title="Salvează ca PDF (F1, F2 și F4 portret, F6 vedere)">Export PDF</button><button id="czXls" role="menuitem" title="Un fișier Excel cu foile F1, F2 (câte una pe obiect), F4 (câte una pe listă) și F6">Export Excel</button><div class="xm-sep"></div><button class="xm-exp" role="menuitem" title="Alegi ce documente vrei (PDF și Excel); se salvează toate într-un folder cu data de azi">⇩ Export…</button><button class="xm-bak" role="menuitem" title="Copie a întregului proiect pe calculator, care se poate încărca înapoi">⛁ Backup / salvare…</button></div></div>
       
     </div>
+    <div class="rev-ban" hidden></div>
     <div class="fe-totbar" id="czTot" hidden></div>
     <div class="cz-wrap" id="cz-body"></div>
    </div>
@@ -4119,6 +4158,7 @@ function numeExport(ext) {
   return baza.replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim() + '.' + ext;
 }
 async function salveazaBlob(blob, nume, tip) {
+  if (EXP_CAPT) { EXP_CAPT.push({ blob, nume }); return; }   // exportul în folder: fișierul se scrie acolo
   if (typeof window.showSaveFilePicker === 'function') {
     try {
       const h = await window.showSaveFilePicker({ suggestedName: nume, ...lok(), types: [tip] });
@@ -5445,6 +5485,11 @@ const czValArt = (a) => r2((czNum(a.cant) || 0) * czPretArt(a));
 function czValLinie(l) {
   if (l.f4 && !CZ_SIII.includes(l.slot)) { const R = czEvRanduri(l); const v = r2(R.reduce((s, x) => s + x.v, 0)); return { v, f4: true, ev: true, n: R.filter((x) => !x.h).length, fara: !(v > 0.004) }; }
   if (l.f4) { const v = r2((l.art || []).reduce((s, a) => s + czValArt(a), 0)); return { v, f4: true, n: (l.art || []).filter((a) => String(a.den || '').trim() || czNum(a.cant)).length, fara: !(v > 0.004) }; }
+  if (l.lista && REV_V) {   // revizie înghețată: valoarea listei de la data reviziei
+    const v = REV_V.vo[l.lista], L = czListe().find((x) => x.nume === l.lista);
+    if (v == null) return { v: 0, lipsa: true };
+    return { v: r2(v), L: L || { nume: l.lista, rez: { vo: v } }, fara: !(v > 0.004) };
+  }
   if (l.lista) {
     const L = czListe().find((x) => x.nume === l.lista);
     if (!L) return { v: 0, lipsa: true };
@@ -5596,6 +5641,7 @@ const czCuloare = (r) => r.ref === 'org' ? 'F8CBAD' : r.ref === 'pr' ? 'C6E0B4' 
 
 /* ---------- încărcare / salvare ---------- */
 async function czIncarca(prNume) {
+  if (REV_V) { REV_V = null; document.body.classList.remove('rev-ro'); $$('.rev-ban').forEach((b) => { b.hidden = true; }); }
   czPr = prNume || ''; CZ = null; czMtime = 0; czMod = false; czNou = false; clearTimeout(czT);
   const pr = gasestePr(czPr); if (!pr) return;
   store.set('cz-proiect', czPr);
@@ -5670,12 +5716,14 @@ const feSalvatTxt = () => '✓ Salvat ' + feOra(czMtime || Date.now());
 const czRedeseneaza = () => { if (tab === 'dg') dgRender(); else if (tab === 'proiect') pdRender(); else if (tab === 'ph') phRender(); else if (tab === 'liste') renderListe(); else czRender(); if (['ph', 'proiect', 'liste'].includes(tab)) dvTreeRender(); };
 const czPeCorpuri = (tip, fn) => ['#cz-body', '#dg-body', '#pd-body', '#ph-body'].forEach((q) => { const el = $(q); if (el) el.addEventListener(tip, fn); });
 function czSchimbat(rerender) {
+  if (REV_V) { czStare('Revizie înghețată: nu se salvează'); if (rerender) czRedeseneaza(); return; }
   czMod = true; czNou = false; czStare('Se salvează…');
   clearTimeout(czT); czT = setTimeout(() => czSalveaza(), 700);
   if (rerender) czRedeseneaza();
 }
 async function czSalveaza() {
   clearTimeout(czT);
+  if (REV_V) return;
   if (!czMod || !CZ) return;
   const pr = gasestePr(czPr); if (!pr) return;
   try {
@@ -5748,6 +5796,7 @@ function czRender() {
   $$('#czSub button').forEach((b) => b.classList.toggle('on', b.dataset.v === czVedere));
   const are = !!(czPr && CZ);
   ['#czPret', '#czCe', '#czTip', '#czPdf', '#czXls'].forEach((s) => { $(s).disabled = !are; });
+  $('#czElL').hidden = !(are && dgElig().on); revEticheta();
   $$('#czSub button').forEach((b) => { b.disabled = !are; });
   if (!are) { dvTreeRender(); v.innerHTML = `<div class="cz-ed"><div class="empty-doc"><p><b>Alege proiectul</b> din lista de sus.</p><p class="mut">Listele F3 ale proiectului se împart pe obiecte și pe categorii de lucrări, iar F1, F2 și F6 se completează singure.</p></div></div>`; czStare(''); return; }
   dvSincron(); dvTreeRender();
@@ -5858,7 +5907,7 @@ function czHtmlF1(R) {
   <tr style="height:16.5pt"><td></td><td colspan="2" class="c">Obiectiv:</td><td colspan="2" class="c">Proiectant:</td></tr>
   <tr style="height:38pt"><td></td><td colspan="2" class="c w vt"><span class="b s12">${esc(A.obiectiv)}</span>${A.adresa ? '<br>' + esc(A.adresa) : ''}</td><td colspan="2" class="c w vt"><b>${esc(A.proiectantScurt || A.proiectant)}</b>${A.inregistrare ? '<br>' + esc(A.inregistrare) : ''}</td></tr>
   <tr style="height:21.75pt"><td></td><td colspan="4" class="c b s14">CENTRALIZATORUL</td></tr>
-  <tr style="height:15.75pt"><td></td><td colspan="4" class="c b s14 vt">cheltuielilor pe obiectiv</td></tr>
+  <tr style="height:15.75pt"><td></td><td colspan="4" class="c b s14 vt">cheltuielilor pe obiectiv${esc(czElTitlu())}</td></tr>
   <tr style="height:9pt"><td colspan="5"></td></tr>
   <tr class="th"><td></td><td rowspan="2" class="bx l2 t2 b2 c b w hd">Nr. Cap./ subcap. deviz general</td><td rowspan="2" class="bx t2 b2 c b w hd">Denumirea capitolelor de cheltuieli</td><td class="bx t2 c b w hd">Valoarea cheltuielilor pe obiect<br>(exclusiv TVA)</td><td class="bx t2 r2 c b w hd">Din care:<br>C+M</td></tr>
   <tr class="th"><td></td><td class="bx c b hd b2">lei</td><td class="bx c b hd r2 b2">lei</td></tr>
@@ -5895,7 +5944,7 @@ function czHtmlF2(o, R) {
   <tr style="height:16.5pt"><td></td><td colspan="2" class="c">Obiectiv:</td><td class="c">Proiectant:</td></tr>
   <tr style="height:32pt"><td></td><td colspan="2" class="c w vt"><span class="b s12">${esc(A.obiectiv)}</span>${A.adresa ? '<br>' + esc(A.adresa) : ''}</td><td class="c w vt"><b>${esc(A.proiectantScurt || A.proiectant)}</b>${A.inregistrare ? '<br>' + esc(A.inregistrare) : ''}</td></tr>
   <tr style="height:21.75pt"><td></td><td colspan="3" class="c b s14">CENTRALIZATORUL</td></tr>
-  <tr style="height:15.75pt"><td></td><td colspan="3" class="c b s14 vt">cheltuielilor pe obiect și categorii de lucrări</td></tr>
+  <tr style="height:15.75pt"><td></td><td colspan="3" class="c b s14 vt">cheltuielilor pe obiect și categorii de lucrări${esc(czElTitlu())}</td></tr>
   <tr style="height:18.75pt"><td></td><td colspan="3" class="c s14 w">Obiectul: ${esc(czTextOb(o))}</td></tr>
   <tr style="height:9pt"><td colspan="4"></td></tr>
   <tr class="th"><td></td><td rowspan="2" class="bx l2 t2 b2 c b w hd">Nr. Cap./ subcap.<br>deviz general</td><td rowspan="2" class="bx t2 b2 c b w hd">Denumirea capitolelor de cheltuieli</td><td class="bx t2 r2 c b w hd">Valoarea<br>(exclusiv TVA)</td></tr>
@@ -6048,13 +6097,13 @@ function czHtmlTipar(ce) {
   return h;
 }
 function czTipareste(ce) {
-  $('#print-root').innerHTML = czHtmlTipar(ce || 'tot');
+  $('#print-root').innerHTML = czCuElig(czElSel(), () => czHtmlTipar(ce || 'tot'));
   $('#page-style').textContent = '@page { size: A4 portrait; margin: 0.16in 0.24in 0.16in 0.44in; } @page czp { size: A4 portrait; margin: 0.16in 0.24in 0.16in 0.44in; } @page czl { size: A4 landscape; margin: 0.4in 0.42in 0.51in 0.42in; } @page czf4 { size: A4 portrait; margin: 0.16in 0.24in 0.16in 0.44in; }';
   setTimeout(() => window.print(), 50);
 }
 function czExportPdf(ce) {
   const vechi = document.title;
-  document.title = numeSigur('Centralizatoare ' + ({ f1: 'F1', f2: 'F2', f4: 'F4', f6: 'F6' }[ce === 'sel' ? (czVedere === 'str' ? 'f1' : czVedere) : ce] || 'F1 F2 F4 F6') + ' - ' + czPr);
+  document.title = numeSigur('Centralizatoare ' + ({ f1: 'F1', f2: 'F2', f4: 'F4', f6: 'F6' }[ce === 'sel' ? (czVedere === 'str' ? 'f1' : czVedere) : ce] || 'F1 F2 F4 F6') + ' - ' + czPr + revSufix() + czElSuf(czElSel()));
   const revino = () => { document.title = vechi; window.removeEventListener('afterprint', revino); };
   window.addEventListener('afterprint', revino);
   if (!store.get('pdf-sfat', false)) { alertModal('Export PDF', '<p>Se deschide fereastra de tipărire a browserului. La <b>Destinație</b> alege <b>Salvează ca PDF</b> (o singură dată: browserul ține minte alegerea), apoi <b>Salvează</b>.</p>'); store.set('pdf-sfat', true); $('.modal button').addEventListener('click', () => czTipareste(ce)); return; }
@@ -6358,7 +6407,7 @@ async function czExportExcel() {
     put(ws, a + r + ':' + z + r, 'L.S.', { font: N({ size: 10 }), al: AL('center') });
   }
   const buf = await wb.xlsx.writeBuffer();
-  const nume = numeSigur('Centralizatoare F1 F2 ' + (L4.length ? 'F4 ' : '') + 'F6 - ' + czPr) + '.xlsx';
+  const nume = numeSigur('Centralizatoare F1 F2 ' + (L4.length ? 'F4 ' : '') + 'F6 - ' + czPr + revSufix() + czElSuf(CZ_EL)) + '.xlsx';
   await salveazaBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), nume,
     { description: 'Fișier Excel', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } });
 }
@@ -6522,7 +6571,7 @@ $('#czPret').addEventListener('change', (ev) => { if (!CZ) return; CZ.cuPreturi 
 $('#czRec').addEventListener('click', async () => { await czSalveaza(); libRez.clear(); await libCiteste(); if (czPr && gasestePr(czPr)) { await czRezumate(gasestePr(czPr)); await czVerificaFisier(); } czRender(); toast('Am recitit listele proiectului'); });
 $('#czTip').addEventListener('click', () => czTipareste($('#czCe').value));
 $('#czPdf').addEventListener('click', () => czExportPdf($('#czCe').value));
-$('#czXls').addEventListener('click', () => czExportExcel().catch((e) => { console.error(e); alertModal('Exportul Excel nu a reușit', '<p>' + esc(e.message) + '</p>'); }));
+$('#czXls').addEventListener('click', () => exExcelJS().then(() => czCuElig(czElSel(), () => czExportExcel())).catch((e) => { console.error(e); alertModal('Exportul Excel nu a reușit', '<p>' + esc(e.message) + '</p>'); }));
 window.addEventListener('beforeunload', (ev) => { if (czMod) { czSalveaza(); ev.preventDefault(); ev.returnValue = ''; } });
 
 /* =====================================================================
@@ -6929,6 +6978,7 @@ function dgRender() {
   $$('#dgSub button').forEach((b) => b.classList.toggle('on', b.dataset.v === dgVedere));
   const are = !!(czPr && CZ);
   ['#dgCe', '#dgTip', '#dgPdf', '#dgXls'].forEach((s) => { $(s).disabled = !are; });
+  revEticheta();
   $$('#dgSub button').forEach((b) => { b.disabled = !are; });
   if (!are) { dvTreeRender(); v.innerHTML = `<div class="cz-ed"><div class="empty-doc"><p><b>Alege proiectul</b> din lista de sus.</p></div></div>`; czStare(''); return; }
   if (!czMod) czStare(czNou ? 'Propunere din liste: se salvează la prima modificare' : (czMtime ? feSalvatTxt() : ''));
@@ -6975,7 +7025,7 @@ function dgTipareste(ce) {
 function dgExportPdf(ce) {
   const vechi = document.title;
   const sel = ce === 'sel' ? ({ dg: 'Deviz general', ob: 'Deviz pe obiect', f4: 'Lista de achizitii', gr: 'Esalonarea costurilor', el: 'Deviz eligibil', ne: 'Deviz neeligibil' }[dgVedere] || 'Deviz general') : null;
-  document.title = numeSigur((sel || { dg: 'Deviz general', ob: 'Devize pe obiect', f4: 'Liste de achizitii', el: 'Devize eligibil neeligibil', gr: 'Esalonarea costurilor' }[ce] || 'Devize') + ' - ' + czPr);
+  document.title = numeSigur((sel || { dg: 'Deviz general', ob: 'Devize pe obiect', f4: 'Liste de achizitii', el: 'Devize eligibil neeligibil', gr: 'Esalonarea costurilor' }[ce] || 'Devize') + ' - ' + czPr + revSufix());
   const revino = () => { document.title = vechi; window.removeEventListener('afterprint', revino); };
   window.addEventListener('afterprint', revino);
   if (!store.get('pdf-sfat', false)) { alertModal('Export PDF', '<p>Se deschide fereastra de tipărire a browserului. La <b>Destinație</b> alege <b>Salvează ca PDF</b> (o singură dată: browserul ține minte alegerea), apoi <b>Salvează</b>.</p>'); store.set('pdf-sfat', true); $('.modal button').addEventListener('click', () => dgTipareste(ce)); return; }
@@ -7181,7 +7231,7 @@ async function dgExportExcel() {
   }
   dgFoiExcel(wb, { put, F, AL, NF, GRI, PS });
   const buf = await wb.xlsx.writeBuffer();
-  await salveazaBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), numeSigur('Devize - ' + czPr) + '.xlsx',
+  await salveazaBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), numeSigur('Devize - ' + czPr + revSufix()) + '.xlsx',
     { description: 'Fișier Excel', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } });
 }
 
@@ -9039,9 +9089,520 @@ $('#bAI').addEventListener('click', () => { if (window.AICautare) window.AICauta
 if (window.Import360) I360 = window.Import360({ libDir: () => libDir, libStare: () => libStare, proiectNou, articolNou, linieNoua, nid, numeLiber, numeSigur, scrieFisier, rezumaLista,
   libCiteste, setPrCur, renderLib, toast, alertModal, esc, loadScript, deschideInLib: (n) => { libDesc.add(n); store.set('lib-deschise', [...libDesc]); } });
 
+/* =====================================================================
+   Export în folder (PDF + Excel, câte un fișier pe document, într-un folder cu data de azi),
+   backup / restaurare a proiectului, revizii ale devizelor (Rev00, Rev01…),
+   F1–F6 separat pe cheltuieli eligibile / neeligibile (după bifa „eligibil” din devize)
+   ===================================================================== */
+
+/* ---------- F1–F6 pe cheltuieli eligibile / neeligibile ---------- */
+let CZ_EL = '';   // 'el' / 'ne' cât timp se tipărește sau se exportă o variantă restrânsă
+const czElTitlu = () => (CZ_EL === 'el' ? ' – cheltuieli eligibile' : CZ_EL === 'ne' ? ' – cheltuieli neeligibile' : '');
+const czElSuf = (t) => (t === 'el' ? ' - eligibil' : t === 'ne' ? ' - neeligibil' : '');
+/* cheia de eligibilitate a unui rând F2: aceeași cu a rândului din devizul general în care ajunge */
+function czElCheieLinie(o, l) {
+  if (o.cap !== '4') return 'ob:' + o.id + ':tot';
+  if (CZ_SI.includes(l.slot)) return 'ob:' + o.id + ':tI';
+  const multe = o.linii.filter((x) => x.slot === l.slot).length > 1;
+  if (multe) return 'ob:' + o.id + ':ln:' + l.id;
+  return 'ob:' + o.id + ':' + (l.slot === '4.2' ? 'tII' : l.slot);
+}
+const czElAlte = { '3.5': '3.5.6', '5.1.2': '5.1.2', '6.2': '6.2' };
+function czFiltrat(tip) {
+  const E = dgElig().e || {}; const ok = (v) => (tip === 'el' ? !!v : !v);
+  const C = Object.assign({}, CZ);
+  C.obiecte = CZ.obiecte.map((o) => Object.assign({}, o, { linii: o.linii.filter((l) => ok(E[czElCheieLinie(o, l)])) })).filter((o) => o.linii.length);
+  C.alte = {}; for (const k of Object.keys(CZ.alte || {})) { const a = CZ.alte[k] || {}; C.alte[k] = Object.assign({}, a, { on: !!a.on && ok(E[czElAlte[k] || k]) }); }
+  return C;
+}
+/* rulează fn pe proiectul restrâns la cheltuielile eligibile ('el') sau neeligibile ('ne');
+   partea sincronă vede proiectul restrâns, apoi revine imediat (salvarea automată nu-l vede niciodată) */
+function czCuElig(tip, fn) {
+  if (!tip || !CZ || !dgElig().on) return fn();
+  const salv = CZ; CZ = czFiltrat(tip); CZ_EL = tip; let r;
+  try { r = fn(); } catch (e) { CZ_EL = ''; throw e; } finally { CZ = salv; }
+  if (r && typeof r.then === 'function') return r.finally(() => { CZ_EL = ''; });
+  CZ_EL = ''; return r;
+}
+const czElSel = () => { const s = $('#czEl'); return s && CZ && dgElig().on ? s.value : ''; };
+async function exExcelJS() { if (!window.ExcelJS) { toast('Pregătesc exportul Excel…', 4000); await loadScript('exceljs.min.js'); } }
+
+/* ---------- revizii ale devizelor ---------- */
+let REV_V = null;   // revizia înghețată afișată acum: { nr, data, nota, vo, lucru (proiectul în lucru) }
+const revNr = (n) => 'Rev' + String(+n || 0).padStart(2, '0');
+const revFis = (n) => '_revizie ' + revNr(n) + '.json';
+function revInfo() { const C = REV_V ? REV_V.lucru : CZ; if (!C) return { nr: 0, lista: [] }; const r = C.rev || {}; return { nr: +r.nr || 0, lista: Array.isArray(r.lista) ? r.lista : [] }; }
+const revCur = () => (REV_V ? REV_V.nr : revInfo().nr);
+const revAre = () => { const R = revInfo(); return !!(R.nr || R.lista.length); };
+const revSufix = () => (CZ && revAre() ? ' ' + revNr(revCur()) : '');
+const revCopie = (C) => { const o = JSON.parse(JSON.stringify(C)); delete o.rev; delete o.rezumat; return o; };
+const revVo = () => { const v = {}; for (const L of czListe()) if (L.rez && !L.rez.strain && !L.rez.eroare) v[L.nume] = r2(L.rez.vo || 0); return v; };
+function revEticheta() {
+  const t = CZ && czPr ? revNr(revCur()) : 'Rev00';
+  $$('.rev-btn').forEach((b) => { b.firstChild.textContent = t + ' '; b.title = REV_V ? 'Vezi o revizie înghețată; din meniu revii la cea în lucru' : 'Reviziile devizelor și formularelor: îngheți varianta de acum și continui într-o revizie nouă'; b.classList.toggle('vechi', !!REV_V); b.disabled = !(CZ && czPr); });
+}
+function revBanner() {
+  document.body.classList.toggle('rev-ro', !!REV_V);
+  const h = REV_V ? `<span>Vezi revizia <b>${revNr(REV_V.nr)}</b> din ${esc(fmtData(REV_V.data))}${REV_V.nota ? ' · ' + esc(REV_V.nota) : ''}. E înghețată: modificările nu se salvează, dar o poți tipări și exporta. Valorile listelor F3 sunt cele de la data reviziei.</span>
+    <span class="sp"></span><button class="sm" data-rv="inapoi">Înapoi la ${revNr(revInfo().nr)} (în lucru)</button><button class="sm" data-rv="reia" title="Revizia în lucru se îngheață și ea, iar lucrul continuă într-o revizie nouă cu conținutul acesteia">Continuă de la ${revNr(REV_V.nr)}…</button>` : '';
+  $$('.rev-ban').forEach((b) => { b.hidden = !REV_V; b.innerHTML = h; });
+  revEticheta();
+}
+function cereNota(titlu, html, eticheta, okText) {
+  return new Promise((res) => {
+    const bg = document.createElement('div'); bg.className = 'modal-bg';
+    bg.innerHTML = `<div class="modal"><h3>${esc(titlu)}</h3>${html}<label class="mfield">${esc(eticheta)}<input type="text" maxlength="160"></label><div class="mact"><button class="ghost" data-a="0">Renunță</button><button class="primary" data-a="1">${esc(okText)}</button></div></div>`;
+    const inp = bg.querySelector('input');
+    const gata = (ok) => { bg.remove(); res(ok ? inp.value.trim() : null); };
+    bg.addEventListener('click', (ev) => { const b = ev.target.closest('button[data-a]'); if (b) gata(b.dataset.a === '1'); });
+    inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') gata(true); if (ev.key === 'Escape') gata(false); });
+    document.body.appendChild(bg); inp.focus();
+  });
+}
+/* îngheață revizia în lucru (copie în _revizie RevNN.json) și continuă în RevNN+1 */
+async function revInchide(notaData) {
+  if (!CZ || REV_V) return false;
+  const pr = gasestePr(czPr); if (!pr) return false;
+  const R = revInfo();
+  let nota = notaData;
+  if (nota == null) {
+    nota = await cereNota('Revizie nouă', `<p>Îngheț devizele și formularele așa cum sunt acum ca <b>${revNr(R.nr)}</b> (cu valorile de acum ale listelor F3) și continui lucrul în <b>${revNr(R.nr + 1)}</b>.</p><p class="mut">${revNr(R.nr)} rămâne în lista reviziilor: o poți deschide oricând ca s-o vezi, s-o tipărești sau s-o exporți.</p>`, 'Notă pentru ' + revNr(R.nr) + ' (opțional, de ex. „predat beneficiarului”)', 'Îngheață ' + revNr(R.nr));
+    if (nota == null) return false;
+  }
+  await czSalveaza();
+  const s = { app: 'revizie-hh', nr: R.nr, data: Date.now(), nota, de: (window.ONLINE && window.ONLINE.user && window.ONLINE.user.email) || '', vo: revVo(), cz: revCopie(CZ) };
+  try { await scrieFisier(pr.dir, revFis(R.nr), JSON.stringify(s)); }
+  catch (e) { alertModal('Revizia nu s-a putut salva', '<p>' + esc(e.message) + '</p>'); return false; }
+  CZ.rev = { nr: R.nr + 1, lista: [...R.lista.filter((x) => x.nr !== R.nr), { nr: R.nr, data: s.data, nota }] };
+  czSchimbat(true); revBanner();
+  toast(revNr(R.nr) + ' e înghețată. Lucrezi acum în ' + revNr(R.nr + 1) + '.', 4000);
+  return true;
+}
+async function revArata(n) {
+  if (!CZ) return;
+  const R = revInfo();
+  if (n === R.nr) { revIesi(); return; }
+  const pr = gasestePr(czPr); if (!pr) return;
+  let s;
+  try { s = JSON.parse(await (await (await pr.dir.getFileHandle(revFis(n))).getFile()).text()); }
+  catch (e) { alertModal('Nu găsesc revizia ' + revNr(n), '<p>Fișierul ' + esc(revFis(n)) + ' nu se poate citi: ' + esc(e.message) + '</p>'); return; }
+  if (!REV_V) await czSalveaza();
+  const lucru = REV_V ? REV_V.lucru : CZ;
+  const C = czNormalizeaza(s.cz); C.rev = lucru.rev;
+  REV_V = { nr: n, data: s.data, nota: s.nota || '', vo: s.vo || {}, lucru };
+  CZ = C; revBanner(); czRedeseneaza(); dvTreeRender();
+}
+function revIesi() {
+  if (!REV_V) return;
+  CZ = REV_V.lucru; REV_V = null; revBanner(); czRedeseneaza(); dvTreeRender();
+}
+async function revReia() {
+  if (!REV_V) return;
+  const din = REV_V; const R = revInfo();
+  const ok = await confirma('Continui de la ' + revNr(din.nr) + '?', `<p>Revizia în lucru, <b>${revNr(R.nr)}</b>, se îngheață așa cum e (o găsești în lista reviziilor), apoi lucrul continuă în <b>${revNr(R.nr + 1)}</b> cu devizele și formularele din <b>${revNr(din.nr)}</b>.</p><p class="mut">Valorile listelor F3 se recitesc din listele de acum.</p>`, 'Continuă de la ' + revNr(din.nr));
+  if (!ok) return;
+  const cz = revCopie(CZ);
+  revIesi();
+  if (!(await revInchide('înainte de revenirea la ' + revNr(din.nr)))) return;
+  const meta = CZ.rev; CZ = czNormalizeaza(cz); CZ.rev = meta;
+  czSchimbat(true); revBanner(); dvTreeRender();
+  toast('Lucrezi în ' + revNr(meta.nr) + ', pornind de la ' + revNr(din.nr) + '.', 4000);
+}
+function revMeniu(lista) {
+  const R = revInfo(); const cur = revCur();
+  const rand = (n, t, sub) => `<button role="menuitem" data-rv="${n}" class="${n === cur ? 'on' : ''}"><span class="rv-n">${revNr(n)}</span><span class="rv-t">${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`;
+  lista.innerHTML = `<div class="rv-h">Reviziile devizelor și formularelor</div>${rand(R.nr, 'în lucru', '')}
+    ${R.lista.slice().sort((a, b) => b.nr - a.nr).map((x) => rand(x.nr, 'înghețată ' + fmtData(x.data), x.nota)).join('')}
+    <div class="rv-sep"></div><button role="menuitem" data-rv="nou"${REV_V ? ' disabled' : ''}>＋ Îngheață ${revNr(R.nr)} și începe ${revNr(R.nr + 1)}…</button>`;
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('.rev-xm .xm-btn'); if (b) { const l = b.parentNode.querySelector('.xm-list'); if (l && l.hidden) revMeniu(l); }
+}, true);
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-rv]'); if (!b || b.disabled) return;
+  const v = b.dataset.rv; xmInchide();
+  const err = (e) => { console.error(e); alertModal('Revizia', '<p>' + esc(e.message) + '</p>'); };
+  if (v === 'nou') revInchide().catch(err);
+  else if (v === 'inapoi') revIesi();
+  else if (v === 'reia') revReia().catch(err);
+  else revArata(+v).catch(err);
+});
+
+/* ---------- PDF fără fereastra de tipărire: paginile se desenează din aceleași formulare ca la tipar ---------- */
+const EXP_IN = 96;   // px pe inch
+const EXP_PAG = {     // ca regulile @page de la tipar: vedere, margini [sus, dreapta, jos, stânga] în inch
+  czp: { l: false, m: [0.16, 0.24, 0.16, 0.44] },
+  czl: { l: true, m: [0.4, 0.42, 0.51, 0.42] },
+  czdg: { l: false, m: [0.39, 0.2, 0.39, 0.69] },
+  czdgl: { l: true, m: [0.5, 0.35, 0.3, 0.35] },
+  ant: { l: false, m: [0.59, 0.315, 0.51, 0.433] },
+  f3: { l: true, m: [0.98, 0.46, 0.28, 0.46] }
+};
+async function expLibPdf() {
+  if (!window.jspdf) await loadScript('jspdf.umd.min.js');
+  if (!window.htmlToImage) await loadScript('html-to-image.js');
+}
+/* paginile czpg ale unui HTML de tipar, fiecare cu foaia ei (portret / vedere) */
+function expPagini(html, ctx) {
+  const t = document.createElement('template'); t.innerHTML = html;
+  return [...t.content.children].filter((el) => el.textContent.trim()).map((el) => ({ html: el.outerHTML, pag: el.classList.contains('l') ? (ctx === 'dg' ? 'czdgl' : 'czl') : (ctx === 'dg' ? 'czdg' : 'czp'), gr: ctx === 'dg' && el.classList.contains('l') }));
+}
+function expTextImg(t, Wpx, dreapta) {
+  const R = 3, c = document.createElement('canvas'); c.width = Math.round(Wpx * R); c.height = Math.round(14 * R);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = '#5b616b'; x.font = `${Math.round(10.67 * R)}px Inter, "Segoe UI", Arial, sans-serif`; x.textBaseline = 'top';
+  x.textAlign = dreapta ? 'right' : 'left'; x.fillText(t, dreapta ? c.width : 0, 1 * R);
+  return c;
+}
+/* docs: [{ html, pag, subsol?, gr? }] → Blob PDF; ținta(pas) arată progresul */
+async function expPdf(docs, stop) {
+  await expLibPdf(); if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const H2I = window.htmlToImage, { jsPDF } = window.jspdf;
+  const root = $('#print-root'); const RAP = 2, PT = 0.75;   // rezoluție dublă; 1 px = 0,75 pt
+  let pdf = null;
+  try {
+    for (const d of docs) {
+      if (stop && stop()) throw new Error('oprit');
+      const S = EXP_PAG[d.pag] || EXP_PAG.czp; const pw = S.l ? 11.6929 : 8.2677, ph = S.l ? 8.2677 : 11.6929;
+      const W = Math.floor((pw - S.m[1] - S.m[3]) * EXP_IN), H = Math.floor((ph - S.m[0] - S.m[2]) * EXP_IN);
+      root.setAttribute('style', `display:block;position:absolute;left:-40000px;top:0;width:${W}px;background:#fff;color:#000`);
+      root.innerHTML = `<div class="exp-doc" style="width:${W}px;background:#fff;display:flow-root">${d.html}</div>`;
+      const wr = root.firstElementChild;
+      if (d.gr) { const n = dgGr().n; if (n > 24) $$('.czd.gr', wr).forEach((el) => { el.style.zoom = String(24 / n); }); }
+      const lat = wr.scrollWidth; if (lat > W + 2) { wr.innerHTML = `<div style="zoom:${W / lat}">${wr.innerHTML}</div>`; }
+      /* ca la tipar: fundalurile apar doar unde formularul cere „print-color-adjust: exact” */
+      for (const el of wr.querySelectorAll('*')) {
+        const cs = getComputedStyle(el);
+        if ((cs.printColorAdjust || cs.webkitPrintColorAdjust) === 'exact') continue;
+        if (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.backgroundImage !== 'none') { el.style.setProperty('background', 'transparent', 'important'); }
+        if (cs.boxShadow !== 'none') el.style.setProperty('box-shadow', 'none', 'important');
+      }
+      await new Promise((r) => requestAnimationFrame(() => r()));
+      const r0 = wr.getBoundingClientRect().top; const T = wr.getBoundingClientRect().height;
+      /* unde se poate tăia pagina: sub un rând de tabel sau sub un bloc (nu în interiorul celulelor) */
+      const cand = []; const evit = []; const R = [];
+      for (const el of wr.querySelectorAll('*')) {
+        const tag = el.tagName;
+        if ((tag === 'TD' || tag === 'TH') && el.rowSpan > 1) { const r = el.getBoundingClientRect(); if (r.height < H * 0.9) evit.push([r.top - r0, r.bottom - r0]); continue; }   // celulă pe mai multe rânduri: nu tai prin ea
+        if (tag !== 'TR' && el.closest('td,th')) continue;
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        /* elementele care se pot scoate dintr-o pagină dacă sunt în întregime pe alta */
+        if (/^(TR|TBODY|TFOOT)$/.test(tag) || (!el.closest('table') || tag === 'TABLE') && /^(block|flex|grid|table|list-item|flow-root)$/.test(cs.display)) { el.dataset.ei = R.length; R.push([r.top - r0, r.bottom - r0]); }
+        if (!r.height) continue;
+        if (/avoid/.test(cs.breakInside) && r.height < H * 0.9) evit.push([r.top - r0, r.bottom - r0]);
+        if (tag !== 'TR' && !/^(block|flex|grid|table|list-item|flow-root|table-row-group)$/.test(cs.display)) continue;
+        cand.push(r.bottom - r0, r.top - r0);
+      }
+      cand.sort((a, b) => a - b);
+      const ok = (y) => !evit.some(([a, b]) => y > a + 0.5 && y < b - 0.5);
+      const capete = [...wr.querySelectorAll('thead')].map((th) => { const t = th.closest('table').getBoundingClientRect(), r = th.getBoundingClientRect(); return { t1: t.bottom - r0, h0: r.top - r0, h1: r.bottom - r0 }; }).filter((x) => x.h1 - x.h0 < H * 0.4);
+      const pagini = []; let y = 0;
+      while (y < T - 1) {
+        const th = capete.find((x) => y >= x.h1 - 0.5 && y < x.t1 - 1) || null;
+        const loc = H - (th ? th.h1 - th.h0 : 0), lim = y + loc;
+        let cut;
+        if (T <= lim) cut = T;
+        else { cut = 0; for (const c of cand) { if (c > lim) break; if (c > y + 4 && ok(c)) cut = c; } if (!cut || cut - y < loc * 0.25) cut = lim; }
+        pagini.push({ a: y, b: cut, th }); y = cut;
+      }
+      /* fiecare pagină se desenează dintr-o copie a documentului din care scot tot ce e în întregime pe alte pagini
+         (capul de tabel rămâne, deci se repetă ca la tipar); așa nu se adună abateri pe documentele lungi */
+      const n = pagini.length;
+      for (let k = 0; k < n; k++) {
+        if (stop && stop()) throw new Error('oprit');
+        const p = pagini[k];
+        const cl = wr.cloneNode(true); cl.style.position = 'absolute'; cl.style.left = '0'; cl.style.top = '0';
+        const incep = [];
+        for (const el of cl.querySelectorAll('[data-ei]')) {
+          const [t, bt] = R[+el.dataset.ei];
+          if (el.closest('thead')) continue;   // capul de tabel se repetă pe fiecare pagină
+          if (bt <= p.a + 0.5 || t >= p.b - 0.5) el.remove(); else if (t >= p.a - 0.5) incep.push(el);
+        }
+        root.appendChild(cl);
+        let sus = 0;
+        if (k > 0) { let m = Infinity; for (const el of incep) { if (!el.isConnected) continue; const r = el.getBoundingClientRect(); if (r.height) m = Math.min(m, r.top); } if (m < Infinity) sus = Math.max(0, m - cl.getBoundingClientRect().top - (p.th ? p.th.h1 - p.th.h0 : 0)); }
+        const hc = Math.min(Math.ceil(cl.getBoundingClientRect().height - sus), Math.ceil(H + 6));
+        const cv = await H2I.toCanvas(cl, { width: W, height: Math.max(1, hc), pixelRatio: RAP, backgroundColor: '#ffffff', style: { position: 'static', transform: `translateY(${-sus}px)`, transformOrigin: '0 0', margin: '0' } });
+        cl.remove();
+        if (!pdf) pdf = new jsPDF({ unit: 'pt', format: 'a4', orientation: S.l ? 'landscape' : 'portrait', compress: true });
+        else pdf.addPage('a4', S.l ? 'landscape' : 'portrait');
+        const x = S.m[3] * 72, yy = S.m[0] * 72;
+        pdf.addImage(cv.toDataURL('image/jpeg', 0.8), 'JPEG', x, yy, W * PT, (cv.height / RAP) * PT);
+        if (d.subsol) {
+          const fy = (ph - S.m[2]) * 72 + 7;
+          pdf.addImage(expTextImg(d.subsol, W * 0.7), 'PNG', x, fy, W * 0.7 * PT, 14 * PT);
+          pdf.addImage(expTextImg('pagina ' + (k + 1) + ' din ' + n, W * 0.3, true), 'PNG', x + W * 0.7 * PT, fy, W * 0.3 * PT, 14 * PT);
+        }
+        if (k % 4 === 3) await new Promise((r) => setTimeout(r, 0));
+      }
+    }
+  } finally { root.innerHTML = ''; root.removeAttribute('style'); }
+  return pdf ? pdf.output('blob') : null;
+}
+
+/* ---------- listele proiectului, citite pe rând (lista deschisă: cu modificările de pe ecran) ---------- */
+async function expCitesteLista(L) {
+  if (libCur && libCur.proiect === czPr && libCur.fisier === L.nume) return JSON.parse(JSON.stringify(P));
+  return JSON.parse(await (await L.handle.getFile()).text());
+}
+/* fn (sincronă) vede lista ca proiect curent; P revine imediat după */
+function expCuLista(obj, fis, fn) {
+  const salv = P, salvF = fileName; let r;
+  try {
+    P = normalizeaza(obj); const pc = feProcPt(czPr, fis); if (pc) Object.assign(P.procente, pc);
+    fileName = fis; indexeaza(); migreazaReferinte(); calculeaza();
+    r = fn();
+  } finally { P = salv; fileName = salvF; indexeaza(); calculeaza(); }
+  return r;
+}
+
+/* ---------- fereastra „Export” ---------- */
+const EXP_ART = [
+  ['pdf', 'F', 'f1', 'F1 – centralizatorul pe obiectiv'],
+  ['pdf', 'F', 'f2', 'F2 – centralizatoarele pe obiecte'],
+  ['pdf', 'F', 'f3', 'F3 – câte un fișier pe listă'],
+  ['pdf', 'F', 'ant', 'Antemăsurători – câte un fișier pe listă'],
+  ['pdf', 'F', 'f4', 'F4 – listele de utilaje și dotări'],
+  ['pdf', 'F', 'f6', 'F6 – graficul general'],
+  ['pdf', 'D', 'dg', 'Devizul general'],
+  ['pdf', 'D', 'ob', 'Devizele pe obiect'],
+  ['pdf', 'D', 'el', 'Devizul general eligibil / neeligibil'],
+  ['pdf', 'D', 'ach', 'Listele de achiziții'],
+  ['pdf', 'D', 'ev', 'Evaluările'],
+  ['pdf', 'D', 'gr', 'Eșalonarea costurilor (grafic)'],
+  ['xls', 'F', 'fx', 'F1, F2, F4, F6 – un fișier'],
+  ['xls', 'F', 'f3x', 'F3 + antemăsurătoare – câte un fișier pe listă'],
+  ['xls', 'D', 'dgx', 'Devizul general și devizele pe obiect – un fișier']
+];
+const EXP_IMPLICIT = ['pdf:f1', 'pdf:f2', 'pdf:f3', 'pdf:f4', 'pdf:f6', 'xls:fx', 'xls:f3x'];
+const expAzi = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+/* proiectul pentru export: cel din devize, sau cel al listei deschise */
+async function expPregatesteProiect() {
+  if (REV_V) return true;
+  const tinta = (tab === 'tant' || tab === 'antem' || tab === 'f3' || tab === 'datel') && libCur ? libCur.proiect : (czPr || (libCur && libCur.proiect) || prCur);
+  if (!tinta || !gasestePr(tinta)) return false;
+  if (czPr !== tinta || !CZ) { await czSalveaza(); await czIncarca(tinta); }
+  return !!CZ;
+}
+function expListe(tip) {
+  const toate = czListe();
+  const leg = (C) => new Set(C.obiecte.flatMap((o) => o.linii.filter((l) => l.lista && !l.f4).map((l) => l.lista)));
+  if (!tip) { const s = leg(CZ); const pe = toate.filter((L) => s.has(L.nume)); return pe.length ? pe : toate; }
+  const s = leg(czFiltrat(tip)); return toate.filter((L) => s.has(L.nume));
+}
+async function exportDialog() {
+  try { if (!(await expPregatesteProiect())) { alertModal('Export', '<p>Exportul se face pe un proiect din librărie: deschide proiectul (sau o listă salvată în el) și încearcă din nou.</p>'); return; } }
+  catch (e) { console.error(e); alertModal('Export', '<p>' + esc(e.message) + '</p>'); return; }
+  const el = dgElig().on; const bife = new Set(store.get('exp-bife', EXP_IMPLICIT)); const vel = new Set(store.get('exp-el', ['tot']));
+  const nL = czListe().length, nF4 = czListeF4().length, nEv = feEvaluari().length;
+  const indisp = { f3: !nL ? 'nicio listă' : REV_V ? 'listele nu sunt înghețate în revizii' : '', ant: !nL ? 'nicio listă' : REV_V ? 'listele nu sunt înghețate în revizii' : '', f3x: !nL ? 'nicio listă' : REV_V ? 'listele nu sunt înghețate în revizii' : '', f4: !nF4 ? 'nicio listă F4' : '', ach: !nF4 ? 'nicio listă de achiziții' : '', ev: !nEv ? 'nicio evaluare' : '', el: !el ? 'eligibilitatea nu e pornită în devize' : '' };
+  const rand = ([f, , k, t]) => { const id = f + ':' + k, no = indisp[k]; return `<label class="exp-r${no ? ' off' : ''}"><input type="checkbox" data-k="${id}"${bife.has(id) && !no ? ' checked' : ''}${no ? ' disabled' : ''}> <span>${esc(t)}${no ? ` <small>(${esc(no)})</small>` : ''}</span></label>`; };
+  const col = (f, titlu) => `<div class="exp-col"><div class="exp-ch"><b>${titlu}</b><span class="sp"></span><a href="#" data-tot="${f}">toate</a> · <a href="#" data-nimic="${f}">niciunul</a></div>
+    <div class="exp-g">Formulare F1–F6</div>${EXP_ART.filter((a) => a[0] === f && a[1] === 'F').map(rand).join('')}
+    <div class="exp-g">Devize</div>${EXP_ART.filter((a) => a[0] === f && a[1] === 'D').map(rand).join('')}</div>`;
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal exp-m"><h3>Export${CZ && czPr ? ' – ' + esc(czPr) : ''}${revAre() ? ' · ' + revNr(revCur()) : ''}</h3>
+    <div class="exp-cols">${col('pdf', 'PDF')}${col('xls', 'Excel')}</div>
+    ${el ? `<div class="exp-el"><b>F1–F6 pe cheltuieli</b> <span class="mut">(după bifa „eligibil” din devize)</span><div>
+      <label><input type="checkbox" data-el="tot"${vel.has('tot') ? ' checked' : ''}> toate cheltuielile</label>
+      <label><input type="checkbox" data-el="el"${vel.has('el') ? ' checked' : ''}> doar eligibile</label>
+      <label><input type="checkbox" data-el="ne"${vel.has('ne') ? ' checked' : ''}> doar neeligibile</label></div></div>` : ''}
+    <p class="hint">${window.showDirectoryPicker ? `După „Exportă…” alegi folderul. În el se creează folderul <b>${expAzi()}</b>, cu toate fișierele bifate.` : 'Browserul acesta nu poate scrie într-un folder: fișierele se descarcă pe rând (în Chrome sau Edge se pot pune direct într-un folder).'}
+    Fișierele PDF se desenează din formularele de tipar (fără fereastra de tipărire), ca imagini clare.</p>
+    <div class="mact"><button class="ghost" data-a="0">Renunță</button><button class="primary" data-a="1">Exportă…</button></div></div>`;
+  const bif = () => [...bg.querySelectorAll('input[data-k]:checked')].map((x) => x.dataset.k);
+  const vari = () => (el ? [...bg.querySelectorAll('input[data-el]:checked')].map((x) => x.dataset.el) : ['tot']);
+  bg.addEventListener('click', (ev) => {
+    const a = ev.target.closest('a[data-tot],a[data-nimic]');
+    if (a) { ev.preventDefault(); const f = a.dataset.tot || a.dataset.nimic; bg.querySelectorAll(`input[data-k^="${f}:"]:not(:disabled)`).forEach((x) => { x.checked = !!a.dataset.tot; }); return; }
+    const b = ev.target.closest('button[data-a]'); if (!b) return;
+    if (b.dataset.a === '0') { bg.remove(); return; }
+    const k = bif(), v = vari();
+    if (!k.length) { toast('Bifează cel puțin un document.', 2500); return; }
+    if (!v.length) { toast('Alege cel puțin o variantă: toate, eligibile sau neeligibile.', 3000); return; }
+    store.set('exp-bife', k); if (el) store.set('exp-el', v);
+    expRuleaza(bg, k, v).catch((e) => { console.error(e); alertModal('Exportul nu a reușit', '<p>' + esc(e.message) + '</p>'); bg.remove(); });
+  });
+  bg.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') bg.remove(); });
+  document.body.appendChild(bg);
+}
+/* lista de fișiere de făcut: { nume, fa: async () => Blob } */
+function expPlan(k, vari) {
+  const K = new Set(k); const job = []; const rs = revSufix(); const pr = czPr;
+  const add = (nume, fa) => job.push({ nume: numeSigur(nume), fa });
+  for (const v of vari) {
+    const t = v === 'tot' ? '' : v; const suf = rs + czElSuf(t);
+    const pdfCz = (ce, nume) => add(nume + suf + '.pdf', async () => { const D = czCuElig(t, () => expPagini(czHtmlTipar(ce), 'cz')); return D.length ? expPdf(D, expStop) : null; });
+    if (K.has('pdf:f1')) pdfCz('f1', 'F1');
+    if (K.has('pdf:f2')) pdfCz('f2', 'F2');
+    if (K.has('pdf:f4')) pdfCz('f4', 'F4');
+    if (K.has('pdf:f6')) pdfCz('f6', 'F6');
+    if (K.has('xls:fx')) add('F1 F2 F4 F6' + suf + '.xlsx', async () => { await exExcelJS(); EXP_CAPT = []; try { await czCuElig(t, () => czExportExcel()); return EXP_CAPT[0] && EXP_CAPT[0].blob; } finally { EXP_CAPT = null; } });
+    if (!REV_V && (K.has('pdf:f3') || K.has('pdf:ant') || K.has('xls:f3x'))) {
+      for (const L of expListe(t)) {
+        const n = L.nume.replace(/\.json$/i, '');
+        if (K.has('pdf:f3')) add('F3 - ' + n + suf + '.pdf', async () => { const o = await expCitesteLista(L); const h = expCuLista(o, L.nume, () => renderF3(false)); return expPdf([{ html: h, pag: 'f3' }], expStop); });
+        if (K.has('pdf:ant')) add('Antemasuratoare - ' + n + suf + '.pdf', async () => {
+          const o = await expCitesteLista(L);
+          const r = expCuLista(o, L.nume, () => ({ h: renderAnt(), s: ['Antemăsurătoare', (P.antet.categorie || '').trim()].filter(Boolean).join(' · ') }));
+          return expPdf([{ html: r.h, pag: 'ant', subsol: r.s }], expStop);
+        });
+        if (K.has('xls:f3x')) add('F3 - ' + n + suf + '.xlsx', async () => {
+          await exExcelJS(); const o = await expCitesteLista(L); EXP_CAPT = [];
+          try { const pr2 = expCuLista(o, L.nume, () => exportExcel()); await pr2; return EXP_CAPT[0] && EXP_CAPT[0].blob; } finally { EXP_CAPT = null; idxEditor(); }
+        });
+      }
+    }
+  }
+  const pdfDg = (ce, nume) => add(nume + rs + '.pdf', async () => { const D = expPagini(dgHtmlTipar(ce), 'dg').filter((d) => !(ce === 'el' && !dgElig().on)); return D.length ? expPdf(D, expStop) : null; });
+  if (K.has('pdf:dg')) pdfDg('dg', 'Deviz general');
+  if (K.has('pdf:ob')) pdfDg('ob', 'Devize pe obiect');
+  if (K.has('pdf:el') && dgElig().on) pdfDg('el', 'Deviz general eligibil si neeligibil');
+  if (K.has('pdf:ach')) pdfDg('f4', 'Liste de achizitii');
+  if (K.has('pdf:ev')) pdfDg('ev', 'Evaluari');
+  if (K.has('pdf:gr')) pdfDg('gr', 'Esalonarea costurilor');
+  if (K.has('xls:dgx')) add('Devize' + rs + '.xlsx', async () => { await exExcelJS(); EXP_CAPT = []; try { await dgExportExcel(); return EXP_CAPT[0] && EXP_CAPT[0].blob; } finally { EXP_CAPT = null; } });
+  void pr; return job;
+}
+let EXP_CAPT = null, expOprit = false;
+const expStop = () => expOprit;
+async function expRuleaza(bg, k, vari) {
+  /* folderul se alege imediat după clic (browserul cere un gest al utilizatorului) */
+  let dir = null, sub = null;
+  if (window.showDirectoryPicker) {
+    let start; try { start = await idb.get('export-dir'); } catch (e) {}
+    try { dir = await window.showDirectoryPicker({ id: 'export-hh', mode: 'readwrite', startIn: start || 'documents' }); }
+    catch (e) { if (e.name === 'AbortError') return; try { dir = await window.showDirectoryPicker({ id: 'export-hh', mode: 'readwrite' }); } catch (e2) { if (e2.name === 'AbortError') return; throw e2; } }
+    try { await idb.set('export-dir', dir); } catch (e) {}
+    let nume = expAzi(), i = 2; while (await existaIntrare(dir, nume)) nume = expAzi() + ' (' + (i++) + ')';
+    sub = await dir.getDirectoryHandle(nume, { create: true });
+  }
+  if (!REV_V) await czSalveaza();
+  const job = expPlan(k, vari);
+  expOprit = false;
+  const m = bg.querySelector('.modal'); m.classList.add('exp-run');
+  m.innerHTML = `<h3>Export${sub ? ' în ' + esc(dir.name) + ' › ' + esc(sub.name) : ''}</h3><div class="exp-bar"><i style="width:0"></i></div><p class="exp-st">Pregătesc…</p><ul class="exp-fis"></ul><div class="mact"><button class="ghost" data-x="stop">Oprește</button></div>`;
+  const st = m.querySelector('.exp-st'), bar = m.querySelector('.exp-bar i'), ul = m.querySelector('.exp-fis');
+  m.querySelector('[data-x="stop"]').addEventListener('click', () => { expOprit = true; st.textContent = 'Se oprește după fișierul în lucru…'; });
+  const facute = [], gresite = [], goale = [], nume = new Set();
+  for (let i = 0; i < job.length; i++) {
+    if (expOprit) break;
+    const J = job[i]; st.textContent = `${i + 1} din ${job.length}: ${J.nume}`; bar.style.width = (i / job.length * 100) + '%';
+    try {
+      const blob = await J.fa(); if (expOprit && !blob) break;
+      if (!blob) { goale.push(J.nume); continue; }
+      let n = J.nume, c = 2; while (nume.has(n.toLowerCase())) n = J.nume.replace(/(\.\w+)$/, ' (' + (c++) + ')$1'); nume.add(n.toLowerCase());
+      if (sub) await scrieFisier(sub, n, blob);
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = n; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); await new Promise((r) => setTimeout(r, 400)); }
+      facute.push(n); ul.insertAdjacentHTML('beforeend', `<li>✓ ${esc(n)}</li>`); ul.scrollTop = ul.scrollHeight;
+    } catch (e) {
+      if (e && e.message === 'oprit') break;
+      console.error(e); gresite.push(J.nume + ': ' + e.message); ul.insertAdjacentHTML('beforeend', `<li class="err">✕ ${esc(J.nume)}: ${esc(e.message)}</li>`);
+    }
+  }
+  bar.style.width = '100%';
+  st.innerHTML = `${expOprit ? 'Oprit. ' : ''}<b>${facute.length}</b> ${facute.length === 1 ? 'fișier exportat' : 'fișiere exportate'}${sub ? ` în <b>${esc(dir.name)} › ${esc(sub.name)}</b>` : ''}.${gresite.length ? ` ${gresite.length} nu au reușit.` : ''}${goale.length ? ` Fără conținut (sărite): ${esc(goale.join(', '))}.` : ''}`;
+  const act = m.querySelector('.mact'); act.innerHTML = '<button class="primary">Închide</button>'; act.querySelector('button').addEventListener('click', () => bg.remove()); act.querySelector('button').focus();
+}
+
+/* ---------- backup / salvare: tot proiectul într-un singur fișier, care se poate încărca înapoi ---------- */
+const BAK_APP = 'backup-antem-hh';
+async function bakFisiere(pr) {
+  const F = [];
+  for await (const [n, h] of pr.dir.entries()) {
+    if (h.kind !== 'file' || n.startsWith('~$')) continue;
+    if (libCur && libCur.proiect === pr.nume && libCur.fisier === n && dirty) { F.push({ nume: n, t: JSON.stringify(P, null, 1), nesalvat: true }); continue; }
+    const f = await h.getFile();
+    if (/\.json$/i.test(n)) F.push({ nume: n, t: await f.text(), mtime: f.lastModified });
+    else { const b = new Uint8Array(await f.arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); F.push({ nume: n, b64: btoa(s), mtime: f.lastModified }); }
+  }
+  return F;
+}
+async function bakSalveaza() {
+  if (!(await expPregatesteProiect())) { alertModal('Backup', '<p>Deschide întâi proiectul (sau o listă salvată în el).</p>'); return; }
+  const pr = gasestePr(czPr); if (!pr) return;
+  if (!REV_V) await czSalveaza();
+  toast('Pregătesc backup-ul proiectului ' + pr.nume + '…', 4000);
+  const fisiere = await bakFisiere(pr);
+  const o = { app: BAK_APP, v: 1, proiect: pr.nume, data: Date.now(), de: (window.ONLINE && window.ONLINE.user && window.ONLINE.user.email) || '', fisiere };
+  const gz = await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+  const d = new Date(); const ora = String(d.getHours()).padStart(2, '0') + '-' + String(d.getMinutes()).padStart(2, '0');
+  await salveazaBlob(new Blob([gz], { type: 'application/gzip' }), numeSigur('Backup ' + pr.nume + ' ' + expAzi() + ' ' + ora) + '.antem.gz', { description: 'Backup proiect antemăsurători', accept: { 'application/gzip': ['.gz'] } });
+}
+async function bakCiteste(file) {
+  const b = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+  const text = b[0] === 0x1f && b[1] === 0x8b ? await new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))).text() : await file.text();
+  const o = JSON.parse(text);
+  if (!o || o.app !== BAK_APP || !Array.isArray(o.fisiere)) throw new Error('Fișierul nu e un backup de proiect făcut din aplicație.');
+  return o;
+}
+function bakAlegeFisier() {
+  return new Promise((res) => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.gz,.json,application/gzip,application/json'; i.addEventListener('change', () => res(i.files[0] || null)); i.click(); });
+}
+async function bakRestaureaza() {
+  if (!(await expPregatesteProiect())) { alertModal('Restaurare', '<p>Deschide întâi proiectul în care vrei să încarci backup-ul.</p>'); return; }
+  if (REV_V) revIesi();
+  const pr = gasestePr(czPr); if (!pr) return;
+  const f = await bakAlegeFisier(); if (!f) return;
+  let o; try { o = await bakCiteste(f); } catch (e) { alertModal('Nu pot citi backup-ul', '<p>' + esc(e.message) + '</p>'); return; }
+  const online = !!window.ONLINE;
+  const F = o.fisiere.filter((x) => x.t != null || (!online && x.b64));
+  const exist = new Set(); for await (const [n] of pr.dir.entries()) exist.add(n);
+  const desc = (x) => x.nume === CZ_FIS ? 'datele proiectului, devizele și formularele' : /^_revizie /.test(x.nume) ? 'revizie înghețată' : /\.json$/i.test(x.nume) ? 'listă' : 'fișier';
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal bak-m"><h3>Încarc backup-ul în ${esc(pr.nume)}</h3>
+    <p>Backup al proiectului <b>${esc(o.proiect)}</b> din ${esc(fmtData(o.data))}${o.de ? ' (' + esc(o.de) + ')' : ''}, ${F.length} fișiere.${o.proiect !== pr.nume ? ' <b class="err">Atenție: e al altui proiect.</b>' : ''}</p>
+    <div class="bak-l">${F.map((x, i) => `<label><input type="checkbox" data-i="${i}" checked> <span>${esc(x.nume.replace(/\.json$/i, ''))} <small>${desc(x)}${exist.has(x.nume) ? ' · se înlocuiește' : ' · nou'}</small></span></label>`).join('')}</div>
+    <p class="hint">Fișierele bifate înlocuiesc varianta de acum cu cea din backup; celelalte fișiere ale proiectului rămân cum sunt.${online ? ' Varianta de acum a fiecărei liste rămâne și în istoricul listei.' : ' Dacă vrei să poți reveni, salvează întâi un backup al stării de acum.'}</p>
+    <div class="mact"><button class="ghost" data-b="bak" style="margin-right:auto">Backup al stării de acum…</button><button class="ghost" data-b="0">Renunță</button><button class="danger" data-b="1">Restaurează</button></div></div>`;
+  document.body.appendChild(bg);
+  bg.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('button[data-b]'); if (!b) return;
+    if (b.dataset.b === '0') { bg.remove(); return; }
+    if (b.dataset.b === 'bak') { bakSalveaza().catch((e) => alertModal('Backup', '<p>' + esc(e.message) + '</p>')); return; }
+    const ales = [...bg.querySelectorAll('input[data-i]:checked')].map((x) => F[+x.dataset.i]);
+    if (!ales.length) { bg.remove(); return; }
+    b.disabled = true; b.textContent = 'Se restaurează…';
+    try {
+      for (const x of ales) {
+        if (x.t != null) await scrieFisier(pr.dir, x.nume, x.t);
+        else { const s = atob(x.b64); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); await scrieFisier(pr.dir, x.nume, new Blob([u])); }
+      }
+      bg.remove();
+      clearTimeout(czT); czMod = false;
+      await libCiteste(); await czIncarca(pr.nume);
+      const deschisa = libCur && libCur.proiect === pr.nume && ales.find((x) => x.nume === libCur.fisier);
+      if (deschisa) { try { const h = await pr.dir.getFileHandle(libCur.fisier); const fl = await h.getFile(); const fis = libCur.fisier; incarcaProiect(JSON.parse(await fl.text()), fl.name, h); fileMtime = fl.lastModified; await actualizeazaLocLib(); void fis; } catch (e) { console.warn(e); } }
+      czRedeseneaza(); dvTreeRender(); revBanner();
+      toast('Am restaurat ' + ales.length + ' fișiere din backup.', 4000);
+    } catch (e) { console.error(e); alertModal('Restaurarea nu a reușit', '<p>' + esc(e.message) + '</p>'); b.disabled = false; b.textContent = 'Restaurează'; }
+  });
+}
+function bakDialog() {
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal"><h3>Backup / salvare</h3>
+    <p>Backup-ul e o copie pe calculator a întregului proiect${czPr ? ' <b>' + esc(czPr) + '</b>' : ''}: datele proiectului, devizele, formularele F1–F6, reviziile și toate listele, într-un singur fișier <code>.antem.gz</code>.</p>
+    <div class="bak-act"><button class="primary" data-b="s">⇩ Salvează backup pe calculator…</button><button data-b="r">⇧ Încarcă un backup…</button></div>
+    <p class="hint">La încărcare alegi ce fișiere se înlocuiesc. Pentru variante ale devizelor în același proiect folosește reviziile (butonul Rev din bara devizelor).</p>
+    <div class="mact"><button class="ghost" data-b="0">Închide</button></div></div>`;
+  bg.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-b]'); if (!b) return; bg.remove();
+    const err = (e) => { console.error(e); alertModal('Backup', '<p>' + esc(e.message) + '</p>'); };
+    if (b.dataset.b === 's') bakSalveaza().catch(err); else if (b.dataset.b === 'r') bakRestaureaza().catch(err);
+  });
+  document.body.appendChild(bg);
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('.xm-exp, .xm-bak'); if (!b) return;
+  xmInchide();
+  if (b.classList.contains('xm-exp')) exportDialog().catch((e) => { console.error(e); alertModal('Export', '<p>' + esc(e.message) + '</p>'); });
+  else bakDialog();
+});
+
 // expun câteva funcții pentru verificare
 window.__antem = { exportExcel, libInit, libCiteste, get libCur() { return libCur; }, get fileHandle() { return fileHandle; }, get P() { return P; }, CALC: () => CALC, IDX: () => IDX, importaWorkbook, incarcaProiect, renderF3, renderAnt, tipareste,
-  cz: { get CZ() { return CZ; }, get pr() { return czPr; }, czIncarca, czRender, czCalc, get prCur() { return prCur; }, setPrCur, dgModel, dgModelOb, dgObiecte, dgExportExcel, dgHtmlTipar, dgRender, czModelF1, czModelF2, czModelF6, czListeF4, czExportExcel, czHtmlTipar, czSalveaza, czIntra } };
+  cz: { get CZ() { return CZ; }, get pr() { return czPr; }, czIncarca, czRender, czCalc, get prCur() { return prCur; }, setPrCur, dgModel, dgModelOb, dgObiecte, dgExportExcel, dgHtmlTipar, dgRender, czModelF1, czModelF2, czModelF6, czListeF4, czExportExcel, czHtmlTipar, czSalveaza, czIntra, exportDialog, expPdf, expPlan, revInchide, revArata, revIesi, bakFisiere, czCuElig, get REV_V() { return REV_V; } } };
 (window.ONLINE ? window.ONLINE.gata : Promise.resolve()).then(pornire);   // online: după conectare
 })();
 </script>

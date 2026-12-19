@@ -92,7 +92,7 @@ rep("      retPromise = new Promise((resolve, reject) => {", "      retPromise =
 rep("      }).then(async () => {", "      })).then(async () => {")
 rep('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"')
 (DIST / 'cautare-articole.html').write_text(html, encoding='utf-8')
-for f in ('ai-cautare.js', 'import-360.js', 'sql-wasm-inline.js', 'exceljs.min.js', 'xlsx.full.min.js'):
+for f in ('ai-cautare.js', 'import-360.js', 'sql-wasm-inline.js', 'exceljs.min.js', 'xlsx.full.min.js', 'jspdf.umd.min.js', 'html-to-image.js'):
     shutil.copy2(SURSA / f, DIST / f)
 shutil.copy2(AICI / 'online-antem.js', DIST / 'online-antem.js')
 assert not any((DIST / f).exists() for f in ('date-articole.js', 'date-retete.js', 'date-preturi.js')), 'baza WinDoc nu are ce căuta în pagina publică'
