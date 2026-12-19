@@ -289,6 +289,28 @@
   .selbar b { color: var(--acct); }
   .selbar .sp { flex: 1; }
   .selbar button { padding: 2px 10px; font-size: 12.5px; }
+  /* articolele: tras de grip, bifate, restrânse, excluse din F3 */
+  .agrip { display: inline-flex; width: 16px; height: 26px; align-items: center; justify-content: center; color: var(--mut2); cursor: grab; touch-action: none; border-radius: 6px; opacity: .5; flex: none; }
+  .agrip svg { width: 10px; height: 16px; fill: currentColor; }
+  .card:hover > .head .agrip, .card:hover > .cap-row .agrip, .card.abif .agrip { opacity: 1; }
+  .agrip:hover { color: var(--tx); background: var(--hover); }
+  input.asel { margin: 0; width: 15px; height: 15px; accent-color: var(--acc); cursor: pointer; flex: none; }
+  button.rs { width: 22px; height: 26px; padding: 0; border: none; background: none; box-shadow: none; color: var(--mut); font-size: 12px; flex: none; }
+  button.rs:hover { background: var(--hover); color: var(--tx); }
+  .doc-list > .card.abif { box-shadow: inset 4px 0 0 var(--acc), var(--sh1); background-image: linear-gradient(var(--accs), var(--accs)); }
+  .doc-list > .card.atrag { opacity: .35; }
+  .doc-list > .card.adrop-sus { box-shadow: inset 0 3px 0 var(--acc), var(--sh1); }
+  .doc-list > .card.adrop-jos { box-shadow: inset 0 -3px 0 var(--acc), var(--sh1); }
+  .doc-list > .card.restrans { contain-intrinsic-size: auto 96px; }
+  .card.restrans > :not(.head):not(.den) { display: none !important; }
+  .card.restrans > textarea.den { margin-bottom: 0; }
+  .head .rinfo { font-size: 12px; color: var(--mut); }
+  .card.farf3 { opacity: .5; }
+  .card.farf3:hover, .card.farf3:focus-within, .card.farf3.sel { opacity: .85; }
+  .head .f3tag { font-size: 11.5px; padding: 1px 8px; border-radius: 10px; background: var(--rdbg); color: var(--rdtx); box-shadow: inset 0 0 0 1px var(--rdl); white-space: nowrap; }
+  .acts button.f3 { font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+  .acts button.f3.off { color: var(--rdtx); background: var(--rdbg); text-decoration: line-through; }
+  .foot button.lip { color: var(--acct); }
   .selbar button.del:hover { background: var(--rdbg); color: var(--rdtx); border-color: var(--rdl, var(--line)); }
   table.lin td.rk { width: 30px; color: var(--mut2); font-family: var(--mono); font-size: 12.5px; text-align: right; padding-right: 6px; }
   table.lin input.in { width: 100%; padding: 4px 6px; }
@@ -1085,10 +1107,10 @@ body[data-mod=proiect] .fe-lay { grid-template-columns: 450px minmax(0, 1fr); }
     <div class="ed-wrap">
       <div>
         <div class="help fe-expl" id="help">
-          În <b>Calcul</b> scrii expresia ca în Excel, de ex. <code>2*9*1.40*0.10*0.10</code>. Referințe: <code>r1</code>, <code>r2</code>… = rândurile de calcul ale articolului; <code>[3]</code> = cantitatea articolului 3; <code>[17.1]</code> = materialul 17.1; <code>[7].r1</code> = rândul 1 al articolului 7; <code>[13].s</code> = subtotalul articolului 13, înainte de rotunjire; <code>SUM(r1:r5)</code> = suma rândurilor 1–5 (și <code>SUM(r1:r3;r7)</code>, <code>SUM([7].r1:r5)</code>). <b>Chei:</b> în coloana <b>Cheie</b> scrii o etichetă (ex. <code>10</code> sau <code>alb</code>), iar <code>{10}</code> adună rândurile cu cheia 10 — la un material, din rândurile articolului lui; <code>[13]{alb}</code> le adună din articolul 13, iar <code>[*]{glet}</code> le adună din <b>toată lista</b> (de ex. scrii cheia <code>glet</code> la rândurile din articolele care se gletuiesc și o chemi cu <code>[*]{glet}</code> în articolul de glet; sub rând vezi din ce poziții vin). Coloana <b>Σ</b> alege ce rânduri se adună în total. Butoanele <b>↑ ↓ +</b> mută rândurile sau inserează unul nou (și <b>Enter</b> într-un rând, <b>Alt+↑/↓</b>); rândurile se pot și trage de grip (<b>⠿</b>). Bifează mai multe rânduri (Shift+click pentru un interval) ca să le muți, duplici, marchezi sau ștergi împreună. <b>⚑</b> de la capătul unui rând îl marchează ca de verificat, la fel ca ⚑ de la articol. Referințele se renumerotează singure când muți articole sau rânduri.
+          În <b>Calcul</b> scrii expresia ca în Excel, de ex. <code>2*9*1.40*0.10*0.10</code>. Referințe: <code>r1</code>, <code>r2</code>… = rândurile de calcul ale articolului; <code>[3]</code> = cantitatea articolului 3; <code>[17.1]</code> = materialul 17.1; <code>[7].r1</code> = rândul 1 al articolului 7; <code>[13].s</code> = subtotalul articolului 13, înainte de rotunjire; <code>SUM(r1:r5)</code> = suma rândurilor 1–5 (și <code>SUM(r1:r3;r7)</code>, <code>SUM([7].r1:r5)</code>). <b>Chei:</b> în coloana <b>Cheie</b> scrii o etichetă (ex. <code>10</code> sau <code>alb</code>), iar <code>{10}</code> adună rândurile cu cheia 10 — la un material, din rândurile articolului lui; <code>[13]{alb}</code> le adună din articolul 13, iar <code>[*]{glet}</code> le adună din <b>toată lista</b> (de ex. scrii cheia <code>glet</code> la rândurile din articolele care se gletuiesc și o chemi cu <code>[*]{glet}</code> în articolul de glet; sub rând vezi din ce poziții vin). Coloana <b>Σ</b> alege ce rânduri se adună în total. Butoanele <b>↑ ↓ +</b> mută rândurile sau inserează unul nou (și <b>Enter</b> într-un rând, <b>Alt+↑/↓</b>); rândurile se pot și trage de grip (<b>⠿</b>). Bifează mai multe rânduri (Shift+click pentru un interval) ca să le muți, duplici, marchezi sau ștergi împreună. <b>⚑</b> de la capătul unui rând îl marchează ca de verificat, la fel ca ⚑ de la articol. Referințele se renumerotează singure când muți articole sau rânduri. <b>Articolele</b> se mută trăgând de grip-ul (<b>⠿</b>) din stânga numărului, cu tot cu materialele lor; bifează mai multe (căsuța de lângă număr, Shift+click pentru un interval) ca să le muți, restrângi sau excluzi din F3 împreună. <b>▾</b> restrânge articolul la denumire și cantitate. <b>F3</b> exclude articolul din F3 (rămâne în listă, estompat). Rândurile bifate se pot <b>copia</b> și <b>lipi</b> în alt articol (butonul „Lipește” de sub rânduri).
         </div>
         <div class="lq" id="lq" hidden><div class="lq-row"><input type="search" id="lqIn" placeholder="Caută în listă: nr., simbol, denumire, explicații, rânduri de calcul…" autocomplete="off"><span class="lq-n" id="lqN"></span><button class="ghost" id="lqSus" title="Rezultatul anterior (Shift+Enter)">↑</button><button class="ghost" id="lqJos" title="Rezultatul următor (Enter)">↓</button><button class="ghost" id="lqX" title="Închide (Esc)">✕</button></div><div class="lq-res" id="lqRes"></div></div>
-        <div class="verif" id="verif" hidden></div><datalist id="dlChei"></datalist>
+        <div class="verif" id="verif" hidden></div><div class="verif abar" id="abar" hidden></div><datalist id="dlChei"></datalist>
         <div class="doc-list" id="doc-list"></div>
       </div>
       <aside class="panel" id="panel">
@@ -2069,7 +2091,7 @@ function htmlLinii(el) {
 }
 function htmlSelbar(el) {
   const n = bifate(el).size;
-  return `<b>${n} ${n === 1 ? 'rând bifat' : 'rânduri bifate'}</b><span class="sp"></span><button data-a="sel-sus" title="Mută rândurile bifate mai sus (Alt+↑)">↑ Sus</button><button data-a="sel-jos" title="Mută rândurile bifate mai jos (Alt+↓)">↓ Jos</button><button data-a="sel-dup" title="Copiază rândurile bifate dedesubt">Duplică</button><button data-a="sel-marcaj" title="Marchează rândurile bifate ca de verificat (sau scoate marcajul, dacă sunt toate marcate)">⚑ ${el.linii.filter((L) => bifate(el).has(L.id)).every((L) => L.marcat) ? 'Scoate marcajul' : 'Marchează'}</button><button class="del" data-a="sel-sterge" title="Șterge rândurile bifate">Șterge</button><button class="ghost" data-a="sel-nimic">Debifează</button>`;
+  return `<b>${n} ${n === 1 ? 'rând bifat' : 'rânduri bifate'}</b><span class="sp"></span><button data-a="sel-sus" title="Mută rândurile bifate mai sus (Alt+↑)">↑ Sus</button><button data-a="sel-jos" title="Mută rândurile bifate mai jos (Alt+↓)">↓ Jos</button><button data-a="sel-dup" title="Copiază rândurile bifate dedesubt">Duplică</button><button data-a="sel-copiaza" title="Copiază rândurile bifate, ca să le lipești în alt articol (butonul „Lipește” de sub rândurile lui)">Copiază</button><button data-a="sel-marcaj" title="Marchează rândurile bifate ca de verificat (sau scoate marcajul, dacă sunt toate marcate)">⚑ ${el.linii.filter((L) => bifate(el).has(L.id)).every((L) => L.marcat) ? 'Scoate marcajul' : 'Marchează'}</button><button class="del" data-a="sel-sterge" title="Șterge rândurile bifate">Șterge</button><button class="ghost" data-a="sel-nimic">Debifează</button>`;
 }
 /* actualizează bifele unui articol fără să redesenez tot */
 function actualizeazaBife(el) {
@@ -2112,6 +2134,7 @@ function htmlFoot(el) {
   return `<div class="foot">
       <button class="ghost" data-a="linie">+ rând de calcul</button>
       <button class="ghost" data-a="linie-text" title="Un subtitlu între rânduri, ex. „• la etaj 1:” — nu se calculează">+ subtitlu</button>
+      ${btnLipeste()}
       <label>Corecție <input class="in" data-f="corectie" value="${esc(valCorectie(el))}" placeholder="—" title="Gol = fără rând de corecție"> %</label>
       <label>Rotunjire în sus la <select class="in" data-f="zecimale">${optZec(el)}</select> zecimale</label>
       <span class="res">Subtotal <b data-sub="${el.id}"></b></span>
@@ -2135,15 +2158,24 @@ function htmlMaterial(s, nr) {
     ${htmlLinii(s)}${htmlFoot(s)}
   </div>`;
 }
+const GRIPA = '<span class="agrip" title="Trage ca să muți articolul cu materialele lui (sau toate articolele bifate)"><svg viewBox="0 0 10 16" aria-hidden="true"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg></span>';
+const selA = new Set();          // articolele / capitolele bifate (id); nu se salvează în fișier
+const restranse = new Set();     // articolele restrânse (id); nu se salvează în fișier
+let ultimA = null;               // pentru Shift+click (bifare pe interval)
+const asel = (e) => `${GRIPA}<input type="checkbox" class="asel" data-asel title="Bifează (Shift+click = un interval), ca să muți, restrângi sau excluzi din F3 mai multe deodată"${selA.has(e.id) ? ' checked' : ''}>`;
+const btnF3 = (e) => `<button class="f3${e.faraF3 ? ' off' : ''}" data-a="f3" title="${e.faraF3 ? 'Articolul NU se include în F3 (rămâne în listă). Click = se include din nou' : 'Se include în F3. Click = nu se include în F3 (rămâne în listă, estompat)'}">F3</button>`;
 function htmlArticol(e, nr) {
-  return `<div class="card art${e.id === selId ? ' sel' : ''}${e.marcat ? ' marcat' : ''}" data-id="${e.id}">
+  const rs = restranse.has(e.id), ns = (e.sub || []).length;
+  return `<div class="card art${e.id === selId ? ' sel' : ''}${e.marcat ? ' marcat' : ''}${rs ? ' restrans' : ''}${e.faraF3 ? ' farf3' : ''}${selA.has(e.id) ? ' abif' : ''}" data-id="${e.id}">
     <div class="head">
+      ${asel(e)}<button class="rs" data-a="restrange" title="${rs ? 'Extinde articolul (arată rândurile de calcul și materialele)' : 'Restrânge articolul: rămân doar denumirea și cantitatea'}">${rs ? '▸' : '▾'}</button>
       <span class="nr">${nr}</span>
       <div class="fsim"><input class="in sim" data-f="simbol" value="${esc(e.simbol)}" placeholder="Simbol WinDoc" autocomplete="off" spellcheck="false"><div class="ac"></div></div>
       <input class="in um" data-f="um" value="${esc(e.um)}" placeholder="UM">
       <div class="cant" data-cbox="${e.id}"><b data-cant="${e.id}"></b><span>${esc(e.um)}</span></div>
+      ${rs && ns ? `<span class="rinfo">+ ${ns} ${ns === 1 ? 'material' : 'materiale'}</span>` : ''}${e.faraF3 ? '<span class="f3tag" title="Articolul rămâne în listă, dar nu apare în F3 și nu intră în totaluri">nu intră în F3</span>' : ''}
       <div class="acts">
-        ${btnMarcaj(e)}<button data-a="sus" title="Mută mai sus">↑</button><button data-a="jos" title="Mută mai jos">↓</button>
+        ${btnF3(e)}${btnMarcaj(e)}<button data-a="sus" title="Mută mai sus">↑</button><button data-a="jos" title="Mută mai jos">↓</button>
         <button data-a="dup" title="Duplică articolul">⧉</button>
         <button class="del" data-a="sterge" title="Șterge articolul">✕</button>
       </div>
@@ -2162,9 +2194,9 @@ function htmlArticol(e, nr) {
   </div>`;
 }
 function htmlCapitol(c) {
-  return `<div class="card cap${c.id === selId ? ' sel' : ''}" data-id="${c.id}">
+  return `<div class="card cap${c.id === selId ? ' sel' : ''}${selA.has(c.id) ? ' abif' : ''}" data-id="${c.id}">
     <div class="cap-row">
-      <span class="lbl">Capitol</span>
+      ${asel(c)}<span class="lbl">Capitol</span>
       <input data-f="titlu" value="${esc(c.titlu)}" placeholder="Titlul capitolului">
       <div class="acts">
         <button data-a="sus" title="Mută mai sus">↑</button><button data-a="jos" title="Mută mai jos">↓</button>
@@ -2176,6 +2208,7 @@ function htmlCapitol(c) {
 }
 function renderEditor() {
   if (!P.elemente.length) {
+    renderABar();
     docList.innerHTML = `<div class="empty-doc">Antemăsurătoarea e goală.<br>Adaugă un capitol sau un articol, caută un articol în panoul din dreapta, ori importă un fișier Excel.
       <div class="acts"><button data-a="capitol-nou">+ Capitol</button><button data-a="articol-nou" class="primary">+ Articol</button><button data-a="art-imp">Articole din altă listă…</button><button data-a="import">Import Excel</button></div></div>`;
     updTarget(); return;
@@ -2185,7 +2218,7 @@ function renderEditor() {
   autoGrowToate($$('textarea', docList));
   actualizeazaValori();
   updTarget();
-  renderVerif();
+  renderVerif(); renderABar();
   actualizeazaChei();
   lqMarcheaza();
 }
@@ -2204,7 +2237,7 @@ function renderCard(el) {
     const nou = tpl.content.firstElementChild; carduri[k].replaceWith(nou);
     autoGrowToate($$('textarea', nou));
   });
-  actualizeazaValori(); updTarget(); renderVerif(); actualizeazaChei();
+  actualizeazaValori(); updTarget(); renderVerif(); renderABar(); actualizeazaChei();
   return true;
 }
 /* cheile folosite în listă, ca sugestii în coloana Cheie (aceeași cheie scrisă la fel peste tot) */
@@ -2242,6 +2275,7 @@ function urmatorulMarcat() {
   else if (ultimaTinta && ultimaTinta.id === selId) { const k = toate.findIndex((e) => e.id === selId); const j = k >= 0 ? toate[k].linii.findIndex((L) => L.id === ultimaTinta.lid) : -1; if (k >= 0) { i0 = k; j0 = ultimaTinta.lid ? j : -1; } }
   const t = tinte.find((x) => x.i > i0 || (x.i === i0 && x.j > j0)) || tinte[0];
   ultimaTinta = { id: t.e.id, lid: t.L ? t.L.id : null };
+  if (t.L || t.e.tip === 'material') asiguraVizibil(t.e.id);
   selecteaza(t.e.id);
   const c = docList.querySelector(`.card[data-id="${t.e.id}"]`); if (!c) return;
   const tinta = t.L ? c.querySelector(`tr[data-l="${t.L.id}"]`) : c;
@@ -2300,6 +2334,154 @@ function actualizeazaValori() {
   }
 }
 
+/* ---- articolele bifate: mutare, restrângere, F3 împreună ---- */
+function bifateA() { for (const id of [...selA]) if (!P.elemente.some((e) => e.id === id)) selA.delete(id); return selA; }
+function renderABar() {
+  const b = $('#abar'); if (!b) return;
+  const art = P.elemente.filter((e) => e.tip === 'articol');
+  if (!art.length) { b.hidden = true; return; }
+  b.hidden = false;
+  const n = bifateA().size; const nx = art.filter((e) => e.faraF3).length;
+  const fx = nx ? `<span class="hint" title="Articolele estompate rămân în listă, dar nu apar în F3 și nu intră în totaluri">${nx} ${nx === 1 ? 'articol nu intră' : 'articole nu intră'} în F3</span>` : '';
+  if (n) {
+    const sel = P.elemente.filter((e) => selA.has(e.id) && e.tip === 'articol');
+    const toateX = sel.length && sel.every((e) => e.faraF3);
+    b.innerHTML = `<span class="cnt" style="color:var(--acct)">${n} ${n === 1 ? 'bifat' : 'bifate'}</span><span class="hint">Trage de ⠿ ca să le muți împreună.</span><span class="sp"></span>${fx}` +
+      `<button data-ab="restrange" title="Restrânge articolele bifate">▸ Restrânge</button><button data-ab="extinde" title="Extinde articolele bifate">▾ Extinde</button>` +
+      (sel.length ? `<button data-ab="${toateX ? 'inf3' : 'farf3'}" title="${toateX ? 'Articolele bifate intră din nou în F3' : 'Articolele bifate rămân în listă, estompate, dar nu apar în F3'}">${toateX ? 'Include în F3' : 'Nu se includ în F3'}</button>` : '') +
+      `<button class="ghost" data-ab="nimic">Debifează</button>`;
+  } else {
+    b.innerHTML = `<span class="hint" title="Shift+click = un interval. Articolele bifate le poți muta (trage de ⠿), restrânge sau exclude din F3 împreună.">Bifează articolele (căsuța de lângă număr) ca să lucrezi cu mai multe deodată.</span><span class="sp"></span>${fx}` +
+      `<button data-ab="restrange-tot" title="Restrânge toate articolele: rămân denumirea și cantitatea">▸ Restrânge tot</button><button data-ab="extinde-tot" title="Extinde toate articolele">▾ Extinde tot</button>`;
+  }
+}
+function comutaRestrans(el, pune) {
+  if (pune === undefined) pune = !restranse.has(el.id);
+  if (pune) restranse.add(el.id); else restranse.delete(el.id);
+  if (!renderCard(el)) renderEditor();
+}
+/* un element ascuns într-un articol restrâns: extind articolul */
+function asiguraVizibil(id) {
+  const g = gaseste(id); if (!g) return;
+  const top = g.parent || g.el;
+  if (restranse.delete(top.id)) { if (!renderCard(top)) renderEditor(); }
+}
+$('#abar').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button[data-ab]'); if (!b) return;
+  const a = b.dataset.ab; const art = P.elemente.filter((e) => e.tip === 'articol');
+  if (a === 'nimic') { selA.clear(); ultimA = null; renderEditor(); return; }
+  if (a === 'restrange-tot' || a === 'extinde-tot') { restranse.clear(); if (a === 'restrange-tot') art.forEach((e) => restranse.add(e.id)); renderEditor(); return; }
+  const sel = art.filter((e) => selA.has(e.id));
+  if (a === 'restrange' || a === 'extinde') { sel.forEach((e) => { if (a === 'restrange') restranse.add(e.id); else restranse.delete(e.id); }); renderEditor(); return; }
+  if (a === 'farf3' || a === 'inf3') {
+    if (!sel.length) return;
+    pushUndo(); sel.forEach((e) => { if (a === 'farf3') e.faraF3 = true; else delete e.faraF3; });
+    dupaSchimbare(true);
+    toast(a === 'farf3' ? `${sel.length} ${sel.length === 1 ? 'articol nu se mai include' : 'articole nu se mai includ'} în F3 (rămân în listă, estompate).` : `${sel.length} ${sel.length === 1 ? 'articol intră' : 'articole intră'} din nou în F3.`, 3500);
+  }
+});
+docList.addEventListener('click', (ev) => {
+  const cb = ev.target.closest('input[data-asel]'); if (!cb) return;
+  const card = cb.closest('.card[data-id]'); if (!card) return;
+  const id = card.dataset.id; const i2 = P.elemente.findIndex((e) => e.id === id); if (i2 < 0) return;
+  const i1 = ultimA ? P.elemente.findIndex((e) => e.id === ultimA) : -1;
+  const ids = ev.shiftKey && i1 >= 0 ? P.elemente.slice(Math.min(i1, i2), Math.max(i1, i2) + 1).map((e) => e.id) : [id];
+  ids.forEach((x) => { if (cb.checked) selA.add(x); else selA.delete(x); });
+  ultimA = id;
+  ids.forEach((x) => { const c = docList.querySelector(`:scope > .card[data-id="${x}"]`); if (c) { c.classList.toggle('abif', selA.has(x)); const i = c.querySelector('input[data-asel]'); if (i) i.checked = selA.has(x); } });
+  renderABar();
+});
+
+/* ---- mutarea articolelor (și a capitolelor) trăgând de grip: cu materialele lor, unul sau toate cele bifate ---- */
+let tragA = null;
+function curataTragA() {
+  if (!tragA) return;
+  docList.querySelectorAll(':scope > .card.atrag, :scope > .card.adrop-sus, :scope > .card.adrop-jos').forEach((c) => c.classList.remove('atrag', 'adrop-sus', 'adrop-jos'));
+  document.body.classList.remove('trage'); clearInterval(tragA.scroll); tragA = null;
+}
+docList.addEventListener('pointerdown', (ev) => {
+  const gr = ev.target.closest('.agrip'); if (!gr || ev.button !== 0) return;
+  const card = gr.closest('.card[data-id]'); if (!card) return;
+  const id = card.dataset.id; if (!P.elemente.some((e) => e.id === id)) return;
+  ev.preventDefault();
+  const ids = selA.has(id) ? P.elemente.filter((e) => selA.has(e.id)).map((e) => e.id) : [id];
+  tragA = { ids, y: ev.clientY, pornit: false, tinta: null, scroll: null, vy: 0, ly: ev.clientY };
+  try { gr.setPointerCapture(ev.pointerId); } catch (e) {}
+});
+function pozitieTragA(y) {
+  const cards = [...docList.querySelectorAll(':scope > .card[data-id]')];
+  docList.querySelectorAll(':scope > .card.adrop-sus, :scope > .card.adrop-jos').forEach((c) => c.classList.remove('adrop-sus', 'adrop-jos'));
+  let lo = 0, hi = cards.length;   // primul card al cărui mijloc e sub cursor (cardurile sunt în ordine)
+  while (lo < hi) { const m = (lo + hi) >> 1; const b = cards[m].getBoundingClientRect(); if (y < b.top + b.height / 2) hi = m; else lo = m + 1; }
+  tragA.tinta = lo;
+  if (lo < cards.length) cards[lo].classList.add('adrop-sus'); else if (cards.length) cards[cards.length - 1].classList.add('adrop-jos');
+}
+docList.addEventListener('pointermove', (ev) => {
+  if (!tragA) return;
+  if (!tragA.pornit) {
+    if (Math.abs(ev.clientY - tragA.y) < 4) return;
+    tragA.pornit = true; document.body.classList.add('trage');
+    tragA.ids.forEach((id) => { const c = docList.querySelector(`:scope > .card[data-id="${id}"]`); if (c) c.classList.add('atrag'); });
+    tragA.scroll = setInterval(() => { if (tragA && tragA.vy) { window.scrollBy(0, tragA.vy); pozitieTragA(tragA.ly); } }, 30);
+  }
+  tragA.ly = ev.clientY;
+  const v = ev.clientY < 90 ? -(90 - ev.clientY) / 3 - 8 : ev.clientY > window.innerHeight - 90 ? (ev.clientY - window.innerHeight + 90) / 3 + 8 : 0;   // derulare la margini, mai repede spre capăt
+  tragA.vy = Math.round(v);
+  pozitieTragA(ev.clientY);
+});
+docList.addEventListener('pointerup', () => {
+  if (!tragA) return;
+  const { ids, tinta, pornit } = tragA; curataTragA();
+  if (!pornit || tinta == null) return;
+  const L = P.elemente; const vechi = L.map((e) => e.id).join(',');
+  const muta = L.filter((e) => ids.includes(e.id));
+  const inainte = L.slice(0, tinta).filter((e) => !ids.includes(e.id)).length;
+  const rest = L.filter((e) => !ids.includes(e.id)); rest.splice(inainte, 0, ...muta);
+  if (rest.map((e) => e.id).join(',') === vechi) return;
+  pushUndo(); L.splice(0, L.length, ...rest); dupaSchimbare(true);
+  const n = muta.filter((e) => e.tip === 'articol').length;
+  toast(n > 1 ? `Am mutat ${n} articole (cu materialele lor). Ctrl+Z le pune la loc.` : n === 1 ? 'Am mutat articolul ' + IDX.get(muta.find((e) => e.tip === 'articol').id).nr + '. Ctrl+Z îl pune la loc.' : 'Am mutat capitolul.', 3000);
+});
+docList.addEventListener('pointercancel', curataTragA);
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && tragA) curataTragA(); });
+
+/* ---- copiere / lipire de rânduri de calcul între articole (merge și între liste, și între ferestre) ---- */
+const CLIP_R = 'antem-randuri-copiate';
+let clipR = store.get(CLIP_R, null);
+const btnLipeste = () => { const n = clipR && clipR.rows ? clipR.rows.length : 0; return `<button class="ghost lip" data-a="lipeste"${n ? '' : ' hidden'} title="${n ? 'Lipește rândurile copiate din poz. ' + esc(clipR.nr || '') + ' (după rândurile bifate aici sau la sfârșit)' : ''}">⎘ Lipește ${n} ${n === 1 ? 'rând' : 'rânduri'}</button>`; };
+function actualizeazaLipire() { docList.querySelectorAll('button[data-a="lipeste"]').forEach((b) => { b.outerHTML = btnLipeste(); }); }
+function copiazaRanduri(el) {
+  const bf = bifate(el); const rows = el.linii.filter((L) => bf.has(L.id)); if (!rows.length) return;
+  const c = CALC.get(el.id) || {};
+  const vals = rows.map((L) => { const lr = c.linii && c.linii[el.linii.indexOf(L)]; return lr && !lr.gol && !lr.err && isFinite(lr.v) ? lr.v : null; });
+  clipR = { src: el.id, nr: (IDX.get(el.id) || {}).nr || '', rows: JSON.parse(JSON.stringify(rows)), vals, t: Date.now() };
+  store.set(CLIP_R, clipR); actualizeazaLipire();
+  toast(`Am copiat ${rows.length} ${rows.length === 1 ? 'rând' : 'rânduri'} din poz. ${clipR.nr}. Lipește-le în alt articol cu „⎘ Lipește” de sub rândurile lui.`, 4000);
+}
+function lipesteRanduri(el) {
+  if (!clipR || !clipR.rows || !clipR.rows.length) return;
+  pushUndo();
+  const map = new Map(); const noi = clipR.rows.map((L) => { const n = JSON.parse(JSON.stringify(L)); n.id = nid(); map.set(L.id, n.id); delete n.marcat; return n; });
+  const src = clipR.src; let caValoare = 0;
+  noi.forEach((n, k) => {
+    if (n.text || !n.expr) return;
+    // r#… din articolul sursă: la rândul copiat, dacă e copiat și el; altfel rămâne trimitere la articolul sursă
+    let x = String(n.expr).replace(/(\[#[a-z0-9]+\]\.)?r#([a-z0-9]+)/gi, (m, pre, lid) => pre ? m : map.has(lid) ? 'r#' + map.get(lid) : src === el.id ? m : '[#' + src + '].r#' + lid);
+    // trimiteri la poziții care nu sunt în lista deschisă (copiate din altă listă): pun valoarea
+    const lipsa = [...x.matchAll(/\[#([a-z0-9]+)\]/gi)].some((m) => !IDX.has(m[1]));
+    if (lipsa && clipR.vals[k] != null) { x = String(+clipR.vals[k].toFixed(6)); caValoare++; }
+    n.expr = x;
+  });
+  const bf = bifate(el);
+  let poz = -1; el.linii.forEach((L, i) => { if (bf.has(L.id)) poz = i; });
+  const gol = el.linii.length === 1 && !el.linii[0].text && !String(el.linii[0].desc || '').trim() && !String(el.linii[0].expr || '').trim();
+  if (gol) el.linii = noi; else if (poz >= 0) el.linii.splice(poz + 1, 0, ...noi); else el.linii.push(...noi);
+  selL.set(el.id, new Set(noi.map((L) => L.id)));
+  dupaSchimbare(true, el);
+  toast(`Am lipit ${noi.length} ${noi.length === 1 ? 'rând' : 'rânduri'} în poz. ${(IDX.get(el.id) || {}).nr || ''}; sunt bifate.` + (caValoare ? ` La ${caValoare} am pus valoarea, pentru că trimiteau la poziții din altă listă.` : ''), 4500);
+}
+window.addEventListener('storage', (ev) => { if (ev.key === CLIP_R) { clipR = store.get(CLIP_R, null); actualizeazaLipire(); } });
+
 /* găsește elementul și lista în care stă */
 function gaseste(id) {
   for (let i = 0; i < P.elemente.length; i++) {
@@ -2324,6 +2506,7 @@ function insereazaDupa(nou, refId) {
   selId = nou.id;
 }
 function focusEl(id, sel) {
+  { const g = gaseste(id); const top = g && (g.parent || g.el); if (top && restranse.has(top.id) && (g.parent || (sel && sel !== '.sim' && sel !== 'input'))) asiguraVizibil(id); }
   requestAnimationFrame(() => {
     const c = docList.querySelector(`.card[data-id="${id}"]`); if (!c) return;
     c.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -2350,7 +2533,7 @@ docList.addEventListener('click', (ev) => {
   selL.set(el.id, bf); actualizeazaBife(el);
 });
 docList.addEventListener('input', (ev) => {
-  const t = ev.target; if (t.dataset && ('sel' in t.dataset || 'selall' in t.dataset)) return;
+  const t = ev.target; if (t.dataset && ('sel' in t.dataset || 'selall' in t.dataset || 'asel' in t.dataset)) return;
   const card = t.closest('.card[data-id]'); if (!card) return;
   const g = gaseste(card.dataset.id); if (!g) return;
   const el = g.el;
@@ -2387,6 +2570,9 @@ docList.addEventListener('click', (ev) => {
   if (a === 'resurse') { if (g) schimbaResurse(g.el); return; }
   if (a === 'mp-corecteaza') { if (g) mpCorecteaza(g.el); return; }
   if (a === 'sterge') { if (g) stergeCuConfirmare(g.el.id); return; }
+  if (a === 'restrange') { if (g) comutaRestrans(g.parent || g.el); return; }
+  if (a === 'sel-copiaza') { if (g) copiazaRanduri(g.el); return; }
+  if (a === 'lipeste') { if (g) lipesteRanduri(g.el); return; }
   if (a === 'mp-preia') { const i = +b.dataset.i; const m = W.mat; if (!g || !m) return; pushUndo(); g.el.simbol = m.cod[i]; g.el.denumire = m.den[i]; if (m.um[i]) g.el.um = m.um[i]; mpAvert.delete(g.el.id); dupaSchimbare(true); return; }
   pushUndo();
   if (a === 'articol-nou') { const n = articolNou(); P.elemente.push(n); selId = n.id; dupaSchimbare(true); focusEl(n.id, '.sim'); return; }
@@ -2397,6 +2583,13 @@ docList.addEventListener('click', (ev) => {
     const j = a === 'sus' ? g.i - 1 : g.i + 1;
     if (j < 0 || j >= g.arr.length) return;
     g.arr.splice(g.i, 1); g.arr.splice(j, 0, el); dupaSchimbare(true); focusEl(el.id, 'button[data-a="' + a + '"]'); return;
+  }
+  if (a === 'f3') {
+    if (el.tip !== 'articol') return;
+    if (el.faraF3) delete el.faraF3; else el.faraF3 = true;
+    dupaSchimbare(true, el);
+    toast(el.faraF3 ? 'Articolul ' + IDX.get(el.id).nr + ' nu se mai include în F3 (rămâne în listă, estompat).' : 'Articolul ' + IDX.get(el.id).nr + ' intră din nou în F3.', 3000);
+    return;
   }
   if (a === 'linie-marcaj') { const L = el.linii.find((l) => l.id === b.closest('tr[data-l]').dataset.l); if (L) comutaMarcajLinie(el, L); return; }
   if (a === 'dup') {
@@ -2459,6 +2652,7 @@ function lqDeseneaza() {
 function lqMergi(k) {
   if (!lqRez.length) return;
   lqI = (k + lqRez.length) % lqRez.length; const r = lqRez[lqI];
+  if (r.el.tip === 'material' || r.unde === 'rând de calcul' || r.unde === 'explicații') asiguraVizibil(r.id);
   selecteaza(r.id);
   const c = docList.querySelector(`.card[data-id="${r.id}"]`);
   if (c) { const top = c.getBoundingClientRect().top + window.scrollY - lqSus() - $('#lq').offsetHeight - 12; window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); }
@@ -2799,10 +2993,17 @@ const F3W = [5.3046875, 15.15234375, 45.15234375, 5.3046875, 9, 10, 10, 10, 10, 
 const coefPreturi = () => { const v = num(P.setari && P.setari.coefPreturi); return v != null && v > 0 ? v : 1; };
 const pEf = (v) => r2((+v || 0) * coefPreturi());
 const faraPreturi = () => !!(P.setari && P.setari.f3FaraPreturi);
+/* capitolele care rămân goale în F3 pentru că toate articolele lor sunt excluse */
+function capitoleFaraF3() {
+  const s = new Set(); let cap = null, are = false, toate = true;
+  const inchide = () => { if (cap && are && toate) s.add(cap); };
+  for (const e of P.elemente) { if (e.tip === 'capitol') { inchide(); cap = e.id; are = false; toate = true; continue; } are = true; if (!e.faraF3) toate = false; }
+  inchide(); return s;
+}
 function totaluriF3() {
   const t = { M: 0, m: 0, U: 0, t: 0 };
   for (const e of P.elemente) {
-    if (e.tip !== 'articol') continue;
+    if (e.tip !== 'articol' || e.faraF3) continue;
     const q = (CALC.get(e.id) || {}).cant || 0; const p = e.preturi || {};
     t.M += q * pEf(p.a); t.m += q * pEf(p.b); t.U += q * pEf(p.c); t.t += q * pEf(p.d);
     for (const s of e.sub || []) t.M += ((CALC.get(s.id) || {}).cant || 0) * pEf(s.pret);
@@ -2856,8 +3057,9 @@ function renderF3(ed) {
   <tr style="height:15.75pt"><td class="g s12 b c bx bl2"></td><td colspan="4" class="g s11 b c bx">SECȚIUNEA TEHNICĂ</td><td colspan="6" class="g s11 b c bx br2">SECȚIUNEA FINANCIARĂ</td></tr>
   <tr style="height:11.25pt"><td class="g s7 c vc bx bl2 bb2">0</td><td colspan="2" class="g s7 c vc bx bb2">1</td><td class="g s7 c vc bx bb2">2</td><td class="g s7 c vc bx bb2">3</td><td class="g s7 c vc bx bb2">4</td><td class="g s7 c vc bx bb2">5</td><td class="g s7 c vc bx bb2">6</td><td class="g s7 c vc bx bb2">7</td><td class="g s7 c vc bx bb2">8</td><td class="g s7 c vc bx bb2 br2">9</td></tr>
   </tbody><tbody>`;
-  let capPend = '';
+  let capPend = ''; const capX = capitoleFaraF3();
   for (const e of P.elemente) {
+    if (e.faraF3 || capX.has(e.id)) continue;   // articolele „nu se include în F3” și capitolele rămase fără articole
     if (e.tip === 'capitol') { capPend += `<tr class="chap" style="height:24.75pt"><td colspan="11" class="g s12 b l vc bl2 br2 bt2" style="padding-left:22px">${esc(e.titlu)}</td></tr>`; continue; }
     const nr = IDX.get(e.id).nr; const q = (CALC.get(e.id) || {}).cant || 0; const p = e.preturi || {};
     const a = pEf(p.a), b = pEf(p.b), c = pEf(p.c), d = pEf(p.d);
@@ -3094,8 +3296,9 @@ async function exportExcel() {
   let r = 6;
   const blocuriAnt = [];    // pentru salturile de pagină: { start, end, inaltime }
   const elemente = [];      // ordinea de scriere
+  const capX = capitoleFaraF3();
   for (const e of P.elemente) {
-    if (e.tip === 'capitol') { elemente.push({ e, cap: true, start: r }); r += 3; continue; }
+    if (e.tip === 'capitol') { elemente.push({ e, cap: true, start: r, faraF3: capX.has(e.id) }); r += 3; continue; }
     const lista = [e].concat(e.sub || []);
     for (const el of lista) {
       const p = { start: r }; r++;              // separator sus
@@ -3108,7 +3311,7 @@ async function exportExcel() {
       p.rot = r++;
       p.end = r++;                              // separator jos
       plan.set(el.id, p);
-      elemente.push({ e: el, p, mat: el.tip === 'material', nr: IDX.get(el.id).nr });
+      elemente.push({ e: el, p, mat: el.tip === 'material', nr: IDX.get(el.id).nr, faraF3: !!e.faraF3 });
     }
   }
   const semn = r;
@@ -3314,6 +3517,7 @@ async function exportExcel() {
   let capF3 = null;
   const sheetRef = (col, row) => "Antemasuratoare!" + col + row;
   for (const it of elemente) {
+    if (it.faraF3) continue;   // nu se include în F3
     if (it.cap) {
       f3.getRow(fr).height = 24.75;
       put(f3, 'A' + fr + ':K' + fr, it.e.titlu, { font: F({ size: 12, bold: true }), al: AL('left', 'middle', false, { indent: 2 }), fill: G2, bd: { l: 'medium', r: 'medium', t: 'medium', b: 'thin' } });
