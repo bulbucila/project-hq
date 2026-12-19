@@ -1606,6 +1606,8 @@ function autoGrowToate(lista) {
 /* =====================================================================
    Modelul proiectului
    ===================================================================== */
+/* cotele F3 implicite pentru proiectele și listele noi: CAM 2,25% (trecut la CAS), indirecte 10%, profit 5% */
+const PROC_IMPLICIT = { cas: 2.25, somaj: 0, risc: 0, alte: 0, indirecte: 10, profit: 5 };
 function proiectNou() {
   return {
     app: 'antemasuratori-hh', versiune: 1,
@@ -1614,7 +1616,7 @@ function proiectNou() {
       proiectant: 'HH ARCHITECTS S.R.L. Suceava', inregistrare: 'J2005000829336; RO17670382',
       semnatura: 'arh. Ciprian Hison', proiectantAntem: 'HH ARCHITECTS S.R.L.'
     },
-    procente: { cas: 0, somaj: 0, risc: 0, alte: 0, indirecte: 0, profit: 0 },
+    procente: Object.assign({}, PROC_IMPLICIT),
     setari: {},
     elemente: []
   };
@@ -5314,7 +5316,7 @@ function importaWorkbook(wb) {
       const m = /^categoria de lucr[aă]ri:\s*(.*)$/i.exec(t); if (m) pr.antet.categorie = m[1].trim();
     }
     const byRow = new Map(); for (const b of toate) byRow.set(b.row, b);
-    const pc = {};
+    const pc = { cas: 0, somaj: 0, risc: 0, alte: 0, indirecte: 0, profit: 0 };
     for (let r = 0; r <= fr.e.r; r++) {
       const m = /Antemasuratoare'?!\$?C\$?(\d+)/i.exec(FF(r, 1));
       if (m) {
@@ -5658,7 +5660,7 @@ async function czIncarca(prNume) {
   }
   if (!CZ) { CZ = czGol(); czAntetDinListe(); czAdaugaDinListe(); CZ.listeVazute = czListe().map((L) => L.nume); czNou = true; }
   if (pdDinPHQ(false) && !czNou) czMod = true;   // online: câmpurile goale din Proiecte HH
-  if (feProcMigrare() && !czNou) czMod = true;   // procentele F3 trec pe proiect
+  if (feProcMigrare()) { if (!czNou) czMod = true; await czRezumate(pr); }   // procentele F3 trec pe proiect (cele implicite, dacă erau 0)
   if (czMod) { clearTimeout(czT); czT = setTimeout(() => czSalveaza(), 300); }
 }
 function czAntetDinListe() {
@@ -7911,15 +7913,24 @@ function feAplicaProc() {
 }
 /* proiect fără procente (fișier de dinainte): iau combinația cea mai folosită în liste; listele cu alte procente le păstrează pe ale lor */
 function feProcMigrare() {
-  if (!CZ || CZ.procente) return false;
+  if (!CZ) return false;
+  /* proiect cu toate procentele 0 (necompletate): primește o singură dată cotele implicite */
+  if (CZ.procente && !CZ.procImpl) {
+    CZ.procImpl = 1;
+    if (PROC_K.every(([k]) => !(+CZ.procente[k]))) Object.assign(CZ.procente, PROC_IMPLICIT);
+    return true;
+  }
+  if (CZ.procente) return false;
+  CZ.procImpl = 1;
   const L = czListe().filter((x) => x.rez && x.rez.pc);
   const n = new Map(); L.slice().sort((a, b) => b.mtime - a.mtime).forEach((x) => { const k = feProcCh(x.rez.pc); n.set(k, (n.get(k) || 0) + 1); });
   let best = null, bn = 0; for (const [k, v] of n) if (v > bn) { best = k; bn = v; }
-  const pc = {}; const arr = best ? JSON.parse(best) : PROC_K.map(() => 0); PROC_K.forEach(([k], i) => { pc[k] = arr[i]; });
+  const cuValori = !!best && JSON.parse(best).some((v) => v);
+  const pc = {}; const arr = cuValori ? JSON.parse(best) : PROC_K.map(([k]) => PROC_IMPLICIT[k]); PROC_K.forEach(([k], i) => { pc[k] = arr[i]; });
   CZ.procente = pc; CZ.procListe = {};
   for (const x of L) {
     if (feProcCh(x.rez.pc) !== best) CZ.procListe[x.nume] = true;
-    else { const c = libRez.get(czPr + '/' + x.nume); if (c) c.pk = JSON.stringify(pc); }   // aceleași valori: nu recitesc lista
+    else if (cuValori) { const c = libRez.get(czPr + '/' + x.nume); if (c) c.pk = JSON.stringify(pc); }   // aceleași valori: nu recitesc lista
   }
   return true;
 }
