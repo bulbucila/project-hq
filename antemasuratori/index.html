@@ -1320,17 +1320,23 @@ let NR = new Map();    // '3' / '3.1' -> id
 let CALC = new Map();  // id -> rezultat calcul
 let selId = null;
 
-function indexeaza() {
+function indexeaza(tipar) {
   IDX = new Map(); NR = new Map();
   let n = 0;
   for (const e of P.elemente) {
     if (e.tip === 'capitol') { IDX.set(e.id, { el: e, nr: '' }); continue; }
+    if (tipar && e.faraF3) { IDX.set(e.id, { el: e, nr: '' }); (e.sub || []).forEach((s) => IDX.set(s.id, { el: s, nr: '', parent: e })); continue; }   // la tipar: fără număr
     n++; const nr = String(n);
     IDX.set(e.id, { el: e, nr }); NR.set(nr, e.id);
     (e.sub || []).forEach((s, k) => { const nr2 = nr + '.' + (k + 1); IDX.set(s.id, { el: s, nr: nr2, parent: e }); NR.set(nr2, s.id); });
   }
 }
 
+/* la tipar (antemăsurătoare, F3, Excel) pozițiile se numerotează fără articolele „nu se include în F3” */
+let idxSalvat = null;
+function idxTipar() { if (idxSalvat) return; idxSalvat = [IDX, NR]; indexeaza(true); }
+function idxEditor() { if (!idxSalvat) return; IDX = idxSalvat[0]; NR = idxSalvat[1]; idxSalvat = null; }
+function cuIdxTipar(fn) { if (idxSalvat) return fn(); idxTipar(); try { return fn(); } finally { idxEditor(); } }
 /* referințe: în fișier [#id], pe ecran [nr] */
 /* rândurile se referă prin id: în fișier r#id și [#id].r#id, pe ecran r1 și [7].r1 — se renumerotează singure când muți rândurile */
 const idxLinie = (el, lid) => (el && el.linii ? el.linii.findIndex((l) => l.id === lid) : -1);
@@ -2163,7 +2169,7 @@ const selA = new Set();          // articolele / capitolele bifate (id); nu se s
 const restranse = new Set();     // articolele restrânse (id); nu se salvează în fișier
 let ultimA = null;               // pentru Shift+click (bifare pe interval)
 const asel = (e) => `${GRIPA}<input type="checkbox" class="asel" data-asel title="Bifează (Shift+click = un interval), ca să muți, restrângi sau excluzi din F3 mai multe deodată"${selA.has(e.id) ? ' checked' : ''}>`;
-const btnF3 = (e) => `<button class="f3${e.faraF3 ? ' off' : ''}" data-a="f3" title="${e.faraF3 ? 'Articolul NU se include în F3 (rămâne în listă). Click = se include din nou' : 'Se include în F3. Click = nu se include în F3 (rămâne în listă, estompat)'}">F3</button>`;
+const btnF3 = (e) => `<button class="f3${e.faraF3 ? ' off' : ''}" data-a="f3" title="${e.faraF3 ? 'Articolul NU se include în F3 (rămâne în listă). Click = se include din nou' : 'Se include în F3. Click = nu se include în F3 și nici în antemăsurătoarea tipărită (rămâne în listă, estompat)'}">F3</button>`;
 function htmlArticol(e, nr) {
   const rs = restranse.has(e.id), ns = (e.sub || []).length;
   return `<div class="card art${e.id === selId ? ' sel' : ''}${e.marcat ? ' marcat' : ''}${rs ? ' restrans' : ''}${e.faraF3 ? ' farf3' : ''}${selA.has(e.id) ? ' abif' : ''}" data-id="${e.id}">
@@ -2173,7 +2179,7 @@ function htmlArticol(e, nr) {
       <div class="fsim"><input class="in sim" data-f="simbol" value="${esc(e.simbol)}" placeholder="Simbol WinDoc" autocomplete="off" spellcheck="false"><div class="ac"></div></div>
       <input class="in um" data-f="um" value="${esc(e.um)}" placeholder="UM">
       <div class="cant" data-cbox="${e.id}"><b data-cant="${e.id}"></b><span>${esc(e.um)}</span></div>
-      ${rs && ns ? `<span class="rinfo">+ ${ns} ${ns === 1 ? 'material' : 'materiale'}</span>` : ''}${e.faraF3 ? '<span class="f3tag" title="Articolul rămâne în listă, dar nu apare în F3 și nu intră în totaluri">nu intră în F3</span>' : ''}
+      ${rs && ns ? `<span class="rinfo">+ ${ns} ${ns === 1 ? 'material' : 'materiale'}</span>` : ''}${e.faraF3 ? '<span class="f3tag" title="Articolul rămâne în listă, dar nu apare în F3, în antemăsurătoarea tipărită și nici în totaluri">nu intră în F3</span>' : ''}
       <div class="acts">
         ${btnF3(e)}${btnMarcaj(e)}<button data-a="sus" title="Mută mai sus">↑</button><button data-a="jos" title="Mută mai jos">↓</button>
         <button data-a="dup" title="Duplică articolul">⧉</button>
@@ -3015,7 +3021,8 @@ function totaluriF3() {
   t.Io = t.To * (+pc.indirecte || 0) / 100; t.Po = (t.To + t.Io) * (+pc.profit || 0) / 100; t.Vo = t.To + t.Io + t.Po;
   return t;
 }
-function renderF3(ed) {
+function renderF3(ed) { return cuIdxTipar(() => renderF3_(ed)); }
+function renderF3_(ed) {
   const fp = faraPreturi(); const fz = (x) => (fp ? '' : f2z(x));
   const A = P.antet;
   const col = '<colgroup>' + F3W.map((w) => `<col style="width:${w}px">`).join('') + '</colgroup>';
@@ -3152,7 +3159,8 @@ $('#inCoef').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') ev.ta
    Antemăsurătoare — replică a foii „Antemasuratoare” din Excel
    ===================================================================== */
 const ANW = [4.3828125, 1.53515625, 13, 1.84375, 6, 2.3046875, 24.84375, 2.3828125, 43.15234375, 2.53515625, 12.3046875, 5.53515625, 8.3828125, 4.53515625].map(XW);
-function renderAnt() {
+function renderAnt() { return cuIdxTipar(renderAnt_); }
+function renderAnt_() {
   const A = P.antet;
   const col = '<colgroup>' + ANW.map((w) => `<col style="width:${w}px">`).join('') + '</colgroup>';
   const W_ = ANW.reduce((a, b) => a + b, 0);
@@ -3192,7 +3200,9 @@ function renderAnt() {
       ${gol(6, 'sepB')}</tbody>`;
     return r;
   };
+  const capX = capitoleFaraF3();
   for (const e of P.elemente) {
+    if (e.faraF3 || capX.has(e.id)) continue;   // „nu se include în F3”: lipsește și din antemăsurătoarea tipărită
     if (e.tip === 'capitol') {
       capPend += `${gol(6)}<tr style="height:21.75pt">${AB()}<td colspan="10" class="s14 b l">${esc(e.titlu)}</td><td></td><td></td></tr>${gol(6)}`;
       continue;
@@ -3225,7 +3235,7 @@ $('#bTipF3').addEventListener('click', () => tipareste('f3'));
 $('#bTipAnt').addEventListener('click', () => tipareste('ant'));
 $('#bPdfF3').addEventListener('click', () => exportPdf('f3'));
 $('#bPdfAnt').addEventListener('click', () => exportPdf('ant'));
-const xls = () => exportExcel().catch((e) => { console.error(e); alertModal('Exportul Excel nu a reușit', '<p>' + esc(e.message) + '</p>'); });
+const xls = () => exportExcel().catch((e) => { idxEditor(); console.error(e); alertModal('Exportul Excel nu a reușit', '<p>' + esc(e.message) + '</p>'); });
 $('#bXlsF3').addEventListener('click', xls);
 $('#bPretF3').addEventListener('click', () => dialogPreturi().catch((e) => { console.error(e); alertModal('Prețurile nu au putut fi calculate', '<p>' + esc(e.message) + '</p>'); }));
 $('#bXlsAnt').addEventListener('click', xls);
@@ -3235,6 +3245,7 @@ $('#bXlsAnt').addEventListener('click', xls);
    ===================================================================== */
 async function exportExcel() {
   if (!window.ExcelJS) { toast('Pregătesc exportul Excel…', 4000); await loadScript('exceljs.min.js'); }
+  idxTipar();   // numerotarea de tipar (fără articolele excluse) până se scrie fișierul
   const EJ = window.ExcelJS;
   const wb = new EJ.Workbook();
   wb.creator = P.antet.proiectant || 'HH Architects';
@@ -3298,6 +3309,7 @@ async function exportExcel() {
   const elemente = [];      // ordinea de scriere
   const capX = capitoleFaraF3();
   for (const e of P.elemente) {
+    if (e.faraF3 || capX.has(e.id)) continue;   // nu se include în F3 (nici în antemăsurătoare)
     if (e.tip === 'capitol') { elemente.push({ e, cap: true, start: r, faraF3: capX.has(e.id) }); r += 3; continue; }
     const lista = [e].concat(e.sub || []);
     for (const el of lista) {
@@ -3347,7 +3359,7 @@ async function exportExcel() {
         case 'key': {
           if (n.id === '*') {
             const cel = [];
-            for (const [rid, x2] of IDX) { if (!x2.el.linii || x2.el.tip === 'capitol') continue; x2.el.linii.forEach((L, j) => { if (!L.text && potrivesteCheia(L.cheie, n.k) && !(rid === el.id && j === jCur)) { const c = lineRow(rid, j); if (c) cel.push(c); } }); }
+            for (const [rid, x2] of IDX) { if (!x2.el.linii || x2.el.tip === 'capitol') continue; x2.el.linii.forEach((L, j) => { if (!L.text && potrivesteCheia(L.cheie, n.k) && !(rid === el.id && j === jCur)) { const c = lineRow(rid, j); if (!c) throw new Error('rând în afara foii'); cel.push(c); } }); }
             if (!cel.length) throw new Error('cheie fără rânduri');
             const bucati = []; for (let i = 0; i < cel.length; i += 200) bucati.push('SUM(' + cel.slice(i, i + 200).join(',') + ')');
             return bucati.length === 1 ? bucati[0] : '(' + bucati.join('+') + ')';
@@ -3630,6 +3642,7 @@ async function exportExcel() {
   }
 
   /* -------------------- 4) salvarea fișierului -------------------- */
+  idxEditor();
   const buf = await wb.xlsx.writeBuffer();
   const nume = numeExport('xlsx');
   await salveazaBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), nume,
