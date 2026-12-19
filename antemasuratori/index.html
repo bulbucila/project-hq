@@ -1052,12 +1052,16 @@ tr:hover > td > .fe-obact, .fe-obact:focus-within { opacity: 1; }
 .dg-ed .fe-exob .cz-lin td.n input { width: 96px; }
 /* D3: devizul pe obiect cu toată structura */
 .dvs td { vertical-align: middle; }
-.dvs tr.dvs-sec td { font-weight: 700; padding-top: 12px; border-top: 1px solid var(--line); }
-.dvs tr.dvs-sl td { font-weight: 600; background: color-mix(in srgb, var(--acc3, #4a7) 5%, transparent); }
+.dvs tr.dvs-sec td { background: var(--panel2); font-weight: 650; font-size: 12.5px; color: var(--acc2); padding-top: 8px; text-transform: uppercase; letter-spacing: .02em; }
+.dvs tr.dvs-sl td { font-weight: 600; }
+.dvs tr.dvs-sl td:first-child { padding-left: 14px; }
+.dvs tr.dvs-ln td:first-child, .dvs tr.dvs-gol td { padding-left: 30px; }
+.dvs tr.dvs-tot td { border-top: 1px solid var(--line); }
+.dvs tr.dvs-blank td { height: 10px; border-top: 0; padding: 0; }
+.dvs .dvs-src { color: var(--tx2); font-size: 13px; }
 .dvs tr.dvs-sl td.act { white-space: nowrap; text-align: right; }
 .dvs tr.dvs-sl td.act button { margin-left: 4px; }
-.dvs tr.dvs-ln td:first-child { padding-left: 26px; }
-.dvs tr.dvs-gol td { color: var(--mut); font-size: 12px; padding-left: 26px; }
+.dvs tr.dvs-gol td { color: var(--mut); font-size: 12px; }
 .dvs tr.dvs-tot td { font-weight: 650; }
 .dvs tr.dvs-fin td { font-weight: 700; border-top: 1px solid var(--line); }
 /* D5: sub-taburile listei de achiziții */
@@ -8597,10 +8601,10 @@ function feHtmlObStr(o, R) {
   const rand = (l) => {
     const x = r.V.get(l.id);
     const w = x.lipsa ? 'lista nu mai există în proiect' : x.eroare ? 'lista are erori de calcul' : x.fara ? 'lista nu are prețuri' : '';
-    let h = `<tr class="dvs-ln" data-l="${l.id}"><td><input data-lf="den" value="${esc(l.den)}" placeholder="${esc(czSlot(l.slot).t)}"></td><td><select data-lf="lista">${czOptListe(l.lista, l)}</select></td>
+    const sursa = l.f4 ? (CZ_SIII.includes(l.slot) ? 'Listă de achiziții' : 'Evaluare') + ` · ${x.n === 1 ? '1 poziție' : x.n + ' poziții'}` : l.lista ? 'Lista ' + l.lista.replace(/\.json$/i, '') : '';
+    let h = `<tr class="dvs-ln" data-l="${l.id}"><td><input data-lf="den" value="${esc(l.den)}" placeholder="${esc(czSlot(l.slot).t)}"></td><td>${sursa ? `<span class="dvs-src">${esc(sursa)}</span>` : `<select data-lf="lista">${czOptListe(l.lista, l)}</select>`}</td>
       <td class="n">${l.f4 ? esc(f2(x.v)) : l.lista ? esc(f2(x.v)) + (w ? `<span class="cz-warn">${esc(w)}</span>` : '') : `<input data-lf="val" value="${esc(czAfisVal(l.val))}" placeholder="0,00">`}</td>
-      <td class="act">${l.lista && !l.f4 && !x.lipsa ? '<button class="sm" data-c="l-desch" title="Deschide lista (antemăsurătoarea)">Deschide</button>' : ''}<button class="ghost" data-c="l-sus" title="Mai sus">↑</button><button class="ghost" data-c="l-jos" title="Mai jos">↓</button><button class="ghost" data-c="l-x" title="Șterge rândul">✕</button></td></tr>`;
-    if (l.f4) h += czHtmlArtEd(l).replace('<td colspan="5">', '<td colspan="4">');
+      <td class="act">${l.lista && !l.f4 && !x.lipsa ? '<button class="sm" data-c="l-desch" title="Deschide lista (antemăsurătoarea)">Deschide</button>' : ''}${l.f4 ? `<button class="sm" data-dvgo="${l.id}" title="${CZ_SIII.includes(l.slot) ? 'Deschide lista în Liste de achiziții' : 'Deschide evaluarea în Evaluări'}">Deschide</button>` : ''}<button class="ghost" data-c="l-sus" title="Mai sus">↑</button><button class="ghost" data-c="l-jos" title="Mai jos">↓</button><button class="ghost" data-c="l-x" title="Șterge rândul">✕</button></td></tr>`;
     return h;
   };
   const slot = (k) => {
@@ -8610,13 +8614,13 @@ function feHtmlObStr(o, R) {
     return h + ls.map(rand).join('');
   };
   const sec = (t, v) => `<tr class="dvs-sec"><td colspan="2">${esc(t)}</td><td class="n">${esc(f2(v))}</td><td></td></tr>`;
-  const tot = (t, v) => `<tr class="dvs-tot"><td colspan="2">${esc(t)}</td><td class="n">${esc(f2(v))}</td><td></td></tr>`;
+  const tot = (t, v) => `<tr class="dvs-tot"><td colspan="2">${esc(t)}</td><td class="n">${esc(f2(v))}</td><td></td></tr><tr class="dvs-blank"><td colspan="4"></td></tr>`;
   let h = `<div class="cz-ed dv-ed fe-obed">${czDirtyHint()}<div class="cz-card"><div class="cz-h"><h3>Devizul pe obiect – ${esc(czTextOb(o) || 'Obiect')}</h3></div>
   <p class="hint fe-expl">Toată structura devizului pe obiect. Cu <b>+ Listă</b> sau <b>+ Rând</b> de pe un subcapitol adaugi direct acolo; fiecare rând ia valoarea dintr-o listă F3, o listă F4, o evaluare sau e scrisă.</p>
   <div class="cz-ob" data-o="${o.id}"><table class="cz-lin dvs"><thead><tr><th>Categoria de lucrări</th><th style="width:30%">Valoarea vine din</th><th class="n" style="width:150px">Valoare (lei)</th><th style="width:200px"></th></tr></thead><tbody>`;
-  h += sec('I. Construcții și instalații', r.tI) + CZ_SI.map(slot).join('') + tot('Total I', r.tI);
-  h += sec('II. Montaj', r.tII) + slot('4.2') + tot('Total II', r.tII);
-  h += sec('III. Procurare', r.tIII) + CZ_SIII.map(slot).join('') + tot('Total III', r.tIII);
+  h += sec('Capitolul I – Construcții și instalații', r.tI) + CZ_SI.map(slot).join('') + tot('Total I', r.tI);
+  h += sec('Capitolul II – Montaj', r.tII) + slot('4.2') + tot('Total II', r.tII);
+  h += sec('Capitolul III – Procurare', r.tIII) + CZ_SIII.map(slot).join('') + tot('Total III', r.tIII);
   h += `<tr class="dvs-fin"><td colspan="2">Total valoare (exclusiv TVA)</td><td class="n">${esc(f2(r.tot))}</td><td></td></tr>
     <tr class="dvs-tot"><td colspan="2">TVA</td><td class="n">${esc(f2(V.Ttot))}</td><td></td></tr>
     <tr class="dvs-fin"><td colspan="2">Total valoare (inclusiv TVA)</td><td class="n">${esc(f2(r2(r.tot + V.Ttot)))}</td><td></td></tr>`;
@@ -8652,6 +8656,10 @@ function feHtmlEvAll(R, lF) {
     return h + `<tr class="dvs-fin"><td colspan="4">TOTAL ${o.cap === '4' ? '4.1.' : ''}</td><td class="n">${esc(f2(r.tI))} lei</td></tr></tbody></table></div></div></div>`;
   }).join('');
 }
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-dvgo]'); if (!b || !CZ) return;
+  for (const o of CZ.obiecte) { const l = o.linii.find((x) => x.id === b.dataset.dvgo); if (l) { if (CZ_SIII.includes(l.slot)) { feAchK = l.slot; dvAlege('f4d'); } else dvAlege('ev:' + l.id); return; } }
+});
 document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-achk]'); if (!b || !CZ) return; feAchK = b.dataset.achk; dvAlege('f4d'); });
 document.addEventListener('change', (ev) => {
   const t = ev.target; if (!t.matches || !t.matches('select[data-achob]') || !CZ || !t.value) return;
