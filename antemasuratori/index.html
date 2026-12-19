@@ -5696,7 +5696,7 @@ function czListeNoi() {
   return n;
 }
 /* listele din proiect care nu apar încă în niciun rând F2 */
-const czLegate = () => new Set(CZ.obiecte.flatMap((o) => o.linii.map((l) => l.lista)).filter(Boolean));
+const czLegate = () => new Set(CZ.obiecte.flatMap((o) => o.linii.map((l) => l.lista || l.listaM)).filter(Boolean));   // și lista unui rând bifat „manual” rămâne încadrată
 const czListaPeSlot = (o, l) => (!l.lista && !l.f4 && czNum(l.val)) ? o.linii.find((x) => x !== l && x.lista && !x.f4 && x.slot === l.slot) : null;
 const czNeincadrate = () => { const s = czLegate(); return czListe().filter((L) => !s.has(L.nume)); };
 let czLegateAcum = [];
@@ -5759,7 +5759,7 @@ async function czSalveaza() {
 /* când redenumești o listă în librărie, rândurile F2 o urmează */
 async function czRedenumesteLista(prNume, vechi, nou) {
   if (CZ && czPr === prNume) {
-    let k = 0; CZ.obiecte.forEach((o) => o.linii.forEach((l) => { if (l.lista === vechi) { l.lista = nou; k++; } }));
+    let k = 0; CZ.obiecte.forEach((o) => o.linii.forEach((l) => { if (l.lista === vechi) { l.lista = nou; k++; } if (l.listaM === vechi) { l.listaM = nou; k++; } }));
     if (Array.isArray(CZ.listeVazute) && CZ.listeVazute.includes(vechi)) { CZ.listeVazute = CZ.listeVazute.map((x) => (x === vechi ? nou : x)); k++; }
     if (CZ.procListe && CZ.procListe[vechi]) { CZ.procListe[nou] = true; delete CZ.procListe[vechi]; k++; }
     if (k) { czMod = true; await czSalveaza(); } return;
@@ -5768,7 +5768,7 @@ async function czRedenumesteLista(prNume, vechi, nou) {
   for (const n of [CZ_FIS, CZ_FIS_VECHI]) {
     try {
       const h = await pr.dir.getFileHandle(n); const o = JSON.parse(await (await h.getFile()).text()); let k = 0;
-      (o.obiecte || []).forEach((x) => (x.linii || []).forEach((l) => { if (l.lista === vechi) { l.lista = nou; k++; } }));
+      (o.obiecte || []).forEach((x) => (x.linii || []).forEach((l) => { if (l.lista === vechi) { l.lista = nou; k++; } if (l.listaM === vechi) { l.listaM = nou; k++; } }));
       if (Array.isArray(o.listeVazute) && o.listeVazute.includes(vechi)) { o.listeVazute = o.listeVazute.map((x) => (x === vechi ? nou : x)); k++; }
       if (o.procListe && o.procListe[vechi]) { o.procListe[nou] = true; delete o.procListe[vechi]; k++; }
       if (k) await scrieFisier(pr.dir, n, JSON.stringify(o, null, 1));
@@ -7583,7 +7583,7 @@ function feMod() {
 /* rândul din Structură care folosește lista deschisă */
 function feLegatura() {
   if (!libCur || !CZ || czPr !== libCur.proiect) return null;
-  for (const o of CZ.obiecte) for (const l of o.linii) if (l.lista === libCur.fisier && !l.f4) return { o, l };
+  for (const o of CZ.obiecte) for (const l of o.linii) if ((l.lista || l.listaM) === libCur.fisier && !l.f4) return { o, l };
   return null;
 }
 /* închide lista deschisă: întreabă doar dacă are modificări nesalvate */
@@ -7785,7 +7785,7 @@ function phRender() {
   h += czHtmlNeincadrate();
   const rec = pr ? pr.liste.filter((L) => !(L.rez && L.rez.strain)).slice().sort((a, b) => b.mtime - a.mtime).slice(0, 8) : [];
   if (rec.length) {
-    const unde = new Map(); CZ.obiecte.forEach((o) => o.linii.forEach((l) => { if (l.lista && !l.f4) unde.set(l.lista, czTextOb(o) + ' › ' + (String(l.den || '').trim() || czSlot(l.slot).t)); }));
+    const unde = new Map(); CZ.obiecte.forEach((o) => o.linii.forEach((l) => { if ((l.lista || l.listaM) && !l.f4) unde.set(l.lista || l.listaM, czTextOb(o) + ' › ' + (String(l.den || '').trim() || czSlot(l.slot).t)); }));
     h += `<div class="cz-card"><h3>Liste lucrate recent</h3><table class="cz-lin fe-lr"><tbody>${rec.map((L) => `<tr><td><a href="#" data-fe="lista" data-p="${esc(czPr)}" data-f="${esc(L.nume)}">${esc(L.nume.replace(/\.json$/i, ''))}</a></td><td class="mut">${esc(unde.get(L.nume) || 'neîncadrată')}</td><td class="n">${esc(f2((L.rez && L.rez.vo) || 0))}</td><td class="mut dt">${esc(fmtData(L.mtime))}</td><td class="act"><button class="sm" data-fe="lista" data-p="${esc(czPr)}" data-f="${esc(L.nume)}">Deschide</button></td></tr>`).join('')}</tbody></table></div>`;
   }
   v.innerHTML = h + `</div>`;
@@ -8635,7 +8635,7 @@ async function feStergeLista(pr, fis, faraConfirm) {
   if (feListaExista(pr, fis)) return false;
   if (CZ && czPr === pr) {
     let n = 0;
-    for (const o of CZ.obiecte) for (const l of [...o.linii]) if (l.lista === fis) { o.linii.splice(o.linii.indexOf(l), 1); n++; }
+    for (const o of CZ.obiecte) for (const l of [...o.linii]) { if (l.lista === fis) { o.linii.splice(o.linii.indexOf(l), 1); n++; } else if (l.listaM === fis) { delete l.listaM; n++; } }   // rândul manual își păstrează valoarea
     if (CZ.listeVazute) CZ.listeVazute = CZ.listeVazute.filter((x) => x !== fis);
     if (n) { czMod = true; czNou = false; await czSalveaza(); }
   }
@@ -9479,7 +9479,7 @@ async function expPregatesteProiect() {
 }
 function expListe(tip) {
   const toate = czListe();
-  const leg = (C) => new Set(C.obiecte.flatMap((o) => o.linii.filter((l) => l.lista && !l.f4).map((l) => l.lista)));
+  const leg = (C) => new Set(C.obiecte.flatMap((o) => o.linii.filter((l) => (l.lista || l.listaM) && !l.f4).map((l) => l.lista || l.listaM)));
   if (!tip) { const s = leg(CZ); const pe = toate.filter((L) => s.has(L.nume)); return pe.length ? pe : toate; }
   const s = leg(czFiltrat(tip)); return toate.filter((L) => s.has(L.nume));
 }
