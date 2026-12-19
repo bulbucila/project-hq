@@ -364,7 +364,8 @@
   }
   window.addEventListener('message', (ev) => {
     const d = ev.data; if (!d || typeof d !== 'object' || (antem && ev.source !== antem)) return;
-    if (d.tip === 'antem-tinta') { legat = true; tintaTxt = d.text || ''; if (d.fisier) fisierAntem = d.fisier; arataLegatura(); }
+    if (d.tip === 'antem-tinta') { legat = true; tintaTxt = d.text || ''; if (d.fisier) fisierAntem = d.fisier; arataLegatura();
+      if (typeof d.q === 'string') { el.q.value = d.q; try { cauta(); } catch (e) {} el.q.focus(); el.q.select(); } }
     else if (d.tip === 'antem-inserat') { if (d.tinta) tintaTxt = d.tinta; arataLegatura(); toast(d.n === 1 ? `Inserat în antemăsurătoare ca ${d.text}` : `Am inserat ${d.n} articole în antemăsurătoare: ${d.text}`); }
   });
   if (antem) { try { antem.postMessage({ tip: 'windoc-salut' }, '*'); } catch (e) {} }

@@ -925,6 +925,54 @@
   .ed-wrap.fara-panou { grid-template-columns: minmax(0, 1fr) 42px; }
   .ed-wrap.fara-panou .panel > :not(.ptabs), .ed-wrap.fara-panou .ptabs button[data-pt] { display: none; }
   .panel .ptabs #bPanel { flex: none; padding: 9px 12px; }
+
+  /* ===== pagina de editare, varianta A (2026-12-19): fără panoul din dreapta, note proprii pe articol ===== */
+  #panel, #bCautare { display: none !important; }
+  .ed-wrap, .ed-wrap.fara-panou { grid-template-columns: minmax(0, 1fr); }
+  .edbar { display: flex; flex-wrap: wrap; align-items: stretch; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh1); margin-bottom: 10px; }
+  .edbar:not(:has(> .verif:not([hidden]))) { display: none; }
+  .edbar > .verif { border: 0; box-shadow: none; background: none; margin: 0; border-radius: 0; flex: 1 1 360px; }
+  .edbar > .verif + .verif:not([hidden]) { border-left: 1px solid var(--line); }
+  .edbar > #verif:not([hidden]) + .abar { flex: 1 1 520px; }
+  button.lupa { margin-left: 10px; width: 32px; height: 30px; padding: 0; display: inline-grid; place-items: center; border-radius: 7px; border: 1px solid var(--accl); background: var(--accs); color: var(--acc); box-shadow: none; flex: none; }
+  button.lupa:hover { background: var(--accb); border-color: var(--acc3); color: var(--acct); }
+  button.lupa svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  .nota { display: flex; flex-direction: column; }
+  .nota .nh { display: none; justify-content: space-between; gap: 8px; font-size: 11.5px; font-weight: 650; color: var(--amtx); margin-bottom: 2px; }
+  .nota .nh span { font-weight: 400; color: var(--mut); }
+  .nota textarea { width: 100%; resize: none; overflow: hidden; display: block; font: inherit; font-size: 13px; line-height: 1.45; color: var(--tx); background: transparent; border: 1px dashed var(--line2); border-radius: var(--r); padding: 8px 10px; field-sizing: content; min-height: 38px; }
+  .nota textarea::placeholder { color: var(--mut2); }
+  .nota textarea:hover { border-color: var(--line2h, var(--line2)); }
+  .nota textarea:focus { outline: none; border-style: solid; border-color: var(--am); box-shadow: 0 0 0 3px var(--ambg); }
+  .nota.are { background: var(--ambg); border: 1px solid var(--aml); border-radius: var(--r); padding: 8px 10px 6px; }
+  .nota.are .nh { display: flex; }
+  .nota.are textarea { border: 0; padding: 0; min-height: 0; background: transparent; box-shadow: none; }
+  .card.restrans > .nota { display: flex !important; }
+  .card.art > .nota { margin-top: 8px; }
+  textarea.in.expl:placeholder-shown:not(:focus) { background: transparent; border-color: transparent; }
+  textarea.in.expl::placeholder { color: var(--mut2); }
+  @media (min-width: 1100px) {
+    .doc-list { --notaw: 300px; --notag: 16px; }
+    .doc-list > .card.art { display: grid; grid-template-columns: minmax(0, 1fr) var(--notaw); column-gap: calc(var(--notag) + 12px); align-content: start; padding-right: 0;
+      background: transparent !important; background-image: none !important; border-color: transparent; box-shadow: none !important; outline: none !important; isolation: isolate; }
+    .doc-list > .card.art > * { grid-column: 1; }
+    .doc-list > .card.art > .nota { grid-column: 2; grid-row: 1 / span 40; align-self: start; margin: -10px 0 0; }
+    .doc-list > .card.art::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; right: calc(var(--notaw) + var(--notag)); z-index: -1; pointer-events: none;
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh1); }
+    .doc-list > .card.art.sel::before { outline: 2px solid var(--acc3); outline-offset: -1px; }
+    .doc-list > .card.art.marcat::before { box-shadow: inset 4px 0 0 var(--am, #F59E0B), var(--sh1); }
+    .doc-list > .card.art.abif::before { box-shadow: inset 4px 0 0 var(--acc), var(--sh1); background-image: linear-gradient(var(--accs), var(--accs)); }
+    .doc-list > .card.art.adrop-sus::before { box-shadow: inset 0 3px 0 var(--acc), var(--sh1); }
+    .doc-list > .card.art.adrop-jos::before { box-shadow: inset 0 -3px 0 var(--acc), var(--sh1); }
+    .doc-list > .card.art.lq-gasit::before { box-shadow: 0 0 0 2px var(--amtx); }
+    .doc-list > .card.cap { margin-right: calc(var(--notaw) + var(--notag)); }
+  }
+  @media (hover: hover) {
+    table.lin tbody tr:not(:hover):not(:focus-within) td.la button:not(.on) { opacity: 0; }
+    .card:not(:hover):not(:focus-within) > .head .acts button:is([data-a=sus], [data-a=jos], [data-a=dup], [data-a=sterge]) { opacity: 0; }
+    .card.art:not(:hover):not(:focus-within):not(.sel) > .card-add { opacity: 0; }
+    .card.cap:not(:hover):not(:focus-within) .acts button { opacity: 0; }
+  }
   table.lin th.la { text-align: left; } table.lin th.la button.mkall { font-size: 12.5px; }
   table.lin th.la button.mkall.on { color: var(--amtx); background: var(--ambg); box-shadow: inset 0 0 0 1px var(--aml); }
   .ac .ac-mai { margin: 0; padding: 6px 10px; font-size: 12.5px; color: var(--mut); }
@@ -1152,7 +1200,7 @@ body[data-mod=proiect] .fe-lay { grid-template-columns: 450px minmax(0, 1fr); }
           În <b>Calcul</b> scrii expresia ca în Excel, de ex. <code>2*9*1.40*0.10*0.10</code>. Referințe: <code>r1</code>, <code>r2</code>… = rândurile de calcul ale articolului; <code>[3]</code> = cantitatea articolului 3; <code>[17.1]</code> = materialul 17.1; <code>[7].r1</code> = rândul 1 al articolului 7; <code>[13].s</code> = subtotalul articolului 13, înainte de rotunjire; <code>SUM(r1:r5)</code> = suma rândurilor 1–5 (și <code>SUM(r1:r3;r7)</code>, <code>SUM([7].r1:r5)</code>). <b>Chei:</b> în coloana <b>Cheie</b> scrii o etichetă (ex. <code>10</code> sau <code>alb</code>), iar <code>{10}</code> adună rândurile cu cheia 10 — la un material, din rândurile articolului lui; <code>[13]{alb}</code> le adună din articolul 13, iar <code>[*]{glet}</code> le adună din <b>toată lista</b> (de ex. scrii cheia <code>glet</code> la rândurile din articolele care se gletuiesc și o chemi cu <code>[*]{glet}</code> în articolul de glet; sub rând vezi din ce poziții vin). Coloana <b>Σ</b> alege ce rânduri se adună în total. Butoanele <b>↑ ↓ +</b> mută rândurile sau inserează unul nou (și <b>Enter</b> într-un rând, <b>Alt+↑/↓</b>); rândurile se pot și trage de grip (<b>⠿</b>). Bifează mai multe rânduri (Shift+click pentru un interval) ca să le muți, duplici, marchezi sau ștergi împreună. <b>⚑</b> de la capătul unui rând îl marchează ca de verificat, la fel ca ⚑ de la articol. Referințele se renumerotează singure când muți articole sau rânduri. <b>Articolele</b> se mută trăgând de grip-ul (<b>⠿</b>) din stânga numărului, cu tot cu materialele lor; bifează mai multe (căsuța de lângă număr, Shift+click pentru un interval) ca să le muți, restrângi sau excluzi din F3 împreună. <b>▾</b> restrânge articolul la denumire și cantitate. <b>F3</b> exclude articolul din F3 (rămâne în listă, estompat). Rândurile bifate se pot <b>copia</b> și <b>lipi</b> în alt articol (butonul „Lipește” de sub rânduri).
         </div>
         <div class="lq" id="lq" hidden><div class="lq-row"><input type="search" id="lqIn" placeholder="Caută în listă: nr., simbol, denumire, explicații, rânduri de calcul…" autocomplete="off"><span class="lq-n" id="lqN"></span><button class="ghost" id="lqSus" title="Rezultatul anterior (Shift+Enter)">↑</button><button class="ghost" id="lqJos" title="Rezultatul următor (Enter)">↓</button><button class="ghost" id="lqX" title="Închide (Esc)">✕</button></div><div class="lq-res" id="lqRes"></div></div>
-        <div class="verif" id="verif" hidden></div><div class="verif abar" id="abar" hidden></div><datalist id="dlChei"></datalist>
+        <div class="edbar"><div class="verif" id="verif" hidden></div><div class="verif abar" id="abar" hidden></div></div><datalist id="dlChei"></datalist>
         <div class="doc-list" id="doc-list"></div>
       </div>
       <aside class="panel" id="panel">
@@ -2276,6 +2324,8 @@ const restranse = new Set();     // articolele restrânse (id); nu se salvează 
 let ultimA = null;               // pentru Shift+click (bifare pe interval)
 const asel = (e) => `${GRIPA}<input type="checkbox" class="asel" data-asel title="Bifează (Shift+click = un interval), ca să muți, restrângi sau excluzi din F3 mai multe deodată"${selA.has(e.id) ? ' checked' : ''}>`;
 const btnF3 = (e) => `<button class="f3${e.faraF3 ? ' off' : ''}" data-a="f3" title="${e.faraF3 ? 'Articolul NU se include în F3 (rămâne în listă). Click = se include din nou' : 'Se include în F3. Click = nu se include în F3 și nici în antemăsurătoarea tipărită (rămâne în listă, estompat)'}">F3</button>`;
+const LUPA = '<button class="lupa" data-a="lupa" title="Caută în WinDoc: deschide fereastra „Căutare articole” pentru acest articol (ce alegi acolo se inserează după el)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>';
+const htmlNota = (e) => `<div class="nota${e.nota ? ' are' : ''}"><div class="nh">Notă proprie<span>nu se tipărește</span></div><textarea data-f="nota" rows="1" spellcheck="true" placeholder="+ notă proprie (nu se tipărește)" aria-label="Notă proprie pentru articol">${esc(e.nota || '')}</textarea></div>`;
 function htmlArticol(e, nr) {
   const rs = restranse.has(e.id), ns = (e.sub || []).length;
   return `<div class="card art${e.id === selId ? ' sel' : ''}${e.marcat ? ' marcat' : ''}${rs ? ' restrans' : ''}${e.faraF3 ? ' farf3' : ''}${selA.has(e.id) ? ' abif' : ''}" data-id="${e.id}">
@@ -2283,7 +2333,7 @@ function htmlArticol(e, nr) {
       ${asel(e)}<button class="rs" data-a="restrange" title="${rs ? 'Extinde articolul (arată rândurile de calcul și materialele)' : 'Restrânge articolul: rămân doar denumirea și cantitatea'}">${rs ? '▸' : '▾'}</button>
       <span class="nr">${nr}</span>
       <div class="fsim"><input class="in sim" data-f="simbol" value="${esc(e.simbol)}" placeholder="Simbol WinDoc" autocomplete="off" spellcheck="false"><div class="ac"></div></div>
-      <input class="in um" data-f="um" value="${esc(e.um)}" placeholder="UM">
+      <input class="in um" data-f="um" value="${esc(e.um)}" placeholder="UM">${LUPA}
       <div class="cant" data-cbox="${e.id}"><b data-cant="${e.id}"></b><span>${esc(e.um)}</span></div>
       ${rs && ns ? `<span class="rinfo">+ ${ns} ${ns === 1 ? 'material' : 'materiale'}</span>` : ''}${e.faraF3 ? '<span class="f3tag" title="Articolul rămâne în listă, dar nu apare în F3, în antemăsurătoarea tipărită și nici în totaluri">nu intră în F3</span>' : ''}
       <div class="acts">
@@ -2303,6 +2353,7 @@ function htmlArticol(e, nr) {
       <button data-a="articol-dupa">+ Articol după</button>
       <button data-a="capitol-dupa">+ Capitol după</button>
     </div>
+    ${htmlNota(e)}
   </div>`;
 }
 function htmlCapitol(c) {
@@ -2656,6 +2707,7 @@ docList.addEventListener('input', (ev) => {
     if (f === 'corectie') el.corectie = num(t.value);
     else if (f === 'zecimale') el.zecimale = t.value === '' ? null : +t.value;
     else if (f === 'explicatii') el.explicatii = t.value === '' ? [] : t.value.split('\n');
+    else if (f === 'nota') { if (t.value.trim()) el.nota = t.value; else delete el.nota; const nb = t.closest('.nota'); if (nb) nb.classList.toggle('are', !!el.nota); }
     else el[f] = t.value;
     if (f === 'simbol') autocomplete(t, el);
     if (f === 'um') { const s = card.querySelector(`[data-cbox="${el.id}"] span`); if (s) s.textContent = t.value; }
@@ -2679,6 +2731,7 @@ docList.addEventListener('click', (ev) => {
   if (a === 'import') { $('#fImport').click(); return; }
   if (a === 'art-imp') { artDinAltaLista().catch((e) => { console.error(e); alertModal('Importul nu a reușit', '<p>' + esc(e.message) + '</p>'); }); return; }
   if (a === 'marcaj') { if (g) comutaMarcaj(g.el); return; }
+  if (a === 'lupa') { if (g) { selecteaza(g.el.id); deschideCautare(g.el.simbol || ''); } return; }
   if (a === 'resurse') { if (g) schimbaResurse(g.el); return; }
   if (a === 'mp-corecteaza') { if (g) mpCorecteaza(g.el); return; }
   if (a === 'sterge') { if (g) stergeCuConfirmare(g.el.id); return; }
@@ -3020,7 +3073,7 @@ $('#pres').addEventListener('click', (ev) => {
 /* =====================================================================
    Legătura cu pagina de căutare (fereastră separată)
    ===================================================================== */
-let cautWin = null, cautSrc = null;
+let cautWin = null, cautSrc = null, cautQ = null;
 function textTinta() {
   const g = selId && gaseste(selId);
   if (!g) return 'la finalul antemăsurătorii';
@@ -3031,15 +3084,20 @@ function textTinta() {
 function fereastraCautare() { return cautSrc && !cautSrc.closed ? cautSrc : (cautWin && !cautWin.closed ? cautWin : null); }
 function trimiteTinta() {
   const w = fereastraCautare(); if (!w) return;
-  try { w.postMessage({ tip: 'antem-tinta', text: textTinta(), fisier: fileName || 'proiect nou' }, '*'); } catch (e) {}
+  const m = { tip: 'antem-tinta', text: textTinta(), fisier: fileName || 'proiect nou' };
+  if (cautQ != null) { m.q = cautQ; cautQ = null; }
+  try { w.postMessage(m, '*'); } catch (e) {}
 }
-$('#bCautare').addEventListener('click', () => {
+/* lupa de pe articol (și vechiul buton din antet): fereastra „Căutare articole”, cu simbolul articolului deja căutat */
+$('#bCautare').addEventListener('click', () => deschideCautare());
+function deschideCautare(q) {
+  cautQ = q == null ? null : String(q);
   const w = fereastraCautare();
   if (w) { try { w.focus(); } catch (e) {} trimiteTinta(); return; }
   const lat = Math.min(1300, Math.round(screen.availWidth * 0.62)), inalt = Math.round(screen.availHeight * 0.9);
   cautWin = window.open('cautare-articole.html', 'windoc-cautare', `width=${lat},height=${inalt},left=${screen.availWidth - lat},top=0`);
   if (!cautWin) toast('Browserul a blocat fereastra de căutare. Permite ferestrele pop-up pentru această pagină.', 5000);
-});
+}
 window.addEventListener('message', (ev) => {
   const d = ev.data; if (!d || typeof d !== 'object') return;
   if (d.tip === 'windoc-salut') { cautSrc = ev.source; trimiteTinta(); }
