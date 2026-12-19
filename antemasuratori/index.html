@@ -9124,6 +9124,13 @@ function czCuElig(tip, fn) {
   if (r && typeof r.then === 'function') return r.finally(() => { CZ_EL = ''; });
   CZ_EL = ''; return r;
 }
+/* rulează fn cu formularele F1–F6 cu valori (cu=true) sau cu „x” în loc de valori (cu=false) */
+function czCuPret(cu, fn) {
+  if (!CZ || cu == null || !!CZ.cuPreturi === cu) return fn();
+  const salv = CZ; CZ = Object.assign({}, CZ, { cuPreturi: cu }); let r;
+  try { r = fn(); } finally { CZ = salv; }
+  return r;
+}
 const czElSel = () => { const s = $('#czEl'); return s && CZ && dgElig().on ? s.value : ''; };
 async function exExcelJS() { if (!window.ExcelJS) { toast('Pregătesc exportul Excel…', 4000); await loadScript('exceljs.min.js'); } }
 
@@ -9394,7 +9401,7 @@ function expListe(tip) {
 async function exportDialog() {
   try { if (!(await expPregatesteProiect())) { alertModal('Export', '<p>Exportul se face pe un proiect din librărie: deschide proiectul (sau o listă salvată în el) și încearcă din nou.</p>'); return; } }
   catch (e) { console.error(e); alertModal('Export', '<p>' + esc(e.message) + '</p>'); return; }
-  const el = dgElig().on; const bife = new Set(store.get('exp-bife', EXP_IMPLICIT)); const vel = new Set(store.get('exp-el', ['tot']));
+  const el = dgElig().on; const bife = new Set(store.get('exp-bife', EXP_IMPLICIT)); const vel = new Set(store.get('exp-el', ['tot'])); const vval = new Set(store.get('exp-val', ['cu', 'fara']));
   const nL = czListe().length, nF4 = czListeF4().length, nEv = feEvaluari().length;
   const indisp = { f3: !nL ? 'nicio listă' : REV_V ? 'listele nu sunt înghețate în revizii' : '', ant: !nL ? 'nicio listă' : REV_V ? 'listele nu sunt înghețate în revizii' : '', f3x: !nL ? 'nicio listă' : REV_V ? 'listele nu sunt înghețate în revizii' : '', f4: !nF4 ? 'nicio listă F4' : '', ach: !nF4 ? 'nicio listă de achiziții' : '', ev: !nEv ? 'nicio evaluare' : '', el: !el ? 'eligibilitatea nu e pornită în devize' : '' };
   const rand = ([f, , k, t]) => { const id = f + ':' + k, no = indisp[k]; return `<label class="exp-r${no ? ' off' : ''}"><input type="checkbox" data-k="${id}"${bife.has(id) && !no ? ' checked' : ''}${no ? ' disabled' : ''}> <span>${esc(t)}${no ? ` <small>(${esc(no)})</small>` : ''}</span></label>`; };
@@ -9404,6 +9411,9 @@ async function exportDialog() {
   const bg = document.createElement('div'); bg.className = 'modal-bg';
   bg.innerHTML = `<div class="modal exp-m"><h3>Export${CZ && czPr ? ' – ' + esc(czPr) : ''}${revAre() ? ' · ' + revNr(revCur()) : ''}</h3>
     <div class="exp-cols">${col('pdf', 'PDF')}${col('xls', 'Excel')}</div>
+    <div class="exp-el"><b>Formulare</b> <span class="mut">(fiecare variantă în folderul ei)</span><div>
+      <label><input type="checkbox" data-val="cu"${vval.has('cu') ? ' checked' : ''}> cu valori</label>
+      <label><input type="checkbox" data-val="fara"${vval.has('fara') ? ' checked' : ''}> fără valori (cu „x”, pentru ofertanți)</label></div></div>
     ${el ? `<div class="exp-el"><b>F1–F6 pe cheltuieli</b> <span class="mut">(după bifa „eligibil” din devize)</span><div>
       <label><input type="checkbox" data-el="tot"${vel.has('tot') ? ' checked' : ''}> toate cheltuielile</label>
       <label><input type="checkbox" data-el="el"${vel.has('el') ? ' checked' : ''}> doar eligibile</label>
@@ -9413,48 +9423,57 @@ async function exportDialog() {
     <div class="mact"><button class="ghost" data-a="0">Renunță</button><button class="primary" data-a="1">Exportă…</button></div></div>`;
   const bif = () => [...bg.querySelectorAll('input[data-k]:checked')].map((x) => x.dataset.k);
   const vari = () => (el ? [...bg.querySelectorAll('input[data-el]:checked')].map((x) => x.dataset.el) : ['tot']);
+  const vals = () => [...bg.querySelectorAll('input[data-val]:checked')].map((x) => x.dataset.val);
   bg.addEventListener('click', (ev) => {
     const a = ev.target.closest('a[data-tot],a[data-nimic]');
     if (a) { ev.preventDefault(); const f = a.dataset.tot || a.dataset.nimic; bg.querySelectorAll(`input[data-k^="${f}:"]:not(:disabled)`).forEach((x) => { x.checked = !!a.dataset.tot; }); return; }
     const b = ev.target.closest('button[data-a]'); if (!b) return;
     if (b.dataset.a === '0') { bg.remove(); return; }
-    const k = bif(), v = vari();
+    const k = bif(), v = vari(), vl = vals();
     if (!k.length) { toast('Bifează cel puțin un document.', 2500); return; }
     if (!v.length) { toast('Alege cel puțin o variantă: toate, eligibile sau neeligibile.', 3000); return; }
-    store.set('exp-bife', k); if (el) store.set('exp-el', v);
-    expRuleaza(bg, k, v).catch((e) => { console.error(e); alertModal('Exportul nu a reușit', '<p>' + esc(e.message) + '</p>'); bg.remove(); });
+    if (!vl.length) { toast('Alege cel puțin o variantă: cu valori sau fără valori.', 3000); return; }
+    store.set('exp-bife', k); if (el) store.set('exp-el', v); store.set('exp-val', vl);
+    expRuleaza(bg, k, v, vl).catch((e) => { console.error(e); alertModal('Exportul nu a reușit', '<p>' + esc(e.message) + '</p>'); bg.remove(); });
   });
   bg.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') bg.remove(); });
   document.body.appendChild(bg);
 }
 /* lista de fișiere de făcut: { nume, fa: async () => Blob } */
-function expPlan(k, vari) {
+const expFolder = (cu, t) => 'Formulare ' + (cu ? 'cu valori' : 'fără valori') + (t === 'el' ? ' - eligibile' : t === 'ne' ? ' - neeligibile' : '');
+function expPlan(k, vari, vals) {
   const K = new Set(k); const job = []; const rs = revSufix(); const pr = czPr;
-  const add = (nume, fa) => job.push({ nume: numeSigur(nume), fa });
-  for (const v of vari) {
-    const t = v === 'tot' ? '' : v; const suf = rs + czElSuf(t);
-    const pdfCz = (ce, nume) => add(nume + suf + '.pdf', async () => { const D = czCuElig(t, () => expPagini(czHtmlTipar(ce), 'cz')); return D.length ? expPdf(D, expStop) : null; });
+  vals = vals && vals.length ? vals : ['cu'];
+  let folder = '';
+  const add = (nume, fa) => job.push({ nume: numeSigur(nume), fa, folder });
+  for (const vl of vals) for (const v of vari) {
+    const cu = vl === 'cu', antAici = vl === vals[0];   // antemăsurătoarea nu are valori: o singură dată pe variantă de cheltuieli
+    const t = v === 'tot' ? '' : v; const suf = rs + czElSuf(t) + (cu ? '' : ' - fara valori');
+    folder = expFolder(cu, t);
+    const pdfCz = (ce, nume) => add(nume + suf + '.pdf', async () => { const D = czCuPret(cu, () => czCuElig(t, () => expPagini(czHtmlTipar(ce), 'cz'))); return D.length ? expPdf(D, expStop) : null; });
     if (K.has('pdf:f1')) pdfCz('f1', 'F1');
     if (K.has('pdf:f2')) pdfCz('f2', 'F2');
     if (K.has('pdf:f4')) pdfCz('f4', 'F4');
     if (K.has('pdf:f6')) pdfCz('f6', 'F6');
-    if (K.has('xls:fx')) add('F1 F2 F4 F6' + suf + '.xlsx', async () => { await exExcelJS(); EXP_CAPT = []; try { await czCuElig(t, () => czExportExcel()); return EXP_CAPT[0] && EXP_CAPT[0].blob; } finally { EXP_CAPT = null; } });
+    if (K.has('xls:fx')) add('F1 F2 F4 F6' + suf + '.xlsx', async () => { await exExcelJS(); EXP_CAPT = []; try { await czCuPret(cu, () => czCuElig(t, () => czExportExcel())); return EXP_CAPT[0] && EXP_CAPT[0].blob; } finally { EXP_CAPT = null; } });
     if (!REV_V && (K.has('pdf:f3') || K.has('pdf:ant') || K.has('xls:f3x'))) {
       for (const L of expListe(t)) {
         const n = L.nume.replace(/\.json$/i, '');
-        if (K.has('pdf:f3')) add('F3 - ' + n + suf + '.pdf', async () => { const o = await expCitesteLista(L); const h = expCuLista(o, L.nume, () => renderF3(false)); return expPdf([{ html: h, pag: 'f3' }], expStop); });
-        if (K.has('pdf:ant')) add('Antemasuratoare - ' + n + suf + '.pdf', async () => {
+        const pret = (o) => { o.setari = Object.assign({}, o.setari, { f3FaraPreturi: !cu }); return o; };
+        if (K.has('pdf:f3')) add('F3 - ' + n + suf + '.pdf', async () => { const o = pret(await expCitesteLista(L)); const h = expCuLista(o, L.nume, () => renderF3(false)); return expPdf([{ html: h, pag: 'f3' }], expStop); });
+        if (K.has('pdf:ant') && antAici) add('Antemasuratoare - ' + n + rs + czElSuf(t) + '.pdf', async () => {
           const o = await expCitesteLista(L);
           const r = expCuLista(o, L.nume, () => ({ h: renderAnt(), s: ['Antemăsurătoare', (P.antet.categorie || '').trim()].filter(Boolean).join(' · ') }));
           return expPdf([{ html: r.h, pag: 'ant', subsol: r.s }], expStop);
         });
         if (K.has('xls:f3x')) add('F3 - ' + n + suf + '.xlsx', async () => {
-          await exExcelJS(); const o = await expCitesteLista(L); EXP_CAPT = [];
+          await exExcelJS(); const o = pret(await expCitesteLista(L)); EXP_CAPT = [];
           try { const pr2 = expCuLista(o, L.nume, () => exportExcel()); await pr2; return EXP_CAPT[0] && EXP_CAPT[0].blob; } finally { EXP_CAPT = null; idxEditor(); }
         });
       }
     }
   }
+  folder = 'Devize';
   const pdfDg = (ce, nume) => add(nume + rs + '.pdf', async () => { const D = expPagini(dgHtmlTipar(ce), 'dg').filter((d) => !(ce === 'el' && !dgElig().on)); return D.length ? expPdf(D, expStop) : null; });
   if (K.has('pdf:dg')) pdfDg('dg', 'Deviz general');
   if (K.has('pdf:ob')) pdfDg('ob', 'Devize pe obiect');
@@ -9467,7 +9486,7 @@ function expPlan(k, vari) {
 }
 let EXP_CAPT = null, expOprit = false;
 const expStop = () => expOprit;
-async function expRuleaza(bg, k, vari) {
+async function expRuleaza(bg, k, vari, vals) {
   /* folderul se alege imediat după clic (browserul cere un gest al utilizatorului) */
   let dir = null, sub = null;
   if (window.showDirectoryPicker) {
@@ -9479,23 +9498,25 @@ async function expRuleaza(bg, k, vari) {
     sub = await dir.getDirectoryHandle(nume, { create: true });
   }
   if (!REV_V) await czSalveaza();
-  const job = expPlan(k, vari);
+  const job = expPlan(k, vari, vals);
   expOprit = false;
   const m = bg.querySelector('.modal'); m.classList.add('exp-run');
   m.innerHTML = `<h3>Export${sub ? ' în ' + esc(dir.name) + ' › ' + esc(sub.name) : ''}</h3><div class="exp-bar"><i style="width:0"></i></div><p class="exp-st">Pregătesc…</p><ul class="exp-fis"></ul><div class="mact"><button class="ghost" data-x="stop">Oprește</button></div>`;
   const st = m.querySelector('.exp-st'), bar = m.querySelector('.exp-bar i'), ul = m.querySelector('.exp-fis');
   m.querySelector('[data-x="stop"]').addEventListener('click', () => { expOprit = true; st.textContent = 'Se oprește după fișierul în lucru…'; });
-  const facute = [], gresite = [], goale = [], nume = new Set();
+  const facute = [], gresite = [], goale = [], nume = new Set(), subF = new Map();
+  const folderul = async (f) => { if (!f) return sub; if (!subF.has(f)) subF.set(f, await sub.getDirectoryHandle(numeSigur(f), { create: true })); return subF.get(f); };
   for (let i = 0; i < job.length; i++) {
     if (expOprit) break;
     const J = job[i]; st.textContent = `${i + 1} din ${job.length}: ${J.nume}`; bar.style.width = (i / job.length * 100) + '%';
     try {
       const blob = await J.fa(); if (expOprit && !blob) break;
       if (!blob) { goale.push(J.nume); continue; }
-      let n = J.nume, c = 2; while (nume.has(n.toLowerCase())) n = J.nume.replace(/(\.\w+)$/, ' (' + (c++) + ')$1'); nume.add(n.toLowerCase());
-      if (sub) await scrieFisier(sub, n, blob);
+      const baza = sub ? J.nume : (J.folder ? J.folder + ' - ' : '') + J.nume; const cheie = (x) => (J.folder || '') + '/' + x.toLowerCase();
+      let n = baza, c = 2; while (nume.has(cheie(n))) n = baza.replace(/(\.\w+)$/, ' (' + (c++) + ')$1'); nume.add(cheie(n));
+      if (sub) await scrieFisier(await folderul(J.folder), n, blob);
       else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = n; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); await new Promise((r) => setTimeout(r, 400)); }
-      facute.push(n); ul.insertAdjacentHTML('beforeend', `<li>✓ ${esc(n)}</li>`); ul.scrollTop = ul.scrollHeight;
+      facute.push(n); ul.insertAdjacentHTML('beforeend', `<li>✓ ${esc(sub && J.folder ? J.folder + ' › ' + n : n)}</li>`); ul.scrollTop = ul.scrollHeight;
     } catch (e) {
       if (e && e.message === 'oprit') break;
       console.error(e); gresite.push(J.nume + ': ' + e.message); ul.insertAdjacentHTML('beforeend', `<li class="err">✕ ${esc(J.nume)}: ${esc(e.message)}</li>`);
