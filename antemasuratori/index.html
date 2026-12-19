@@ -509,6 +509,48 @@
   .ant thead td { background: #f2f2f2; font-family: Arial, "Liberation Sans", sans-serif; }
   .ant thead tr.pur td { background: #604b7a; }
   .ant thead td.wh { background: #fff; }
+  /* antemăsurătoarea tipărită, design nou */
+  .ant2 { --a2: #2f5d8a; font-family: Inter, "Segoe UI", Arial, sans-serif; color: #1c1f24; font-size: 12px; line-height: 1.45; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-variant-numeric: tabular-nums; }
+  .ant2 .a2-sus { display: flex; justify-content: space-between; gap: 24px; font-size: 11px; color: #5b616b; }
+  .ant2 .a2-firma { font-weight: 700; color: #1c1f24; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
+  .ant2 .a2-dr { text-align: right; } .ant2 .a2-dr b { color: #1c1f24; }
+  .ant2 .a2-titlu { margin-top: 24px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+  .ant2 .a2-kick { font-size: 11px; font-weight: 600; letter-spacing: .14em; color: var(--a2); }
+  .ant2 h1 { margin: 5px 0 0; font-size: 25px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; color: #1c1f24; }
+  .ant2 .a2-ob { margin-top: 3px; font-size: 13px; color: #454b54; }
+  .ant2 .a2-cnt { font-size: 11px; color: #5b616b; white-space: nowrap; }
+  .ant2 .a2-info { margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 22px; padding: 12px 16px; background: #f4f5f7; border-radius: 8px; }
+  .ant2 .a2-info div { display: flex; flex-direction: column; gap: 2px; }
+  .ant2 .a2-info span { font-size: 9.5px; letter-spacing: .08em; color: #5b616b; }
+  .ant2 .a2-info b { font-weight: 600; } .ant2 .a2-info b.n { font-weight: 400; }
+  .ant2 table.a2 { width: 100%; margin-top: 18px; border-collapse: collapse; table-layout: fixed; }
+  .ant2 .a2 td, .ant2 .a2 th { padding: 0 5px; vertical-align: baseline; }
+  .ant2 .a2 th { font-size: 9.5px; font-weight: 400; letter-spacing: .08em; color: #5b616b; text-align: left; padding-bottom: 6px; border-bottom: 1.5px solid #1c1f24; }
+  .ant2 .a2 .r { text-align: right; }
+  .ant2 .a2 tbody.blk { break-inside: avoid; page-break-inside: avoid; border-bottom: 1px solid #e3e5e8; }
+  .ant2 .a2-cap td { padding: 16px 5px 2px; }
+  .ant2 .a2-cap div { display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 700; }
+  .ant2 .a2-cap div::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--a2); flex: none; }
+  .ant2 .a2-cap i { flex: 1; height: 1px; background: #d5d8dd; }
+  .ant2 .a2-art td { padding-top: 11px; padding-bottom: 2px; }
+  .ant2 .a2-art .a2n { font-size: 13px; font-weight: 700; color: var(--a2); }
+  .ant2 .a2-art .den { font-size: 13px; font-weight: 600; white-space: pre-wrap; }
+  .ant2 .a2-art .q { font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .ant2 .a2-art .um { font-size: 12px; font-weight: 600; }
+  .ant2 .a2-art.mat .a2n { font-weight: 600; }
+  .ant2 .a2-art.mat .den { font-weight: 500; }
+  .ant2 .sim { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; background: #eceef1; color: #2f343b; margin-right: 7px; letter-spacing: .02em; white-space: nowrap; }
+  .ant2 .a2-ex td { font-style: italic; color: #5b616b; white-space: pre-wrap; padding-bottom: 1px; }
+  .ant2 .a2-tx td { font-weight: 600; color: #454b54; padding-top: 3px; white-space: pre-wrap; }
+  .ant2 .a2-l td { color: #3a3f47; padding-top: 1px; }
+  .ant2 .a2-l .k { color: #5b616b; overflow-wrap: anywhere; }
+  .ant2 .a2-l i { color: #8a9099; font-style: normal; }
+  .ant2 .a2-l .um, .ant2 .a2-rot .um { color: #5b616b; }
+  .ant2 .a2-rot td { padding-top: 3px; color: #5b616b; }
+  .ant2 .a2-rot td.r { font-weight: 600; color: #1c1f24; border-top: 1px solid #c9cdd3; }
+  .ant2 .a2-fin td { height: 9px; padding: 0; }
+  .ant2 .a2-semn { margin-top: 26px; display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: #5b616b; break-inside: avoid; }
+  .ant2 .a2-semn b { color: #1c1f24; font-weight: 600; }
 
 
   /* ---- centralizatoare F1, F2, F6 ---- */
@@ -3230,63 +3272,56 @@ $('#inCoef').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') ev.ta
 /* =====================================================================
    Antemăsurătoare — replică a foii „Antemasuratoare” din Excel
    ===================================================================== */
-const ANW = [4.3828125, 1.53515625, 13, 1.84375, 6, 2.3046875, 24.84375, 2.3828125, 43.15234375, 2.53515625, 12.3046875, 5.53515625, 8.3828125, 4.53515625].map(XW);
 function renderAnt() { return cuIdxTipar(renderAnt_); }
+/* Antemăsurătoarea tipărită (design „aerisit”, dec. 2026): antet cu datele proiectului și ale listei,
+   articolele cu cantitatea finală în dreapta, măsurătorile aliniate pe coloane. Capul de coloane se repetă pe fiecare pagină. */
 function renderAnt_() {
   const A = P.antet;
-  const col = '<colgroup>' + ANW.map((w) => `<col style="width:${w}px">`).join('') + '</colgroup>';
-  const W_ = ANW.reduce((a, b) => a + b, 0);
-  const AB = (cls, txt) => `<td class="A${cls || ''}">${txt || ''}</td><td class="B"></td>`;
-  const gol = (h, cls) => `<tr style="height:${h}pt"${cls ? ` class="${cls}"` : ''}>${AB()}<td colspan="11"></td><td class="N"></td></tr>`;
-  let h = `<div class="ant-zoom"><div class="doc ant"><table style="width:${W_}px">${col}
-  <thead>
-    <tr style="height:15pt"><td></td><td></td><td colspan="10" class="ar c" style="font-size:8pt;text-decoration:underline">${esc(A.titluAntem)}</td><td></td><td></td></tr>
-    <tr style="height:25.5pt"><td></td><td></td><td colspan="10" class="ar b c vt w" style="font-size:10pt">${esc(A.obiectiv)}</td><td></td><td></td></tr>
-    <tr style="height:5.25pt"><td></td><td></td><td></td><td colspan="9" class="wh"></td><td></td><td></td></tr>
-    <tr style="height:24.75pt"><td></td><td></td><td class="c vc" style="font-size:9pt">Den. articol</td><td></td><td colspan="8" class="c vc" style="font-size:9pt">Descriere</td><td class="c vc" style="font-size:9pt">Cantitate</td><td class="c vc" style="font-size:9pt">U.M.</td></tr>
-    <tr class="pur" style="height:4.5pt"><td colspan="14"></td></tr>
-  </thead>`;
-  const linieCalc = (el, c, L, k) => {
-    if (L.text) return `<tr style="height:13.5pt">${AB()}<td></td><td></td><td colspan="8" class="s10 l w">${esc(L.desc)}</td><td></td><td class="N"></td></tr>`;
-    const lr = c.linii[k] || { v: 0 };
-    return `<tr style="height:11.15pt">${AB()}<td></td><td></td><td class="s9 l vt">${esc(L.cheie || '')}</td><td class="s9 c vt">-</td><td class="s9 l vt">${esc(L.desc)}</td><td class="s9 l vt">:</td>
-      <td class="s9 l vt w">${esc(exprTipar(el, L.expr))}</td><td class="s9 c vt">=</td><td class="s9 r vt">${esc(f2(lr.v))}</td><td class="s9 vt">${esc(L.um)}</td><td></td><td class="N"></td></tr>`;
-  };
+  const capX = capitoleFaraF3();
+  const vizibile = P.elemente.filter((e) => !(e.faraF3 || capX.has(e.id)));
+  const nArt = vizibile.filter((e) => e.tip !== 'capitol').length, nCap = vizibile.filter((e) => e.tip === 'capitol').length;
+  const titlu = (A.categorie || '').trim() || (A.titluAntem || '').replace(/^\s*antem[ăa]sur[ăa]toare\s*/i, '').trim();
+  const obiect = (A.obiect || '').replace(/^\s*obiectul\s*:?\s*/i, '').trim();
+  const azi = new Date(); const data = String(azi.getDate()).padStart(2, '0') + '.' + String(azi.getMonth() + 1).padStart(2, '0') + '.' + azi.getFullYear();
+  const pr = libCur ? libCur.proiect : '';
+  const dr = [pr ? `Proiect <b>${esc(pr)}</b>` : '', A.faza ? `Faza <b>${esc(feFazaScurt(A.faza))}</b>` : ''].filter(Boolean).join(' · ');
+  const info = [['Obiectiv', A.obiectiv, true], ['Amplasament', A.adresa], ['Beneficiar', A.beneficiar]].filter((x) => (x[1] || '').trim());
+  const cnt = [nArt ? nArt + (nArt === 1 ? ' articol' : ' articole') : '', nCap ? nCap + (nCap === 1 ? ' capitol' : ' capitole') : ''].filter(Boolean).join(' · ');
+  let h = `<div class="ant2">
+  <div class="a2-sus"><div><div class="a2-firma">${esc(A.proiectant || A.proiectantAntem || '')}</div><div>${esc(A.inregistrare || '')}</div></div>
+    <div class="a2-dr">${dr ? `<div>${dr}</div>` : ''}<div>${data}</div></div></div>
+  <div class="a2-titlu"><div><div class="a2-kick">ANTEMĂSURĂTOARE</div>${titlu ? `<h1>${esc(titlu)}</h1>` : ''}${obiect ? `<div class="a2-ob">${esc(obiect)}</div>` : ''}</div>
+    <div class="a2-cnt">${cnt}</div></div>
+  ${info.length ? `<div class="a2-info">${info.map((x) => `<div><span>${x[0].toUpperCase()}</span><b${x[2] ? '' : ' class="n"'}>${esc(x[1])}</b></div>`).join('')}</div>` : ''}
+  <table class="a2"><colgroup><col style="width:44px"><col style="width:74px"><col><col style="width:86px"><col style="width:38px"></colgroup>
+  <thead><tr><th>NR.</th><th colspan="2">ARTICOL ȘI MĂSURĂTORI</th><th class="r">CANTITATE</th><th>UM</th></tr></thead>`;
   let capPend = '';
   const bloc = (el, nr, esteMat) => {
     const c = CALC.get(el.id) || { linii: [], baza: 0, subtotal: 0, cant: 0 };
     const umF = el.um || (el.linii[el.linii.length - 1] || {}).um || '';
-    let r = `<tbody class="blk">${capPend}${gol(6, 'sepT')}`; capPend = '';
-    r += `
-      <tr style="height:25pt">${AB(esteMat ? ' nb' : '', esc(nr))}<td class="blue c vt w${esteMat ? '' : ' b'}">${esc(el.simbol)}</td><td class="blue c vt">-</td>
-        <td colspan="8" class="blue l vt w">${esc(el.denumire)}</td><td class="blue b r vt">${esc(f2(c.cant))}</td><td class="blue b vt N">${esc(umF)}</td></tr>`;
-    for (const ex of (el.explicatii || [])) r += `<tr style="height:13.5pt">${AB()}<td></td><td></td><td colspan="8" class="s10 l w">${esc(ex)}</td><td></td><td class="N"></td></tr>`;
-    el.linii.forEach((L, k) => { r += linieCalc(el, c, L, k); });
-    r += gol(7.5);
-    if (el.corectie != null) {
-      r += `<tr style="height:11.15pt">${AB()}<td></td><td></td><td></td><td class="s9 c vt">-</td><td class="s9 l vt lav">corecție ${esc(fmtG(el.corectie))}%</td><td class="s9 l vt">:</td>
-        <td class="s9 l vt">${esc(fmtG(c.brut))}</td><td class="s9 c vt">=</td><td class="s9 r vt">${esc(f2(c.subtotal))}</td><td class="s9 vt">${esc(umF)}</td><td></td><td class="N"></td></tr>${gol(7.5)}`;
-    }
-    r += `<tr style="height:13.5pt">${AB()}<td colspan="7"></td><td class="b c tb">=</td><td class="b r tb">${esc(f2(c.subtotal))}</td><td class="b tb">${esc(umF)}</td><td></td><td class="N"></td></tr>${gol(7.5)}
-      <tr style="height:18pt">${AB()}<td colspan="6"></td><td class="b r grn">ROTUND</td><td class="b c grn tb">=</td><td class="b r grn tb">${esc(f2(c.cant))}</td><td class="b grn tb">${esc(umF)}</td><td></td><td class="N"></td></tr>
-      ${gol(6, 'sepB')}</tbody>`;
-    return r;
+    let r = `<tbody class="blk${capPend ? ' cu-cap' : ''}">${capPend}`; capPend = '';
+    r += `<tr class="a2-art${esteMat ? ' mat' : ''}"><td class="a2n">${esc(nr)}</td><td colspan="2" class="den">${el.simbol ? `<span class="sim">${esc(el.simbol)}</span>` : ''}${esc(el.denumire)}</td><td class="r q">${esc(f2(c.cant))}</td><td class="um">${esc(umF)}</td></tr>`;
+    for (const ex of (el.explicatii || [])) if ((ex || '').trim()) r += `<tr class="a2-ex"><td></td><td colspan="2">${esc(ex)}</td><td></td><td></td></tr>`;
+    el.linii.forEach((L, k) => {
+      if (L.text) { r += `<tr class="a2-tx"><td></td><td colspan="2">${esc(L.desc)}</td><td></td><td></td></tr>`; return; }
+      const lr = c.linii[k] || { v: 0 };
+      const ex = String(exprTipar(el, L.expr) || '').replace(/\*/g, '×');
+      r += `<tr class="a2-l"><td></td><td class="k">${esc(L.cheie || '')}</td><td>${esc(L.desc || '')}${L.desc && ex ? ' <i>·</i> ' : ''}${esc(ex)}</td><td class="r">${esc(f2(lr.v))}</td><td class="um">${esc(L.um || '')}</td></tr>`;
+    });
+    if (el.corectie != null) r += `<tr class="a2-l"><td></td><td class="k"></td><td>corecție ${esc(fmtG(el.corectie))}% <i>·</i> ${esc(fmtG(c.brut))}</td><td class="r">${esc(f2(c.subtotal))}</td><td class="um">${esc(umF)}</td></tr>`;
+    if (Math.abs((c.subtotal || 0) - (c.cant || 0)) > 0.0049) r += `<tr class="a2-rot"><td></td><td colspan="2">total ${esc(f2(c.subtotal))} ${esc(umF)}, rotunjit</td><td class="r">${esc(f2(c.cant))}</td><td class="um">${esc(umF)}</td></tr>`;
+    return r + `<tr class="a2-fin"><td colspan="5"></td></tr></tbody>`;
   };
-  const capX = capitoleFaraF3();
   for (const e of P.elemente) {
     if (e.faraF3 || capX.has(e.id)) continue;   // „nu se include în F3”: lipsește și din antemăsurătoarea tipărită
-    if (e.tip === 'capitol') {
-      capPend += `${gol(6)}<tr style="height:21.75pt">${AB()}<td colspan="10" class="s14 b l">${esc(e.titlu)}</td><td></td><td></td></tr>${gol(6)}`;
-      continue;
-    }
+    if (e.tip === 'capitol') { capPend += `<tr class="a2-cap"><td colspan="5"><div><span>${esc(e.titlu)}</span><i></i></div></td></tr>`; continue; }
     const nr = IDX.get(e.id).nr;
     h += bloc(e, nr, false);
     (e.sub || []).forEach((s, k) => { h += bloc(s, nr + '.' + (k + 1), true); });
   }
-  h += `<tbody class="blk">${capPend}${gol(6)}${gol(6)}
-    <tr style="height:14.15pt">${AB('', '')}<td colspan="6"></td><td>Proiectant,</td><td colspan="5"></td></tr>
-    <tr style="height:14.15pt">${AB('', '')}<td colspan="6"></td><td>${esc(A.proiectantAntem)}</td><td colspan="5"></td></tr></tbody>`;
-  h += `</table></div></div>`;
+  if (capPend) h += `<tbody>${capPend}</tbody>`;
+  h += `</table>
+  <div class="a2-semn"><span>Proiectant,</span><b>${esc([A.proiectantAntem, A.semnatura].filter((x) => (x || '').trim()).join(' · '))}</b></div></div>`;
   return h;
 }
 function renderVedereAnt() { $('#view-ant').innerHTML = renderAnt(); }
@@ -3294,12 +3329,19 @@ function renderVedereAnt() { $('#view-ant').innerHTML = renderAnt(); }
 /* =====================================================================
    Tipărire
    ===================================================================== */
+/* subsolul paginilor de antemăsurătoare (casete de margine @page): numele listei și numărul paginii */
+function antSubsol(cuTotal) {
+  const A = P.antet; const t = ['Antemăsurătoare', (A.categorie || '').trim()].filter(Boolean).join(' · ');
+  const s = (x) => '"' + String(x).replace(/["\\\n]/g, ' ') + '"';
+  const st = 'font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 8pt; color: #5b616b; vertical-align: top; padding-top: 10px;';
+  return `@bottom-left { content: ${s(t)}; ${st} } @bottom-right { content: "pagina " counter(page)${cuTotal ? ' " din " counter(pages)' : ''}; ${st} }`;
+}
 function tipareste(ce) {
   const root = $('#print-root');
   const ps = $('#page-style');
   if (ce === 'f3') { root.innerHTML = renderF3(false); ps.textContent = '@page { size: A4 landscape; margin: 0.98in 0.46in 0.28in 0.46in; }'; }
-  else if (ce === 'amb') { root.innerHTML = `<div class="tp-ant">${renderAnt()}</div><div class="tp-f3">${renderF3(false)}</div>`; ps.textContent = '@page { size: A4 portrait; margin: 0.59in 0.315in 0.51in 0.433in; } @page f3l { size: A4 landscape; margin: 0.98in 0.46in 0.28in 0.46in; } #print-root .tp-f3 { page: f3l; break-before: page; }'; }
-  else { root.innerHTML = renderAnt(); ps.textContent = '@page { size: A4 portrait; margin: 0.59in 0.315in 0.51in 0.433in; }'; }
+  else if (ce === 'amb') { root.innerHTML = `<div class="tp-ant">${renderAnt()}</div><div class="tp-f3">${renderF3(false)}</div>`; ps.textContent = '@page { size: A4 portrait; margin: 0.59in 0.315in 0.51in 0.433in; ' + antSubsol(false) + ' } @page f3l { size: A4 landscape; margin: 0.98in 0.46in 0.28in 0.46in; @bottom-left { content: none; } @bottom-right { content: none; } } #print-root .tp-f3 { page: f3l; break-before: page; }'; }
+  else { root.innerHTML = renderAnt(); ps.textContent = '@page { size: A4 portrait; margin: 0.59in 0.315in 0.51in 0.433in; ' + antSubsol(true) + ' }'; }
   setTimeout(() => window.print(), 50);
 }
 window.addEventListener('afterprint', () => { $('#print-root').innerHTML = ''; });
@@ -4034,7 +4076,7 @@ async function setPrCur(nume, liniștit) {
   else if (tab === 'lib') renderLib();
 }
 /* câmpurile din antetul listei care vin din Date proiect */
-const PR_LISTA = { obiectiv: 'obiectiv', adresa: 'adresa', proiectant: 'proiectant', inregistrare: 'inregistrare', semnatura: 'semnatura', proiectantScurt: 'proiectantAntem' };
+const PR_LISTA = { obiectiv: 'obiectiv', adresa: 'adresa', proiectant: 'proiectant', inregistrare: 'inregistrare', semnatura: 'semnatura', proiectantScurt: 'proiectantAntem', beneficiar: 'beneficiar', faza: 'faza' };
 function aplicaAntetPeLista(A) {
   if (!A) return false; let sch = false;
   for (const [k, kl] of Object.entries(PR_LISTA)) { const v = A[k]; if (v != null && v !== '' && P.antet[kl] !== v) { P.antet[kl] = v; sch = true; } }
@@ -7427,7 +7469,7 @@ function renderVedereTip() {
   a.hidden = tipCe === 'f3'; f.hidden = tipCe === 'ant';
   if (!a.hidden) a.innerHTML = renderAnt();
   if (!f.hidden) f.innerHTML = renderF3(false);
-  $('#hintTip').textContent = tipCe === 'f3' ? 'F3: A4 vedere, ca în Excel.' : tipCe === 'amb' ? 'Antemăsurătoarea (A4 portret) urmată de F3 (A4 vedere), într-un singur document.' : 'A4 portret, scara 73%, ca în Excel.';
+  $('#hintTip').textContent = tipCe === 'f3' ? 'F3: A4 vedere, ca în Excel.' : tipCe === 'amb' ? 'Antemăsurătoarea (A4 portret) urmată de F3 (A4 vedere), într-un singur document.' : 'A4 portret: antetul cu datele proiectului și ale listei, apoi articolele; capul de coloane se repetă pe fiecare pagină.';
 }
 $('#tipCe').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-v]'); if (!b) return; tipCe = b.dataset.v; store.set('tip-ce', tipCe); renderVedereTip(); });
 $('#bTipTot').addEventListener('click', () => tipareste(tipCe));
