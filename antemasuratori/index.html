@@ -1073,6 +1073,13 @@ tr:hover > td > .fe-obact, .fe-obact:focus-within { opacity: 1; }
 .cz-art .cz-aobs { font-size: 12px; }
 .cz-art { table-layout: fixed; width: 100%; } .cz-art td input:not([type=checkbox]) { width: 100%; min-width: 0; }
 .cz-artf { flex-wrap: wrap; }
+.cz-agrip { display: inline-flex; width: 12px; height: 20px; vertical-align: middle; align-items: center; justify-content: center; color: var(--mut2); cursor: grab; touch-action: none; border-radius: 5px; opacity: .45; margin-right: 2px; }
+.cz-agrip svg { width: 8px; height: 14px; fill: currentColor; }
+.cz-art tr:hover .cz-agrip { opacity: 1; } .cz-agrip:hover { color: var(--tx); background: var(--hover); }
+.cz-art tr.cz-atrag td { opacity: .35; }
+.cz-art tr.cz-adrop-sus td { box-shadow: inset 0 2px 0 var(--acc); }
+.cz-art tr.cz-adrop-jos td { box-shadow: inset 0 -2px 0 var(--acc); }
+tr.cz-f4r.cz-adrop table.cz-art { outline: 2px dashed var(--acc); outline-offset: -2px; }
 .cz-art:not(.fe-ev) th, .cz-art:not(.fe-ev) td { padding-left: 3px; padding-right: 3px; }
 .cz-art td:first-child { white-space: nowrap; } .cz-art td:first-child .cz-aflag { padding: 0 3px; margin-left: 2px; }
 .cz-art td.act { white-space: nowrap; } .cz-art:not(.fe-ev) td.act button { padding: 2px 3px; min-width: 22px; margin-left: 0; }
@@ -5972,9 +5979,9 @@ function feArtBara(l) {
 function czHtmlArtEd(l) {
   if (!CZ_SIII.includes(l.slot)) return feHtmlEvEd(l);
   const art = l.art || []; const f4 = CZ_SIII.includes(l.slot);
-  let h = `<tr class="cz-f4r" data-l="${l.id}"><td colspan="5"><table class="cz-art"><thead><tr><th style="width:40px"></th><th style="width:22px">Nr.</th><th>${f4 ? 'Denumirea (F4)' : 'Denumirea (evaluare)'}</th><th class="n" style="width:54px">Cant.</th><th style="width:40px">U.M.</th>${f4 ? '<th class="n" style="width:72px" title="Opțional: prețul din ofertă în euro; în lei = euro × cursul din Date proiect">Preț (euro)</th>' : ''}<th class="n" style="width:78px">Preț (lei)</th><th class="n" style="width:84px">Valoare</th>${f4 ? '<th style="width:30px" title="Fișa tehnică atașată (F5); numerotarea e continuă pe toate listele F4">Fișă</th><th style="width:64px" title="Observație scurtă, internă (nu se tipărește)">Obs.</th>' : ''}<th style="width:76px"></th></tr></thead><tbody>`;
+  let h = `<tr class="cz-f4r" data-l="${l.id}"><td colspan="5"><table class="cz-art"><thead><tr><th style="width:54px"></th><th style="width:22px">Nr.</th><th>${f4 ? 'Denumirea (F4)' : 'Denumirea (evaluare)'}</th><th class="n" style="width:54px">Cant.</th><th style="width:40px">U.M.</th>${f4 ? '<th class="n" style="width:72px" title="Opțional: prețul din ofertă în euro; în lei = euro × cursul din Date proiect">Preț (euro)</th>' : ''}<th class="n" style="width:74px">Preț (lei)</th><th class="n" style="width:78px">Valoare</th>${f4 ? '<th style="width:30px" title="Fișa tehnică atașată (F5); numerotarea e continuă pe toate listele F4">Fișă</th><th style="width:64px" title="Observație scurtă, internă (nu se tipărește)">Obs.</th>' : ''}<th style="width:76px"></th></tr></thead><tbody>`;
   art.forEach((a, i) => {
-    h += `<tr data-a="${a.id}" class="${a.flag ? 'cz-amk' : ''}${feArtSel.has(a.id) ? ' cz-asel' : ''}"><td><input type="checkbox" class="cz-ack" data-asel="${a.id}"${feArtSel.has(a.id) ? ' checked' : ''} title="Selectează rândul (pentru mutare / copiere în altă listă)"><button class="ghost cz-aflag${a.flag ? ' on' : ''}" data-c="a-flag" title="${a.flag ? 'Rând marcat. Click = scoate marcajul' : 'Marchează rândul'}">⚑</button></td><td class="mut">${i + 1}</td><td><input data-af="den" value="${esc(a.den)}" placeholder="ex. Bancă cu spătar"></td><td class="n"><input data-af="cant" value="${esc(czAfisVal(a.cant))}" placeholder="0"></td><td><input data-af="um" value="${esc(a.um || '')}" placeholder="buc"></td>
+    h += `<tr data-a="${a.id}" class="${a.flag ? 'cz-amk' : ''}${feArtSel.has(a.id) ? ' cz-asel' : ''}"><td><span class="cz-agrip" title="Trage ca să muți rândul (sau toate rândurile bifate), și în altă listă">${GRIP.replace(/^<span class="grip"[^>]*>|<\/span>$/g, '')}</span><input type="checkbox" class="cz-ack" data-asel="${a.id}"${feArtSel.has(a.id) ? ' checked' : ''} title="Selectează rândul (pentru mutare / copiere în altă listă)"><button class="ghost cz-aflag${a.flag ? ' on' : ''}" data-c="a-flag" title="${a.flag ? 'Rând marcat. Click = scoate marcajul' : 'Marchează rândul'}">⚑</button></td><td class="mut">${i + 1}</td><td><input data-af="den" value="${esc(a.den)}" placeholder="ex. Bancă cu spătar"></td><td class="n"><input data-af="cant" value="${esc(czAfisVal(a.cant))}" placeholder="0"></td><td><input data-af="um" value="${esc(a.um || '')}" placeholder="buc"></td>
       ${f4 ? `<td class="n">${!czNum(a.eur) && czNum(a.pret) && czNum(CZ.antet.curs) ? `<input data-af="eur" value="${esc(f2(czNum(a.pret) / czNum(CZ.antet.curs)))}" disabled title="Calculat: ${esc(fmtG(czNum(a.pret)))} lei ÷ ${esc(fmtG(czNum(CZ.antet.curs)))} (curs). Ca să scrii prețul în euro, golește prețul în lei.">` : `<input data-af="eur" value="${esc(czAfisVal(a.eur))}" placeholder="—">`}</td>` : ''}<td class="n">${f4 && czNum(a.eur) && czNum(CZ.antet.curs) ? `<input data-af="pret" value="${esc(f2(czPretArt(a)))}" disabled title="Calculat: ${esc(fmtG(czNum(a.eur)))} euro × ${esc(fmtG(czNum(CZ.antet.curs)))} lei">` : `<input data-af="pret" value="${esc(czAfisVal(a.pret))}" placeholder="0,00">`}</td><td class="n">${esc(f2(czValArt(a)))}</td>
       ${f4 ? `<td><input type="checkbox" class="cz-ack" data-af="fisa"${a.fisa !== false ? ' checked' : ''} title="Are fișă tehnică (F5)"></td><td><input data-af="obs" class="cz-aobs" value="${esc(a.obs || '')}" maxlength="24" placeholder="—"></td>` : ''}
       <td class="act"><button class="ghost" data-c="a-sus" title="Mai sus">↑</button><button class="ghost" data-c="a-jos" title="Mai jos">↓</button><button class="ghost" data-c="a-x" title="Șterge poziția">✕</button></td></tr>`;
@@ -8708,6 +8715,68 @@ document.addEventListener('change', (ev) => {
   feArtSel.clear(); czSchimbat(true);
   toast((t.dataset.amuta ? 'Am mutat ' : 'Am copiat ') + (sel.length === 1 ? 'un rând' : sel.length + ' rânduri') + ' în ' + (String(D.den || '').trim() || D.slot) + '.');
 });
+/* ---- rândurile listelor de achiziții: mutare trăgând de grip, în aceeași listă sau în alta ---- */
+let tragF = null;
+function czLinieDupaId(id) { for (const o of CZ.obiecte) for (const l of o.linii) if (l.id === id) return l; return null; }
+function curataTragF() {
+  if (!tragF) return;
+  document.querySelectorAll('tr.cz-atrag, tr.cz-adrop-sus, tr.cz-adrop-jos, tr.cz-f4r.cz-adrop').forEach((x) => x.classList.remove('cz-atrag', 'cz-adrop-sus', 'cz-adrop-jos', 'cz-adrop'));
+  document.body.classList.remove('trage'); clearInterval(tragF.scroll); tragF = null;
+}
+function pozitieTragF(y) {
+  document.querySelectorAll('tr.cz-adrop-sus, tr.cz-adrop-jos, tr.cz-f4r.cz-adrop').forEach((x) => x.classList.remove('cz-adrop-sus', 'cz-adrop-jos', 'cz-adrop'));
+  tragF.tinta = null;
+  for (const lr of document.querySelectorAll('tr.cz-f4r[data-l]')) {
+    const L = czLinieDupaId(lr.dataset.l); if (!L || CZ_SIII.includes(L.slot) !== tragF.f4) continue;
+    const r = lr.getBoundingClientRect(); if (y < r.top || y > r.bottom) continue;
+    const rows = [...lr.querySelectorAll('tr[data-a]')]; let k = rows.length;
+    for (let i = 0; i < rows.length; i++) { const b = rows[i].getBoundingClientRect(); if (y < b.top + b.height / 2) { k = i; break; } }
+    tragF.tinta = { l: L.id, k };
+    if (k < rows.length) rows[k].classList.add('cz-adrop-sus'); else if (rows.length) rows[rows.length - 1].classList.add('cz-adrop-jos'); else lr.classList.add('cz-adrop');
+    return;
+  }
+}
+document.addEventListener('pointerdown', (ev) => {
+  const g = ev.target.closest && ev.target.closest('.cz-agrip'); if (!g || ev.button !== 0 || !CZ) return;
+  const tr = g.closest('tr[data-a]'), lr = g.closest('tr.cz-f4r[data-l]'); if (!tr || !lr) return;
+  const S = czLinieDupaId(lr.dataset.l); if (!S) return;
+  ev.preventDefault();
+  const id = tr.dataset.a;
+  const ids = feArtSel.has(id) ? (S.art || []).filter((a) => feArtSel.has(a.id)).map((a) => a.id) : [id];
+  tragF = { src: S.id, f4: CZ_SIII.includes(S.slot), ids, y: ev.clientY, pornit: false, tinta: null, scroll: null, vy: 0, ly: ev.clientY };
+  try { g.setPointerCapture(ev.pointerId); } catch (e) {}
+});
+document.addEventListener('pointermove', (ev) => {
+  if (!tragF) return;
+  if (!tragF.pornit) {
+    if (Math.abs(ev.clientY - tragF.y) < 4) return;
+    tragF.pornit = true; document.body.classList.add('trage');
+    tragF.ids.forEach((id) => { const t = document.querySelector(`tr[data-a="${id}"]`); if (t) t.classList.add('cz-atrag'); });
+    tragF.scroll = setInterval(() => { if (tragF && tragF.vy) { window.scrollBy(0, tragF.vy); pozitieTragF(tragF.ly); } }, 30);
+  }
+  tragF.ly = ev.clientY;
+  const v = ev.clientY < 90 ? -(90 - ev.clientY) / 3 - 8 : ev.clientY > window.innerHeight - 90 ? (ev.clientY - window.innerHeight + 90) / 3 + 8 : 0;
+  tragF.vy = Math.round(v);
+  pozitieTragF(ev.clientY);
+});
+document.addEventListener('pointerup', () => {
+  if (!tragF) return;
+  const { src, ids, tinta, pornit } = tragF; curataTragF();
+  if (!pornit || !tinta) return;
+  const S = czLinieDupaId(src), D = czLinieDupaId(tinta.l); if (!S || !D) return;
+  S.art = S.art || []; D.art = D.art || [];
+  const vechiS = S.art.map((a) => a.id).join(','), vechiD = D.art.map((a) => a.id).join(',');
+  const muta = S.art.filter((a) => ids.includes(a.id)); if (!muta.length) return;
+  const inainte = D.art.slice(0, tinta.k).filter((a) => !ids.includes(a.id)).length;
+  S.art = S.art.filter((a) => !ids.includes(a.id));
+  if (D === S) D.art = S.art;
+  D.art.splice(inainte, 0, ...muta);
+  if (S.art.map((a) => a.id).join(',') === vechiS && D.art.map((a) => a.id).join(',') === vechiD) return;
+  czSchimbat(true);
+  if (D !== S) toast('Am mutat ' + (muta.length === 1 ? 'un rând' : muta.length + ' rânduri') + ' în ' + (String(D.den || '').trim() || D.slot) + '.');
+});
+document.addEventListener('pointercancel', curataTragF);
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && tragF) curataTragF(); });
 document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-achk]'); if (!b || !CZ) return; feAchK = b.dataset.achk; dvAlege('f4d'); });
 document.addEventListener('change', (ev) => {
   const t = ev.target; if (!t.matches || !t.matches('select[data-achob]') || !CZ || !t.value) return;
