@@ -5871,7 +5871,7 @@ function czHtmlObiecte(R, ctx, doar) {
         h += `<tr data-l="${l.id}"${dbl ? ' class="cz-dbl"' : ''}><td><select data-lf="slot">${optSlot(l.slot)}</select></td><td><input data-lf="den" value="${esc(l.den)}" placeholder="ex. Arhitectură"></td>
           ${cen ? '' : `<td><select data-lf="lista">${optListe(l.lista, l)}</select></td>`}
           <td class="n">${cen ? czBifaManual(l) : ''}${l.f4 ? esc(f2(x.v)) + `<span class="cz-mut">${x.n === 1 ? '1 poziție' : x.n + ' poziții'}</span>` : l.lista ? esc(f2(x.v)) + (w ? `<span class="cz-warn">${esc(w)}</span>` : '') : `<input data-lf="val" value="${esc(czAfisVal(l.val))}" placeholder="0,00">` + (dbl ? `<span class="cz-warn" title="Totalul obiectului adună și valoarea scrisă aici, și lista ${esc(dbl.den || '')}">se adună și cu lista de pe ${esc(l.slot)}</span>` : '')}</td>
-          <td class="act">${dbl ? '<button class="sm" data-c="l-preia" title="Rândul ia valoarea din listă, iar rândul dublat al listei dispare. Valoarea scrisă se păstrează: o readuci alegând „Valoare scrisă manual”.">Ia din listă</button>' : ''}${l.lista && !l.f4 && !x.lipsa ? '<button class="sm" data-c="l-desch" title="Deschide lista (antemăsurătoarea)">Deschide</button>' : ''}<button class="ghost" data-c="l-sus" title="Mai sus">↑</button><button class="ghost" data-c="l-jos" title="Mai jos">↓</button><button class="ghost" data-c="l-x" title="Șterge rândul">✕</button></td></tr>`;
+          <td class="act">${dbl ? '<button class="sm" data-c="l-preia" title="Rândul ia valoarea din listă, iar rândul dublat al listei dispare. Valoarea scrisă se păstrează: o readuci alegând „Valoare scrisă manual”.">Ia din listă</button>' : ''}${(l.lista && !l.f4 && !x.lipsa) || (!l.lista && !l.f4 && l.listaM && czListe().some((L) => L.nume === l.listaM)) ? '<button class="sm" data-c="l-desch" title="Deschide lista (antemăsurătoarea)">Deschide</button>' : ''}<button class="ghost" data-c="l-sus" title="Mai sus">↑</button><button class="ghost" data-c="l-jos" title="Mai jos">↓</button><button class="ghost" data-c="l-x" title="Șterge rândul">✕</button></td></tr>`;
         if (l.f4) h += cen ? czHtmlArtEd(l).replace('<td colspan="5">', '<td colspan="4">') : czHtmlArtEd(l);
       }
       h += `</tbody></table>`;
@@ -6560,7 +6560,7 @@ czPeCorpuri('click', async (ev) => {
     else { const j = i + (c === 'a-sus' ? -1 : 1); if (j < 0 || j >= l.art.length) return; l.art.splice(i, 1); l.art.splice(j, 0, a); }
     czSchimbat(true);
   }
-  else if (c === 'l-desch') { await czSalveaza(); await libDeschideLista(czPr, l.lista); }
+  else if (c === 'l-desch') { await czSalveaza(); await libDeschideLista(czPr, l.lista || l.listaM); }
   else if (c.startsWith('f6-')) {
     const tr = b.closest('[data-ref]'); const ref = tr && tr.dataset.ref;
     if (c === 'f6-end') { (CZ.f6.sub.end = CZ.f6.sub.end || []).push({ id: nid(), den: '' }); czSchimbat(true); return; }
