@@ -1758,6 +1758,7 @@ function pretArticolWD(el) {
   r.L.forEach((x, k) => {
     const al = res[k]; const j = resursaWD(al);
     if (j < 0) { lipsa.push(k); return; }
+    if (al.t !== 'U' && materialDinLista(el, al)) return;   // e rând de material separat
     if (al.t === 'U') c += x.q * (pr.U[j] || 0); else a += x.q * (pr.M[j] || 0);
   });
   return { a: r2(a), b: r2(b), c: r2(c), d: r2(d), lipsa, sloturi: r.L, i };
@@ -1769,6 +1770,36 @@ function pretMaterialWD(el) {
 }
 const areManual = (el) => el.pretSursa === 'manual' || (!el.pretSursa && (el.tip === 'material' ? +el.pret > 0 : ['a', 'b', 'c', 'd'].some((k) => +((el.preturi || {})[k]) > 0)));
 const areGol = (el) => (el.tip === 'material' ? !(+el.pret > 0) : !['a', 'b', 'c', 'd'].some((k) => +((el.preturi || {})[k]) > 0));
+
+/* rândul de material al articolului care ține locul resursei alese din listă (după cod) */
+const materialDinLista = (el, al) => al && al.t !== 'U' ? (el.sub || []).find((s) => s.tip === 'material' && cheieCod(s.simbol) === cheieCod(al.c)) : null;
+/* pune alegerea din listă la articol: resursa + rândul de material (cantitate = articol × consum) */
+function puneResursa(el, k, q, ales) {
+  const vechi = (el.resurse || {})[k]; const mVechi = vechi && vechi.t !== 'U' && vechi.mat ? materialDinLista(el, vechi) : null;
+  if (!ales) {
+    if (mVechi) el.sub = el.sub.filter((s) => s !== mVechi);
+    if (el.resurse) { delete el.resurse[k]; if (!Object.keys(el.resurse).length) delete el.resurse; }
+    return;
+  }
+  const o = { t: ales.t, c: ales.c, d: ales.d };
+  const j = ales.t === 'U' ? null : W.mat.idxCodW.get(cheieCod(ales.c));
+  if (j != null) {
+    const um = W.mat.um[j] || '';
+    let m = mVechi || materialDinLista(el, ales);
+    if (!m) {
+      m = materialNou({ um });
+      const qq = String(+(+q || 0).toFixed(6)).replace('.', ',');
+      m.linii[0].desc = 'consum WinDoc: ' + qq + ' ' + um + ' / ' + (el.um || 'u.m.');
+      m.linii[0].expr = '[#' + el.id + ']*' + qq;
+      (el.sub = el.sub || []).push(m);
+    }
+    m.simbol = W.mat.cod[j]; m.denumire = W.mat.den[j]; m.um = um;
+    m.linii.forEach((l) => { if (!l.text) l.um = um; });
+    if (m.pretSursa !== 'manual') { m.pret = r2(W.pret.M[j] || 0); m.pretSursa = 'windoc'; }
+    o.mat = 1;
+  } else if (mVechi) el.sub = el.sub.filter((s) => s !== mVechi);
+  (el.resurse = el.resurse || {})[k] = o;
+}
 
 /* fereastra de alegere a resurselor din liste (beton, mortar…), câte un rând pe poziție */
 function alegeResurseWD(randuri, titlu) {
@@ -1862,7 +1893,7 @@ async function dialogPreturi() {
   if (deAles.length) {
     const randuri = randuriAlegere(deAles);
     const ales = await alegeResurseWD(randuri, 'Alege resursele din liste (' + randuri.length + ')');
-    if (ales) randuri.forEach((rr, k) => { if (ales[k]) { rr.el.resurse = rr.el.resurse || {}; rr.el.resurse[rr.k] = ales[k]; } });
+    if (ales) randuri.forEach((rr, k) => { if (ales[k]) puneResursa(rr.el, rr.k, rr.q, ales[k]); });
   }
   // 2) prețurile
   let nArt = 0, nMat = 0; const fara = [], partial = [];
@@ -1888,8 +1919,7 @@ async function schimbaResurse(el) {
   const ales = await alegeResurseWD(randuri, 'Resursele articolului ' + IDX.get(el.id).nr);
   if (!ales) return;
   pushUndo();
-  el.resurse = {}; randuri.forEach((rr, k) => { if (ales[k]) el.resurse[rr.k] = ales[k]; });
-  if (!Object.keys(el.resurse).length) delete el.resurse;
+  randuri.forEach((rr, k) => puneResursa(el, rr.k, rr.q, ales[k]));
   if (el.pretSursa !== 'manual') { const p2 = pretArticolWD(el); if (p2) { el.preturi = { a: p2.a, b: p2.b, c: p2.c, d: p2.d }; el.pretSursa = 'windoc'; } }
   dupaSchimbare(true); toast('Am actualizat resursele' + (el.pretSursa === 'windoc' ? ' și prețul' : '') + ' articolului ' + IDX.get(el.id).nr + '.');
 }
@@ -1920,11 +1950,12 @@ async function alegeMaterialeAcum(els) {
   if (!ales || !ales.some(Boolean)) return;
   pushUndo();
   const atinse = new Set();
-  randuri.forEach((rr, k) => { if (ales[k] && IDX.get(rr.el.id)) { rr.el.resurse = rr.el.resurse || {}; rr.el.resurse[rr.k] = ales[k]; atinse.add(rr.el); } });
+  randuri.forEach((rr, k) => { if (ales[k] && IDX.get(rr.el.id)) { puneResursa(rr.el, rr.k, rr.q, ales[k]); atinse.add(rr.el); } });
   for (const el of atinse) if (el.pretSursa === 'windoc') { const p2 = pretArticolWD(el); if (p2) el.preturi = { a: p2.a, b: p2.b, c: p2.c, d: p2.d }; }
   if (!atinse.size) return;
   dupaSchimbare(true);
-  toast(atinse.size === 1 ? 'Material ales: ' + Object.values([...atinse][0].resurse).map((r) => r.d).join(', ') : 'Am pus materialele la ' + atinse.size + ' articole.', 3500);
+  const nM = [...atinse].reduce((s, e) => s + Object.values(e.resurse || {}).filter((r) => r.mat).length, 0);
+  toast(atinse.size === 1 ? 'Am adăugat ca material: ' + Object.values([...atinse][0].resurse).map((r) => r.d).join(', ') : 'Am adăugat ' + nM + ' materiale la ' + atinse.size + ' articole.', 3500);
 }
 
 /* ---------------------------------------------------------------------
@@ -2633,7 +2664,7 @@ docList.addEventListener('click', (ev) => {
   if (a === 'linie-marcaj') { const L = el.linii.find((l) => l.id === b.closest('tr[data-l]').dataset.l); if (L) comutaMarcajLinie(el, L); return; }
   if (a === 'dup') {
     const copie = JSON.parse(JSON.stringify(el)); copie.id = nid();
-    copie.linii.forEach((l) => { l.id = nid(); }); (copie.sub || []).forEach((s) => { s.id = nid(); s.linii.forEach((l) => { l.id = nid(); }); });
+    copie.linii.forEach((l) => { l.id = nid(); }); (copie.sub || []).forEach((s) => { s.id = nid(); s.linii.forEach((l) => { l.id = nid(); if (l.expr) l.expr = String(l.expr).split('[#' + el.id + ']').join('[#' + copie.id + ']'); }); });
     g.arr.splice(g.i + 1, 0, copie); selId = copie.id; dupaSchimbare(true); focusEl(copie.id, '.sim'); return;
   }
   if (a === 'linie') { el.linii.push(linieNoua(el.um)); dupaSchimbare(true, el); focusEl(el.id, `[data-l="${el.linii[el.linii.length - 1].id}"] [data-lf="desc"]`); return; }
@@ -2866,7 +2897,10 @@ function alegeAc(i) {
   const { el, esteMat, box } = acState; const src = esteMat ? W.mat : W.art;
   pushUndo();
   const simNou = esteMat ? src.cod[i] : src.sim[i];
-  if (!esteMat && el.resurse && cheieSim(simNou) !== cheieSim(el.simbol)) delete el.resurse;   // alegerile țin de articolul vechi
+  if (!esteMat && el.resurse && cheieSim(simNou) !== cheieSim(el.simbol)) {   // alegerile țin de articolul vechi
+    for (const r of Object.values(el.resurse)) { const m = r.mat ? materialDinLista(el, r) : null; if (m) el.sub = el.sub.filter((s) => s !== m); }
+    delete el.resurse;
+  }
   el.simbol = simNou;
   el.denumire = src.den[i]; el.um = src.um[i] || el.um;
   el.linii.forEach((l) => { if (!l.um) l.um = el.um; });
