@@ -1893,6 +1893,39 @@ async function schimbaResurse(el) {
   if (el.pretSursa !== 'manual') { const p2 = pretArticolWD(el); if (p2) { el.preturi = { a: p2.a, b: p2.b, c: p2.c, d: p2.d }; el.pretSursa = 'windoc'; } }
   dupaSchimbare(true); toast('Am actualizat resursele' + (el.pretSursa === 'windoc' ? ' și prețul' : '') + ' articolului ' + IDX.get(el.id).nr + '.');
 }
+/* la inserarea din WinDoc: articolele cu materiale de ales dintr-o listă (variante) întreabă imediat;
+   alegerile vin la rând, câte o fereastră pe inserare */
+let alegereInserareQ = Promise.resolve();
+function alegeMaterialeLaInserare(els) {
+  alegereInserareQ = alegereInserareQ.then(() => alegeMaterialeAcum(els)).catch((e) => console.warn(e));
+  return alegereInserareQ;
+}
+async function alegeMaterialeAcum(els) {
+  els = (els || []).filter((e) => e && e.tip === 'articol' && e.simbol);
+  if (!els.length) return;
+  try { await incarcaPreturi(); } catch (e) { console.warn(e); return; }
+  const lista = [];
+  for (const el of els) {
+    if (!IDX.get(el.id)) continue;                       // între timp șters
+    const pr = pretArticolWD(el); if (!pr || !pr.sloturi.length) continue;
+    const lipsa = pr.sloturi.map((_, k) => k).filter((k) => !(el.resurse || {})[k]);
+    if (lipsa.length) lista.push({ el, sloturi: lipsa });
+  }
+  if (!lista.length) return;
+  try { window.focus(); } catch (e) {}
+  const randuri = randuriAlegere(lista);
+  const e0 = lista[0].el;
+  const titlu = lista.length === 1 ? 'Alege materialul — poz. ' + IDX.get(e0.id).nr + ' (' + e0.simbol + ')' : 'Alege materialele (' + lista.length + ' articole inserate)';
+  const ales = await alegeResurseWD(randuri, titlu);
+  if (!ales || !ales.some(Boolean)) return;
+  pushUndo();
+  const atinse = new Set();
+  randuri.forEach((rr, k) => { if (ales[k] && IDX.get(rr.el.id)) { rr.el.resurse = rr.el.resurse || {}; rr.el.resurse[rr.k] = ales[k]; atinse.add(rr.el); } });
+  for (const el of atinse) if (el.pretSursa === 'windoc') { const p2 = pretArticolWD(el); if (p2) el.preturi = { a: p2.a, b: p2.b, c: p2.c, d: p2.d }; }
+  if (!atinse.size) return;
+  dupaSchimbare(true);
+  toast(atinse.size === 1 ? 'Material ales: ' + Object.values([...atinse][0].resurse).map((r) => r.d).join(', ') : 'Am pus materialele la ' + atinse.size + ' articole.', 3500);
+}
 
 /* ---------------------------------------------------------------------
    Materialele proprii: codurile introduse de mână care nu sunt în WinDoc.
@@ -2832,11 +2865,14 @@ function alegeAc(i) {
   if (!acState) return;
   const { el, esteMat, box } = acState; const src = esteMat ? W.mat : W.art;
   pushUndo();
-  el.simbol = esteMat ? src.cod[i] : src.sim[i];
+  const simNou = esteMat ? src.cod[i] : src.sim[i];
+  if (!esteMat && el.resurse && cheieSim(simNou) !== cheieSim(el.simbol)) delete el.resurse;   // alegerile țin de articolul vechi
+  el.simbol = simNou;
   el.denumire = src.den[i]; el.um = src.um[i] || el.um;
   el.linii.forEach((l) => { if (!l.um) l.um = el.um; });
   box.classList.remove('on'); acState = null;
   dupaSchimbare(true); focusEl(el.id, '[data-lf="desc"]');
+  if (!esteMat) alegeMaterialeLaInserare([el]);
 }
 docList.addEventListener('keydown', (ev) => {
   if (!acState || ev.target !== acState.inp) return;
@@ -2895,6 +2931,7 @@ $('#pres').addEventListener('click', (ev) => {
     const s = W.art; pushUndo();
     const n = articolNou({ simbol: s.sim[i], denumire: s.den[i], um: s.um[i] });
     insereazaDupa(n, selId); dupaSchimbare(true); focusEl(n.id, '[data-lf="desc"]'); toast('Am adăugat ' + s.sim[i]);
+    alegeMaterialeLaInserare([n]);
   } else {
     const g = selId && gaseste(selId); const art = g && (g.parent || (g.el.tip === 'articol' ? g.el : null));
     if (!art) { toast('Selectează întâi articolul la care adaugi materialul'); return; }
@@ -2934,10 +2971,10 @@ window.addEventListener('message', (ev) => {
 });
 function insereazaDinCautare(arts) {
   pushUndo();
-  let ref = selId; const ids = [];
+  let ref = selId; const ids = [], noi = [];
   for (const a of arts.slice(0, 500)) {
     const n = articolNou({ simbol: String(a.s || ''), denumire: String(a.d || ''), um: String(a.u || '') });
-    insereazaDupa(n, ref); ref = n.id; ids.push(n.id);
+    insereazaDupa(n, ref); ref = n.id; ids.push(n.id); noi.push(n);
   }
   dupaSchimbare(true);
   const p = IDX.get(ids[0]).nr, u = IDX.get(ids[ids.length - 1]).nr;
@@ -2946,6 +2983,7 @@ function insereazaDinCautare(arts) {
   const c = docList.querySelector(`.card[data-id="${ids[ids.length - 1]}"]`); if (c) c.scrollIntoView({ block: 'center' });
   const w = fereastraCautare();
   if (w) try { w.postMessage({ tip: 'antem-inserat', n: ids.length, text: txt, tinta: textTinta() }, '*'); } catch (e) {}
+  alegeMaterialeLaInserare(noi);
 }
 
 /* =====================================================================
