@@ -184,6 +184,8 @@
   td.add button + button { margin-left: 4px; }
   button.icon.ins { background: var(--ctas); border-color: var(--ctal); color: var(--ctat); }
   button.icon.ins:hover { background: var(--cta); border-color: var(--cta); color: #fff; }
+  :root:is([data-tema="inchis"],[data-tema="luminos"],[data-tema="clasic"]) button.icon.ins { background: var(--accs); border-color: var(--accl); color: var(--acct); }
+  :root:is([data-tema="inchis"],[data-tema="luminos"],[data-tema="clasic"]) button.icon.ins:hover { background: #0D9488; border-color: #0D9488; color: #fff; }
   .leg { margin: 0 24px 12px; padding: 9px 14px; border-radius: var(--rb); background: var(--accs); border: 1px solid var(--accl); color: var(--acct); font-size: 13.5px; }
   .leg b { color: var(--tx); }
   body.legat .layout { height: calc(100% - 112px); }
@@ -191,10 +193,10 @@
   button { font: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: var(--btn); border: 1px solid var(--line); color: var(--tx2); padding: 7px 12px; border-radius: var(--rb); font-weight: 550; font-size: 13.5px; transition: background .15s, border-color .15s, color .15s, box-shadow .15s; }
   button:hover { background: var(--hover2); border-color: var(--line2); color: var(--tx); }
   button:focus-visible { outline: none; box-shadow: var(--ring); border-color: var(--acc3); }
-  button.primary { background: linear-gradient(180deg, #FB8A3C, var(--cta) 60%); border-color: var(--cta2); color: #fff; font-weight: 600; box-shadow: 0 1px 2px rgba(194,65,12,.25), inset 0 1px 0 rgba(255,255,255,.18); }
-  button.primary:hover { background: linear-gradient(180deg, var(--cta), var(--cta2)); border-color: var(--ctat); color: #fff; box-shadow: 0 6px 18px rgba(249,115,22,.28), 0 1px 2px rgba(194,65,12,.25); }
-  :root[data-tema="clasic"] button.primary { background: var(--cta); border-color: var(--cta); box-shadow: none; }
-  :root[data-tema="clasic"] button.primary:hover { background: #F97316; border-color: #F97316; box-shadow: 0 6px 18px rgba(249,115,22,.25); }
+  button.primary { background: linear-gradient(180deg, #14B8A6, #0D9488 60%); border-color: #0F766E; color: #fff; font-weight: 600; box-shadow: 0 1px 2px rgba(15,118,110,.25), inset 0 1px 0 rgba(255,255,255,.18); }
+  button.primary:hover { background: linear-gradient(180deg, #0D9488, #0F766E); border-color: #115E59; color: #fff; box-shadow: 0 6px 18px rgba(13,148,136,.28), 0 1px 2px rgba(15,118,110,.25); }
+  :root[data-tema="clasic"] button.primary { background: #0D9488; border-color: #0D9488; box-shadow: none; }
+  :root[data-tema="clasic"] button.primary:hover { background: #14B8A6; border-color: #14B8A6; box-shadow: 0 6px 18px rgba(13,148,136,.25); }
   :root[data-tema="grafit"] button.primary, :root[data-tema="ardezie"] button.primary, :root[data-tema="padure"] button.primary, :root[data-tema="salvie"] button.primary, :root[data-tema="sarepiper"] button.primary { background: var(--cta); border-color: var(--cta2); color: var(--ctatx); box-shadow: var(--sh1); }
   :root[data-tema="grafit"] button.primary:hover, :root[data-tema="ardezie"] button.primary:hover, :root[data-tema="padure"] button.primary:hover, :root[data-tema="salvie"] button.primary:hover, :root[data-tema="sarepiper"] button.primary:hover { background: var(--cta2); border-color: var(--cta2); color: var(--ctatx); box-shadow: 0 6px 18px rgba(0,0,0,.18); }
   button.icon { width: 28px; height: 28px; padding: 0; line-height: 26px; font-size: 16px; background: var(--accs); border-color: var(--accl); color: var(--acct); font-weight: 700; }
