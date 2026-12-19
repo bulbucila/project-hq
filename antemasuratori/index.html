@@ -947,7 +947,7 @@
   .nota.are { background: var(--ambg); border: 1px solid var(--aml); border-radius: var(--r); padding: 8px 10px 6px; }
   .nota.are .nh { display: flex; }
   .nota.are textarea { border: 0; padding: 0; min-height: 0; background: transparent; box-shadow: none; }
-  .card.restrans > .nota { display: flex !important; }
+  .doc-list .card.restrans > div.nota:not(.x) { display: flex !important; }   /* nota rămâne și când articolul e restrâns */
   .card.art > .nota { margin-top: 8px; }
   textarea.in.expl:placeholder-shown:not(:focus) { background: transparent; border-color: transparent; }
   textarea.in.expl::placeholder { color: var(--mut2); }
