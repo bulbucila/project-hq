@@ -8660,6 +8660,15 @@ document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-dvgo]'); if (!b || !CZ) return;
   for (const o of CZ.obiecte) { const l = o.linii.find((x) => x.id === b.dataset.dvgo); if (l) { if (CZ_SIII.includes(l.slot)) { feAchK = l.slot; dvAlege('f4d'); } else dvAlege('ev:' + l.id); return; } }
 });
+document.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-achdel]'); if (!b || !CZ) return;
+  for (const o of CZ.obiecte) {
+    const l = o.linii.find((x) => x.id === b.dataset.achdel); if (!l) continue;
+    const n = (l.art || []).filter((a) => String(a.den || '').trim() || czNum(a.cant)).length;
+    if (await confirma('Șterg lista?', `<p>Lista <b>${esc(czTextOb(o) || 'Obiect')} › ${esc(l.slot)} ${esc(String(l.den || '').trim() || czSlot(l.slot).t)}</b>${n ? ' cu ' + (n === 1 ? 'o poziție' : n + ' poziții') : ''} dispare din devize și din F4.</p>`, 'Șterge', true)) { o.linii.splice(o.linii.indexOf(l), 1); czSchimbat(true); }
+    return;
+  }
+});
 document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-achk]'); if (!b || !CZ) return; feAchK = b.dataset.achk; dvAlege('f4d'); });
 document.addEventListener('change', (ev) => {
   const t = ev.target; if (!t.matches || !t.matches('select[data-achob]') || !CZ || !t.value) return;
@@ -8837,7 +8846,7 @@ function f6Seteaza(x, S) {
 
 /* ---------- editorul de sub documentul unui obiect / al unei liste F4 ---------- */
 function dvHtmlF4Ed(o, l) {
-  return `<div class="cz-ed dv-ed"><div class="cz-card"><div class="cz-h"><h3>${esc(czTextOb(o) || 'Obiect')} › ${esc(l.slot)} ${esc(czSlot(l.slot).t)}</h3><span class="sp"></span><button class="sm" data-c="dv-ob" data-o="${o.id}">Obiectul ↑</button></div>
+  return `<div class="cz-ed dv-ed"><div class="cz-card"><div class="cz-h"><h3>${esc(czTextOb(o) || 'Obiect')} › ${esc(l.slot)} ${esc(czSlot(l.slot).t)}</h3><span class="sp"></span><button class="sm" data-c="dv-ob" data-o="${o.id}">Obiectul ↑</button><button class="sm" data-achdel="${l.id}" title="Șterge lista (și rândul ei din devizul pe obiect)">✕ Șterge lista</button></div>
   <div class="cz-ob" data-o="${o.id}"><table class="cz-lin"><tbody><tr data-l="${l.id}"><td colspan="5"><label class="dv-lbl">Denumirea rândului (în F2 și în deviz) <input data-lf="den" value="${esc(l.den)}" placeholder="${esc(czSlot(l.slot).t)}"></label></td></tr>${czHtmlArtEd(l)}</tbody></table></div>
   ${czNum(CZ.antet.curs) ? '' : (l.art || []).some((a) => czNum(a.eur)) ? '<p class="hint cz-warn">Ai prețuri în euro, dar cursul euro nu e completat în Date proiect: prețul în lei rămâne cel scris.</p>' : ''}</div></div>`;
 }
