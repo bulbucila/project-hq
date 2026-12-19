@@ -1602,11 +1602,13 @@ let selId = null;
 
 function indexeaza(tipar) {
   IDX = new Map(); NR = new Map();
-  let n = 0;
+  let n = 0, lit = 0;
   for (const e of P.elemente) {
     if (e.tip === 'capitol') { IDX.set(e.id, { el: e, nr: '' }); continue; }
     if (tipar && e.faraF3) { IDX.set(e.id, { el: e, nr: '' }); (e.sub || []).forEach((s) => IDX.set(s.id, { el: s, nr: '', parent: e })); continue; }   // la tipar: fără număr
-    n++; const nr = String(n);
+    let nr;
+    if (e.faraF3) { nr = n + String.fromCharCode(97 + lit % 26).repeat(1 + Math.floor(lit / 26)); lit++; }   // în editor: 4a, 4b… (nu întrerupe numerotarea celor rămase)
+    else { n++; lit = 0; nr = String(n); }
     IDX.set(e.id, { el: e, nr }); NR.set(nr, e.id);
     (e.sub || []).forEach((s, k) => { const nr2 = nr + '.' + (k + 1); IDX.set(s.id, { el: s, nr: nr2, parent: e }); NR.set(nr2, s.id); });
   }
@@ -1633,9 +1635,9 @@ const laAfisare = (x, el) => faraChei(x, (x) => String(x || '')
   })
   .replace(/r#([a-z0-9]+)/gi, (m, lid) => { const k = idxLinie(el, lid); return k >= 0 ? 'r' + (k + 1) : 'r?'; }));
 const laStocare = (x, el) => faraChei(x, (x) => String(x || '')
-  .replace(/\[\s*(\d+(?:\.\d+)?)\s*\]\.r(\d+)\s*:\s*r(\d+)\b/gi, '[$1].r$2:[$1].r$3')   // intervalul din alt articol: ambele capete acolo
-  .replace(/\[\s*(\d+(?:\.\d+)?)\s*\](?:\.r(\d+)\b)?/g, (m, nr, k) => {
-    const id = NR.get(nr); if (!id) return m;
+  .replace(/\[\s*(\d+[a-z]*(?:\.\d+)?)\s*\]\.r(\d+)\s*:\s*r(\d+)\b/gi, '[$1].r$2:[$1].r$3')   // intervalul din alt articol: ambele capete acolo
+  .replace(/\[\s*(\d+[a-z]*(?:\.\d+)?)\s*\](?:\.r(\d+)\b)?/gi, (m, nr, k) => {
+    const id = NR.get(nr.toLowerCase()); if (!id) return m;
     let o = '[#' + id + ']';
     if (k) { const L = IDX.get(id).el.linii[k - 1]; o += L ? '.r#' + L.id : '.r' + k; }
     return o;
@@ -2710,6 +2712,22 @@ function renderABar() {
       `<button data-ab="restrange-tot" title="Restrânge toate articolele: rămân denumirea și cantitatea">▸ Restrânge tot</button><button data-ab="extinde-tot" title="Extinde toate articolele">▾ Extinde tot</button>`;
   }
 }
+/* articolele scoase din F3 pe care le folosesc în calcule articolele rămase: atenționare */
+function avertizareF3(scoase) {
+  const scos = (nr) => { const id = NR.get(nr); const x = id && IDX.get(id); const top = x && (x.parent || x.el); return !!(top && top.faraF3); };
+  const randuri = [];
+  for (const el of scoase) {
+    const fo = folositoriEl(el);
+    const ref = fo.ref.filter((n) => !scos(n)), glob = fo.glob.filter((n) => !scos(n));
+    if (!ref.length && !glob.length) continue;
+    randuri.push(`<li><b>${esc(IDX.get(el.id).nr)}</b> ${esc(String(el.denumire || el.simbol || '').slice(0, 80))}: ` +
+      [ref.length ? `${ref.length === 1 ? 'poz.' : 'pozițiile'} ${ref.map(esc).join(', ')} ${ref.length === 1 ? 'îi folosește' : 'îi folosesc'} cantitatea sau rândurile` : '',
+       glob.length ? `rândurile lui cu cheie intră în <code>[*]{…}</code> la ${glob.length === 1 ? 'poz.' : 'pozițiile'} ${glob.map(esc).join(', ')}` : ''].filter(Boolean).join('; ') + '</li>');
+  }
+  if (!randuri.length) return;
+  alertModal('Atenție: articol folosit în calcule', `<p>${randuri.length === 1 ? 'Articolul scos din F3 e folosit' : 'Articolele scoase din F3 sunt folosite'} în calculele articolelor care rămân:</p><ul>${randuri.join('')}</ul>` +
+    `<p class="hint">Cantitățile rămân corecte: articolul scos se calculează în continuare. Pe hârtie, în calculul acelor poziții apare valoarea, nu trimiterea. Dacă articolul nu se aplică la acest obiectiv, verifică dacă și cantitățile care depind de el mai sunt potrivite.</p>`);
+}
 function comutaRestrans(el, pune) {
   if (pune === undefined) pune = !restranse.has(el.id);
   if (pune) restranse.add(el.id); else restranse.delete(el.id);
@@ -2732,6 +2750,7 @@ $('#abar').addEventListener('click', (ev) => {
     if (!sel.length) return;
     pushUndo(); sel.forEach((e) => { if (a === 'farf3') e.faraF3 = true; else delete e.faraF3; });
     dupaSchimbare(true);
+    if (a === 'farf3') setTimeout(() => avertizareF3(sel), 0);
     toast(a === 'farf3' ? `${sel.length} ${sel.length === 1 ? 'articol nu se mai include' : 'articole nu se mai includ'} în F3 (rămân în listă, estompate).` : `${sel.length} ${sel.length === 1 ? 'articol intră' : 'articole intră'} din nou în F3.`, 3500);
   }
 });
@@ -2945,8 +2964,9 @@ docList.addEventListener('click', (ev) => {
   if (a === 'f3') {
     if (el.tip !== 'articol') return;
     if (el.faraF3) delete el.faraF3; else el.faraF3 = true;
-    dupaSchimbare(true, el);
+    dupaSchimbare(true);
     toast(el.faraF3 ? 'Articolul ' + IDX.get(el.id).nr + ' nu se mai include în F3 (rămâne în listă, estompat).' : 'Articolul ' + IDX.get(el.id).nr + ' intră din nou în F3.', 3000);
+    if (el.faraF3) avertizareF3([el]);
     return;
   }
   if (a === 'linie-marcaj') { const L = el.linii.find((l) => l.id === b.closest('tr[data-l]').dataset.l); if (L) comutaMarcajLinie(el, L); return; }
@@ -2975,7 +2995,7 @@ let lqRez = [], lqI = -1;
 function lqCauta(q) {
   const cuv = norm(q.trim()).split(/\s+/).filter(Boolean); lqRez = [];
   if (!cuv.length) return;
-  const nrQ = /^\d+(\.\d+)?$/.test(q.trim()) ? q.trim() : null;
+  const nrQ = /^\d+[a-z]*(\.\d+)?$/i.test(q.trim()) ? q.trim().toLowerCase() : null;
   for (const [id, x] of IDX) {
     const el = x.el;
     if (nrQ && x.nr === nrQ) { lqRez.unshift({ id, el, nr: x.nr, unde: 'nr.' }); continue; }
