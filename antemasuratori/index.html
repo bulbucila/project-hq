@@ -1030,6 +1030,11 @@ textarea.in.den { font-size: 16px; line-height: 1.35; }
 .fe-obact button { padding: 0 5px !important; min-width: 0; }
 tr:hover > td > .fe-obact, .fe-obact:focus-within { opacity: 1; }
 .fe-obnm { cursor: text; }
+.fe-obden { display: flex; align-items: center; gap: 6px; }
+.fe-obcod { white-space: nowrap; }
+.fe-obden input { flex: 1; min-width: 120px; background: transparent !important; border: 1px solid transparent !important; padding: 3px 6px !important; font: inherit; color: inherit; border-radius: 6px; }
+.fe-obden input:hover { border-color: var(--line, #444) !important; }
+.fe-obden input:focus { border-color: var(--acc, #2bb) !important; background: var(--bg2, rgba(255,255,255,.04)) !important; }
 .cz-man { display: inline-flex !important; gap: 4px; align-items: center; margin: 0 10px 0 0 !important; font-size: 12px; font-weight: 400; color: var(--mut, #888); white-space: nowrap; vertical-align: middle; }
 .cz-man input { width: auto !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important; height: auto !important; }
 .fe-capsel { width: 100%; margin-top: 4px; }
@@ -6470,6 +6475,7 @@ czPeCorpuri('change', async (ev) => {
   if (t.dataset.altv) { CZ.alte[t.dataset.altv].val = czNum(t.value) ?? ''; czSchimbat(true); return; }
   if (t.dataset.cz === 'curs') { CZ.antet.curs = czNum(t.value) ?? ''; czSchimbat(false); return; }
   if (t.dataset.cz === 'tva') { czSchimbat(tab !== 'proiect'); return; }
+  if (t.dataset.of === 'den') { czSchimbat(true); return; }   // denumirea nouă și în arbore / taburi
   if (t.dataset.of === 'cap') {
     const { o } = czGasesteLinie(t); if (!o) return;
     const auto = !o.cod || czReCod(o.cap).test(String(o.cod).trim());
@@ -8505,14 +8511,14 @@ function feRandExp(html, o, vaz, cols, R) {
 function feHtmlF1Ed(R) {
   const nei = czNeincadrate().length;
   let h = `<div class="cz-card"><div class="cz-h"><h3>Obiectele investiției</h3><span class="sp"></span>${nei ? `<button data-c="gen" title="Pune listele neîncadrate pe obiecte, după antetul lor">Adaugă listele neîncadrate (${nei})</button>` : ''}</div>
-  <p class="hint cz-intro fe-expl">Obiectele pe capitolele devizului general, ca în F1. Cu <b>+ Obiect</b> pe un capitol scrii doar denumirea; cu <b>▸</b> desfaci obiectul în categoriile lui de lucrări (F2), fiecare cu valoarea din lista F3 sau F4 (bifa <b>manual</b> doar pentru excepții); cu <b>+ Listă</b> faci o listă nouă pe obiect. Dublu-clic pe nume îl redenumește; ↑↓ și ⋯ apar când treci cu mouse-ul peste rând. Aceleași obiecte apar în devize.</p>
+  <p class="hint cz-intro fe-expl">Obiectele pe capitolele devizului general, ca în F1. Cu <b>+ Obiect</b> pe un capitol scrii doar denumirea; cu <b>▸</b> desfaci obiectul în categoriile lui de lucrări (F2), fiecare cu valoarea din lista F3 sau F4 (bifa <b>manual</b> doar pentru excepții); cu <b>+ Listă</b> faci o listă nouă pe obiect. Denumirea o modifici direct în rând; ↑↓ și ⋯ apar când treci cu mouse-ul peste rând. Aceleași obiecte apar în devize.</p>
   <table class="cz-lin fe-f1ed"><thead><tr><th style="width:34px"></th><th>Obiect</th><th class="n">Total I</th><th class="n">Total II</th><th class="n">Total III</th><th class="n">Total fără TVA</th></tr></thead><tbody>`;
   for (const c of CZ_CAPS) {
     const obs = czObiecteOrd().filter((o) => o.cap === c.k);
     h += `<tr class="fe-capr"><td colspan="5">${esc(c.k === '5.1' ? '5.1.1 Lucrări de construcții și instalații aferente organizării de șantier' : c.nr + ' ' + (c.k === '4' ? 'Investiția de bază' : c.t))}</td><td class="n"><button class="sm" data-c="fe-ob+" data-cap="${c.k}" title="Obiect nou pe acest capitol">+ Obiect</button></td></tr>`;
     for (const o of obs) {
       const r = R.get(o.id);
-      h += `<tr class="fe-obr${feExp.has(o.id) ? ' on' : ''}" data-o="${o.id}"><td>${feBtnExp(o)}</td><td><span class="fe-obnm" data-obren="${o.id}" title="Dublu-clic: redenumește obiectul">${esc(czTextOb(o) || 'Obiect fără nume')}</span>${feObAct(o)}</td><td class="n">${esc(f2(r.tI))}</td><td class="n">${esc(f2(r.tII))}</td><td class="n">${esc(f2(r.tIII))}</td><td class="n"><b>${esc(f2(r.tot))}</b></td></tr>`;
+      h += `<tr class="fe-obr${feExp.has(o.id) ? ' on' : ''}" data-o="${o.id}"><td>${feBtnExp(o)}</td><td><div class="fe-obden">${o.cod ? `<span class="fe-obcod">${esc(o.cod)}</span>` : ''}<input data-of="den" value="${esc(o.den)}" placeholder="Denumirea obiectului" title="Denumirea obiectului">${feObAct(o)}</div></td><td class="n">${esc(f2(r.tI))}</td><td class="n">${esc(f2(r.tII))}</td><td class="n">${esc(f2(r.tIII))}</td><td class="n"><b>${esc(f2(r.tot))}</b></td></tr>`;
       if (feExp.has(o.id)) h += `<tr class="fe-exr"><td colspan="6">${czHtmlObiecte(R, 'exc', o.id)}</td></tr>`;
     }
   }
