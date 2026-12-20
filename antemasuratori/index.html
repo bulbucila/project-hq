@@ -1415,6 +1415,8 @@ body[data-mod=proiect] .fe-lay { grid-template-columns: 390px minmax(0, 1fr); }
   .lha #bUndo, .lha #bRedo, .lha #bMeniuL { width: 38px; padding: 0; border: 1px solid var(--line); background: var(--panel); color: var(--mut); }
   .lha #bUndo:hover, .lha #bRedo:hover, .lha #bMeniuL:hover { color: var(--tx); border-color: var(--line2); }
   .lha #lhImp { border: 1px solid var(--line); background: var(--panel); color: var(--tx2); }
+  .lha #bAI { border: 1px solid var(--accb); background: var(--panel); color: var(--acc2); }
+  .lha #bAI:hover { color: var(--acct); border-color: var(--acc3); }
   .lha #bSalveaza { background: var(--cta); border-color: var(--cta); color: #fff; box-shadow: 0 4px 14px rgba(249,115,22,.25); padding: 0 18px; }
   .lha #bSalveaza:hover { background: var(--cta2); border-color: var(--cta2); }
   :root:is([data-tema="inchis"],[data-tema="luminos"],[data-tema="clasic"]) .lha #bSalveaza { background: #0D9488; border-color: #0D9488; box-shadow: 0 4px 14px rgba(13,148,136,.25); }
@@ -7639,7 +7641,7 @@ function lhMuta() {
   const lat = lhMq.matches, acte = $('#lhActe'), lbar = $('.fe-lbar'), row = $('.bar-row'), foot = $('#hqFoot');
   if (!acte || !lbar) return;
   if (lat) {
-    const want = ['#bUndo', '#bRedo', '#lhImp', '#bMeniuL', '#bSalveaza'].map((q) => $(q)).filter(Boolean);
+    const want = ['#bUndo', '#bRedo', '#bAI', '#lhImp', '#bMeniuL', '#bSalveaza'].map((q) => $(q)).filter(Boolean);
     if (want.some((b, k) => acte.children[k] !== b)) want.forEach((b) => acte.appendChild(b));
     const ob = document.querySelector('.on-bara'); if (ob && ob.parentNode !== foot) foot.appendChild(ob);
     const t = document.querySelector('.temasel'); if (t && t.parentNode !== foot) foot.appendChild(t);
@@ -7648,6 +7650,7 @@ function lhMuta() {
     const imp = $('#bImportL'); [$('#bUndo'), $('#bRedo')].forEach((b) => { if (b && b.parentNode !== lbar) lbar.insertBefore(b, $('#bCautaL')); });
     const mn = $('#bMeniuL'); if (mn && mn.parentNode !== lbar) lbar.insertBefore(mn, $('#bInchideL'));
     const li = $('#lhImp'); if (li && li.parentNode !== acte) acte.appendChild(li);
+    const ai = $('#bAI'); if (ai && ai.parentNode !== lbar) lbar.insertBefore(ai, $('#bImportL'));
     const t = document.querySelector('.temasel'); if (t && t.parentNode !== row) row.appendChild(t);
     const ob = document.querySelector('.on-bara'); if (ob && ob.parentNode !== row) row.insertBefore(ob, t);
     void imp;
