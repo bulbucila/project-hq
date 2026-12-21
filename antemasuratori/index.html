@@ -1134,6 +1134,7 @@ tr:hover > td > .fe-obact, .fe-obact:focus-within { opacity: 1; }
 .dg-capc .dg-ed tr.v2 td:first-child, .dg-capc .dg-ed tr.v3 td:first-child, .dg-capc .dg-ed tr.v4 td:first-child { color: var(--mut); }
 .dg-capc .dg-ed tr.g > td:nth-child(-n+2) { color: var(--mut); }
 .dg-capc .dg-ed td.dv-elc { text-align: center; } .dg-capc .dg-ed td.dv-elc .dv-elb { margin: 0; }
+.fe-obcod { cursor: text; border-radius: 4px; } .fe-obcod:hover { background: var(--hover); }
 .dg-caph { background: none; border: 0; box-shadow: none; padding: 6px 4px 0; }
 .dg-ed .dg-flag { padding: 0 4px; margin-left: 6px; font-size: 12.5px; opacity: 0; vertical-align: middle; }
 .dg-ed tr:hover .dg-flag { opacity: .55; } .dg-ed .dg-flag:hover { opacity: 1; }
@@ -6693,7 +6694,7 @@ czPeCorpuri('click', async (ev) => {
   else if (c === 'ob+') { const o2 = { id: nid(), cap: '4', cod: czCodNou('4'), den: '', linii: [{ id: nid(), slot: '4.1.3', den: '', lista: '', val: '' }] }; CZ.obiecte.push(o2); czSchimbat(true); const i = $(`[data-o="${o2.id}"] input.den`); if (i) i.focus(); }
   else if (c === 'ob-men') feObMeniu(b, o);
   else if (c === 'ob-sus' || c === 'ob-jos') { if (muta(CZ.obiecte, o, c === 'ob-sus' ? -1 : 1, (y) => y.cap === o.cap)) czSchimbat(true); }
-  else if (c === 'ob-x') { if (await confirma('Șterg obiectul?', `<p>Obiectul <b>${esc(czTextOb(o) || 'fără nume')}</b> și rândurile lui F2 dispar din centralizatoare. Listele F3 rămân neatinse în proiect.</p>`, 'Șterge', true)) { CZ.obiecte.splice(CZ.obiecte.indexOf(o), 1); czSchimbat(true); } }
+  else if (c === 'ob-x') { if (await confirma('Șterg obiectul?', `<p>Obiectul <b>${esc(czTextOb(o) || 'fără nume')}</b> și rândurile lui F2 dispar din centralizatoare. Listele F3 rămân neatinse în proiect.</p>`, 'Șterge', true)) { CZ.obiecte.splice(CZ.obiecte.indexOf(o), 1); czRenumeroteaza(o.cap); czSchimbat(true); } }
   else if (c === 'l+s') { o.linii.push({ id: nid(), slot: b.dataset.slot, den: '', lista: '', val: '' }); czSchimbat(true); }
   else if (c === 'ev+') { const k = b.dataset.slot; o.linii.push({ id: nid(), slot: k, den: czSlot(k).t, lista: '', val: '', f4: true, art: [{ id: nid(), tip: 'q', den: '', cant: '', um: 'buc', pret: '' }] }); czSchimbat(true); }
   else if (c === 'l+') { const ult = czLiniiOrd(o).slice(-1)[0]; o.linii.push({ id: nid(), slot: ult ? ult.slot : '4.1.3', den: '', lista: '', val: '' }); czSchimbat(true); }
@@ -8626,6 +8627,20 @@ function feAplicaDevize(R, grafic) {
 
 /* acțiunile unui obiect pe rândul lui (F1 / devizul general): ↑↓ și meniul ⋯ (apar la trecerea cu mouse-ul) */
 const feObAct = (o) => `<span class="fe-obact"><button class="ghost" data-c="ob-sus" title="Mută obiectul mai sus">↑</button><button class="ghost" data-c="ob-jos" title="Mută obiectul mai jos">↓</button><button class="ghost" data-c="ob-men" title="Redenumește, mută în alt capitol, șterge">⋯</button></span>`;
+async function feObNumar(o) {
+  const v = await cereText('Numărul obiectului', 'Numărul (ex. ' + czCodAuto(o.cap, 1) + ')', o.cod || '', 'Salvează', true);
+  if (v == null) return; const c = String(v).trim();
+  if (c !== String(o.cod || '').trim()) { o.cod = c; czSchimbat(true); }
+}
+/* numerele automate dintr-un capitol (Obiect 1, 2… / 2.1., 2.2.…) refăcute în ordinea obiectelor; numerele scrise altfel rămân */
+function czRenumeroteaza(cap) {
+  const re = czReCod(cap); let i = 0, n = 0;
+  czObiecteOrd().filter((o) => o.cap === cap).forEach((o) => {
+    if (!re.test(String(o.cod || '').trim())) return;
+    const c = czCodAuto(cap, ++i); if (o.cod !== c) { o.cod = c; n++; }
+  });
+  return n;
+}
 async function feObRedenumeste(o) {
   const den = await cereText('Redenumește obiectul', 'Denumirea obiectului', o.den || '', 'Salvează', true);
   if (den && den !== o.den) { o.den = den; czSchimbat(true); }
@@ -8659,7 +8674,7 @@ function feObMeniu(btn, o) {
   const vechi = $('.fe-meniu'); if (vechi) { vechi.remove(); return; }
   if (!o) return;
   const m = document.createElement('div'); m.className = 'fe-meniu';
-  m.innerHTML = '<button data-fm="ren">Redenumește…</button><button data-fm="cap">Mută în alt capitol…</button><button data-fm="x" class="fe-mdel">Șterge obiectul…</button>';
+  m.innerHTML = '<button data-fm="ren">Redenumește…</button><button data-fm="nr">Schimbă numărul…</button><button data-fm="renr">Renumerotează capitolul</button><button data-fm="cap">Mută în alt capitol…</button><button data-fm="x" class="fe-mdel">Șterge obiectul…</button>';
   document.body.appendChild(m);
   const r = btn.getBoundingClientRect(); m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + 'px';
   const inchide = (ev) => { if (!m.contains(ev.target) && ev.target !== btn) { m.remove(); document.removeEventListener('mousedown', inchide); } };
@@ -8668,11 +8683,15 @@ function feObMeniu(btn, o) {
     const b = ev.target.closest('[data-fm]'); if (!b) return; m.remove(); document.removeEventListener('mousedown', inchide);
     const a = b.dataset.fm;
     if (a === 'ren') await feObRedenumeste(o);
+    else if (a === 'nr') await feObNumar(o);
+    else if (a === 'renr') { const n = czRenumeroteaza(o.cap); czSchimbat(true); toast(n ? 'Am renumerotat ' + (n === 1 ? 'un obiect' : n + ' obiecte') + ' din capitol.' : 'Numerele sunt deja în ordine.'); }
     else if (a === 'cap') await feObMutaCap(o);
-    else if (a === 'x' && await confirma('Șterg obiectul?', `<p>Obiectul <b>${esc(czTextOb(o) || 'fără nume')}</b> și rândurile lui F2 dispar din devize și centralizatoare. Listele F3 rămân neatinse în proiect.</p>`, 'Șterge', true)) { CZ.obiecte.splice(CZ.obiecte.indexOf(o), 1); czSchimbat(true); }
+    else if (a === 'x' && await confirma('Șterg obiectul?', `<p>Obiectul <b>${esc(czTextOb(o) || 'fără nume')}</b> și rândurile lui F2 dispar din devize și centralizatoare. Listele F3 rămân neatinse în proiect.</p>`, 'Șterge', true)) { CZ.obiecte.splice(CZ.obiecte.indexOf(o), 1); czRenumeroteaza(o.cap); czSchimbat(true); }
   });
 }
 document.addEventListener('dblclick', (ev) => {
+  const sc = ev.target.closest('[data-obcod]');
+  if (sc && CZ) { const o = CZ.obiecte.find((x) => x.id === sc.dataset.obcod); if (o) { ev.preventDefault(); feObNumar(o); } return; }
   const s = ev.target.closest('[data-obren]'); if (!s || !CZ) return;
   const o = CZ.obiecte.find((x) => x.id === s.dataset.obren); if (o) { ev.preventDefault(); feObRedenumeste(o); }
 });
@@ -8696,7 +8715,7 @@ function feHtmlF1Ed(R) {
     h += `<tr class="fe-capr"><td colspan="5">${esc(c.k === '5.1' ? '5.1.1 Lucrări de construcții și instalații aferente organizării de șantier' : c.nr + ' ' + (c.k === '4' ? 'Investiția de bază' : c.t))}</td><td class="n"><button class="sm" data-c="fe-ob+" data-cap="${c.k}" title="Obiect nou pe acest capitol">+ Obiect</button></td></tr>`;
     for (const o of obs) {
       const r = R.get(o.id);
-      h += `<tr class="fe-obr${feExp.has(o.id) ? ' on' : ''}" data-o="${o.id}"><td>${feBtnExp(o)}</td><td><span class="fe-obnm" data-obren="${o.id}" title="Dublu-clic: redenumește obiectul">${esc(czTextOb(o) || 'Obiect fără nume')}</span>${feObAct(o)}</td><td class="n">${esc(f2(r.tI))}</td><td class="n">${esc(f2(r.tII))}</td><td class="n">${esc(f2(r.tIII))}</td><td class="n"><b>${esc(f2(r.tot))}</b></td></tr>`;
+      h += `<tr class="fe-obr${feExp.has(o.id) ? ' on' : ''}" data-o="${o.id}"><td>${feBtnExp(o)}</td><td>${String(o.cod || '').trim() ? `<span class="fe-obcod" data-obcod="${o.id}" title="Dublu-clic: schimbă numărul obiectului">${esc(String(o.cod).trim())}</span><span class="fe-obsep">${/[.)]$/.test(String(o.cod).trim()) ? ' ' : ' - '}</span>` : ''}<span class="fe-obnm" data-obren="${o.id}" title="Dublu-clic: redenumește obiectul">${esc(String(o.den || '').trim() || (String(o.cod || '').trim() ? '' : 'Obiect fără nume'))}</span>${feObAct(o)}</td><td class="n">${esc(f2(r.tI))}</td><td class="n">${esc(f2(r.tII))}</td><td class="n">${esc(f2(r.tIII))}</td><td class="n"><b>${esc(f2(r.tot))}</b></td></tr>`;
       if (feExp.has(o.id)) h += `<tr class="fe-exr"><td colspan="6">${czHtmlObiecte(R, 'exc', o.id)}</td></tr>`;
     }
   }
