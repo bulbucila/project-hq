@@ -900,17 +900,18 @@ function filtruSarcini(t, f, a) {
 function randSarcina(t, cuProiect) {
   const fin = t.stare === 'Finalizat', z = zileRamase(t), f = flux(t), pr = progresT(t);
   const sub = [cuProiect ? (t.proiect && numeProiect(t.proiect) ? numeProiect(t.proiect) : 'fără proiect') : '', t.cat].filter(Boolean).map(esc).join(' · ');
+  const cod = (proiectDupaId(t.proiect) || {}).cod;
   const zl = fin || z == null ? '' : z < 0 ? `<div class="zl rd">întârziată ${-z} ${-z === 1 ? 'zi' : 'zile'}</div>` : z === 0 ? '<div class="zl or">azi</div>' : `<div class="zl ${z <= 7 ? 'am' : ''}">${z} ${z === 1 ? 'zi' : 'zile'}</div>`;
   return `<tr class="cl ${fin ? 'fin' : ''} ${t.fixat ? 'fixat' : ''} ${t.prio === 'Urgent' && !fin ? 'urg' : ''} ${t.prio === 'Suspendat' && !fin ? 'susp' : ''}" data-act="openT" data-id="${t.id}">
     <td class="ckc"><button class="ck ${fin ? 'on' : ''}" data-act="toggleFin" data-id="${t.id}" title="${fin ? 'Redeschide' : 'Marchează finalizată'}">✓</button></td>
-    <td class="snc"><span class="tn">${esc(t.nume)}</span>${chipSterg(t)}${sub ? `<div class="sline" title="${sub}">${sub}</div>` : ''}</td>
-    <td><select class="rsel ${t.resp ? '' : 'gol'}" data-act="stop" data-chg="resp" data-id="${t.id}" title="Responsabil">${optiuniResp(t.resp || '', t.nume, '—')}</select></td>
+    <td class="snc"><div class="pnl">${cuProiect && cod ? `<span class="cod">${esc(cod)}</span>` : ''}<span class="tn">${esc(t.nume)}</span>${chipSterg(t)}</div>${sub ? `<div class="sline" title="${sub}">${sub}</div>` : ''}</td>
     <td><select class="rsel psel ${t.prio ? CL_PRIO[t.prio] || '' : 'gol'}" data-act="stop" data-chg="prio" data-id="${t.id}" title="Prioritate">${optiuniPrio(t.prio || '')}</select></td>
+    <td title="${pr}% · ${esc(progresDin(t))}">${progres(pr / 100)}</td>
+    <td><select class="rsel ${t.resp ? '' : 'gol'}" data-act="stop" data-chg="resp" data-id="${t.id}" title="Responsabil">${optiuniResp(t.resp || '', t.nume, '—')}</select></td>
+    <td class="tmc">${t.termen ? `<span class="${!fin && z < 0 ? 'late' : ''}">${dataScurta(t.termen)}</span>${zl}` : '<span class="mut2">—</span>'}</td>
     <td class="stc">${f
       ? `<select class="chs ${f.cl[t[f.k] || '']}" data-act="stop" data-chg="stadiu" data-id="${t.id}" title="Stadiu ${f.et}">${f.stadii.map(v => `<option value="${v}" ${v === (t[f.k] || '') ? 'selected' : ''}>${f.et}: ${stadiuTxt(v)}</option>`).join('')}</select>`
-      : `<select class="chs ${CL_STARE[t.stare]}" data-act="stop" data-chg="stare" data-id="${t.id}">${STARI.map(s => `<option ${s === t.stare ? 'selected' : ''}>${s}</option>`).join('')}</select>`}
-      ${!fin && pr > 0 ? `<div class="mbar" title="Progres ${pr}% · ${progresDin(t)}"><i style="width:${pr}%"></i></div>` : ''}</td>
-    <td class="tmc">${t.termen ? `<span class="${!fin && z < 0 ? 'late' : ''}">${dataScurta(t.termen)}</span>${zl}` : '<span class="mut2">—</span>'}</td>
+      : `<select class="chs ${CL_STARE[t.stare]}" data-act="stop" data-chg="stare" data-id="${t.id}">${STARI.map(s => `<option ${s === t.stare ? 'selected' : ''}>${s}</option>`).join('')}</select>`}</td>
     <td class="obc"><div class="obs" ${t.obs ? `title="${esc(t.obs)}"` : ''}>${esc(t.obs)}</div></td>
     <td class="acr">${RO ? '' : `<button class="rb" data-act="openT" data-id="${t.id}" title="Editează sarcina">${ICON.edit}</button>`}${butonFix('t', t)}</td></tr>`;
 }
@@ -925,7 +926,7 @@ VIEWS.sarcini = () => {
     ore: t => t.ore === '' ? null : +t.ore, semnal: t => ['Întârziat', 'Azi', 'În 7 zile', 'Finalizat'].indexOf(semnal(t)) + 1 || null
   });
   lista = urgenteSus(fixateSus(lista));
-  const nCol = 8;
+  const nCol = 9;
   const segb = (v, t, faraNr) => `<button class="${f === v ? 'on' : ''}" data-act="fs" data-v="${v}">${t}${faraNr ? '' : `<em>${cnt(v)}</em>`}</button>`;
   const ALTE = [...STARI.filter(s => s !== 'Finalizat').map(s => [s, s]), ...(S.setari.catAvize ? [['avize', 'Avize']] : []), ...(S.setari.catSpec ? [['spec', 'Specialități']] : [])];
   let corp;
@@ -952,12 +953,12 @@ VIEWS.sarcini = () => {
     <div style="display:flex;gap:8px"><button class="btn ghost" data-act="bulk">+ Mai multe deodată</button><button class="btn pri" data-act="nouT">${ICON.plus}Sarcină nouă</button></div></header>
   <div class="tb">
     <label class="srch">${ICON.cauta}<input class="in" id="qs" placeholder="Caută sarcină, proiect, observații…" value="${esc(ui.fs.q)}"></label>
+    <div class="seg">${segb('deschise', 'Deschise')}${segb('intarziate', 'Întârziate')}${segb('7zile', 'În 7 zile')}${segb('Finalizat', 'Finalizate')}${segb('toate', 'Toate', true)}</div>
+    <select class="in fsel ${ALTE.some(([v]) => v === f) ? 'on' : ''}" data-chg="fstare" title="Filtrează după stare sau tip"><option value="">Stare / tip…</option>${ALTE.map(([v, et]) => `<option value="${v}" ${v === f ? 'selected' : ''}>${et} (${cnt(v)})</option>`).join('')}</select>
     <select class="in" id="fpr" data-chg="fproiect" style="max-width:240px"><option value="">Toate proiectele</option><option value="-" ${fp === '-' ? 'selected' : ''}>— fără proiect —</option>${S.proiecte.map(p => `<option value="${p.id}" ${p.id === fp ? 'selected' : ''}>${esc(p.nume)}</option>`).join('')}</select>
     <label class="tgl"><input type="checkbox" data-chg="grupat" ${gr ? 'checked' : ''}>Grupează pe proiecte</label>
     ${gr ? `<button class="btn sm ghost" data-act="grupTot" data-v="1">Restrânge tot</button><button class="btn sm ghost" data-act="grupTot" data-v="0">Extinde tot</button>` : ''}
   </div>
-  <div class="tb"><div class="seg">${segb('deschise', 'Deschise')}${segb('intarziate', 'Întârziate')}${segb('7zile', 'În 7 zile')}${segb('Finalizat', 'Finalizate')}${segb('toate', 'Toate', true)}</div>
-    <select class="in fsel ${ALTE.some(([v]) => v === f) ? 'on' : ''}" data-chg="fstare" title="Filtrează după stare sau tip"><option value="">Stare / tip…</option>${ALTE.map(([v, et]) => `<option value="${v}" ${v === f ? 'selected' : ''}>${et} (${cnt(v)})</option>`).join('')}</select></div>
   ${(() => {
     const fl = [];
     if (fp) fl.push(fp === '-' ? 'fără proiect' : 'proiect „' + esc(numeProiect(fp)) + '”');
@@ -966,7 +967,7 @@ VIEWS.sarcini = () => {
     return fl.length ? `<div class="fbar"><span>Afișez <b>${lista.length}</b> din ${S.sarcini.length} sarcini · filtre active: ${fl.join(', ')}</span><button class="btn sm" data-act="fsReset">✕ Arată toate sarcinile</button></div>` : '';
   })()}
   <div class="tw"><table class="t ts2 ${gr ? 'grupat' : ''}"><thead><tr><th class="w-ck"></th>
-    ${th('sarcini', 'nume', 'Sarcină', 'w-s')}${th('sarcini', 'resp', 'Responsabil', 'w-rs')}${th('sarcini', 'prio', 'Prioritate', 'w-pr')}${th('sarcini', 'stare', 'Stare', 'w-st')}${th('sarcini', 'termen', 'Termen', 'w-tm')}<th class="w-o">Observații</th><th class="w-acr"></th></tr></thead><tbody>
+    ${th('sarcini', 'nume', 'Sarcină', 'w-s')}${th('sarcini', 'prio', 'Prioritate', 'w-pr')}${th('sarcini', 'prog', 'Progres', 'w-pg')}${th('sarcini', 'resp', 'Responsabil', 'w-rs')}${th('sarcini', 'termen', 'Termen', 'w-tm')}${th('sarcini', 'stare', 'Stare', 'w-st')}<th class="w-o">Observații</th><th class="w-acr"></th></tr></thead><tbody>
   ${corp}
   </tbody></table></div>
   <p class="hint">Scurtături: <kbd>N</kbd> sarcină nouă · <kbd>/</kbd> căutare · <kbd>Ctrl</kbd>+<kbd>Z</kbd> anulează ultima modificare (și o ștergere).${gr ? ' Sortarea după coloane se aplică în interiorul fiecărui proiect.' : ''}</p>`;

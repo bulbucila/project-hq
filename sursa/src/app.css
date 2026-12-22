@@ -124,7 +124,7 @@
 :root[data-tema="clasic"] .sg-h em{background:none;color:var(--mut2);padding:0}
 :root[data-tema="clasic"] .mbar i,:root[data-tema="clasic"] .mbar.am i,:root[data-tema="clasic"] .mbar.rd i,:root[data-tema="clasic"] .prog .tr i,:root[data-tema="clasic"] .pbar i,:root[data-tema="clasic"] .kseg i.ok{background:var(--acc)}
 :root[data-tema="clasic"] .pbar.auto i{background:#7A7A7A} :root[data-tema="clasic"] .pbar.fin i{background:var(--gr)} :root[data-tema="clasic"] .kseg i.ok{background:var(--gr)}
-:root[data-tema="clasic"] .tp2 .pnl .cod{background:none;padding:0;font-size:16px}
+:root[data-tema="clasic"] :is(.tp2,.ts2) .pnl .cod{background:none;padding:0;font-size:16px}
 :root[data-tema="clasic"] .fbar{background:var(--ambg);color:var(--amtx);border-color:#6B501C}
 :root[data-tema="clasic"] .kpi{border-top:3px solid var(--k,var(--acc))}
 :root[data-tema="clasic"] .kpi:hover{border-color:var(--line2);border-top-color:var(--k,var(--acc))}
@@ -1014,7 +1014,7 @@ td.pinc .rb svg{width:13px;height:13px}
 .ts2 th.w-acr{width:72px} .ts2 td.acr{white-space:nowrap;text-align:right;padding-left:0}
 .ts2 td.acr .rb{display:inline-grid;vertical-align:middle;margin-left:5px;width:28px;height:28px}
 @media (hover:hover){ .ts2 td.acr .rb{opacity:0;transition:opacity .15s} .ts2 tr:hover td.acr .rb,.ts2 td.acr .rb:focus-visible,.ts2 td.acr .rb.pin.on{opacity:1} }
-.ts2 td.tmc{white-space:nowrap}
+.ts2 td.tmc{white-space:nowrap} .ts2 th.w-pg{min-width:150px} .ts2 .prog{min-width:134px}
 .ts2 td.ckc .ck{margin-top:3px}
 .zl{font-size:12px;color:var(--mut);margin-top:2px} .zl.rd{color:var(--rdtx);font-weight:600} .zl.or{color:var(--ctat);font-weight:600} .zl.am{color:var(--amtx)}
 .mbar{width:88px;height:4px;border-radius:999px;background:var(--bg2);margin-top:7px;overflow:hidden} .mbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--acc3),var(--acc))}
@@ -1030,7 +1030,7 @@ td.pinc .rb svg{width:13px;height:13px}
 .chvb{width:26px;height:26px;border:0;border-radius:7px;background:none;color:var(--mut2);font-size:12px;padding:0;display:grid;place-items:center;transition:all .15s}
 .chvb:hover{background:var(--hover);color:var(--tx)} .tp2 tr.desf .chvb{color:var(--acc);background:var(--accs)}
 .tp2 th.w-p{min-width:305px} .tp2 td.pnc{min-width:305px;max-width:600px}
-.tp2 .pnl{display:flex;align-items:baseline;gap:9px} .tp2 .pnl .cod{flex:none;font-size:12.5px;line-height:1.35;font-weight:650;padding:1px 6px;border-radius:6px;background:var(--accs);color:var(--acc2)}
+.ts2 .pnl,.tp2 .pnl{display:flex;align-items:baseline;gap:9px} .ts2 .pnl .cod,.tp2 .pnl .cod{flex:none;font-size:12.5px;line-height:1.35;font-weight:650;padding:1px 6px;border-radius:6px;background:var(--accs);color:var(--acc2)}
 .tp2 td.pnc .tn{font-size:16px;line-height:1.35;font-weight:600;letter-spacing:-.01em}
 .tp2 .sline{color:var(--mut);font-size:12.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:0;min-width:100%}
 .tp2 th.w-pr{min-width:92px} .tp2 th.w-pg{min-width:150px} .tp2 th.w-av{min-width:92px} .tp2 th.w-tm{min-width:88px} .tp2 th.w-si{min-width:100px}
@@ -1053,6 +1053,7 @@ td.pinc .rb svg{width:13px;height:13px}
 .pd-gol{font-size:12.5px;color:var(--mut2)}
 .pd .spp{cursor:pointer}
 @media (max-width:1500px){ .tp2 th.w-p,.tp2 td.pnc{min-width:240px} .tp2 th.w-o{min-width:170px} }
+@media (max-width:1600px){ .ts2 th,.ts2 td{padding-left:8px;padding-right:8px} .ts2 th.w-s,.ts2 td.snc{min-width:236px} .ts2 th.w-pg{min-width:104px} .ts2 .prog{min-width:88px;gap:5px} .ts2 th.w-pr{min-width:88px} .ts2 th.w-st{min-width:120px} .ts2 th.w-o{min-width:120px} }   /* Sarcini are și coloana Progres: încape pe laptop */
 @media (max-width:1400px){ .tp2 th.w-p,.tp2 td.pnc{min-width:222px} .tp2 td.acr .rb{width:26px;height:26px;margin-left:3px} }
 @media (max-width:1100px){ .pd{grid-template-columns:1fr} }
 
@@ -1392,4 +1393,11 @@ body.anon .nav nav,body.anon .navfoot .undo,body.colab .navfoot .undo{display:no
   :root[data-tema="inchis"] .tf-h>.ch-i,:root[data-tema="inchis"] .dark-r .paper .ch-i{display:none} :root[data-tema="inchis"] .fw .on-rez{overflow-x:auto}
   :root[data-tema="inchis"] .db-body{margin:0 6px;padding:2px 10px 16px} :root[data-tema="inchis"] #drawer .r3{gap:8px} :root[data-tema="inchis"] #drawer .r3 .in{padding-left:8px;font-size:13px} :root[data-tema="inchis"] #drawer .r3 .dw .in{padding-right:26px} :root[data-tema="inchis"] .stseg span{border-radius:12px}
   :root[data-tema="inchis"] .tf-grid>div:nth-child(n){border-right:var(--punct);border-bottom:var(--punct)} :root[data-tema="inchis"] .tf-grid>div:nth-child(2n){border-right:0} :root[data-tema="inchis"] .tf-grid>div:nth-last-child(-n+2){border-bottom:0}
+}
+
+/* Sarcini: panoul puțin mai transparent decât celelalte (cerut de user) */
+@media screen{
+:root[data-tema="inchis"] .tw:has(>.ts2){background:linear-gradient(180deg,rgba(38,42,48,.46),rgba(20,23,27,.40) 45%,rgba(15,17,20,.42))}
+:root[data-tema="inchis"] .ts2 th{background:rgba(26,30,36,.5)}
+:root[data-tema="inchis"] .ts2 tr.grp td{background:rgba(26,30,36,.5)}
 }
