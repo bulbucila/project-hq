@@ -1027,7 +1027,7 @@ td.dv-elc .dv-elsel:disabled { opacity: .45; }
 .fe-rg .dgc2 { display: flex; gap: 4px; }
 .fe-rg .dgc2 input { width: 64px; flex: none; }
 .fe-rg .dgc2 select { width: auto; flex: 1; }
-.fe-rg td .ck { white-space: nowrap; }
+.fe-rg td .ck { white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; } .fe-rg td .ck input[type=checkbox] { width: 16px !important; flex: none; }   /* altfel bifa se întinde pe coloană și împinge „cu TVA” peste valoare */
 textarea.in.den { font-size: 16px; line-height: 1.35; }
 .fe-crumb .fe-ret { margin-left: 10px; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-color: var(--acc3, #4a7); }
 .fe-obact { margin-left: 8px; opacity: 0; transition: opacity .12s; white-space: nowrap; }
@@ -1404,6 +1404,9 @@ body[data-mod=proiect] .fe-lay { grid-template-columns: 390px minmax(0, 1fr); }
   .lhead { display: none; padding: 22px 28px 12px; }
   .lh1 { display: flex; gap: 20px; align-items: flex-start; }
   .lhm { min-width: 0; }
+  .inapoi { flex: none; white-space: nowrap; font-weight: 600; }
+  .lh1 > .inapoi { height: 38px; padding: 0 15px 0 12px; margin-top: 1px; }
+  @media print { .inapoi { display: none !important; } }
   .lhc { font-size: 12.5px; color: var(--mut); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 5px; }
   .lhc a { color: var(--tx2); text-decoration: none; } .lhc a:hover { color: var(--acct); text-decoration: underline; }
   .lhc .cod { background: var(--accs); color: var(--acc); font-weight: 700; padding: 1px 7px; border-radius: 5px; font-size: 12px; }
@@ -1558,6 +1561,7 @@ body[data-mod=proiect] .fe-lay { grid-template-columns: 390px minmax(0, 1fr); }
 <div class="bar">
   <div class="lhead" id="lhead">
     <div class="lh1">
+      <button type="button" class="inapoi" data-inapoi title="Înapoi la pagina anterioară (la fel ca butonul Înapoi al browserului)"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3.5M7.5 4 3.5 8l4 4"/></svg>Înapoi</button>
       <div class="lhm"><div class="lhc" id="lhCrumb"></div><h2 class="lht" id="lhTitlu"></h2><div class="lhs" id="lhStare"></div></div>
       <span class="sp"></span>
       <div class="lha" id="lhActe"><button id="lhImp" type="button" title="Importă articole dintr-o altă listă sau o listă întreagă în proiect">Importă ▾</button></div>
@@ -1572,6 +1576,7 @@ body[data-mod=proiect] .fe-lay { grid-template-columns: 390px minmax(0, 1fr); }
     </div>
   </div>
   <div class="bar-row">
+    <button type="button" class="inapoi sm" data-inapoi title="Înapoi la pagina anterioară (la fel ca butonul Înapoi al browserului)"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3.5M7.5 4 3.5 8l4 4"/></svg>Înapoi</button>
     <h1><a href="#" data-fe="home" title="Home: toate proiectele">Formulare economice</a></h1>
     <button id="bArbore" class="ghost fe-arb" type="button" aria-pressed="false" title="Ascunde sau arată arborele proiectului (stânga)"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M6 2.5v11"/></svg></button>
     <nav class="fe-crumb" id="feCrumb" aria-label="Unde ești"></nav>
@@ -4510,7 +4515,8 @@ document.addEventListener('keydown', (ev) => {
   if ((ev.ctrlKey || ev.metaKey) && !inField && k === 'z') { ev.preventDefault(); undo(); }
   if ((ev.ctrlKey || ev.metaKey) && !inField && k === 'y') { ev.preventDefault(); redo(); }
 });
-window.addEventListener('beforeunload', (ev) => { if (dirty) { ev.preventDefault(); ev.returnValue = ''; } });
+let pleacaOK = false;   // „Pleacă” a fost deja confirmat în fereastra aplicației: browserul nu mai întreabă o dată
+window.addEventListener('beforeunload', (ev) => { if (dirty && !pleacaOK) { ev.preventDefault(); ev.returnValue = ''; } });
 
 /* =====================================================================
    Librăria de proiecte: un folder (de ex. pe NAS) cu câte un subfolder pe proiect;
@@ -7651,6 +7657,7 @@ function dvAlege(sel, vz) {
   if (m[0] === 'dg') { dgVedere = m[1]; store.set('dg-vedere', dgVedere); } else if (m[0] === 'cz') { czVedere = m[1]; store.set('cz-vedere', czVedere); }
   if (tab !== m[0]) $('#tabs button[data-tab=' + m[0] + ']').click();
   else czRedeseneaza();
+  inapoiNota();
   window.scrollTo(0, 0);
 }
 /* nodul curent, dedus din tabul și vederea deschise */
@@ -7785,9 +7792,9 @@ $('#hqNav').addEventListener('click', (ev) => {
   const v = a.dataset.hq;
   if (v === 'antem') { $('#tabs button[data-tab=lib]').click(); return; }   // Antemăsurători: pagina cu toate proiectele și listele
   const mergi = () => { try { const u = JSON.parse(localStorage.getItem('projecthq.ui') || '{}'); u.view = v; localStorage.setItem('projecthq.ui', JSON.stringify(u)); } catch (e) {} location.href = '../'; };
-  if (!dirty) { mergi(); return; }
-  confirma('Pleci din antemăsurători?', '<p>Lista are modificări nesalvate. Salveaz-o înainte, altfel modificările rămân doar în acest browser.</p>', 'Pleacă').then((ok) => { if (ok) mergi(); });
+  fePleaca(mergi);
 });
+window.addEventListener('pageshow', () => { pleacaOK = false; });   // întors cu „Înapoi”
 
 /* ---------- antetul listei (modul listă, ecran lat), ca în Proiecte HH ---------- */
 const lhMq = matchMedia('(min-width: 901px)');
@@ -7905,8 +7912,70 @@ function feMod() {
     if (libCur && (czPr !== libCur.proiect || !CZ)) czIncarca(libCur.proiect).then(() => { feAplicaProc(); feBar(); if (tab === 'datel') renderForm(); }).catch((e) => console.warn(e));
     else feAplicaProc();
   }
-  dvTreeRender(); feBar(); hqNavRender();
+  dvTreeRender(); feBar(); hqNavRender(); inapoiNota();
 }
+/* ---------- „Înapoi”: fiecare pagină deschisă (toate proiectele, nodul din arbore, lista și taburile ei) e un pas în istoricul browserului ----------
+   history.state = { hh: { n: numărul pasului, s: pagina } }; de la primul pas, „Înapoi” duce în Proiecte HH. */
+let inaN = -1, inaLucru = false, inaT = null;   // inaN < 0: aplicația încă pornește
+const inaPag = () => (tab === 'lib' ? { m: 'home' } : FE_PR.includes(tab) ? { m: 'pr', pr: prCur, sel: dvSel, vz: feVz ? 1 : 0 } : { m: 'lista', pr: libCur ? libCur.proiect : '', f: libCur ? libCur.fisier : '', tab });
+const inaCheie = (x) => JSON.stringify(x);
+function inapoiNota() {   // se notează după ce se așază pagina (unele butoane trec prin două pagini)
+  if (inaN < 0 || inaLucru) return;
+  clearTimeout(inaT); inaT = setTimeout(inapoiScrie, 60);
+}
+function inapoiScrie() {
+  clearTimeout(inaT); if (inaN < 0 || inaLucru) return;
+  const s = inaPag(), h = history.state && history.state.hh;
+  if (h && inaCheie(h.s) === inaCheie(s)) return;
+  history.pushState({ hh: { n: ++inaN, s } }, '');
+}
+async function inapoiStart() {   // după pornire; la reîncărcare sau la întoarcerea din Proiecte HH redeschide pagina de la pasul rămas
+  const h = history.state && history.state.hh;
+  if (h && libStare === 'ok' && !(h.s.m === 'lista' && store.get('antem-autosave', null))) {   // ciorna nesalvată rămâne în banner
+    try { await inapoiDeschide(h.s); } catch (e) { console.warn(e); }
+  }
+  inaN = h ? h.n : 0;
+  history.replaceState({ hh: { n: inaN, s: inaPag() } }, '');
+}
+window.addEventListener('popstate', async (ev) => {
+  const h = ev.state && ev.state.hh; if (!h) return;
+  clearTimeout(inaT); inaN = h.n; inaLucru = true;
+  try { await inapoiDeschide(h.s); }
+  catch (e) { console.error(e); alertModal('Pagina anterioară nu s-a putut deschide', '<p>' + esc(e.message) + '</p>'); }
+  finally { inaLucru = false; }
+  if (inaN === h.n) history.replaceState({ hh: { n: h.n, s: inaPag() } }, '');   // dacă pagina nu mai există sau ai renunțat, pasul e pagina rămasă pe ecran
+});
+async function inapoiDeschide(s) {
+  const lib = () => $('#tabs button[data-tab=lib]').click();
+  if (s.m === 'lista') {
+    const aceeasi = s.f ? libCur && libCur.proiect === s.pr && libCur.fisier === s.f : !libCur;
+    if (!aceeasi) {
+      const pr = s.f && gasestePr(s.pr); if (!pr || !pr.liste.some((L) => L.nume === s.f)) { lib(); return; }
+      if (s.pr !== prCur) await setPrCur(s.pr, true);
+      await libDeschideLista(s.pr, s.f);
+      if (!libCur || libCur.fisier !== s.f || libCur.proiect !== s.pr) return;   // a renunțat, din cauza modificărilor nesalvate
+    }
+    if (tab !== s.tab) $(`#tabs button[data-tab="${s.tab}"]`).click();
+    return;
+  }
+  if (s.m === 'pr' && gasestePr(s.pr)) { if (s.pr !== prCur) await setPrCur(s.pr, true); dvAlege(s.sel, s.vz); return; }
+  lib();
+}
+/* pleacă în Proiecte HH: întreabă o singură dată de lista nesalvată și termină salvarea devizelor */
+function fePleaca(mergi) {
+  const pleaca = async () => { if (czMod) await czSalveaza(); mergi(); };
+  if (!dirty) { pleaca(); return; }
+  confirma('Pleci din antemăsurători?', '<p>Lista are modificări nesalvate. Salveaz-o înainte, altfel modificările rămân doar în acest browser.</p>', 'Pleacă').then((ok) => { if (ok) { pleacaOK = true; pleaca(); } });
+}
+function dinPHQ() {   // am venit din Proiecte HH, în aceeași fereastră?
+  try { const a = new URL(document.referrer), b = new URL('../', location.href); return a.origin === b.origin && a.pathname.replace(/index\.html$/, '') === b.pathname; } catch (e) { return false; }
+}
+document.addEventListener('click', (ev) => {
+  if (!ev.target.closest('[data-inapoi]')) return;
+  inapoiScrie();
+  if (inaN > 0) { history.back(); return; }
+  fePleaca(() => { if (dinPHQ() && history.length > 1) history.back(); else location.href = '../'; });
+});
 /* rândul din Structură care folosește lista deschisă */
 function feLegatura() {
   if (!libCur || !CZ || czPr !== libCur.proiect) return null;
@@ -7944,7 +8013,7 @@ function feBar() {
     }
     const lg = feLegatura();
     const nume = libCur ? libCur.fisier.replace(/\.json$/i, '') : (fileName || 'Listă nouă').replace(/\.json$/i, '');
-    h += `<span class="fe-ctx">${pr ? `<button class="ghost sm fe-back" data-fe="inapoi" title="${lg ? 'Înapoi la obiect, în ' + (feDocStr() === 'f1' ? 'F1' : 'devizul general') : 'Înapoi la pagina proiectului'}">←</button>` : ''}`;
+    h += `<span class="fe-ctx">`;
     if (lg) h += `<a href="#" data-fe="ob">${esc(czTextOb(lg.o) || 'Obiect')}</a><span class="fe-sep">›</span><span class="fe-slot">${esc(lg.l.slot + ' ' + (String(lg.l.den || '').trim() || czSlot(lg.l.slot).t))}</span><span class="fe-sep">›</span>`;
     else if (libCur && CZ && czPr === pr) h += `<span class="fe-slot mut" title="Lista nu e pe niciun obiect; o pui din meniul ⋯ › Mută la alt obiect">neîncadrată</span><span class="fe-sep">›</span>`;
     h += `<b class="fe-ln">${esc(nume)}</b></span>`;
@@ -8530,7 +8599,7 @@ function feHtmlVerif() {
   /* reguli */
   const opt = (cur) => [...m.entries()].map(([k, x]) => `<option value="${esc(k)}"${k === cur ? ' selected' : ''}>${esc(x.t.length > 70 ? x.t.slice(0, 68) + '…' : x.t)}</option>`).join('');
   h += `<div class="cz-card"><div class="cz-h"><h3>Reguli</h3><span class="sp"></span>${Fi.set ? `<span class="fe-set">Program: <b>${esc(Fi.set)}</b></span>` : ''}<select data-vfc="set" title="Seturi de reguli pe program (PNRR, FEADR, AFIR…), salvate pe acest calculator"><option value="">Aplică un set…</option>${Object.entries(feSeturi()).map(([n, s]) => `<option value="${esc(n)}">${esc(n)}${s.reguli.length ? ' (' + s.reguli.length + (s.reguli.length === 1 ? ' regulă' : ' reguli') + ')' : ' (gol)'}</option>`).join('')}</select><button class="sm" data-vfc="set-salv" title="Salvează regulile și sursele de aici ca set (același nume = îl actualizezi)">Salvează setul…</button><button class="sm ghost" data-vfc="set-x" title="Șterge un set salvat">Șterge un set…</button></div>
-  <table class="cz-lin fe-vt fe-rg"><thead><tr><th>Valoarea</th><th style="width:150px">≤ limita</th><th>din</th><th style="width:70px">TVA</th><th class="n">Valoare</th><th class="n">Limită</th><th>Stare</th><th></th></tr></thead><tbody>`;
+  <table class="cz-lin fe-vt fe-rg"><thead><tr><th>Valoarea</th><th style="width:150px">≤ limita</th><th>din</th><th style="width:84px">TVA</th><th class="n">Valoare</th><th class="n">Limită</th><th>Stare</th><th></th></tr></thead><tbody>`;
   Fi.reguli.forEach((g, i) => {
     const A = m.get(g.a), B = m.get(g.b); const c = g.tva ? 'f' : 'd';
     const va = A ? A[c] : 0; const lim = g.tip === 'v' ? (g.u === 'euro' ? (curs ? r2((czNum(g.p) || 0) * curs) : 0) : (czNum(g.p) || 0)) : r2((B ? B[c] : 0) * (czNum(g.p) || 0) / 100);
@@ -9669,7 +9738,7 @@ function pornire() {
     $('#bIgn').addEventListener('click', () => { store.del('antem-autosave'); slot.innerHTML = ''; });
   }
   if (!(auto && auto.p && auto.p.elemente && auto.p.elemente.length)) $('#tabs button[data-tab=lib]').click(); else feMod();
-  libInit().then(() => { if (!feCerut && !P.elemente.length && tab !== 'lib') $('#tabs button[data-tab=lib]').click(); }).catch((e) => console.warn(e));
+  libInit().then(() => { if (!feCerut && !P.elemente.length && tab !== 'lib') $('#tabs button[data-tab=lib]').click(); }).catch((e) => console.warn(e)).then(inapoiStart);
   incarcaArticole().then(() => { cautaPanou(); }).catch((e) => { $('#pinfo').textContent = e.message; });
   if (typeof DecompressionStream === 'undefined') toast('Browserul e prea vechi: deschide pagina în Edge sau Chrome actualizat.', 6000);
 }
