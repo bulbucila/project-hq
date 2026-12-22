@@ -5,7 +5,7 @@
 Scrie dist/index.html + scripturile de care are nevoie. Baza WinDoc (date-*.js) NU intră în dist:
 stă în Firebase și o încarcă Dorin din aplicație. --test: SDK-ul Firebase din fișiere locale și emulatorul.
 """
-import json, pathlib, shutil, sys
+import base64, json, pathlib, shutil, sys
 
 AICI = pathlib.Path(__file__).parent
 SURSA = AICI.parent / 'WinDoc-copie'
@@ -79,6 +79,12 @@ rep("  if (a === 'import') { $('#fImport').click(); return; }\n",
     "  if (a === 'import') { $('#fImport').click(); return; }\n  if (a === 'art-imp') { artDinAltaLista().catch((e) => { console.error(e); alertModal('Importul nu a reușit', '<p>' + esc(e.message) + '</p>'); }); return; }\n")
 rep('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"')
 
+# tema închisă ca în Proiecte HH (fundal carbon, panouri transparente, butoane pastilă); fontul Geist Mono (OFL) e în pagină
+def font64(n):
+    return 'data:font/woff2;base64,' + base64.b64encode((AICI / 'fonts' / n).read_bytes()).decode()
+TEMA = (AICI / 'tema-carbon.css').read_text(encoding='utf-8').replace('__MONO_LATIN__', font64('geist-mono-latin.woff2')).replace('__MONO_RO__', font64('geist-mono-ro.woff2'))
+rep('</head>', '<style>\n' + TEMA + '</style>\n</head>')
+
 DIST.mkdir(exist_ok=True)
 (DIST / 'index.html').write_text(html, encoding='utf-8')
 
@@ -91,6 +97,7 @@ rep("  async function incarca() {\n", "  async function incarca() {\n    if (win
 rep("      retPromise = new Promise((resolve, reject) => {", "      retPromise = (window.ONLINE ? window.ONLINE.loadScript('date-retete.js') : new Promise((resolve, reject) => {")
 rep("      }).then(async () => {", "      })).then(async () => {")
 rep('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"')
+rep('</head>', '<style>\n' + TEMA + '</style>\n</head>')
 (DIST / 'cautare-articole.html').write_text(html, encoding='utf-8')
 for f in ('ai-cautare.js', 'import-360.js', 'sql-wasm-inline.js', 'exceljs.min.js', 'xlsx.full.min.js', 'jspdf.umd.min.js', 'html-to-image.js'):
     shutil.copy2(SURSA / f, DIST / f)
