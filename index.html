@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="versiune" content="c5d400c85f87">
+<meta name="versiune" content="d47964ab97b8">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
@@ -1368,6 +1368,48 @@ body.anon .nav nav,body.anon .navfoot .undo,body.colab .navfoot .undo{display:no
 :root[data-tema="inchis"] .btn:not(.ghost):disabled{box-shadow:none}
 }
 
+/* ferestrele (fișa proiectului, fișa sarcinii, panoul de editare, dialogurile): aceleași două straturi, dar opace, fiindcă stau peste pagină */
+@media screen{
+:root[data-tema="inchis"]{--fer:linear-gradient(180deg,#22262B,#16191D 220px,#121518); --punct:1px dashed rgba(255,255,255,.10)}
+:root[data-tema="inchis"] :is(.fw,#drawer,.mb){background:var(--fer);border-color:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 30px 80px rgba(0,0,0,.65)}
+:root[data-tema="inchis"] :is(.fw,.mb){border-radius:22px}
+:root[data-tema="inchis"] .paper .ch-i{display:none} :root[data-tema="inchis"] .dark-r .paper .ch-i{display:grid}   /* raportul alb (PDF) rămâne fără pictogramă */
+:root[data-tema="inchis"] .fw>.rtools{background:#21252A;border-bottom-color:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.10);padding:12px 14px 12px 18px}
+:root[data-tema="inchis"] #fisa .tf,:root[data-tema="inchis"] #fisa .dark-r .paper{background:none;border-top:0;padding:24px 20px 22px}
+:root[data-tema="inchis"] :is(.tf-h,.dark-r .rh)>.ch-i,:root[data-tema="inchis"] .dh>.ch-i{width:42px;height:42px;border-radius:13px}
+:root[data-tema="inchis"] :is(.tf-h,.dark-r .rh){justify-content:flex-start;gap:14px} :root[data-tema="inchis"] .dark-r .rh>.ch-i{align-self:flex-start;margin-top:2px} :root[data-tema="inchis"] .dark-r .rh{margin-bottom:18px} :root[data-tema="inchis"] .tf-tit,:root[data-tema="inchis"] .dark-r .rh>.ch-i+div{flex:1;min-width:0}
+:root[data-tema="inchis"] :is(.fw .on-rez,.fw .doc-rez,.fw .an-rez,.tf-prog,.tf-grid,.dark-r .rk,.dark-r table.r,.db-body){background:var(--fis);border:1px solid var(--fisl);border-radius:16px;box-shadow:var(--fissh)}
+:root[data-tema="inchis"] .fw :is(.on-rez,.doc-rez,.an-rez){margin:14px 20px 0;padding:14px 16px}
+:root[data-tema="inchis"] .on-t th{border-bottom-color:rgba(255,255,255,.08)} :root[data-tema="inchis"] .on-t td{border-bottom:var(--punct)} :root[data-tema="inchis"] .on-t tr:last-child td{border-bottom:0} :root[data-tema="inchis"] .on-t tr[data-act]:hover td{background:rgba(255,255,255,.035)}
+:root[data-tema="inchis"] .dark-r .rk div{border-left:var(--punct);padding:12px 16px} :root[data-tema="inchis"] .dark-r .rk div:first-child{border-left:0}
+:root[data-tema="inchis"] .dark-r .robs,:root[data-tema="inchis"] .tf-obs{background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.20);border-radius:14px;padding:12px 16px}
+:root[data-tema="inchis"] .dark-r .paper h2{margin:20px 2px 10px}
+:root[data-tema="inchis"] .dark-r table.r{border-collapse:separate;border-spacing:0;margin-bottom:6px}
+:root[data-tema="inchis"] .dark-r .r th{background:none;padding:11px 14px;border-bottom-color:rgba(255,255,255,.08)}
+:root[data-tema="inchis"] .dark-r .r td{padding:10px 14px;border-bottom:var(--punct)} :root[data-tema="inchis"] .dark-r .r tbody:last-child>tr:last-child td{border-bottom:0}
+:root[data-tema="inchis"] .dark-r .r tbody tr:nth-child(even) td{background:none}
+:root[data-tema="inchis"] .tf-prog{margin-top:22px} :root[data-tema="inchis"] .tf-grid{margin-top:14px}
+:root[data-tema="inchis"] .tf-grid>div{border-right:var(--punct);border-bottom:var(--punct)}
+:root[data-tema="inchis"] .tf-grid>div:nth-child(3n){border-right:0} :root[data-tema="inchis"] .tf-grid>div:nth-last-child(-n+3){border-bottom:0}
+:root[data-tema="inchis"] .tf-stare{background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%)}
+:root[data-tema="inchis"] :is(.tf-din,.tf-timp b,.tf-pr,.dark-r .rh .s,.dark-r .rh .gen,.on-c span,.fw>.rtools .mut){font-family:var(--mono);font-size:12px;letter-spacing:-.02em;font-feature-settings:normal}
+:root[data-tema="inchis"] #drawer{border-radius:22px}
+:root[data-tema="inchis"] .dh{padding:18px 20px 14px;align-items:center} :root[data-tema="inchis"] .dh .x{align-self:flex-start}
+:root[data-tema="inchis"] .db-body{margin:0 10px;padding:4px 16px 20px}
+:root[data-tema="inchis"] .df{background:none;border-top:0;padding:14px 20px 16px}
+:root[data-tema="inchis"] .ds{border-top:var(--punct)}
+:root[data-tema="inchis"] :is(#drawer,.mb) .in{border-radius:12px;border-color:rgba(255,255,255,.10);background-color:#111417;box-shadow:inset 0 1px 3px rgba(0,0,0,.45)}
+:root[data-tema="inchis"] :is(#drawer,.mb) .in:focus{border-color:var(--acc3);box-shadow:var(--ring)}
+:root[data-tema="inchis"] .stseg span{border-radius:999px}
+}
+@media (max-width:760px){
+  :root[data-tema="inchis"] #drawer{border-radius:0} :root[data-tema="inchis"] #fisa .tf,:root[data-tema="inchis"] #fisa .dark-r .paper{padding:16px 10px} :root[data-tema="inchis"] .fw{border-radius:16px} :root[data-tema="inchis"] .fw :is(.on-rez,.doc-rez,.an-rez){margin:10px 10px 0}
+  :root[data-tema="inchis"] .fw>.rtools{padding:10px 48px 10px 12px}
+  :root[data-tema="inchis"] .tf-h>.ch-i,:root[data-tema="inchis"] .dark-r .paper .ch-i{display:none} :root[data-tema="inchis"] .fw .on-rez{overflow-x:auto}
+  :root[data-tema="inchis"] .db-body{margin:0 6px;padding:2px 10px 16px} :root[data-tema="inchis"] #drawer .r3{gap:8px} :root[data-tema="inchis"] #drawer .r3 .in{padding-left:8px;font-size:13px} :root[data-tema="inchis"] #drawer .r3 .dw .in{padding-right:26px} :root[data-tema="inchis"] .stseg span{border-radius:12px}
+  :root[data-tema="inchis"] .tf-grid>div:nth-child(n){border-right:var(--punct);border-bottom:var(--punct)} :root[data-tema="inchis"] .tf-grid>div:nth-child(2n){border-right:0} :root[data-tema="inchis"] .tf-grid>div:nth-last-child(-n+2){border-bottom:0}
+}
+
 </style>
 </head>
 <body>
@@ -1430,7 +1472,7 @@ function arataEroare() {
 }
 /* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
    cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
-const VERSIUNE = 'c5d400c85f87';
+const VERSIUNE = 'd47964ab97b8';
 function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
 const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
 async function verificaVersiune() {
@@ -3824,7 +3866,7 @@ function deschideIntrare(id, reg) {
   const ad = e.reg === 'AD', pl = !nou && proiectLegat(e), vs = nou ? [] : verifIntrare(e.id);
   const obsUzuale = ['Predat', 'În lucru', 'Neînceput', 'Depus', 'Obținut', 'Terminat', 'Reziliat', 'Anulat', 'n.a.'];
   deschideDrawer(`
-    <div class="dh"><div><div class="dk">${nou ? 'Înregistrare nouă' : 'Registru ' + REGISTRE[e.reg].titlu}</div><h2>${esc(e.denumire || (nou ? 'Proiect nou în registru' : codIntrare(e)))}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
+    <div class="dh"><i class="ch-i" aria-hidden="true">${ICON.registre}</i><div><div class="dk">${nou ? 'Înregistrare nouă' : 'Registru ' + REGISTRE[e.reg].titlu}</div><h2>${esc(e.denumire || (nou ? 'Proiect nou în registru' : codIntrare(e)))}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
     ${nou ? '' : `<div class="dacts">${pl ? `<button class="btn sm" data-act="fisaP" data-id="${pl.id}">${ICON.proiecte}Proiectul activ: ${esc(pl.cod)}</button>` : `<button class="btn sm" data-act="proiectDinRegistru" data-id="${e.id}" title="Creează proiectul în pagina Proiecte, cu datele din registru">${ICON.proiecte}Creează în Proiecte</button>`}</div>`}
     <div class="db-body">${nou ? '' : `${linieAutor(e, 'Înregistrată')}<div id="delnota">${notaStergere('r', e)}</div>`}<form class="f" id="frm" autocomplete="off" onsubmit="return false">
       <div class="r3"><div><label>Registru</label>${ad ? '<input class="in" value="Arhis Design" disabled><input type="hidden" name="reg" value="AD">' : `<select class="in" name="reg">${['HH', 'IP'].map(r => `<option value="${r}" ${r === e.reg ? 'selected' : ''}>${REGISTRE[r].titlu}</option>`).join('')}</select>`}</div>
@@ -3993,7 +4035,7 @@ VIEWS.fisaT = () => {
     <button class="x" data-act="fisaInapoi" title="Închide și revino la ${inapoi} (Esc)" aria-label="Închide">×</button></div>
   ${p && typeof antemRezumatHTML === 'function' && eSarcinaAntem(t) ? antemRezumatHTML(p.id) : ''}
   <div class="tf tf-${cs}">
-    <div class="tf-h"><div class="tf-tit">
+    <div class="tf-h"><i class="ch-i" aria-hidden="true">${ICON.sarcini}</i><div class="tf-tit">
         <div class="tf-kick">${f === FLUX.aviz ? 'Aviz' : f === FLUX.spec ? 'Specialitate' : 'Sarcină'}${t.cat ? ' · ' + esc(t.cat) : ''}</div>
         <h1>${esc(t.nume) || '<em>fără nume</em>'}</h1>
         <div class="tf-pr">${p ? `${p.cod ? `<span class="cod">${esc(p.cod)}</span>` : ''}${esc(p.nume)}` : '<span class="mut2">— fără proiect —</span>'}</div></div>
@@ -4212,7 +4254,7 @@ function raportProiectHTML(p, intern) {
   const info = [['Cod', p.cod], ['Localitate', p.loc], ['Beneficiar', p.benef], intern ? ['Telefon', p.tel] : null, ['Prioritate', p.prio], ['Început', p.inceput ? fmtSc(p.inceput) : '']].filter(x => x && x[1]);
   const cuResp = desch.some(t => t.resp);
   return `<div class="paper" id="raport">
-    <div class="rh"><div><div class="rkick">Raport proiect</div><h1>${esc(p.nume)}</h1>
+    <div class="rh"><i class="ch-i" aria-hidden="true">${ICON.proiecte}</i><div><div class="rkick">Raport proiect</div><h1>${esc(p.nume)}</h1>
       <div class="s">${info.map(([k, v]) => `${k}: <b>${esc(v)}</b>`).join(' &nbsp;·&nbsp; ')}</div></div>
       <div class="gen">Generat: <b>${fmtL(a)}</b><div>${esc([S.setari.firma, S.setari.autor].filter(Boolean).join(' · '))}</div></div></div>
     <div class="rk txt"><div><span>Fază</span><b>${esc(p.faza) || '—'}</b></div><div><span>Situație</span><b>${rs(c.sit)}</b></div>
@@ -4558,7 +4600,7 @@ function deschideProiect(id) {
   ui.drawer = { tip: 'proiect', id, nou: !id, dirty: false };
   const c = id ? calcP(p) : null;
   deschideDrawer(`
-    <div class="dh"><div><div class="dk">${id ? 'Proiect' : 'Proiect nou'}</div><h2>${esc(p.nume || 'Proiect nou')}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
+    <div class="dh"><i class="ch-i" aria-hidden="true">${ICON.proiecte}</i><div><div class="dk">${id ? 'Proiect' : 'Proiect nou'}</div><h2>${esc(p.nume || 'Proiect nou')}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
     ${id ? `<div class="dacts">${butonAntem(id, 'sm')}<button class="btn sm" data-act="raportP" data-id="${id}">${ICON.raport}Raport PDF</button><button class="btn sm wa" data-act="waP" data-id="${id}">${ICON.wa}Trimite pe WhatsApp</button>${ONLINE && MOD === 'editor' ? `<button class="btn sm" data-act="msgNou" data-p="${id}">${ICON.mesaj}Mesaj către responsabili</button>` : ''}</div>` : ''}
     <div class="db-body"><div id="delnota">${id ? notaStergere('p', p) : ''}</div><form class="f" id="frm" autocomplete="off" onsubmit="return false">
       <div class="r2"><div><label>Cod</label><input class="in" name="cod" value="${esc(p.cod)}" placeholder="ex. HH 459"></div>
@@ -4674,7 +4716,7 @@ function deschideSarcina(id, implicit) {
   if (!id && !t.prio && (proiectDupaId(t.proiect) || {}).prio === 'Suspendat') t.prio = 'Suspendat';   // sarcină nouă într-un proiect suspendat
   ui.drawer = { tip: 'sarcina', id, nou: !id, dirty: false, inapoi: ui.drawer && ui.drawer.tip === 'proiect' ? ui.drawer.id : null };
   deschideDrawer(`
-    <div class="dh"><div><div class="dk">${id ? 'Sarcină' : 'Sarcină nouă'}</div><h2>${esc(t.nume || 'Sarcină nouă')}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
+    <div class="dh"><i class="ch-i" aria-hidden="true">${ICON.sarcini}</i><div><div class="dk">${id ? 'Sarcină' : 'Sarcină nouă'}</div><h2>${esc(t.nume || 'Sarcină nouă')}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
     <div class="db-body"><div id="delnota">${id ? notaStergere('t', t) : ''}</div><form class="f" id="frm" autocomplete="off" onsubmit="return false">
       <label>Sarcină</label><input class="in" name="nume" value="${esc(t.nume)}" placeholder="ex. De pregătit PAC">
       <label>Proiect</label><select class="in" name="proiect">${optiuniProiecte(t.proiect)}</select>
