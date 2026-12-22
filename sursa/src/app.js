@@ -1267,7 +1267,7 @@ function deschideIntrare(id, reg) {
   const ad = e.reg === 'AD', pl = !nou && proiectLegat(e), vs = nou ? [] : verifIntrare(e.id);
   const obsUzuale = ['Predat', 'În lucru', 'Neînceput', 'Depus', 'Obținut', 'Terminat', 'Reziliat', 'Anulat', 'n.a.'];
   deschideDrawer(`
-    <div class="dh"><div><div class="dk">${nou ? 'Înregistrare nouă' : 'Registru ' + REGISTRE[e.reg].titlu}</div><h2>${esc(e.denumire || (nou ? 'Proiect nou în registru' : codIntrare(e)))}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
+    <div class="dh"><i class="ch-i" aria-hidden="true">${ICON.registre}</i><div><div class="dk">${nou ? 'Înregistrare nouă' : 'Registru ' + REGISTRE[e.reg].titlu}</div><h2>${esc(e.denumire || (nou ? 'Proiect nou în registru' : codIntrare(e)))}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
     ${nou ? '' : `<div class="dacts">${pl ? `<button class="btn sm" data-act="fisaP" data-id="${pl.id}">${ICON.proiecte}Proiectul activ: ${esc(pl.cod)}</button>` : `<button class="btn sm" data-act="proiectDinRegistru" data-id="${e.id}" title="Creează proiectul în pagina Proiecte, cu datele din registru">${ICON.proiecte}Creează în Proiecte</button>`}</div>`}
     <div class="db-body">${nou ? '' : `${linieAutor(e, 'Înregistrată')}<div id="delnota">${notaStergere('r', e)}</div>`}<form class="f" id="frm" autocomplete="off" onsubmit="return false">
       <div class="r3"><div><label>Registru</label>${ad ? '<input class="in" value="Arhis Design" disabled><input type="hidden" name="reg" value="AD">' : `<select class="in" name="reg">${['HH', 'IP'].map(r => `<option value="${r}" ${r === e.reg ? 'selected' : ''}>${REGISTRE[r].titlu}</option>`).join('')}</select>`}</div>
@@ -1436,7 +1436,7 @@ VIEWS.fisaT = () => {
     <button class="x" data-act="fisaInapoi" title="Închide și revino la ${inapoi} (Esc)" aria-label="Închide">×</button></div>
   ${p && typeof antemRezumatHTML === 'function' && eSarcinaAntem(t) ? antemRezumatHTML(p.id) : ''}
   <div class="tf tf-${cs}">
-    <div class="tf-h"><div class="tf-tit">
+    <div class="tf-h"><i class="ch-i" aria-hidden="true">${ICON.sarcini}</i><div class="tf-tit">
         <div class="tf-kick">${f === FLUX.aviz ? 'Aviz' : f === FLUX.spec ? 'Specialitate' : 'Sarcină'}${t.cat ? ' · ' + esc(t.cat) : ''}</div>
         <h1>${esc(t.nume) || '<em>fără nume</em>'}</h1>
         <div class="tf-pr">${p ? `${p.cod ? `<span class="cod">${esc(p.cod)}</span>` : ''}${esc(p.nume)}` : '<span class="mut2">— fără proiect —</span>'}</div></div>
@@ -1655,7 +1655,7 @@ function raportProiectHTML(p, intern) {
   const info = [['Cod', p.cod], ['Localitate', p.loc], ['Beneficiar', p.benef], intern ? ['Telefon', p.tel] : null, ['Prioritate', p.prio], ['Început', p.inceput ? fmtSc(p.inceput) : '']].filter(x => x && x[1]);
   const cuResp = desch.some(t => t.resp);
   return `<div class="paper" id="raport">
-    <div class="rh"><div><div class="rkick">Raport proiect</div><h1>${esc(p.nume)}</h1>
+    <div class="rh"><i class="ch-i" aria-hidden="true">${ICON.proiecte}</i><div><div class="rkick">Raport proiect</div><h1>${esc(p.nume)}</h1>
       <div class="s">${info.map(([k, v]) => `${k}: <b>${esc(v)}</b>`).join(' &nbsp;·&nbsp; ')}</div></div>
       <div class="gen">Generat: <b>${fmtL(a)}</b><div>${esc([S.setari.firma, S.setari.autor].filter(Boolean).join(' · '))}</div></div></div>
     <div class="rk txt"><div><span>Fază</span><b>${esc(p.faza) || '—'}</b></div><div><span>Situație</span><b>${rs(c.sit)}</b></div>
@@ -2001,7 +2001,7 @@ function deschideProiect(id) {
   ui.drawer = { tip: 'proiect', id, nou: !id, dirty: false };
   const c = id ? calcP(p) : null;
   deschideDrawer(`
-    <div class="dh"><div><div class="dk">${id ? 'Proiect' : 'Proiect nou'}</div><h2>${esc(p.nume || 'Proiect nou')}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
+    <div class="dh"><i class="ch-i" aria-hidden="true">${ICON.proiecte}</i><div><div class="dk">${id ? 'Proiect' : 'Proiect nou'}</div><h2>${esc(p.nume || 'Proiect nou')}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
     ${id ? `<div class="dacts">${butonAntem(id, 'sm')}<button class="btn sm" data-act="raportP" data-id="${id}">${ICON.raport}Raport PDF</button><button class="btn sm wa" data-act="waP" data-id="${id}">${ICON.wa}Trimite pe WhatsApp</button>${ONLINE && MOD === 'editor' ? `<button class="btn sm" data-act="msgNou" data-p="${id}">${ICON.mesaj}Mesaj către responsabili</button>` : ''}</div>` : ''}
     <div class="db-body"><div id="delnota">${id ? notaStergere('p', p) : ''}</div><form class="f" id="frm" autocomplete="off" onsubmit="return false">
       <div class="r2"><div><label>Cod</label><input class="in" name="cod" value="${esc(p.cod)}" placeholder="ex. HH 459"></div>
@@ -2117,7 +2117,7 @@ function deschideSarcina(id, implicit) {
   if (!id && !t.prio && (proiectDupaId(t.proiect) || {}).prio === 'Suspendat') t.prio = 'Suspendat';   // sarcină nouă într-un proiect suspendat
   ui.drawer = { tip: 'sarcina', id, nou: !id, dirty: false, inapoi: ui.drawer && ui.drawer.tip === 'proiect' ? ui.drawer.id : null };
   deschideDrawer(`
-    <div class="dh"><div><div class="dk">${id ? 'Sarcină' : 'Sarcină nouă'}</div><h2>${esc(t.nume || 'Sarcină nouă')}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
+    <div class="dh"><i class="ch-i" aria-hidden="true">${ICON.sarcini}</i><div><div class="dk">${id ? 'Sarcină' : 'Sarcină nouă'}</div><h2>${esc(t.nume || 'Sarcină nouă')}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
     <div class="db-body"><div id="delnota">${id ? notaStergere('t', t) : ''}</div><form class="f" id="frm" autocomplete="off" onsubmit="return false">
       <label>Sarcină</label><input class="in" name="nume" value="${esc(t.nume)}" placeholder="ex. De pregătit PAC">
       <label>Proiect</label><select class="in" name="proiect">${optiuniProiecte(t.proiect)}</select>
