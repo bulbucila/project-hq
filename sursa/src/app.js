@@ -653,6 +653,9 @@ function th(view, k, t, cls) {
   const ar = s && s.k === k ? `<span class="ar">${s.d > 0 ? '▲' : '▼'}</span>` : '';
   return `<th class="s ${cls || ''}" data-act="sort" data-view="${view}" data-k="${k}">${t}${ar}</th>`;
 }
+function sortSpan(view, k, t) {                                // două sortări în același cap de coloană (Nr. / Data)
+  return th(view, k, t).replace(/^<th/, '<span').replace(/<\/th>$/, '</span>');
+}
 function sorteaza(view, arr, getters) {
   const s = ui.sort[view]; if (!s || !getters[s.k]) return arr;
   const g = getters[s.k];
@@ -1119,15 +1122,21 @@ VIEWS.registre = () => {
   const nNeach = S.registre.verificari.filter(neachitat).length;
   const segb = (v, t, c, x) => `<button class="${tab === v ? 'on' : ''}" data-act="regTab" data-v="${v}">${t}<em>${c}</em>${x || ''}</button>`;
   const cap = `<header class="ph"><div><h1>Registru proiecte</h1><div class="sub">${RO ? 'Registrele de proiecte ale birourilor.' : 'Registrele de proiecte ale birourilor, cu verificările fiecărui proiect.'}</div></div>
-    ${tab === 'VER' ? `<button class="btn pri" data-act="nouV">${ICON.plus}Verificare</button>` : `<button class="btn pri" data-act="nouR">${ICON.plus}Înregistrare nouă · nr. ${esc(nrUrmator(tab))}</button>`}</header>
-    <div class="tb"><div class="seg">${segb('HH', 'HH Architects', intrariReg('HH').length)}${segb('IP', 'Ideal Proiect', intrariReg('IP').length)}${segb('AD', 'Arhis Design', intrariReg('AD').length)}${RO ? '' : segb('VER', 'Verificări', S.registre.verificari.length, nNeach ? `<span class="bd rd" title="neachitate">${nNeach}</span>` : '')}</div></div>`;
-  return cap + (tab === 'VER' ? vVerificari() : vRegistru(tab));
+    ${tab === 'VER' ? `<button class="btn pri" data-act="nouV">${ICON.plus}Verificare</button>` : `<button class="btn pri" data-act="nouR">${ICON.plus}Înregistrare nouă · nr. ${esc(nrUrmator(tab))}</button>`}</header>`;
+  const birouri = `<div class="seg">${segb('HH', 'HH Architects', intrariReg('HH').length)}${segb('IP', 'Ideal Proiect', intrariReg('IP').length)}${segb('AD', 'Arhis Design', intrariReg('AD').length)}${RO ? '' : segb('VER', 'Verificări', S.registre.verificari.length, nNeach ? `<span class="bd rd" title="neachitate">${nNeach}</span>` : '')}</div>`;   // stă pe același rând cu căutarea, ca filtrele din Proiecte
+  return cap + (tab === 'VER' ? vVerificari(birouri) : vRegistru(tab, birouri));
 };
 const STARI_REG = [['lucru', 'În lucru', /^(în|in) lucru/i, 'o-or'], ['predat', 'Predate', /^predat/i, 'o-gr'], ['terminat', 'Terminate', /^terminat/i, 'o-gr'], ['neinceput', 'Neîncepute', /^ne[îi]nceput/i, 'o-gy2'],
   ['obtinut', 'Obținute', /^ob[țt]inut/i, 'o-tl'], ['depus', 'Depuse', /^depus/i, 'o-am'], ['reziliat', 'Reziliate / anulate', /^(reziliat|anulat)/i, 'o-gy']];
 const stareReg = e => { for (const s of STARI_REG) if (s[2].test((e.obs || '').trim())) return s; return null; };
+/* contractul se ține într-un singur text („216 / 10.04.2026”); aici îl desfac în număr și dată. Fără dată la final, tot textul e numărul. */
+function contractParti(e) {
+  const c = (e.contract || '').trim(), m = c.match(/^(?:(.*\D))?(\d{1,2}\.\d{1,2}\.\d{4})\.?$/s), data = m && parseData(m[2]);
+  return data ? { nr: (m[1] || '').replace(/\s*(?:\/|–|-|,|\bdin\b)?\s*$/i, '').trim(), data } : { nr: c, data: '' };
+}
+const contractText = (nr, data) => [nr, data ? fmt(data) : ''].filter(Boolean).join(' / ');
 const contractRedundant = e => { const c = (e.contract || '').replace(/\s/g, ''); return !c || c === (String(e.nr) + '/' + (e.data ? fmt(e.data) : e.dataTxt || '')).replace(/\s/g, ''); };
-function vRegistru(reg) {
+function vRegistru(reg, birouri) {
   const q = ui.fr.q.trim().toLowerCase(), an = ui.fr.an, toate = intrariReg(reg), anCurent = +azi().slice(0, 4);
   const cuStare = toate.filter(e => (e.obs || '').trim()).length && toate.filter(stareReg).length >= toate.filter(e => (e.obs || '').trim()).length * 0.6;   // coloana ține starea lucrării
   const fs = ui.fr.st || '';
@@ -1135,41 +1144,45 @@ function vRegistru(reg) {
   let lista = toate.filter(e => (!an || anDin(e) === an) && (!q || [e.nr, e.contract, e.denumire, e.benef, e.ampl, e.faza, e.obs, e.oar, e.pv].join(' ').toLowerCase().includes(q)));
   const nSt = {}; if (cuStare) for (const e of lista) { const s = stareReg(e); const k = s ? s[0] : 'fara'; nSt[k] = (nSt[k] || 0) + 1; }
   if (cuStare && fs) lista = lista.filter(e => { const s = stareReg(e); return fs === 'fara' ? !s : s && s[0] === fs; });
-  const g = { nr: e => nrVal(e.nr), data: e => e.data || null, denumire: e => e.denumire, benef: e => e.benef, faza: e => e.faza, obs: e => e.obs, ver: e => verifIntrare(e.id).length || null };
+  const g = { nr: e => nrVal(e.nr), data: e => e.data || null, denumire: e => e.denumire, benef: e => e.benef, ctrNr: e => { const n = contractParti(e).nr; return n ? (/^\d/.test(n) ? nrVal(n) : n) : null; }, ctrData: e => contractParti(e).data || null, faza: e => e.faza, obs: e => e.obs, ver: e => verifIntrare(e.id).length || null };
   lista = ui.sort.registre ? sorteaza('registre', lista, g) : lista.map((e, i) => ({ e, i })).sort((a, b) => ((nrVal(b.e.nr) || 0) - (nrVal(a.e.nr) || 0)) || ((b.e.data || '') < (a.e.data || '') ? -1 : (b.e.data || '') > (a.e.data || '') ? 1 : b.i - a.i)).map(x => x.e);
-  const ad = reg === 'AD', nCol = 5 + (ad ? 0 : 1) + (RO ? 0 : 1);
+  const ad = reg === 'AD', nCol = 6 + (ad ? 0 : 1) + (RO ? 0 : 1);
   const desf = ui.regAni || {}, deschis = y => (reg + y) in desf ? desf[reg + y] : (+y >= anCurent - 1 || !!q || !!an || !!fs);
   const dataC = e => e.data ? fmt(e.data) : `<span class="mut2">${esc(e.dataTxt)}</span>`;
   const rand = e => { const pl = proiectLegat(e), vs = verifIntrare(e.id), st = stareReg(e), sub = [e.benef, e.ampl].filter(x => x && x.trim() && x.trim() !== '-').join(' · ');
+    const ctr = contractParti(e), alt = !contractRedundant(e) ? { nr: ctr.nr !== String(e.nr), data: !!ctr.data && ctr.data !== e.data } : {};   // diferit de proiect: evidențiat
     return `<tr class="cl" data-act="openR" data-id="${e.id}">
-    <td class="rbcol">${pl ? `<button class="rb" data-act="fisaP" data-id="${pl.id}" title="Proiect activ: ${esc(pl.nume)}">${ICON.proiecte}</button>` : ''}</td>
-    <td class="nowrap"><span class="cod">${esc(e.nr) || '—'}</span>${contractRedundant(e) ? '' : `<div class="rsub" title="Nr. contract">${esc(e.contract)}</div>`}</td>
-    <td class="nowrap">${dataC(e)}${subAutor(e, 'Înregistrată')}</td>
-    <td class="rden2"><div class="rnm" title="${esc(e.denumire)}">${esc(e.denumire)}</div>${sub ? `<div class="rsub rsl" title="${esc(sub)}">${esc(sub)}</div>` : ''}${e.stergere ? `<div>${chipSterg(e)}</div>` : ''}</td>
-    ${ad ? '' : `<td class="mut nowrap">${esc(e.faza)}</td>`}
+    <td class="nrc"><span class="cod">${esc(e.nr) || '—'}</span><div class="nrd">${dataC(e)}</div></td>
+    <td class="rnc"><span class="tn">${esc(e.denumire)}</span>${e.stergere ? ` ${chipSterg(e)}` : ''}<div class="slr">${sub ? `<div class="slt" title="${esc(sub)}">${esc(sub)}</div>` : ''}${subAutor(e, 'Înregistrată')}</div></td>
+    <td class="ctr${alt.nr ? ' alt' : ''}"${alt.nr && ctr.nr ? ' title="Numărul contractului diferă de numărul proiectului"' : ''}>${esc(ctr.nr) || '<span class="mut2">—</span>'}</td>
+    <td class="ctr ctd${alt.data ? ' alt' : ''}"${alt.data ? ' title="Data contractului diferă de data proiectului"' : ''}>${ctr.data ? fmt(ctr.data) : '<span class="mut2">—</span>'}</td>
+    ${ad ? '' : `<td class="fzc">${esc(e.faza) || '<span class="mut2">—</span>'}</td>`}
     <td class="rstc">${e.obs ? (cuStare && st ? `<span class="chip xs rst ${st[3]}" title="${esc(e.obs)}">${esc(e.obs)}</span>` : `<span class="robs3" title="${esc(e.obs)}">${esc(e.obs)}</span>`) : ''}</td>
-    ${RO ? '' : `<td class="vcol">${vs.map(chipVerif).join('')}</td>`}</tr>`; };
+    ${RO ? '' : `<td class="vcol">${vs.map(chipVerif).join('')}</td>`}
+    <td class="acr">${pl ? `<button class="rb" data-act="fisaP" data-id="${pl.id}" title="Proiect activ: ${esc(pl.nume)}">${ICON.proiecte}</button>` : ''}</td></tr>`; };
   const grupe = []; for (const e of lista) { const y = anDin(e) || '—'; let gr = grupe.find(x => x.y === y); if (!gr) grupe.push(gr = { y, l: [] }); gr.l.push(e); }
   if (!ui.sort.registre || ui.sort.registre.k === 'nr' || ui.sort.registre.k === 'data') grupe.sort((a, b) => (a.y === '—') - (b.y === '—') || (ui.sort.registre && ui.sort.registre.d > 0 ? (a.y < b.y ? -1 : 1) : (a.y < b.y ? 1 : -1)));   // fără an, la coadă
   let randuri = 0;
   const corp = grupe.map(gr => { const d = deschis(gr.y); const r = d ? gr.l.slice(0, Math.max(0, 400 - randuri)) : []; randuri += r.length;
     return `<tr class="ry ${d ? '' : 'inchis'}"><td colspan="${nCol}"><button class="ryb" data-act="regAnToggle" data-k="${esc(reg + gr.y)}" data-v="${d ? 0 : 1}">${d ? '▾' : '▸'} <b>${gr.y === '—' ? 'Fără dată' : esc(gr.y)}</b> <span>${gr.l.length} ${gr.l.length === 1 ? 'înregistrare' : 'înregistrări'}</span></button></td></tr>${r.map(rand).join('')}`; }).join('');
-  const segSt = cuStare ? `<div class="seg">${[['', 'Toate', lista.length && !fs ? lista.length : toate.filter(e => (!an || anDin(e) === an)).length], ...STARI_REG.filter(s => nSt[s[0]]).map(s => [s[0], s[1], nSt[s[0]]]), ...(nSt.fara ? [['fara', 'Fără stare', nSt.fara]] : [])]
-    .map(([v, et, n]) => `<button class="${fs === v ? 'on' : ''}" data-act="regSt" data-v="${v}">${et}<em>${n}</em></button>`).join('')}</div>` : '';
+  const nToate = toate.filter(e => (!an || anDin(e) === an)).length;
+  const selSt = cuStare ? `<select class="in" data-chg="regSt" style="width:auto" title="Starea lucrării"><option value="">Toate stările (${lista.length && !fs ? lista.length : nToate})</option>${[...STARI_REG.filter(x => nSt[x[0]] || fs === x[0]).map(x => [x[0], x[1], nSt[x[0]] || 0]), ...(nSt.fara || fs === 'fara' ? [['fara', 'Fără stare', nSt.fara || 0]] : [])]
+    .map(([v, et, n]) => `<option value="${v}" ${fs === v ? 'selected' : ''}>${et} (${n})</option>`).join('')}</select>` : '';
   const fl = [];
   if (q) fl.push('căutare „' + esc(ui.fr.q.trim()) + '”'); if (an) fl.push('anul ' + an); if (fs) fl.push('stare „' + esc((STARI_REG.find(s => s[0] === fs) || [0, 'Fără stare'])[1]) + '”');
   return `<div class="tb">
-      <label class="srch">${ICON.cauta}<input class="in" id="qr" placeholder="Caută nr., proiect, beneficiar, localitate…" value="${esc(ui.fr.q)}"></label>
-      <select class="in" data-chg="regAn" style="width:auto"><option value="">Toți anii</option>${ani.map(a => `<option ${a === an ? 'selected' : ''}>${a}</option>`).join('')}</select>${segSt}</div>
+      <label class="srch sreg">${ICON.cauta}<input class="in" id="qr" placeholder="Caută nr., proiect, beneficiar, localitate…" value="${esc(ui.fr.q)}"></label>
+      ${birouri}${selSt}
+      <select class="in" data-chg="regAn" style="width:auto"><option value="">Toți anii</option>${ani.map(a => `<option ${a === an ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
     ${fl.length ? `<div class="fbar"><span>Afișez <b>${lista.length}</b> din ${toate.length} înregistrări · filtre active: ${fl.join(', ')}</span><button class="btn sm" data-act="frReset">✕ Arată toate</button></div>` : ''}
-    <div class="tw"><table class="t treg treg2"><thead><tr><th class="w-rb"></th>
-      ${th('registre', 'nr', 'Nr.')}${th('registre', 'data', 'Data')}${th('registre', 'denumire', 'Proiect', 'w-rd')}${ad ? '' : th('registre', 'faza', 'Fază')}
-      ${th('registre', 'obs', cuStare ? 'Stare' : 'Observații')}${RO ? '' : th('registre', 'ver', 'Verificări')}</tr></thead><tbody>
+    <div class="tw"><table class="t treg2"><thead><tr>
+      <th class="w-nr">${sortSpan('registre', 'nr', 'Nr.')}<i>/</i>${sortSpan('registre', 'data', 'Data')}</th>${th('registre', 'denumire', 'Proiect', 'w-p')}${th('registre', 'ctrNr', 'Nr. contract', 'w-ctr')}${th('registre', 'ctrData', 'Data contract', 'w-ctr')}${ad ? '' : th('registre', 'faza', 'Fază')}
+      ${th('registre', 'obs', cuStare ? 'Stare' : 'Observații')}${RO ? '' : th('registre', 'ver', 'Verificări')}<th class="w-acr"></th></tr></thead><tbody>
     ${corp || `<tr><td colspan="${nCol}" class="empty">Nicio înregistrare${toate.length ? ' pentru filtrele alese' : ''}.</td></tr>`}
     </tbody></table></div>
-    <p class="hint">Click pe un rând ca să editezi înregistrarea (inclusiv nr. contract${ad ? ', dovada OAR, nr. P.V. și data predării' : ''}) și verificările ei. Butonul cu dosar deschide proiectul activ cu același cod.</p>`;
+    <p class="hint">Click pe un rând ca să editezi înregistrarea (inclusiv nr. contract${ad ? ', dovada OAR, nr. P.V. și data predării' : ''}) și verificările ei. Butonul cu dosar, din dreapta, deschide proiectul activ cu același cod.</p>`;
 }
-function vVerificari() {
+function vVerificari(birouri) {
   const f = ui.fv, q = f.q.trim().toLowerCase(), toate = S.registre.verificari;
   const verificatori = [...new Set(toate.map(v => v.verificator).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ro'));
   const ani = [...new Set(toate.map(v => (v.data || '').slice(0, 4)).filter(Boolean))].sort().reverse();
@@ -1186,23 +1199,25 @@ function vVerificari() {
   const sum = verificatori.map(n => { const vs = toate.filter(v => v.verificator === n); return { n, tot: vs.length, na: vs.filter(neachitat).length }; });
   const fl = [];
   if (f.ver) fl.push('verificator ' + esc(f.ver)); if (f.neach) fl.push('neachitate'); if (f.an) fl.push('anul ' + f.an); if (q) fl.push('căutare „' + esc(f.q.trim()) + '”');
-  return `<div class="vsum">${sum.map(x => `<button class="vcard ${f.ver === x.n ? 'on' : ''}" data-act="verFiltru" data-v="${esc(x.n)}"><b>${esc(x.n)}</b><span>${x.tot} verificări</span>${x.na ? `<span class="na">${x.na} neachitate</span>` : '<span class="ok">toate achitate</span>'}</button>`).join('')}</div>
-    <div class="tb">
-      <label class="srch">${ICON.cauta}<input class="in" id="qv" placeholder="Caută proiect, referat, beneficiar…" value="${esc(f.q)}"></label>
+  const carduri = `<div class="vsum">${sum.map(x => `<button class="vcard ${f.ver === x.n ? 'on' : ''}" data-act="verFiltru" data-v="${esc(x.n)}"><b>${esc(x.n)}</b><span>${x.tot} verificări</span>${x.na ? `<span class="na">${x.na} neachitate</span>` : '<span class="ok">toate achitate</span>'}</button>`).join('')}</div>`;
+  return `<div class="tb">
+      <label class="srch sreg">${ICON.cauta}<input class="in" id="qv" placeholder="Caută proiect, referat, beneficiar…" value="${esc(f.q)}"></label>
+      ${birouri}
       <select class="in" data-chg="verVer" style="width:auto"><option value="">Toți verificatorii</option>${verificatori.map(n => `<option ${n === f.ver ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
       <select class="in" data-chg="verAn" style="width:auto"><option value="">Toți anii</option>${ani.map(a => `<option ${a === f.an ? 'selected' : ''}>${a}</option>`).join('')}</select>
       <label class="tgl"><input type="checkbox" data-chg="verNeach" ${f.neach ? 'checked' : ''}>Doar neachitate</label></div>
+    ${carduri}
     ${fl.length ? `<div class="fbar"><span>Afișez <b>${lista.length}</b> din ${toate.length} verificări · filtre active: ${fl.join(', ')}</span><button class="btn sm" data-act="fvReset">✕ Arată toate</button></div>` : ''}
     ${barAchitare(lista, neachViz)}
-    <div class="tw"><table class="t tver"><thead><tr>${th('verificari', 'ver', 'Verificator')}${th('verificari', 'nr', 'Proiect')}<th class="w-rd">Denumire</th><th>Beneficiar</th>
-      ${th('verificari', 'referat', 'Nr. referat')}${th('verificari', 'data', 'Data verificării')}<th>Fază</th><th>Cerințe / amplasament</th>${th('verificari', 'ach', `<label class="vck" data-act="stop" title="Bifează / debifează toate neachitatele afișate"><input type="checkbox" class="vselAll" ${toateBifate ? 'checked' : ''} ${neachViz.length ? '' : 'disabled'}></label>Achitat`, 'w-ach')}<th>Data achitării</th><th>Observații</th></tr></thead><tbody>
+    <div class="tw"><table class="t tver"><thead><tr>${th('verificari', 'nr', 'Nr.', 'w-nr')}<th class="w-p">Proiect</th>${th('verificari', 'ver', 'Verificator')}${th('verificari', 'referat', 'Referat')}
+      <th>Fază</th>${th('verificari', 'data', 'Data verificării')}<th>Cerințe / amplasament</th>${th('verificari', 'ach', `<label class="vck" data-act="stop" title="Bifează / debifează toate neachitatele afișate"><input type="checkbox" class="vselAll" ${toateBifate ? 'checked' : ''} ${neachViz.length ? '' : 'disabled'}></label>Achitat`, 'w-ach')}<th>Observații</th></tr></thead><tbody>
     ${lista.map(v => { const i = info(v); return `<tr class="cl${bifata(v.id) ? ' sel' : ''}" data-act="openV" data-id="${v.id}">
-      <td class="nowrap">${esc(v.verificator)}</td>
-      <td class="nowrap">${i.e ? `<button class="lnk" data-act="openR" data-id="${i.e.id}" title="Deschide înregistrarea din registru">${esc(v.prefix)} ${esc(v.nr)}</button>` : `<span class="cod">${esc(v.prefix)} ${esc(v.nr)}</span> <span class="late" title="Nu am găsit numărul în registru">?</span>`}</td>
-      <td class="rden"><span class="tn">${esc(i.den)}</span>${chipSterg(v)}</td><td class="mut">${esc(i.ben)}</td><td class="nowrap">${esc(v.referat)}</td>
-      <td class="nowrap">${v.data ? fmt(v.data) : ''}${subAutor(v, 'Adăugată')}</td><td class="mut nowrap">${esc(v.faza)}</td><td class="mut">${esc(v.det)}</td>
-      <td class="ach"><label class="vck" data-act="stop" title="Bifează ca s-o achiți împreună cu altele (Shift+click = interval)"><input type="checkbox" class="vsel" data-id="${v.id}" ${bifata(v.id) ? 'checked' : ''}></label>${chipAch(v)}</td>
-      <td class="nowrap mut">${/^\d{4}-/.test(v.dataAchitare) ? fmt(v.dataAchitare) : esc(v.dataAchitare)}</td><td><div class="obs">${esc(v.obs)}</div></td></tr>`; }).join('') || '<tr><td colspan="11" class="empty">Nicio verificare pentru filtrele alese.</td></tr>'}
+      <td class="nrc">${i.e ? `<button class="cod" data-act="openR" data-id="${i.e.id}" title="Deschide înregistrarea din registru">${esc(v.prefix)} ${esc(v.nr)}</button>` : `<span class="cod">${esc(v.prefix)} ${esc(v.nr)}</span> <span class="late" title="Nu am găsit numărul în registru">?</span>`}</td>
+      <td class="rnc"><span class="tn">${esc(i.den)}</span>${chipSterg(v)}${i.ben ? `<div class="sline" title="${esc(i.ben)}">${esc(i.ben)}</div>` : ''}</td>
+      <td class="nowrap">${esc(v.verificator)}</td><td class="nowrap">${esc(v.referat)}</td><td class="fzc">${esc(v.faza)}</td>
+      <td class="tmc">${v.data ? fmt(v.data) : ''}${subAutor(v, 'Adăugată')}</td><td class="mut dtc">${esc(v.det)}</td>
+      <td class="ach"><label class="vck" data-act="stop" title="Bifează ca s-o achiți împreună cu altele (Shift+click = interval)"><input type="checkbox" class="vsel" data-id="${v.id}" ${bifata(v.id) ? 'checked' : ''}></label>${chipAch(v)}${v.dataAchitare ? `<div class="zl" title="Data achitării">${/^\d{4}-/.test(v.dataAchitare) ? fmt(v.dataAchitare) : esc(v.dataAchitare)}</div>` : ''}</td>
+      <td class="obc"><div class="obs" ${v.obs ? `title="${esc(v.obs)}"` : ''}>${esc(v.obs)}</div></td></tr>`; }).join('') || '<tr><td colspan="9" class="empty">Nicio verificare pentru filtrele alese.</td></tr>'}
     </tbody></table></div>
     <p class="hint">Verificările apar și în registre, la proiectul lor (coloana Verificări). Un „?” lângă număr înseamnă că numărul nu există în registru; deschide verificarea și corectează-l.</p>`;
 }
@@ -1274,7 +1289,7 @@ function deschideIntrare(id, reg) {
       <div class="r3"><div><label>Registru</label>${ad ? '<input class="in" value="Arhis Design" disabled><input type="hidden" name="reg" value="AD">' : `<select class="in" name="reg">${['HH', 'IP'].map(r => `<option value="${r}" ${r === e.reg ? 'selected' : ''}>${REGISTRE[r].titlu}</option>`).join('')}</select>`}</div>
         <div><label>Nr. proiect</label><input class="in" name="nr" value="${esc(e.nr)}"></div>
         <div><label>Data</label>${dataIn('data', e.data)}${e.dataTxt ? `<div class="hint">în Excel: „${esc(e.dataTxt)}”</div>` : ''}</div></div>
-      <label>Nr. contract / data</label><input class="in" name="contract" value="${esc(e.contract)}">
+      <div class="r2"><div><label>Nr. contract</label><input class="in" name="ctrNr" value="${esc(contractParti(e).nr)}"></div><div><label>Data contractului</label>${dataIn('ctrData', contractParti(e).data)}</div></div>
       <label>Denumire proiect</label><textarea class="in" name="denumire" rows="2">${esc(e.denumire)}</textarea>
       <div class="r2"><div><label>Beneficiar</label><input class="in" name="benef" value="${esc(e.benef)}"></div>
         <div><label>${ad ? 'Localitate' : 'Amplasament'}</label><input class="in" name="ampl" value="${esc(e.ampl)}"></div></div>
@@ -1978,8 +1993,8 @@ function deschideDrawer(html) {
     ui.drawer.dirty = true;
     if (ui.drawer.tip === 'sarcina') actProc(ev.target);
     if (ui.drawer.tip === 'intrare' && ui.drawer.contractAuto) {
-      if (ev.target.name === 'contract') ui.drawer.contractAuto = false;
-      else if (ev.target.name === 'nr' || ev.target.name === 'data' || ev.target.name === 'reg') { const dt = parseData(f.elements.data.value); f.elements.contract.value = f.elements.nr.value.trim() + (dt ? ' / ' + fmt(dt) : ''); }
+      if (ev.target.name === 'ctrNr' || ev.target.name === 'ctrData') ui.drawer.contractAuto = false;
+      else if (ev.target.name === 'nr' || ev.target.name === 'data' || ev.target.name === 'reg') { const dt = parseData(f.elements.data.value); f.elements.ctrNr.value = f.elements.nr.value.trim(); f.elements.ctrData.value = dt ? fmt(dt) : ''; }
     }
     if (ui.drawer.tip === 'intrare' && ui.drawer.nou && ev.target.name === 'reg') { f.elements.nr.value = nrUrmator(ev.target.value); ev.target.dispatchEvent(new Event('input', { bubbles: true })); }
   });
@@ -2167,6 +2182,10 @@ function salveazaDrawer() {
     const f = $('#frm'), o = {};
     for (const el of f.elements) { if (el.name) o[el.name] = el.value.trim(); }
     const dt = parseData(o.data); if (dt === null) { f.elements.data.classList.add('bad'); return toast('Data nu e validă.', 'err'); } o.data = dt;
+    const cd = parseData(o.ctrData); if (cd === null) { f.elements.ctrData.classList.add('bad'); return toast('Data contractului nu e validă.', 'err'); }
+    const ei = d.nou ? { contract: '' } : intrareDupaId(d.id) || { contract: '' }, cv = contractParti(ei);
+    o.contract = cv.nr === o.ctrNr && cv.data === cd ? ei.contract : contractText(o.ctrNr, cd);   // neschimbat: rămâne textul original
+    delete o.ctrNr; delete o.ctrData;
     if (salveazaIntrare(d, o)) inchideDrawer(true);
     return;
   }
@@ -2777,7 +2796,6 @@ const ACT = {
   onorContract, onorTransa, onorSalveaza, onorSterge,
   verSalveaza, verSterge, stergeIntrare, proiectDinRegistru,
   frReset: () => { ui.fr = { q: '', an: '', st: '' }; render(); },
-  regSt: el => { ui.fr.st = el.dataset.v; render(); },
   regAnToggle: el => { ui.regAni = ui.regAni || {}; ui.regAni[el.dataset.k] = el.dataset.v === '1'; render(); },
   fvReset: () => { ui.fv = { q: '', an: '', ver: '', neach: false }; render(); },
   vAchita: () => achitaBifate(true), vNeachita: () => achitaBifate(false),
@@ -2824,7 +2842,7 @@ document.addEventListener('click', e => {
   if (RO) { a = ({ openT: 'fisaT', openP: 'fisaP' })[a] || a; if (!ACT_VIZUALIZARE.includes(a)) return; }
   const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); f(el); }
 });
-const ACT_VIZUALIZARE = ['exportIcs', 'cautare', 'copiazaCale', 'antemP', 'antemTot', 'go', 'panouResp', 'tema', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regSt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
+const ACT_VIZUALIZARE = ['exportIcs', 'cautare', 'copiazaCale', 'antemP', 'antemTot', 'go', 'panouResp', 'tema', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
   'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'progZoom', 'progDesf', 'progDesfTot', 'cont', 'reincearca', 'noutati', 'nvPermisiune', 'mesaje', 'msgRaspunde', 'msgCitit', 'msgRetrage', 'msgPermisiune'];
 document.addEventListener('mousedown', e => {
   if (cal && !e.target.closest('#cal') && e.target !== cal.inp && !e.target.closest('.db')) inchideCal();
@@ -2832,7 +2850,7 @@ document.addEventListener('mousedown', e => {
 document.addEventListener('change', async e => {
   const el = e.target, k = el.dataset && el.dataset.chg;
   if (el.name === 'achitatSel') { const w = $('#altW'); if (w) { w.hidden = el.value !== 'ALT'; if (el.value === 'ALT') w.querySelector('input').focus(); } return; }
-  if (RO && el.closest('#main, #fisa') && !['fproiect', 'fstare', 'progResp', 'panouResp', 'grupat', 'raportP', 'regAn', 'setareBool'].includes(k) && el.name !== 'progstart' && !['qs', 'qp', 'qr', 'qv'].includes(el.id)) return render();
+  if (RO && el.closest('#main, #fisa') && !['fproiect', 'fstare', 'progResp', 'panouResp', 'grupat', 'raportP', 'regAn', 'regSt', 'setareBool'].includes(k) && el.name !== 'progstart' && !['qs', 'qp', 'qr', 'qv'].includes(el.id)) return render();
   if (el.name === 'resp' && el.closest('#drawer')) {
     if (el.value !== '__nou') { el.dataset.prev = el.value; return; }
     const v = await respNou(), nume = $('#frm [name="nume"]');
@@ -2879,6 +2897,7 @@ document.addEventListener('change', async e => {
   } else if (k === 'fproiect') { ui.fs.proiect = el.value; render(); }
   else if (k === 'raportP') { ui.raportP = el.value; render(); }
   else if (k === 'regAn') { ui.fr.an = el.value; render(); }
+  else if (k === 'regSt') { ui.fr.st = el.value; render(); }
   else if (k === 'verVer') { ui.fv.ver = el.value; render(); }
   else if (k === 'verAn') { ui.fv.an = el.value; render(); }
   else if (k === 'verNeach') { ui.fv.neach = el.checked; render(); }
