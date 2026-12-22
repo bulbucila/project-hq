@@ -1417,6 +1417,8 @@ body[data-mod=proiect] .fe-lay { grid-template-columns: 390px minmax(0, 1fr); }
   .lha #bUndo, .lha #bRedo, .lha #bMeniuL { width: 38px; padding: 0; border: 1px solid var(--line); background: var(--panel); color: var(--mut); }
   .lha #bUndo:hover, .lha #bRedo:hover, .lha #bMeniuL:hover { color: var(--tx); border-color: var(--line2); }
   .lha #lhImp { border: 1px solid var(--line); background: var(--panel); color: var(--tx2); }
+  .lha #bInchideL { border: 1px solid var(--line); background: var(--panel); color: var(--tx2); }
+  .lha #bInchideL:hover { color: var(--tx); border-color: var(--line2); }
   .lha #bAI { border: 1px solid var(--accb); background: var(--panel); color: var(--acc2); }
   .lha #bAI:hover { color: var(--acct); border-color: var(--acc3); }
   .lha #bSalveaza { background: var(--cta); border-color: var(--cta); color: #fff; box-shadow: 0 4px 14px rgba(249,115,22,.25); padding: 0 18px; }
@@ -7736,14 +7738,15 @@ function lhMuta() {
   const lat = lhMq.matches, acte = $('#lhActe'), lbar = $('.fe-lbar'), row = $('.bar-row'), foot = $('#hqFoot');
   if (!acte || !lbar) return;
   if (lat) {
-    const want = ['#bUndo', '#bRedo', '#bAI', '#lhImp', '#bMeniuL', '#bSalveaza'].map((q) => $(q)).filter(Boolean);
+    const want = ['#bUndo', '#bRedo', '#bAI', '#lhImp', '#bMeniuL', '#bSalveaza', '#bInchideL'].map((q) => $(q)).filter(Boolean);
     if (want.some((b, k) => acte.children[k] !== b)) want.forEach((b) => acte.appendChild(b));
     const ob = document.querySelector('.on-bara'); if (ob && ob.parentNode !== foot) foot.appendChild(ob);
     const t = document.querySelector('.temasel'); if (t && t.parentNode !== foot) foot.appendChild(t);
   } else {
     const dupa = $('#bSalveazaCa'); ['#bSalveaza'].forEach((q) => { const b = $(q); if (b && b.parentNode !== lbar) lbar.insertBefore(b, dupa); });
     const imp = $('#bImportL'); [$('#bUndo'), $('#bRedo')].forEach((b) => { if (b && b.parentNode !== lbar) lbar.insertBefore(b, $('#bCautaL')); });
-    const mn = $('#bMeniuL'); if (mn && mn.parentNode !== lbar) lbar.insertBefore(mn, $('#bInchideL'));
+    const inc = $('#bInchideL'); if (inc && inc.parentNode !== lbar) lbar.appendChild(inc);
+    const mn = $('#bMeniuL'); if (mn && mn.parentNode !== lbar) lbar.insertBefore(mn, inc);
     const li = $('#lhImp'); if (li && li.parentNode !== acte) acte.appendChild(li);
     const ai = $('#bAI'); if (ai && ai.parentNode !== lbar) lbar.insertBefore(ai, $('#bImportL'));
     const t = document.querySelector('.temasel'); if (t && t.parentNode !== row) row.appendChild(t);
@@ -8143,7 +8146,7 @@ function feMeniuLista(btn) {
   const m = document.createElement('div'); m.className = 'fe-meniu';
   const inLib = !!libCur;
   m.innerHTML = (lhActiv() ? '<button data-fm="salvca">Salvează ca…</button>' : '') + (inLib ? `<button data-fm="ren">Redenumește…</button><button data-fm="dup">Duplică…</button>${CZ && czPr === libCur.proiect ? '<button data-fm="muta">Mută la alt obiect…</button>' : ''}` : '<button data-fm="salv">Salvează într-un proiect…</button>')
-    + `<button data-fm="disc">Copie pe disc (.json)</button>` + (inLib ? `<button data-fm="sterge" class="fe-mdel">Șterge lista…</button>` : '') + (lhActiv() ? '<button data-fm="inchide">Închide lista</button>' : '');
+    + `<button data-fm="disc">Copie pe disc (.json)</button>` + (inLib ? `<button data-fm="sterge" class="fe-mdel">Șterge lista…</button>` : '');
   document.body.appendChild(m);
   const r = btn.getBoundingClientRect(); m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + 'px';
   const inchide = (ev) => { if (!m.contains(ev.target) && ev.target !== btn) { m.remove(); document.removeEventListener('mousedown', inchide); } };
