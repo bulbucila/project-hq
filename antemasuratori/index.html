@@ -311,6 +311,7 @@
   .acts button.f3 { font-size: 11px; font-weight: 700; letter-spacing: .02em; }
   .acts button.f3.off { color: var(--rdtx); background: var(--rdbg); text-decoration: line-through; }
   .foot button.lip { color: var(--acct); }
+  .abar button.del:hover { background: var(--rdbg); color: var(--rdtx); border-color: var(--rdl, var(--line)); }
   .selbar button.del:hover { background: var(--rdbg); color: var(--rdtx); border-color: var(--rdl, var(--line)); }
   table.lin td.rk { width: 30px; color: var(--mut2); font-family: var(--mono); font-size: 12.5px; text-align: right; padding-right: 6px; }
   table.lin input.in { width: 100%; padding: 4px 6px; }
@@ -2889,7 +2890,7 @@ function renderABar() {
     b.innerHTML = `<span class="cnt" style="color:var(--acct)">${n} ${n === 1 ? 'bifat' : 'bifate'}</span><span class="hint">Trage de ⠿ ca să le muți împreună.</span><span class="sp"></span>${fx}` +
       `<button data-ab="restrange" title="Restrânge articolele bifate">▸ Restrânge</button><button data-ab="extinde" title="Extinde articolele bifate">▾ Extinde</button>` +
       (sel.length ? `<button data-ab="${toateX ? 'inf3' : 'farf3'}" title="${toateX ? 'Articolele bifate intră din nou în F3' : 'Articolele bifate rămân în listă, estompate, dar nu apar în F3'}">${toateX ? 'Include în F3' : 'Nu se includ în F3'}</button>` : '') +
-      `<button class="ghost" data-ab="nimic">Debifează</button>`;
+      `<button class="del" data-ab="sterge" title="Șterge articolele și capitolele bifate (cu materialele lor). Întâi te întreabă; Ctrl+Z le aduce înapoi.">✕ Șterge</button><button class="ghost" data-ab="nimic">Debifează</button>`;
   } else {
     b.innerHTML = `<span class="hint" title="Shift+click = un interval. Articolele bifate le poți muta (trage de ⠿), restrânge sau exclude din F3 împreună.">Bifează articolele (căsuța de lângă număr) ca să lucrezi cu mai multe deodată.</span><span class="sp"></span>${fx}` +
       `<button data-ab="restrange-tot" title="Restrânge toate articolele: rămân denumirea și cantitatea">▸ Restrânge tot</button><button data-ab="extinde-tot" title="Extinde toate articolele">▾ Extinde tot</button>`;
@@ -2926,6 +2927,7 @@ $('#abar').addEventListener('click', (ev) => {
   const b = ev.target.closest('button[data-ab]'); if (!b) return;
   const a = b.dataset.ab; const art = P.elemente.filter((e) => e.tip === 'articol');
   if (a === 'nimic') { selA.clear(); ultimA = null; renderEditor(); return; }
+  if (a === 'sterge') { stergeBifate().catch((e) => { console.error(e); alertModal('Ștergerea nu a reușit', '<p>' + esc(e.message) + '</p>'); }); return; }
   if (a === 'restrange-tot' || a === 'extinde-tot') { restranse.clear(); if (a === 'restrange-tot') art.forEach((e) => restranse.add(e.id)); renderEditor(); return; }
   const sel = art.filter((e) => selA.has(e.id));
   if (a === 'restrange' || a === 'extinde') { sel.forEach((e) => { if (a === 'restrange') restranse.add(e.id); else restranse.delete(e.id); }); renderEditor(); return; }
@@ -3261,6 +3263,34 @@ function folositoriEl(el) {
     }
   }
   return { ref: [...ref], glob: [...glob] };
+}
+/* ștergerea articolelor / capitolelor bifate: o singură confirmare pentru toate */
+async function stergeBifate() {
+  const sel = P.elemente.filter((e) => bifateA().has(e.id)); if (!sel.length) return;
+  const art = sel.filter((e) => e.tip === 'articol'), cap = sel.filter((e) => e.tip === 'capitol');
+  const sterse = new Set(); art.forEach((e) => { sterse.add(e.id); (e.sub || []).forEach((s) => sterse.add(s.id)); });
+  const ramane = (nr) => { const id = NR.get(nr); const x = id && IDX.get(id); return !!x && !sterse.has(x.parent ? x.parent.id : id); };
+  const ref = new Set(), glob = new Set();
+  art.forEach((e) => { const fo = folositoriEl(e); fo.ref.filter(ramane).forEach((n) => ref.add(n)); fo.glob.filter(ramane).forEach((n) => glob.add(n)); });
+  const nm = art.reduce((s, e) => s + (e.sub || []).length, 0);
+  const ce = [art.length ? `${art.length} ${art.length === 1 ? 'articol' : 'articole'}` : '', cap.length ? `${cap.length} ${cap.length === 1 ? 'capitol' : 'capitole'}` : ''].filter(Boolean).join(' și ');
+  const max = 25;
+  const li = sel.slice(0, max).map((e) => e.tip === 'capitol' ? `<li>Capitol: <b>${esc(e.titlu || '(fără titlu)')}</b></li>` : `<li><b>${esc(IDX.get(e.id).nr)}</b> ${esc(e.simbol || '')} — ${esc(String(e.denumire || '').slice(0, 90))}${String(e.denumire || '').length > 90 ? '…' : ''}</li>`).join('') + (sel.length > max ? `<li>și încă ${sel.length - max}…</li>` : '');
+  const r = [...ref], gl = [...glob];
+  const at = [r.length ? `poz. ${r.join(', ')} ${r.length === 1 ? 'folosește' : 'folosesc'} în calcule cantitatea sau rândurile articolelor șterse — vor da eroare` : '',
+    gl.length ? `rândurile lor cu cheie intră în <code>[*]{…}</code> la poz. ${gl.join(', ')} — suma de acolo scade` : ''].filter(Boolean);
+  const html = `<ul style="max-height:280px;overflow:auto;margin:0 0 8px">${li}</ul>` +
+    (nm ? `<p class="hint">Se șterg și materialele lor (${nm}).</p>` : '') +
+    (cap.length ? `<p class="hint">La capitole se șterge doar titlul; articolele nebifate de sub ele rămân.</p>` : '') +
+    (at.length ? `<div class="banner">Atenție: ${at.join('; ')}.</div>` : '') + `<p class="hint">Dacă te răzgândești după ștergere, ↶ (Ctrl+Z) le aduce înapoi.</p>`;
+  if (!(await confirma(`Ștergi ${ce}?`, html, 'Șterge ' + ce, true))) return;
+  const ids = new Set(sel.map((e) => e.id));
+  pushUndo();
+  const rest = P.elemente.filter((e) => !ids.has(e.id)); P.elemente.splice(0, P.elemente.length, ...rest);
+  ids.forEach((id) => { selA.delete(id); restranse.delete(id); }); ultimA = null;
+  if (selId && (ids.has(selId) || sterse.has(selId))) selId = null;
+  dupaSchimbare(true);
+  toast(`Am șters ${ce}. Butonul ↶ (Ctrl+Z) le aduce înapoi.`, 3500);
 }
 async function stergeCuConfirmare(id) {
   const g = gaseste(id); if (!g) return;
