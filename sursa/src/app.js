@@ -1013,6 +1013,33 @@ function exportIcs() {
   toast(`Am exportat ${n} ${n === 1 ? 'termen' : 'termene'}. În Google Calendar: Setări → Import și export → Importă fișierul. La un import nou, termenele deja importate se actualizează.`);
 }
 
+/* sarcinile deschise fără nicio dată: nu au bară, așa că stau într-o listă scurtă deasupra calendarului, unde li se pot pune datele.
+   Cele completate acum rămân în listă (ui.prog.fdPuse) până se închide lista, ca să se poată pune și a doua dată. */
+function listaFaraDate(resp) {
+  const P = ui.prog, puse = P.fdPuse || {}, ord = new Map(urgenteSus(fixateSus(S.proiecte)).map((p, i) => [p.id, i]));
+  const inchis = t => { const p = proiectDupaId(t.proiect); return p && ['Finalizat', 'Suspendat'].includes(p.faza); };
+  const L = S.sarcini.filter(t => deschisa(t) && (!resp || t.resp === resp) && (puse[t.id] || !t.inceput && !t.termen) && !(S.setari.ascundeFinalizate && inchis(t)));
+  const n = L.filter(t => !t.inceput && !t.termen).length;
+  if (!n && !(P.fd && L.length)) return '';
+  const o = t => ord.has(t.proiect) ? ord.get(t.proiect) : 1e6;
+  L.sort((x, y) => o(x) - o(y));
+  const camp = (t, k) => RO ? '' : `<span class="dw"><input class="in datein" id="fd-${k}-${t.id}" data-chg="fdData" data-id="${t.id}" data-k="${k}" value="${fmt(t[k])}" placeholder="${innerWidth <= 900 ? (k === 'inceput' ? 'început' : 'termen') : 'zz.ll.aaaa'}" autocomplete="off" aria-label="${k === 'inceput' ? 'Început' : 'Termen'}: ${esc(t.nume)}"><button type="button" class="db" data-act="cal" tabindex="-1" title="Calendar">${ICON.cal}</button></span>`;
+  const rand = t => { const p = proiectDupaId(t.proiect), gata = t.inceput || t.termen;
+    return `<div class="fdr ${gata ? 'gata' : ''}"><div class="fdn" data-act="openT" data-id="${t.id}" title="Deschide sarcina"><span class="tn">${gata ? '<b class="fdok">✓</b> ' : ''}${t.prio === 'Urgent' || t.prio === 'Ridicată' ? `<i class="psym ${CL_PRIO[t.prio]}">${SIM_PRIO[t.prio]}</i>` : ''}${esc(t.nume)}</span><small>${p ? `${p.cod ? `<span class="cod">${esc(p.cod)}</span>` : ''}<span class="fdp">${esc(p.nume)}</span>` : '<span class="fdp">Fără proiect</span>'}</small></div><div class="fdz">${t.resp ? esc(t.resp) : '<span class="mut2">nealocată</span>'}</div>${camp(t, 'inceput')}${camp(t, 'termen')}</div>`; };
+  return `<section class="fd ${P.fd ? 'desch' : ''}"><button class="fdh" data-act="progFd" aria-expanded="${!!P.fd}"><span class="fdc">${P.fd ? '▾' : '▸'}</span><b>${n ? `${n} ${n === 1 ? 'sarcină' : 'sarcini'} fără date` : 'Toate sarcinile au date'}</b><span>${n ? (RO ? 'nu apar în calendar' : 'pune-le un termen ca să apară în calendar') : 'le vezi acum în calendar'}</span></button>
+    ${P.fd ? `<div class="fdl"><div class="fdr cap"><div>Sarcină</div><div>Responsabil</div>${RO ? '' : '<div>Început</div><div>Termen</div>'}</div>${L.map(rand).join('')}</div>` : ''}</section>`;
+}
+function puneData(id, k, el) {
+  const v = parseData(el.value), t = S.sarcini.find(x => x.id === id); if (!t) return;
+  if (v === null) { el.classList.add('bad'); return toast('Data „' + el.value + '” nu e validă. Scrie-o ca zz.ll.aaaa.', 'err'); }
+  if (v === (t[k] || '')) { el.classList.remove('bad'); el.value = fmt(v); return; }
+  const e = k === 'inceput' ? v : t.inceput, f = k === 'termen' ? v : t.termen;
+  if (e && f && e > f) { el.classList.add('bad'); return toast('Termenul e înaintea datei de început.', 'err'); }
+  (ui.prog.fdPuse = ui.prog.fdPuse || {})[id] = 1;
+  modifica(S => { const x = S.sarcini.find(y => y.id === id); if (x) x[k] = v; });
+  toast(`${t.nume}: ${k === 'inceput' ? 'început' : 'termen'} ${v ? fmtSc(v) : 'șters'}`, 'brt', ['Anulează', anuleaza]);
+}
+
 VIEWS.program = () => {
   const P = ui.prog = Object.assign({ zoom: 'sapt', resp: '', desf: {} }, ui.prog || {});
   const { z, s0, n } = perioadaProgram(), a = azi(), fin_ = plus(s0, n - 1);
@@ -1095,6 +1122,7 @@ VIEWS.program = () => {
     <label class="tgl"><input type="checkbox" data-chg="setareBool" data-k="ascundeFinalizate" ${ascF ? 'checked' : ''}>Ascunde finalizate</label>
     <label class="tgl"><input type="checkbox" data-chg="setareBool" data-k="doarCuDate" ${doarD ? 'checked' : ''}>Doar cu date</label>
   </div>
+  ${listaFaraDate(resp)}
   ${rows ? `<div class="gant ${z}"><div class="gxh"><div class="gl">Proiect / sarcină</div><div class="gt">${antet}</div></div>
     <div class="gbody"><div class="gbg">${fundal}</div>${rows}<div class="gbg gbz">${azil}</div></div></div>` : '<div class="card empty">Nimic de afișat cu filtrele alese.</div>'}
   <p class="hint">Bara proiectului merge de la primul început până la termenul final și e umplută cu progresul; culoarea arată situația. ◆ = termenul final. Punctele de sub bară sunt termenele sarcinilor deschise, roșii dacă sunt depășite; un număr înseamnă mai multe sarcini. Click pe un rând deschide fișa.${RO ? '' : ' Cu mouse-ul: trage o bară ca să o muți sau de capăt ca să schimbi termenul; <kbd>Esc</kbd> renunță, <kbd>Ctrl</kbd>+<kbd>Z</kbd> anulează.'}</p>`;
@@ -2859,6 +2887,7 @@ const ACT = {
   progMuta: el => { const { z, s0 } = perioadaProgram(); setare('programStart', z === 'luni' ? plusLuni(s0, +el.dataset.n) : plus(s0, 7 * +el.dataset.n)); },
   progZoom: el => { ui.prog = Object.assign(ui.prog || {}, { zoom: el.dataset.v }); render(); },
   progDesf: el => { ui.prog = ui.prog || {}; const d = ui.prog.desf = ui.prog.desf || {}, k = el.dataset.id, acum_ = ui.prog.resp ? d[k] !== false : !!d[k]; d[k] = !acum_; render(); },
+  progFd: () => { ui.prog.fd = !ui.prog.fd; ui.prog.fdPuse = {}; render(); },
   progDesfTot: el => { ui.prog = ui.prog || {}; ui.prog.desf = {}; if (el.dataset.v === '1') for (const b of $$('#main [data-act="progDesf"]')) ui.prog.desf[b.dataset.id] = true; else if (ui.prog.resp) for (const b of $$('#main [data-act="progDesf"]')) ui.prog.desf[b.dataset.id] = false; render(); },
   progImplicit: () => { const z = (ui.prog || {}).zoom; setare('programStart', z === 'luni' ? plusLuni(azi().slice(0, 8) + '01', -1) : null); },
   lMuta, lSterge,
@@ -2928,7 +2957,7 @@ document.addEventListener('click', e => {
   const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); f(el); }
 });
 const ACT_VIZUALIZARE = ['exportIcs', 'cautare', 'copiazaCale', 'antemP', 'antemTot', 'go', 'panouResp', 'tema', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
-  'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'progZoom', 'progDesf', 'progDesfTot', 'cont', 'reincearca', 'noutati', 'nvPermisiune', 'mesaje', 'msgRaspunde', 'msgCitit', 'msgRetrage', 'msgPermisiune'];
+  'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'progZoom', 'progDesf', 'progDesfTot', 'progFd', 'cont', 'reincearca', 'noutati', 'nvPermisiune', 'mesaje', 'msgRaspunde', 'msgCitit', 'msgRetrage', 'msgPermisiune'];
 document.addEventListener('mousedown', e => {
   if (cal && !e.target.closest('#cal') && e.target !== cal.inp && !e.target.closest('.db')) inchideCal();
 });
@@ -2946,6 +2975,7 @@ document.addEventListener('change', async e => {
   if (k === 'prioP') { const id = el.dataset.id; let n = 0; modifica(S => { const p = S.proiecte.find(x => x.id === id); if (p) { const v = p.prio; p.prio = el.value; n = propagaSuspendare(S, p, v); } }); anuntaSuspendare(proiectDupaId(id), n); return; }
   if (k === 'prio') { const id = el.dataset.id; modifica(S => { const t = S.sarcini.find(x => x.id === id); if (t) { t.prio = el.value; if (t.prio !== 'Suspendat') delete t.prioInainte; } }); return; }
   if (k === 'panouResp') { ui.pResp = el.value; render(); return; }
+  if (k === 'fdData') { const id = el.dataset.id, c = el.dataset.k; setTimeout(() => puneData(id, c, el), 0); return; }   // după ce Tab a mutat focusul, ca să nu se piardă la redesenare
   if (k === 'progResp') { ui.prog = Object.assign(ui.prog || {}, { resp: el.value, desf: {} }); render(); return; }
   if (k === 'fstare') { ui.fs.stare = el.value || 'deschise'; render(); return; }
   if (k === 'resp') {

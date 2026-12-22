@@ -1209,6 +1209,17 @@ body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage
 @media (max-width:1500px){ .gh-d.alt:not(.td),.gh-d.td+.gh-d,.gh-d:has(+.td){visibility:hidden} .gh-d{font-size:10px} }
 @media (min-width:901px) and (max-width:1500px){ .gant{--glw:300px} .gln .tn{font-size:15px} }
 
+/* Program: sarcinile fără date */
+.fd{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);box-shadow:var(--sh1);margin-bottom:14px;overflow:hidden}
+.fdh{display:flex;align-items:baseline;gap:9px;width:100%;padding:12px 14px;border:0;background:none;color:var(--mut);font-size:13px;text-align:left;transition:background .15s} .fdh:hover{background:var(--hover2)} .fdh b{font-size:14.5px;font-weight:600;color:var(--tx)} .fdc{width:14px;font-size:12px}
+.fdl{max-height:372px;overflow:auto;border-top:1px solid var(--line)}
+.fdr{display:grid;grid-template-columns:minmax(0,1fr) 170px 146px 146px;gap:14px;align-items:center;padding:8px 14px 8px 37px;border-bottom:1px solid var(--line3)} .fdr:last-child{border-bottom:0} .ro .fdr{grid-template-columns:minmax(0,1fr) 170px}
+.fdr.cap{position:sticky;top:0;z-index:2;padding-top:7px;padding-bottom:7px;background:var(--panel2);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.fdn{min-width:0;cursor:pointer} .fdn .tn{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .fdn:hover .tn{color:var(--acc2)}
+.fdn small{display:flex;gap:7px;margin-top:2px;font-size:12.5px;color:var(--mut)} .fdn .cod{flex:none;font-weight:650;color:var(--acc2)} .fdp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fdz{font-size:13px;color:var(--tx2)} .fdr .dw .in{width:100%;padding-top:6px;padding-bottom:6px} .fdok{color:var(--gr)}
+@media (max-width:900px){ .fdr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;padding-left:14px} .fdr.cap{display:none} .fdn,.fdz{grid-column:1/-1} .fdh{flex-wrap:wrap} .fdr .dw .in::placeholder{color:var(--mut2)} }
+
 /* ---------- telefon / ecran îngust ---------- */
 @media (max-width:1180px){ .kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:760px){
@@ -1340,7 +1351,7 @@ body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage
 :root[data-tema="inchis"]{--mono:"Geist Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
   --pan:linear-gradient(180deg,rgba(38,42,48,.66),rgba(20,23,27,.60) 45%,rgba(15,17,20,.62)); --pansh:inset 0 1px 0 rgba(255,255,255,.075),0 1px 2px rgba(0,0,0,.5),0 14px 34px rgba(0,0,0,.34);
   --fis:linear-gradient(180deg,rgba(33,37,42,.82),rgba(19,22,26,.80)); --fissh:inset 0 1px 0 rgba(255,255,255,.085),0 2px 6px rgba(0,0,0,.35); --fisl:rgba(255,255,255,.085)}
-:root[data-tema="inchis"] :is(.card,.kpi,.tw,.gant){background:var(--pan);border-color:rgba(255,255,255,.075);border-radius:20px;box-shadow:var(--pansh)}
+:root[data-tema="inchis"] :is(.card,.kpi,.tw,.gant,.fd){background:var(--pan);border-color:rgba(255,255,255,.075);border-radius:20px;box-shadow:var(--pansh)}
 :root[data-tema="inchis"] .card{padding:18px}
 :root[data-tema="inchis"] .kpi{padding:8px}
 :root[data-tema="inchis"] .kpi:hover{border-color:rgba(255,255,255,.16)}
@@ -1415,7 +1426,7 @@ body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage
 
 /* Sarcini, Program și Registru proiecte: panoul puțin mai transparent decât celelalte (cerut de user) */
 @media screen{
-:root[data-tema="inchis"] .tw:has(>:is(.ts2,.treg2,.tver)),:root[data-tema="inchis"] .gant{background:linear-gradient(180deg,rgba(38,42,48,.46),rgba(20,23,27,.40) 45%,rgba(15,17,20,.42))}
+:root[data-tema="inchis"] .tw:has(>:is(.ts2,.treg2,.tver)),:root[data-tema="inchis"] :is(.gant,.fd){background:linear-gradient(180deg,rgba(38,42,48,.46),rgba(20,23,27,.40) 45%,rgba(15,17,20,.42))}
 :root[data-tema="inchis"] :is(.ts2,.treg2,.tver) th,:root[data-tema="inchis"] .ts2 tr.grp td,:root[data-tema="inchis"] .treg2 tr.ry td{background:rgba(26,30,36,.5)}
 :root[data-tema="inchis"] .vcard{background:var(--pan);border-color:rgba(255,255,255,.075);border-radius:16px;box-shadow:var(--pansh)}
 :root[data-tema="inchis"] .vcard:hover{border-color:rgba(255,255,255,.16)} :root[data-tema="inchis"] .vcard.on{border-color:var(--acc3);box-shadow:var(--ring)}
