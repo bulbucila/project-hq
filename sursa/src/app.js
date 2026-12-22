@@ -555,7 +555,7 @@ function renderNav() {
   stare();
 }
 /* tema: închisă (implicit), luminoasă sau clasică (paleta de dinainte); alegerea se ține minte pe fiecare dispozitiv */
-const LS_TEMA = 'projecthq.tema', TEME = { inchis: '#16191F', luminos: '#F8FAFC', clasic: '#1B1B1B' };   // tema → culoarea barei browserului
+const LS_TEMA = 'projecthq.tema', TEME = { inchis: '#0A0B0D', luminos: '#F8FAFC', clasic: '#1B1B1B' };   // tema → culoarea barei browserului
 const temaCurenta = () => document.documentElement.dataset.tema in TEME ? document.documentElement.dataset.tema : 'inchis';
 function temaUI() {
   const t = temaCurenta(), m = $('meta[name="theme-color"]');
