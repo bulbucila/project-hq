@@ -1021,7 +1021,18 @@ VIEWS.program = () => {
   const culoare = (t, f) => t.stare === 'Finalizat' ? 'gr' : f && f < a ? 'rd' : t.stare === 'În lucru' ? 'or' : t.stare === 'În așteptare' ? 'am' : 'gy';
   const inView = (e, f) => e && f && f >= s0 && e <= fin_;
   const umplut = (e, f, prog) => { const ve = e < s0 ? s0 : e, vf = f > fin_ ? fin_ : f, tot = dif(e, f) + 1, pz = dif(e, ve) + (prog / 100) * tot - dif(e, ve); const vis = dif(ve, vf) + 1, uz = (prog / 100) * tot - dif(e, ve); return Math.max(0, Math.min(100, uz / vis * 100)); };   // progresul pe durata întreagă, nu doar pe partea vizibilă
-  const bara = (e, f, cls, prog, titlu) => inView(e, f) ? `<div class="gb ${cls} ${e < s0 ? 'tl' : ''} ${f > fin_ ? 'tr' : ''}" style="left:${poz(e)}%;width:${latime(e < s0 ? s0 : e, f > fin_ ? fin_ : f)}%" title="${esc(titlu)}">${prog != null ? `<i style="width:${umplut(e, f, prog)}%"></i>` : ''}</div>`
+  // progresul și data de sfârșit, scrise lângă bară (sau în capătul ei, când nu mai e loc în dreapta)
+  const langa = (e, f, txt, rosu) => { if (!inView(e, f) || !txt) return ''; const cap = poz(plus(f, 1)), in_ = cap > 86; return `<span class="gtx ${in_ ? 'cap' : ''} ${rosu ? 'rd' : ''}" style="${in_ ? `right:${100 - cap}%` : `left:${cap}%`}">${txt}</span>`; };
+  const etich = (prog, f, gata) => `${gata ? '<b>✓</b>' : prog != null ? `<b>${prog}%</b>` : ''}${f ? `<span>${dataScurta(f)}</span>` : ''}`;
+  // termenele sarcinilor deschise, ca semne sub bara proiectului; cele din aceeași zi (în „Luni”: aceeași săptămână) se adună într-un semn cu număr
+  const semne = (ts, id, deschis) => {
+    const gr = {}, v = [];
+    for (const x of ts) if (deschisa(x) && x.termen && x.termen <= fin_) { const t = x.termen, k = t < s0 ? (t < a ? '<r' : '<') : (z === 'luni' ? lunDin(t) : t) + (t < a ? 'r' : ''); if (!gr[k]) v.push(gr[k] = { l: [], r: t < a, inainte: t < s0, d: t }); gr[k].l.push(x); if (t < gr[k].d) gr[k].d = t; }
+    return v.map(g => { const l = g.l.sort((x, y) => x.termen < y.termen ? -1 : 1), nr = l.length;
+      const titlu = l.slice(0, 12).map(x => `${fmt(x.termen)} · ${x.nume}${x.resp ? ' · ' + x.resp : ''}${x.termen < a ? ' · depășit' : ''}`).join('\n') + (nr > 12 ? `\n… și încă ${nr - 12}` : '');
+      return `<button class="gsm ${g.r ? 'rd' : g.d === a ? 'azi' : ''} ${g.inainte ? 'st' : nr > 1 ? 'nr' : ''}" ${nr === 1 ? `data-act="openT" data-id="${l[0].id}"` : deschis ? '' : `data-act="progDesf" data-id="${id || '-'}"`} ${g.inainte ? '' : `style="left:${poz(g.d) + 100 / n / 2}%"`} title="${esc(titlu)}">${g.inainte ? '◄ ' + nr : nr > 1 ? nr : ''}</button>`; }).join('');
+  };
+  const bara = (e, f, cls, prog, titlu) => inView(e, f) ? `<div class="gb ${cls} ${e < s0 ? 'cst' : ''} ${f > fin_ ? 'cdr' : ''}" style="left:${poz(e)}%;width:${latime(e < s0 ? s0 : e, f > fin_ ? fin_ : f)}%" title="${esc(titlu)}">${prog != null ? `<i style="width:${umplut(e, f, prog)}%"></i>` : ''}</div>`
     : e && f ? `<span class="gout">${f < s0 ? '◄ ' + fmt(f) : fmt(e) + ' ►'}</span>` : '<span class="gout">fără date</span>';
   const resp = P.resp, desf = P.desf || {};
   const respuri = [...new Set(S.sarcini.filter(deschisa).map(x => x.resp).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'ro'));
@@ -1041,16 +1052,17 @@ VIEWS.program = () => {
     const pf = (g.p && g.p.termen) || ts.map(x => interval(x)[1]).filter(Boolean).sort().pop() || pe;
     const c = g.p ? calcP(g.p) : null, sitCls = c ? ({ 'Depășit': 'rd', 'În întârziere': 'am', 'Finalizat': 'gr', 'Suspendat': 'gy' })[c.sit] || 'ac' : 'gy';
     const dl = g.p && g.p.termen && g.p.termen >= s0 && g.p.termen <= fin_ ? `<span class="gdl" style="left:${poz(g.p.termen) + 100 / n / 2}%" title="Termen final proiect: ${fmt(g.p.termen)}">◆</span>` : '';
+    const sm = semne(ts, g.id, deschis), pp = c && c.prog != null ? Math.round(c.prog * 100) : null, gataP = g.p && g.p.faza === 'Finalizat';
     rows += `<div class="grw gp ${g.p && g.p.prio === 'Urgent' ? 'urg' : ''} ${g.p && g.p.fixat ? 'fixat' : ''}">
       <div class="gl"><button class="chvb" data-act="progDesf" data-id="${g.id || '-'}" title="${deschis ? 'Ascunde sarcinile' : 'Arată sarcinile'}">${deschis ? '▾' : '▸'}</button>
-        <div class="gln" ${g.p ? `data-act="openP" data-id="${g.p.id}"` : ''}>${g.p ? `${g.p.cod ? `<span class="cod">${esc(g.p.cod)}</span>` : ''}<span class="tn">${esc(g.p.nume)}</span>` : '<span class="tn mut">Fără proiect</span>'}<small>${ts.filter(deschisa).length} deschise${c ? ' · ' + chipSit(c.sit) : ''}</small></div></div>
-      <div class="gt">${pe ? bara(pe, pf, 'gbp ' + sitCls, c && c.prog != null ? Math.round(c.prog * 100) : null, `${g.p ? g.p.nume : 'Fără proiect'} · ${fmt(pe)} → ${fmt(pf)}${c ? ' · ' + c.sit + (c.prog != null ? ' · ' + pct(c.prog) : '') : ''}`) : '<span class="gout">fără date</span>'}${dl}</div></div>`;
+        <div class="gln" ${g.p ? `data-act="openP" data-id="${g.p.id}" title="${esc(g.p.nume)}"` : ''}><div class="pnl">${g.p ? `${g.p.cod ? `<span class="cod">${esc(g.p.cod)}</span>` : ''}<span class="tn">${esc(g.p.nume)}</span>` : '<span class="tn mut">Fără proiect</span>'}</div><small>${ts.filter(deschisa).length} deschise${c ? ' · ' + chipSit(c.sit) : ''}</small></div></div>
+      <div class="gt ${sm ? 'cus' : ''}">${pe ? bara(pe, pf, 'gbp ' + sitCls, pp, `${g.p ? g.p.nume : 'Fără proiect'} · ${fmt(pe)} → ${fmt(pf)}${c ? ' · ' + c.sit + (c.prog != null ? ' · ' + pct(c.prog) : '') : ''}`) : '<span class="gout">fără date</span>'}${dl}${pe ? langa(pe, pf, etich(pp, pf, gataP), sitCls === 'rd') : ''}${sm}</div></div>`;
     if (deschis) for (const x of ts) {
       nrT++;
       const [e, f] = interval(x);
       rows += `<div class="grw gk ${x.stare === 'Finalizat' ? 'fin' : ''}" data-act="openT" data-id="${x.id}">
         <div class="gl"><span class="tn" title="${esc(x.nume)}">${x.prio === 'Urgent' || x.prio === 'Ridicată' ? `<i class="psym ${CL_PRIO[x.prio]}">${SIM_PRIO[x.prio]}</i>` : ''}${esc(x.nume)}</span>${x.resp && !resp ? `<small>${esc(x.resp)}</small>` : ''}</div>
-        <div class="gt">${e ? bara(e, f, 'b-' + culoare(x, f), x.stare === 'Finalizat' ? null : progresT(x), `${x.nume} · ${fmt(e)}${f !== e ? ' → ' + fmt(f) : ''} · ${flux(x) ? stadiuTxt(x[flux(x).k]) : x.stare} · ${progresT(x)}%${x.resp ? ' · ' + x.resp : ''}`) : '<span class="gout">fără date</span>'}</div></div>`;
+        <div class="gt">${e ? bara(e, f, 'b-' + culoare(x, f), x.stare === 'Finalizat' ? null : progresT(x), `${x.nume} · ${fmt(e)}${f !== e ? ' → ' + fmt(f) : ''} · ${flux(x) ? stadiuTxt(x[flux(x).k]) : x.stare} · ${progresT(x)}%${x.resp ? ' · ' + x.resp : ''}`) : '<span class="gout">fără date</span>'}${e ? langa(e, f, etich(progresT(x), f, x.stare === 'Finalizat'), culoare(x, f) === 'rd') : ''}</div></div>`;
     }
   }
   // fundal: weekenduri (săptămâni) sau granițe de lună (luni), linia „azi”
@@ -1058,10 +1070,10 @@ VIEWS.program = () => {
   if (z === 'sapt') {
     for (let i = 0; i < n; i++) { const d = plus(s0, i), w = zs(d);
       if (w === 6) fundal += `<i class="gwe" style="left:${i / n * 100}%;width:${2 / n * 100}%"></i>`;
-      if (w === 1) { fundal += `<i class="gln2" style="left:${i / n * 100}%"></i>`; antet += `<span class="gh-w" style="left:${i / n * 100}%">${fmtSc(d).replace(/ \d{4}$/, '')}</span>`; }
+      if (w === 1) { fundal += `<i class="gln2" style="left:${i / n * 100}%"></i>`; antet += `<span class="gh-w ${i / 7 % 3 ? 'rar' : ''}" style="left:${i / n * 100}%">${fmtSc(d).replace(/ \d{4}$/, '')}</span>`; }
       antet += `<span class="gh-d ${w === 0 || w === 6 ? 'we' : ''} ${d === a ? 'td' : ''}" style="left:${i / n * 100}%;width:${100 / n}%">${+d.slice(8)}</span>`; }
   } else {
-    for (let d = s0; d <= fin_; d = plusLuni(d, 1)) { const i = dif(s0, d); fundal += `<i class="gln2 m" style="left:${i / n * 100}%"></i>`; antet += `<span class="gh-w" style="left:${i / n * 100}%">${LUNI[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}</span>`; }
+    for (let d = s0; d <= fin_; d = plusLuni(d, 1)) { const i = dif(s0, d); fundal += `<i class="gln2 m" style="left:${i / n * 100}%"></i>`; antet += `<span class="gh-w ${(+d.slice(5, 7) - +s0.slice(5, 7) + 12) % 3 ? 'rar' : ''}" style="left:${i / n * 100}%">${LUNI[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}</span>`; }
     for (let d = lunDin(plus(s0, 6)); d <= fin_; d = plus(d, 7)) { const i = dif(s0, d); if (i >= 0) antet += `<span class="gh-d m" style="left:${i / n * 100}%">${+d.slice(8)}</span>`; }
   }
   const azil = a >= s0 && a <= fin_ ? `<i class="gaz" style="left:${(dif(s0, a) + 0.5) / n * 100}%" title="Azi"></i>` : '';
@@ -1079,8 +1091,8 @@ VIEWS.program = () => {
     <label class="tgl"><input type="checkbox" data-chg="setareBool" data-k="doarCuDate" ${doarD ? 'checked' : ''}>Doar cu date</label>
   </div>
   ${rows ? `<div class="gant ${z}"><div class="gxh"><div class="gl">Proiect / sarcină</div><div class="gt">${antet}</div></div>
-    <div class="gbody"><div class="gbg">${fundal}${azil}</div>${rows}</div></div>` : '<div class="card empty">Nimic de afișat cu filtrele alese.</div>'}
-  <p class="hint">Bara proiectului merge de la primul început până la termenul final și e umplută cu progresul; culoarea arată situația. ◆ = termenul final. Click pe un rând deschide fișa.</p>`;
+    <div class="gbody"><div class="gbg">${fundal}</div>${rows}<div class="gbg gbz">${azil}</div></div></div>` : '<div class="card empty">Nimic de afișat cu filtrele alese.</div>'}
+  <p class="hint">Bara proiectului merge de la primul început până la termenul final și e umplută cu progresul; culoarea arată situația. ◆ = termenul final. Punctele de sub bară sunt termenele sarcinilor deschise, roșii dacă sunt depășite; un număr înseamnă mai multe sarcini. Click pe un rând deschide fișa.</p>`;
 };
 
 /* ---------- REGISTRE (Ideal Proiect / HH Architects, Arhis Design) + VERIFICĂRI ---------- */
