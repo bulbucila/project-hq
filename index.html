@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="versiune" content="d5c9cbebd547">
+<meta name="versiune" content="720c3ea0193a">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
@@ -140,7 +140,7 @@
 :root[data-tema="clasic"] .sg-h em{background:none;color:var(--mut2);padding:0}
 :root[data-tema="clasic"] .mbar i,:root[data-tema="clasic"] .mbar.am i,:root[data-tema="clasic"] .mbar.rd i,:root[data-tema="clasic"] .prog .tr i,:root[data-tema="clasic"] .pbar i,:root[data-tema="clasic"] .kseg i.ok{background:var(--acc)}
 :root[data-tema="clasic"] .pbar.auto i{background:#7A7A7A} :root[data-tema="clasic"] .pbar.fin i{background:var(--gr)} :root[data-tema="clasic"] .kseg i.ok{background:var(--gr)}
-:root[data-tema="clasic"] :is(.tp2,.ts2) .pnl .cod,:root[data-tema="clasic"] :is(.treg2,.tver) .nrc .cod{background:none;padding:0;font-size:16px}
+:root[data-tema="clasic"] :is(.tp2,.ts2) .pnl .cod,:root[data-tema="clasic"] :is(.treg2,.tver) .nrc .cod,:root[data-tema="clasic"] .gln .cod{background:none;padding:0;font-size:16px}
 :root[data-tema="clasic"] .fbar{background:var(--ambg);color:var(--amtx);border-color:#6B501C}
 :root[data-tema="clasic"] .kpi{border-top:3px solid var(--k,var(--acc))}
 :root[data-tema="clasic"] .kpi:hover{border-color:var(--line2);border-top-color:var(--k,var(--acc))}
@@ -1163,7 +1163,8 @@ body.anon .nav nav,body.anon .navfoot .undo,body.colab .navfoot .undo{display:no
 
 /* ---------- Program (calendar pe toată lățimea) ---------- */
 .gant{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden;box-shadow:var(--sh1)}
-.gant .gxh,.gant .grw{display:grid;grid-template-columns:270px minmax(0,1fr)}
+.gant{--glw:380px}
+.gant .gxh,.gant .grw{display:grid;grid-template-columns:var(--glw) minmax(0,1fr)}
 .gant .gxh{position:sticky;top:0;z-index:4;background:var(--panel2);border-bottom:1px solid var(--line);height:46px}
 .gant .gxh>.gl{padding:14px 14px;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
 .gant .gt{position:relative;min-width:0}
@@ -1172,25 +1173,26 @@ body.anon .nav nav,body.anon .navfoot .undo,body.colab .navfoot .undo{display:no
 .gh-d.m{width:auto;padding-left:3px;transform:none}
 .gh-az{position:absolute;top:-1px;transform:translateX(-50%);font-size:9.5px;color:var(--acc2);font-weight:700}
 .gant .gbody{position:relative}
-.gbg{position:absolute;left:270px;right:0;top:0;bottom:0;pointer-events:none}
+.gbg{position:absolute;left:var(--glw);right:0;top:0;bottom:0;pointer-events:none}
 .gwe{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,rgba(148,163,184,.08) 0 4px,transparent 4px 8px)}
 .gln2{position:absolute;top:0;bottom:0;border-left:1px solid var(--line3)} .gln2.m{border-left-color:var(--line)}
-.gaz{position:absolute;top:0;bottom:0;border-left:2px solid var(--acc3);opacity:.9}
+.gbz{z-index:2} .gaz{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--acc);box-shadow:0 0 0 1px var(--panel),0 0 10px 1px var(--accb)}
 .gant .grw{border-bottom:1px solid var(--line3);position:relative}
 .gant .grw:last-child{border-bottom:0}
 .gant .gl{display:flex;align-items:center;gap:6px;padding:7px 12px;min-width:0;border-right:1px solid var(--line)}
-.gant .gp{background:var(--panel)} .gant .gp .gl{padding:9px 10px}
+.gant .gp .gl{padding:11px 12px 11px 10px}
 .gant .gp.urg .gl{box-shadow:inset 3px 0 0 #EF4444} .gant .gp.fixat .gl{box-shadow:inset 3px 0 0 var(--acc3)}
 .gln{display:flex;flex-direction:column;min-width:0;cursor:pointer}
-.gln .cod{font-size:12px;margin-right:6px} .gln .tn{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gln>span:first-child{display:inline} .gln small{color:var(--mut);font-size:12px;margin-top:2px;display:flex;align-items:center;gap:6px}
+.gln .pnl{display:flex;align-items:baseline;gap:9px;min-width:0} .gln .cod{flex:none;font-size:13.5px;line-height:1.4;font-weight:650;padding:1px 7px;border-radius:6px;background:var(--accs);color:var(--acc2)} .gln .tn{font-size:16px;line-height:1.35;font-weight:600;letter-spacing:-.01em;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gln small{color:var(--mut);font-size:12.5px;margin-top:4px;display:flex;align-items:center;gap:6px}
 .gln small .chip{font-size:10.5px;padding:0 8px;line-height:17px}
-.gant .gk{cursor:pointer;background:var(--hover2)} .gant .gk:hover{background:var(--hover)}
-.gant .gk .gl{padding-left:40px;flex-direction:column;align-items:flex-start;gap:0}
+.gant .gk{cursor:pointer;background:rgba(148,163,184,.055)} .gant .gk:hover{background:var(--hover)}
+.gant .gk .gl{padding-left:44px;flex-direction:column;align-items:flex-start;gap:0}
 .gant .gk .tn{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .gant .gk small{color:var(--mut);font-size:11.5px}
 .gant .gk.fin .tn{text-decoration:line-through;color:var(--mut)}
-.gb{position:absolute;top:50%;height:12px;margin-top:-6px;border-radius:999px;overflow:hidden;min-width:6px}
+.gant .gt{--by:50%} .gant .gt.cus{--by:23px}
+.gb{position:absolute;top:var(--by);height:10px;margin-top:-5px;border-radius:999px;overflow:hidden;min-width:6px}
 .gb i{display:block;height:100%}
 .gbp{height:14px;margin-top:-7px} .gbp i{opacity:1}
 .gbp.ac{background:var(--accb)} .gbp.ac i{background:linear-gradient(90deg,var(--acc3),var(--acc))}
@@ -1202,12 +1204,19 @@ body.anon .nav nav,body.anon .navfoot .undo,body.colab .navfoot .undo{display:no
 .gb.b-or{background:var(--accb)} .gb.b-or i{background:var(--acc3)}
 .gb.b-am{background:var(--amsoft)} .gb.b-am i{background:var(--am)}
 .gb.b-rd{background:var(--rdl)} .gb.b-rd i{background:var(--rd)}
-.gb.b-gr{background:var(--gr)}
-.gb.tl{border-top-left-radius:0;border-bottom-left-radius:0} .gb.tr{border-top-right-radius:0;border-bottom-right-radius:0}
-.gdl{position:absolute;top:50%;transform:translate(-50%,-50%);color:var(--p-urg);font-size:12px;text-shadow:0 0 3px var(--panel)}
-.gout{position:absolute;top:50%;transform:translateY(-50%);left:8px;font-size:11.5px;color:var(--mut2)}
+.gb.b-gr{background:var(--gr);opacity:.6}
+.gb.cst{border-top-left-radius:0;border-bottom-left-radius:0} .gb.cdr{border-top-right-radius:0;border-bottom-right-radius:0}
+.gdl{position:absolute;top:var(--by);transform:translate(-50%,-50%);color:var(--p-urg);font-size:12px;text-shadow:0 0 3px var(--panel)}
+.gout{position:absolute;top:var(--by);transform:translateY(-50%);left:8px;font-size:11.5px;color:var(--mut2)}
 .gant .gp .gt,.gant .gk .gt{min-height:38px}
-@media (max-width:900px){ .gant .gxh,.gant .grw{grid-template-columns:150px minmax(0,1fr)} .gbg{left:150px} .gant .gk .gl{padding-left:14px} }
+.gtx{position:absolute;z-index:3;top:var(--by);transform:translateY(-50%);display:flex;gap:6px;padding:0 10px;font-size:12px;line-height:1.3;color:var(--mut);white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums;text-shadow:0 0 3px var(--panel),0 0 3px var(--panel),0 0 5px var(--panel)} .gtx b{font-weight:650;color:var(--tx)} .gtx.rd span{color:var(--rdtx)}
+.gtx.cap{padding:1px 7px;margin-right:4px;border-radius:999px;background:var(--panel)}
+.gdl+.gtx.cap{margin-right:22px}
+.gsm{position:absolute;z-index:3;top:46px;transform:translate(-50%,-50%);width:9px;height:9px;padding:0;border:0;border-radius:999px;background:var(--mut);color:var(--panel);font-size:10.5px;font-weight:700;line-height:16px;text-align:center;font-variant-numeric:tabular-nums;transition:box-shadow .15s} .gsm::before{content:'';position:absolute;inset:-5px}
+.gsm:hover{box-shadow:0 0 0 3px var(--hover)} .gsm.nr{width:16px;height:16px} .gsm.azi{background:var(--or)} .gsm.rd{background:var(--rd);color:#fff} .gsm.st{left:6px;transform:translateY(-50%);width:auto;height:16px;padding:0 6px}
+@media (max-width:900px){ .gant{--glw:170px} .gant .gk .gl{padding-left:14px} .gln .pnl{flex-direction:column;align-items:flex-start;gap:3px} .gln .tn{font-size:14px;max-width:100%} .gln small{flex-wrap:wrap} .gtx span,.gh-d,.gh-w.rar{display:none} }
+@media (max-width:1700px){ .gh-d{font-size:9px} }
+@media (min-width:901px) and (max-width:1500px){ .gant{--glw:300px} .gln .tn{font-size:15px} }
 
 /* ---------- telefon / ecran îngust ---------- */
 @media (max-width:1180px){ .kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))} }
@@ -1413,9 +1422,9 @@ body.anon .nav nav,body.anon .navfoot .undo,body.colab .navfoot .undo{display:no
   :root[data-tema="inchis"] .tf-grid>div:nth-child(n){border-right:var(--punct);border-bottom:var(--punct)} :root[data-tema="inchis"] .tf-grid>div:nth-child(2n){border-right:0} :root[data-tema="inchis"] .tf-grid>div:nth-last-child(-n+2){border-bottom:0}
 }
 
-/* Sarcini și Registru proiecte: panoul puțin mai transparent decât celelalte (cerut de user) */
+/* Sarcini, Program și Registru proiecte: panoul puțin mai transparent decât celelalte (cerut de user) */
 @media screen{
-:root[data-tema="inchis"] .tw:has(>:is(.ts2,.treg2,.tver)){background:linear-gradient(180deg,rgba(38,42,48,.46),rgba(20,23,27,.40) 45%,rgba(15,17,20,.42))}
+:root[data-tema="inchis"] .tw:has(>:is(.ts2,.treg2,.tver)),:root[data-tema="inchis"] .gant{background:linear-gradient(180deg,rgba(38,42,48,.46),rgba(20,23,27,.40) 45%,rgba(15,17,20,.42))}
 :root[data-tema="inchis"] :is(.ts2,.treg2,.tver) th,:root[data-tema="inchis"] .ts2 tr.grp td,:root[data-tema="inchis"] .treg2 tr.ry td{background:rgba(26,30,36,.5)}
 :root[data-tema="inchis"] .vcard{background:var(--pan);border-color:rgba(255,255,255,.075);border-radius:16px;box-shadow:var(--pansh)}
 :root[data-tema="inchis"] .vcard:hover{border-color:rgba(255,255,255,.16)} :root[data-tema="inchis"] .vcard.on{border-color:var(--acc3);box-shadow:var(--ring)}
@@ -1483,7 +1492,7 @@ function arataEroare() {
 }
 /* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
    cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
-const VERSIUNE = 'd5c9cbebd547';
+const VERSIUNE = '720c3ea0193a';
 function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
 const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
 async function verificaVersiune() {
@@ -3639,7 +3648,18 @@ VIEWS.program = () => {
   const culoare = (t, f) => t.stare === 'Finalizat' ? 'gr' : f && f < a ? 'rd' : t.stare === 'În lucru' ? 'or' : t.stare === 'În așteptare' ? 'am' : 'gy';
   const inView = (e, f) => e && f && f >= s0 && e <= fin_;
   const umplut = (e, f, prog) => { const ve = e < s0 ? s0 : e, vf = f > fin_ ? fin_ : f, tot = dif(e, f) + 1, pz = dif(e, ve) + (prog / 100) * tot - dif(e, ve); const vis = dif(ve, vf) + 1, uz = (prog / 100) * tot - dif(e, ve); return Math.max(0, Math.min(100, uz / vis * 100)); };   // progresul pe durata întreagă, nu doar pe partea vizibilă
-  const bara = (e, f, cls, prog, titlu) => inView(e, f) ? `<div class="gb ${cls} ${e < s0 ? 'tl' : ''} ${f > fin_ ? 'tr' : ''}" style="left:${poz(e)}%;width:${latime(e < s0 ? s0 : e, f > fin_ ? fin_ : f)}%" title="${esc(titlu)}">${prog != null ? `<i style="width:${umplut(e, f, prog)}%"></i>` : ''}</div>`
+  // progresul și data de sfârșit, scrise lângă bară (sau în capătul ei, când nu mai e loc în dreapta)
+  const langa = (e, f, txt, rosu) => { if (!inView(e, f) || !txt) return ''; const cap = poz(plus(f, 1)), in_ = cap > 86; return `<span class="gtx ${in_ ? 'cap' : ''} ${rosu ? 'rd' : ''}" style="${in_ ? `right:${100 - cap}%` : `left:${cap}%`}">${txt}</span>`; };
+  const etich = (prog, f, gata) => `${gata ? '<b>✓</b>' : prog != null ? `<b>${prog}%</b>` : ''}${f ? `<span>${dataScurta(f)}</span>` : ''}`;
+  // termenele sarcinilor deschise, ca semne sub bara proiectului; cele din aceeași zi (în „Luni”: aceeași săptămână) se adună într-un semn cu număr
+  const semne = (ts, id, deschis) => {
+    const gr = {}, v = [];
+    for (const x of ts) if (deschisa(x) && x.termen && x.termen <= fin_) { const t = x.termen, k = t < s0 ? (t < a ? '<r' : '<') : (z === 'luni' ? lunDin(t) : t) + (t < a ? 'r' : ''); if (!gr[k]) v.push(gr[k] = { l: [], r: t < a, inainte: t < s0, d: t }); gr[k].l.push(x); if (t < gr[k].d) gr[k].d = t; }
+    return v.map(g => { const l = g.l.sort((x, y) => x.termen < y.termen ? -1 : 1), nr = l.length;
+      const titlu = l.slice(0, 12).map(x => `${fmt(x.termen)} · ${x.nume}${x.resp ? ' · ' + x.resp : ''}${x.termen < a ? ' · depășit' : ''}`).join('\n') + (nr > 12 ? `\n… și încă ${nr - 12}` : '');
+      return `<button class="gsm ${g.r ? 'rd' : g.d === a ? 'azi' : ''} ${g.inainte ? 'st' : nr > 1 ? 'nr' : ''}" ${nr === 1 ? `data-act="openT" data-id="${l[0].id}"` : deschis ? '' : `data-act="progDesf" data-id="${id || '-'}"`} ${g.inainte ? '' : `style="left:${poz(g.d) + 100 / n / 2}%"`} title="${esc(titlu)}">${g.inainte ? '◄ ' + nr : nr > 1 ? nr : ''}</button>`; }).join('');
+  };
+  const bara = (e, f, cls, prog, titlu) => inView(e, f) ? `<div class="gb ${cls} ${e < s0 ? 'cst' : ''} ${f > fin_ ? 'cdr' : ''}" style="left:${poz(e)}%;width:${latime(e < s0 ? s0 : e, f > fin_ ? fin_ : f)}%" title="${esc(titlu)}">${prog != null ? `<i style="width:${umplut(e, f, prog)}%"></i>` : ''}</div>`
     : e && f ? `<span class="gout">${f < s0 ? '◄ ' + fmt(f) : fmt(e) + ' ►'}</span>` : '<span class="gout">fără date</span>';
   const resp = P.resp, desf = P.desf || {};
   const respuri = [...new Set(S.sarcini.filter(deschisa).map(x => x.resp).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'ro'));
@@ -3659,16 +3679,17 @@ VIEWS.program = () => {
     const pf = (g.p && g.p.termen) || ts.map(x => interval(x)[1]).filter(Boolean).sort().pop() || pe;
     const c = g.p ? calcP(g.p) : null, sitCls = c ? ({ 'Depășit': 'rd', 'În întârziere': 'am', 'Finalizat': 'gr', 'Suspendat': 'gy' })[c.sit] || 'ac' : 'gy';
     const dl = g.p && g.p.termen && g.p.termen >= s0 && g.p.termen <= fin_ ? `<span class="gdl" style="left:${poz(g.p.termen) + 100 / n / 2}%" title="Termen final proiect: ${fmt(g.p.termen)}">◆</span>` : '';
+    const sm = semne(ts, g.id, deschis), pp = c && c.prog != null ? Math.round(c.prog * 100) : null, gataP = g.p && g.p.faza === 'Finalizat';
     rows += `<div class="grw gp ${g.p && g.p.prio === 'Urgent' ? 'urg' : ''} ${g.p && g.p.fixat ? 'fixat' : ''}">
       <div class="gl"><button class="chvb" data-act="progDesf" data-id="${g.id || '-'}" title="${deschis ? 'Ascunde sarcinile' : 'Arată sarcinile'}">${deschis ? '▾' : '▸'}</button>
-        <div class="gln" ${g.p ? `data-act="openP" data-id="${g.p.id}"` : ''}>${g.p ? `${g.p.cod ? `<span class="cod">${esc(g.p.cod)}</span>` : ''}<span class="tn">${esc(g.p.nume)}</span>` : '<span class="tn mut">Fără proiect</span>'}<small>${ts.filter(deschisa).length} deschise${c ? ' · ' + chipSit(c.sit) : ''}</small></div></div>
-      <div class="gt">${pe ? bara(pe, pf, 'gbp ' + sitCls, c && c.prog != null ? Math.round(c.prog * 100) : null, `${g.p ? g.p.nume : 'Fără proiect'} · ${fmt(pe)} → ${fmt(pf)}${c ? ' · ' + c.sit + (c.prog != null ? ' · ' + pct(c.prog) : '') : ''}`) : '<span class="gout">fără date</span>'}${dl}</div></div>`;
+        <div class="gln" ${g.p ? `data-act="openP" data-id="${g.p.id}" title="${esc(g.p.nume)}"` : ''}><div class="pnl">${g.p ? `${g.p.cod ? `<span class="cod">${esc(g.p.cod)}</span>` : ''}<span class="tn">${esc(g.p.nume)}</span>` : '<span class="tn mut">Fără proiect</span>'}</div><small>${ts.filter(deschisa).length} deschise${c ? ' · ' + chipSit(c.sit) : ''}</small></div></div>
+      <div class="gt ${sm ? 'cus' : ''}">${pe ? bara(pe, pf, 'gbp ' + sitCls, pp, `${g.p ? g.p.nume : 'Fără proiect'} · ${fmt(pe)} → ${fmt(pf)}${c ? ' · ' + c.sit + (c.prog != null ? ' · ' + pct(c.prog) : '') : ''}`) : '<span class="gout">fără date</span>'}${dl}${pe ? langa(pe, pf, etich(pp, pf, gataP), sitCls === 'rd') : ''}${sm}</div></div>`;
     if (deschis) for (const x of ts) {
       nrT++;
       const [e, f] = interval(x);
       rows += `<div class="grw gk ${x.stare === 'Finalizat' ? 'fin' : ''}" data-act="openT" data-id="${x.id}">
         <div class="gl"><span class="tn" title="${esc(x.nume)}">${x.prio === 'Urgent' || x.prio === 'Ridicată' ? `<i class="psym ${CL_PRIO[x.prio]}">${SIM_PRIO[x.prio]}</i>` : ''}${esc(x.nume)}</span>${x.resp && !resp ? `<small>${esc(x.resp)}</small>` : ''}</div>
-        <div class="gt">${e ? bara(e, f, 'b-' + culoare(x, f), x.stare === 'Finalizat' ? null : progresT(x), `${x.nume} · ${fmt(e)}${f !== e ? ' → ' + fmt(f) : ''} · ${flux(x) ? stadiuTxt(x[flux(x).k]) : x.stare} · ${progresT(x)}%${x.resp ? ' · ' + x.resp : ''}`) : '<span class="gout">fără date</span>'}</div></div>`;
+        <div class="gt">${e ? bara(e, f, 'b-' + culoare(x, f), x.stare === 'Finalizat' ? null : progresT(x), `${x.nume} · ${fmt(e)}${f !== e ? ' → ' + fmt(f) : ''} · ${flux(x) ? stadiuTxt(x[flux(x).k]) : x.stare} · ${progresT(x)}%${x.resp ? ' · ' + x.resp : ''}`) : '<span class="gout">fără date</span>'}${e ? langa(e, f, etich(progresT(x), f, x.stare === 'Finalizat'), culoare(x, f) === 'rd') : ''}</div></div>`;
     }
   }
   // fundal: weekenduri (săptămâni) sau granițe de lună (luni), linia „azi”
@@ -3676,10 +3697,10 @@ VIEWS.program = () => {
   if (z === 'sapt') {
     for (let i = 0; i < n; i++) { const d = plus(s0, i), w = zs(d);
       if (w === 6) fundal += `<i class="gwe" style="left:${i / n * 100}%;width:${2 / n * 100}%"></i>`;
-      if (w === 1) { fundal += `<i class="gln2" style="left:${i / n * 100}%"></i>`; antet += `<span class="gh-w" style="left:${i / n * 100}%">${fmtSc(d).replace(/ \d{4}$/, '')}</span>`; }
+      if (w === 1) { fundal += `<i class="gln2" style="left:${i / n * 100}%"></i>`; antet += `<span class="gh-w ${i / 7 % 3 ? 'rar' : ''}" style="left:${i / n * 100}%">${fmtSc(d).replace(/ \d{4}$/, '')}</span>`; }
       antet += `<span class="gh-d ${w === 0 || w === 6 ? 'we' : ''} ${d === a ? 'td' : ''}" style="left:${i / n * 100}%;width:${100 / n}%">${+d.slice(8)}</span>`; }
   } else {
-    for (let d = s0; d <= fin_; d = plusLuni(d, 1)) { const i = dif(s0, d); fundal += `<i class="gln2 m" style="left:${i / n * 100}%"></i>`; antet += `<span class="gh-w" style="left:${i / n * 100}%">${LUNI[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}</span>`; }
+    for (let d = s0; d <= fin_; d = plusLuni(d, 1)) { const i = dif(s0, d); fundal += `<i class="gln2 m" style="left:${i / n * 100}%"></i>`; antet += `<span class="gh-w ${(+d.slice(5, 7) - +s0.slice(5, 7) + 12) % 3 ? 'rar' : ''}" style="left:${i / n * 100}%">${LUNI[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}</span>`; }
     for (let d = lunDin(plus(s0, 6)); d <= fin_; d = plus(d, 7)) { const i = dif(s0, d); if (i >= 0) antet += `<span class="gh-d m" style="left:${i / n * 100}%">${+d.slice(8)}</span>`; }
   }
   const azil = a >= s0 && a <= fin_ ? `<i class="gaz" style="left:${(dif(s0, a) + 0.5) / n * 100}%" title="Azi"></i>` : '';
@@ -3697,8 +3718,8 @@ VIEWS.program = () => {
     <label class="tgl"><input type="checkbox" data-chg="setareBool" data-k="doarCuDate" ${doarD ? 'checked' : ''}>Doar cu date</label>
   </div>
   ${rows ? `<div class="gant ${z}"><div class="gxh"><div class="gl">Proiect / sarcină</div><div class="gt">${antet}</div></div>
-    <div class="gbody"><div class="gbg">${fundal}${azil}</div>${rows}</div></div>` : '<div class="card empty">Nimic de afișat cu filtrele alese.</div>'}
-  <p class="hint">Bara proiectului merge de la primul început până la termenul final și e umplută cu progresul; culoarea arată situația. ◆ = termenul final. Click pe un rând deschide fișa.</p>`;
+    <div class="gbody"><div class="gbg">${fundal}</div>${rows}<div class="gbg gbz">${azil}</div></div></div>` : '<div class="card empty">Nimic de afișat cu filtrele alese.</div>'}
+  <p class="hint">Bara proiectului merge de la primul început până la termenul final și e umplută cu progresul; culoarea arată situația. ◆ = termenul final. Punctele de sub bară sunt termenele sarcinilor deschise, roșii dacă sunt depășite; un număr înseamnă mai multe sarcini. Click pe un rând deschide fișa.</p>`;
 };
 
 /* ---------- REGISTRE (Ideal Proiect / HH Architects, Arhis Design) + VERIFICĂRI ---------- */
