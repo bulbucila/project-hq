@@ -6,6 +6,7 @@ css = (src / "app.css").read_text(encoding="utf-8")
 import base64
 font = lambda n: "data:font/woff2;base64," + base64.b64encode((src / "fonts" / n).read_bytes()).decode()   # Inter, inclus în pagină (fără cereri externe)
 css = css.replace("__INTER_LATIN__", font("inter-latin.woff2")).replace("__INTER_RO__", font("inter-ro.woff2"))
+css = css.replace("__MONO_LATIN__", font("geist-mono-latin.woff2")).replace("__MONO_RO__", font("geist-mono-ro.woff2"))   # Geist Mono (OFL): textul secundar din tema închisă
 js = (src / "online.js").read_text(encoding="utf-8") + "\n" + (src / "app.js").read_text(encoding="utf-8")
 esc = lambda t: t.replace("</", "<\\/")
 SDK = "12.16.0"
