@@ -5258,6 +5258,41 @@ function arataRaportImport(nume, r) {
     renderEditor(); setDirty(true); autosave();
   });
 }
+/* --- ajutoare pentru coloana de calcul din Excel (I = textul calculului, K = valoarea) --- */
+/* ROUND(x,2) / ROUNDUP(x,2) în jurul întregii formule → x (aplicația rotunjește oricum fiecare rând la 2 zecimale) */
+function faraRound(fx) {
+  const m = /^\s*ROUND(?:UP)?\((.*),\s*(\d+)\)\s*$/i.exec(String(fx || '')); if (!m || +m[2] < 2) return fx;
+  let n = 0; for (const ch of m[1]) { if (ch === '(') n++; else if (ch === ')' && --n < 0) return fx; }
+  return n === 0 ? m[1] : fx;
+}
+/* funcția proprie din fișierele biroului: Evalu(I12), [1]!Evalu(I12)… → I12 */
+const faraEvalu = (fx) => fx && fx.replace(/(?:'[^']*'!|\[\d+\]!|[\w.]+!)?\b[\w.]*eval\w*\(\s*(I\d+)\s*\)/gi, '$1');
+/* "2*"&K5&"*3" sau CONCATENATE("2*",K5,"*3") → 2*K5*3; null dacă formula nu e un text lipit din bucăți */
+function formulaDinText(fx) {
+  let s = String(fx || '').trim(); const m = /^CONCAT(?:ENATE)?\((.*)\)$/i.exec(s); if (m) s = m[1];
+  if (!s.includes('"')) return null;
+  const re = m ? /\s*(?:"((?:[^"]|"")*)"|([KMI]\d+))\s*(,|$)/gy : /\s*(?:"((?:[^"]|"")*)"|([KMI]\d+))\s*(&|$)/gy;
+  let out = '', x, poz = 0;
+  while (poz < s.length && (x = re.exec(s))) { out += x[2] ? x[2].toUpperCase() : x[1].replace(/""/g, '"').replace(/(\d),(\d)/g, '$1.$2'); poz = re.lastIndex; if (!x[3]) break; }
+  return poz >= s.length ? out : null;
+}
+/* valoarea unei expresii fără referințe; null dacă nu e expresie */
+function valoareExpr(expr) {
+  try { const ast = parseNou(String(expr)); if (!ast) return null; const v = evalAst(ast, {}); return isFinite(v) ? v : null; } catch (e) { return null; }
+}
+/* „2 buc x 3,5 m = 7 mp” → „2 * 3,5”: calculul dintr-un text cu cuvinte, doar dacă dă valoarea din Excel */
+function calculDinText(t, kv) {
+  if (typeof kv !== 'number') return null;
+  const lit = 'a-zăâîșțşţ';
+  const curat = (s) => s.replace(new RegExp('(\\d\\s*(?:ml|mp|cm|m|buc))x(?=\\s*\\d)', 'gi'), '$1 *')
+    .replace(new RegExp('(^|[^' + lit + '])[x×](?=\\s*[\\d(])', 'gi'), '$1*')
+    .replace(/\b(sqrt|abs)(?=\s*\()/gi, (m) => (m.toLowerCase() === 'abs' ? '\u0001' : '\u0002'))
+    .replace(new RegExp('[' + lit + '][' + lit + '.²³]*\\d?', 'gi'), ' ').replace(/[²³]/g, ' ')
+    .replace(/\(\s*\)/g, ' ').replace(/\u0001/g, 'abs').replace(/\u0002/g, 'sqrt').replace(/[\s,;:.]+$/, '').replace(/\s+/g, ' ').trim();
+  const cand = []; for (const x of [t].concat(t.split('='))) { cand.push(x); if (x.includes(':')) cand.push(x.slice(x.lastIndexOf(':') + 1)); }
+  for (const x of cand) { const e = curat(x); if (!/\d\s*\)*\s*[-+*\/^]|sqrt/i.test(e)) continue; const v = valoareExpr(e); if (v != null && Math.abs(v - kv) <= 0.0101) return e; }
+  return null;
+}
 function importaWorkbook(wb) {
   const X = window.XLSX;
   const numeA = wb.SheetNames.find((n) => /antem/i.test(n)) || wb.SheetNames.find((n) => JSON.stringify(wb.Sheets[n]).includes('ROTUND'));
@@ -5305,11 +5340,11 @@ function importaWorkbook(wb) {
     if (!cur) continue;
     if (S(i).toUpperCase() === 'ROTUND') { cur.rotund = { row: r, f: F(r, 10), kv: V(r, 10), um: S(V(r, 11)) }; rowInfo.set(r, { b: cur, k: 'rot' }); continue; }
     if (f === '-' || hh === ':' || (i != null && S(i) !== '' && j === '=') || (/corec/i.test(g) && j === '=' && F(r, 10))) {
-      const kf = F(r, 10); const fI = F(r, 8);
+      const kf = faraEvalu(F(r, 10)); const fI = F(r, 8);
       const L = { row: r, desc: g, iv: i, if_: fI || ((i == null || S(i) === '') && kf && !/^ROUND(UP)?\(I\d+/i.test(kf) ? kf : null), kf, um: S(V(r, 11)), kv: V(r, 10), cheie: f === '-' ? e : '', mk: g ? marcatInExcel(r, 6) : false };
       cur.calc.push(L); rowInfo.set(r, { b: cur, k: 'calc', L }); continue;
     }
-    if (j === '=' && F(r, 10)) { cur.subtot.push({ row: r, f: F(r, 10) }); rowInfo.set(r, { b: cur, k: 'subt', f: F(r, 10) }); continue; }
+    if (j === '=' && F(r, 10)) { const fS = faraRound(F(r, 10)); cur.subtot.push({ row: r, f: fS }); rowInfo.set(r, { b: cur, k: 'subt', f: fS }); continue; }
     if (e) {
       // un text între rândurile de calcul (ex. „• la etaj 1:”) rămâne subtitlu la locul lui; înainte de ele e explicație
       if (cur.calc.length) { const L = { row: r, text: e }; cur.calc.push(L); rowInfo.set(r, { b: cur, k: 'text' }); }
@@ -5346,10 +5381,11 @@ function importaWorkbook(wb) {
   for (const b of toate) {
     b.corectie = null; b.inTotal = null;
     const dinBloc = (rw) => { const inf = rowInfo.get(rw); return !!inf && inf.b === b; };
-    const lc = b.calc.find((L) => /corec/i.test(L.desc) && L.if_ && (function () { const mm = /^(?:SUM\()?K(\d+)/i.exec(L.if_); return mm && dinBloc(+mm[1] - 1); })());
+    const lc = b.calc.find((L) => /corec/i.test(L.desc) && L.if_ && (function () { const mm = /^(?:SUM)?\(?K(\d+)/i.exec(L.if_); return mm && dinBloc(+mm[1] - 1); })());
     if (lc) {
       let m;
       if ((m = /^SUM\(K(\d+):K(\d+)\)(?:\*([\d.]+))?$/i.exec(lc.if_))) { b.corectie = m[3] ? r2((+m[3] - 1) * 100 * 100) / 100 : 0; { const a1 = +m[1] - 1, a2 = +m[2] - 1; b.inTotal = (L) => L.row >= a1 && L.row <= a2; } lc.corectie = true; }
+      else if ((m = /^\((K\d+(?:\+K\d+)+)\)(?:\*([\d.]+))?$/i.exec(lc.if_))) { b.corectie = m[2] ? r2((+m[2] - 1) * 100 * 100) / 100 : 0; const rs = new Set(m[1].match(/\d+/g).map((x) => +x - 1)); b.inTotal = (L) => rs.has(L.row); lc.corectie = true; }
       else if ((m = /^K(\d+)(?:\*([\d.]+))?$/i.exec(lc.if_))) {
         b.corectie = m[2] ? r2((+m[2] - 1) * 100 * 100) / 100 : 0; lc.corectie = true;
         const rw = +m[1] - 1; const inf = rowInfo.get(rw); let mm;
@@ -5375,6 +5411,7 @@ function importaWorkbook(wb) {
         if (inf && inf.k === 'calc' && !b.inTotal) { const rw = +m[1] - 1; b.inTotal = (L) => L.row === rw; }
         break;
       }
+      if (/^\(?K\d+(?:\+K\d+)+\)?$/i.test(tinta)) { if (!lc) { const rs = new Set(tinta.match(/\d+/g).map((x) => +x - 1)); if ([...rs].every((x) => (rowInfo.get(x) || {}).k === 'calc')) b.inTotal = (L) => rs.has(L.row); } break; }
       if ((m = /^SUM\(K(\d+)(?::K(\d+))?\)$/i.exec(tinta))) { if (!lc) { const a1 = +m[1] - 1, a2 = +(m[2] || m[1]) - 1; b.inTotal = (L) => L.row >= a1 && L.row <= a2; } break; }
       break;
     }
@@ -5409,22 +5446,49 @@ function importaWorkbook(wb) {
       if (colL === 'M') { const inf = rowInfo.get(+row - 1); if (inf && inf.k === 'head') return '[#' + inf.b.id + ']'; ok = false; return mm; }
       const t = kRef(+row - 1, b); if (!t) { ok = false; return mm; } return t;   // I<rând> = valoarea rândului (K e aceeași, rotunjită)
     }));
+    s = faraChei(s, (s) => s.replace(/\bPI\(\)/gi, 'pi').replace(/\b(SQRT|ABS)\(/gi, (mm, n) => n.toLowerCase() + '(').replace(/,/g, ';'));   // în formulele din fișier virgula desparte doar argumentele
     if (/[A-Z]{2,}\(|![A-Z]|\b[A-Z]{1,3}\d+\b/.test(s.replace(/\{[^{}]*\}/g, '').replace(/\bSUM\(/g, '('))) ok = false;
-    return ok ? s : null;
+    if (ok) { try { parseNou(s); } catch (e) { ok = false; } }
+    return ok && !(L && L.lid && new RegExp('(^|[^.])r#' + L.lid + '\\b').test(s)) ? s : null;   // un rând nu se poate referi la el însuși
   };
   for (const b of toate) {
     b.linii = b.liniiOk.map((L) => {
       if (L.text) return { id: L.lid, text: true, desc: L.text };
-      let expr = '';
-      const kAlt = L.kf && !/^ROUND(UP)?\((Evalu\()?I\d+\)?,\s*\d+\)$/i.test(L.kf) && !/^I\d+$/i.test(L.kf) ? L.kf : null;   // K calculat altfel decât din I
-      if (kAlt) { expr = convFormula(kAlt, b, L); if (expr == null) { expr = String(L.kv != null ? L.kv : 0); avert.push('poz. ' + b.nrExcel + ', „' + (L.desc || 'rând') + '”: formula =' + kAlt + ' a fost înlocuită cu valoarea ei (' + expr + ').'); } }
-      else if (L.if_) { expr = convFormula(L.if_, b, L); if (expr == null) { expr = String(typeof L.iv === 'number' ? L.iv : (L.kv != null ? L.kv : 0)); avert.push('poz. ' + b.nrExcel + ', „' + (L.desc || 'rând') + '”: formula =' + L.if_ + ' a fost înlocuită cu valoarea ei (' + expr + ').'); } }
-      else if (typeof L.iv === 'number') expr = String(L.iv);
-      else if (L.iv != null) {
-        expr = S(L.iv);
-        try { parseNou(expr); } catch (e) { avert.push('poz. ' + b.nrExcel + ', „' + (L.desc || 'rând') + '”: „' + expr + '” nu e o expresie; am pus valoarea ' + L.kv + '.'); expr = String(L.kv != null ? L.kv : 0); }
+      // Ordinea: formula cu legături la alte rânduri → textul calculului din I → formula fără legături → valoarea.
+      // Cuvintele care nu pot sta într-un calcul rămân în explicația rândului, ca să nu se piardă nimic.
+      let expr = null, desc = L.desc;
+      const areRef = (s) => /\[#|r#|\{/.test(s || '');
+      const tI = L.iv != null && typeof L.iv !== 'number' ? S(L.iv) : '';
+      const kv = typeof L.kv === 'number' ? L.kv : null;
+      let deI = null;   // calculul din coloana I, cu legături dacă I e o formulă
+      if (L.if_ && L.if_ !== L.kf) { const t = formulaDinText(L.if_); deI = convFormula(faraRound(t != null ? t : L.if_), b, L); }
+      const tIok = tI && (() => { try { return !!parseNou(tI); } catch (e) { return false; } })();
+      if (deI == null && tIok) deI = tI;
+      if (deI == null && typeof L.iv === 'number') deI = String(L.iv);
+      const dinI = !L.kf || /^(ROUND(UP)?\(I\d+,\s*\d+\)|I\d+)$/i.test(L.kf);   // K doar rotunjește coloana I
+      if (dinI) expr = deI;
+      else {
+        const pr1 = L.row + 1; let fk = faraRound(L.kf);
+        if (new RegExp('\\bI' + pr1 + '\\b').test(fk)) {   // K = I<rândul acesta> * ceva: pun calculul din I în locul lui
+          fk = deI == null ? null : convFormula(fk.replace(new RegExp('\\bI' + pr1 + '\\b', 'g'), 'PI()'), b, null);
+          if (fk != null) fk = fk.replace(/\bpi\b/g, () => '(' + deI + ')');
+        } else fk = convFormula(fk, b, L);
+        const vI = deI != null && !areRef(deI) && !(fk != null && /^-?[\d.,]+$/.test(deI)) ? valoareExpr(deI) : null;   // un simplu număr în I nu ia locul formulei din K
+        if (areRef(fk)) expr = fk;
+        else if (areRef(deI) || (vI != null && kv != null && Math.abs(vI - kv) <= 0.0101)) expr = deI;   // textul așa cum e scris în I
+        else expr = fk;
       }
-      const o = { id: L.lid, desc: L.desc, expr, um: L.um, inTotal: b.inTotal ? !!b.inTotal(L) : true };
+      const pastreaza = (t) => { if (t && !norm(desc || '').includes(norm(t))) desc = desc ? desc + ' (' + t + ')' : t; };
+      if (tI && !tIok) {
+        if (expr == null || !areRef(expr)) { const c = calculDinText(tI, kv); if (c) expr = c; }
+        pastreaza(tI);
+      }
+      if (expr == null) {
+        const f0 = !dinI ? L.kf : L.if_; expr = String(kv != null ? kv : (typeof L.iv === 'number' ? L.iv : 0));
+        if (tIok) pastreaza(tI);
+        avert.push('poz. ' + b.nrExcel + ', „' + (L.desc || 'rând') + '”: ' + (f0 ? 'formula =' + f0 : '„' + tI + '”') + ' nu se poate transforma în calcul; am pus valoarea ' + expr + (tI ? ', iar textul e în explicația rândului.' : '.'));
+      }
+      const o = { id: L.lid, desc, expr, um: L.um, inTotal: b.inTotal ? !!b.inTotal(L) : true };
       if (L.cheie) o.cheie = L.cheie;
       if (L.mk) o.marcat = true;
       return o;
