@@ -1209,6 +1209,13 @@ body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage
 @media (max-width:1500px){ .gh-d.alt:not(.td),.gh-d.td+.gh-d,.gh-d:has(+.td){visibility:hidden} .gh-d{font-size:10px} }
 @media (min-width:901px) and (max-width:1500px){ .gant{--glw:300px} .gln .tn{font-size:15px} }
 
+/* Program pe persoane: încărcarea pe săptămâni */
+.gant .gpr .gt{min-height:78px;--by:24px} .gpr .gsm{top:63px}
+.gic{position:absolute;top:0;height:51px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 3px;min-width:0} .gic i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:var(--acc3);opacity:.55;transition:opacity .15s} .gic b{font-size:12px;line-height:17px;font-weight:650;color:var(--tx2);font-variant-numeric:tabular-nums}
+.gic:hover i{opacity:.9} .gic.peste i{background:var(--am);opacity:.8} .gic.peste b{color:var(--amtx)}
+.gant .gk small.gkp{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .gkp b{font-weight:650;color:var(--acc2)}
+@media (max-width:900px){ .gic{padding:0 1px} .luni .gic b{display:none} }
+
 /* Program: sarcinile fără date */
 .fd{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);box-shadow:var(--sh1);margin-bottom:14px;overflow:hidden}
 .fdh{display:flex;align-items:baseline;gap:9px;width:100%;padding:12px 14px;border:0;background:none;color:var(--mut);font-size:13px;text-align:left;transition:background .15s} .fdh:hover{background:var(--hover2)} .fdh b{font-size:14.5px;font-weight:600;color:var(--tx)} .fdc{width:14px;font-size:12px}
