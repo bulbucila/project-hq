@@ -2,13 +2,13 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="versiune" content="386733df260f">
+<meta name="versiune" content="14e47b1b5ee3">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#16191F">
+<meta name="theme-color" content="#0A0B0D">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-260 -780 3070 3070'%3E%3Crect x='-260' y='-780' width='3070' height='3070' rx='600' fill='%23fff'/%3E%3Crect x='-33.2' y='0' width='149.4' height='1510' fill='%23404040'/%3E%3Crect x='2433.8' y='0' width='149.4' height='1510' fill='%23404040'/%3E%3Crect x='1047.4' y='0' width='151.2' height='1510' fill='%2344b67b'/%3E%3Crect x='1351.4' y='0' width='151.2' height='1510' fill='%2344b67b'/%3E%3Crect x='317' y='680.8' width='848' height='149.4' fill='%2344b67b'/%3E%3Crect x='1385' y='680.8' width='848' height='149.4' fill='%2344b67b'/%3E%3C/svg%3E">
 <script>/* tema aleasă: închisă (implicit), luminoasă sau clasică; pusă înainte de stiluri ca să nu clipească pagina */
 (function () { var t = null; try { t = localStorage.getItem('projecthq.tema'); } catch (e) {} document.documentElement.dataset.tema = t === 'luminos' || t === 'clasic' ? t : 'inchis'; })();
@@ -67,7 +67,7 @@
 @media screen{
 :root[data-tema="inchis"]{
   color-scheme:dark;
-  --bg:#16191F; --bg2:#282C34; --panel:#1E2228; --panel2:#1A1E24; --hover:#2B2F36; --hover2:#24282F;
+  --bg:#0A0B0D; --bg2:#282C34; --panel:#1E2228; --panel2:#1A1E24; --hover:#2B2F36; --hover2:#24282F;
   --line:#30333A; --line2:#41464F; --line3:#2A2D34; --line2h:#535862;
   --tx:#F1F5F9; --tx2:#CFD5DD; --mut:#9BA4B1; --mut2:#6C7583;
   --acc:#2DD4BF; --acc2:#5EEAD4; --acc3:#14B8A6; --accs:rgba(45,212,191,.10); --accb:rgba(45,212,191,.18); --accl:rgba(45,212,191,.36); --acct:#99F6E4;
@@ -1315,6 +1315,18 @@ body.anon .nav nav,body.anon .navfoot .undo,body.colab .navfoot .undo{display:no
 .fw .on-rez{margin:12px 20px 0;border-radius:var(--rb)}
 .z-ok{background:var(--grbg,rgba(34,197,94,.12));color:var(--grtx,#86efac)}
 
+/* ---------- Tema închisă: fundal carbon (hexagoane, lumină de sus, estompare în jos), meniu negru, carduri puțin transparente ---------- */
+/* Doar pe ecran. Fundalul stă pe body, iar conținutul derulează în main, deci modelul rămâne pe loc. */
+@media screen{
+:root[data-tema="inchis"] body{background:
+  radial-gradient(75% 62% at 56% 0%,rgba(10,11,13,0) 0%,rgba(10,11,13,.25) 30%,rgba(10,11,13,.72) 62%,#0A0B0D 100%),
+  radial-gradient(48% 42% at 56% 0%,rgba(225,232,238,0.09),rgba(225,232,238,0) 100%),
+  url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2217.321%22 height=%2230%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop stop-color=%22%231F2327%22/%3E%3Cstop offset=%221%22 stop-color=%22%230F1113%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22b%22 x1=%221%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop stop-color=%22%231F2327%22/%3E%3Cstop offset=%221%22 stop-color=%22%230F1113%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2217.321%22 height=%2230%22 fill=%22%23050607%22/%3E%3Cpolygon points=%228.66,0.75 16.67,5.38 16.67,14.62 8.66,19.25 0.65,14.62 0.65,5.37%22 fill=%22url(%23a)%22/%3E%3Cpath d=%22M0.65 5.37L8.66 0.75L16.67 5.38%22 fill=%22none%22 stroke=%22%2330353B%22 stroke-width=%22.7%22/%3E%3Cpolygon points=%220.00,15.75 8.01,20.38 8.01,29.62 0.00,34.25 -8.01,29.62 -8.01,20.38%22 fill=%22url(%23b)%22/%3E%3Cpath d=%22M-8.01 20.38L0.00 15.75L8.01 20.38%22 fill=%22none%22 stroke=%22%2330353B%22 stroke-width=%22.7%22/%3E%3Cpolygon points=%2217.32,15.75 25.33,20.38 25.33,29.62 17.32,34.25 9.31,29.62 9.31,20.38%22 fill=%22url(%23b)%22/%3E%3Cpath d=%22M9.31 20.38L17.32 15.75L25.33 20.38%22 fill=%22none%22 stroke=%22%2330353B%22 stroke-width=%22.7%22/%3E%3Cpolygon points=%220.00,-14.25 8.01,-9.62 8.01,-0.38 0.00,4.25 -8.01,-0.38 -8.01,-9.62%22 fill=%22url(%23b)%22/%3E%3Cpath d=%22M-8.01 -9.62L0.00 -14.25L8.01 -9.62%22 fill=%22none%22 stroke=%22%2330353B%22 stroke-width=%22.7%22/%3E%3Cpolygon points=%2217.32,-14.25 25.33,-9.62 25.33,-0.38 17.32,4.25 9.31,-0.38 9.31,-9.62%22 fill=%22url(%23b)%22/%3E%3Cpath d=%22M9.31 -9.62L17.32 -14.25L25.33 -9.62%22 fill=%22none%22 stroke=%22%2330353B%22 stroke-width=%22.7%22/%3E%3Cpolygon points=%228.66,30.75 16.67,35.38 16.67,44.62 8.66,49.25 0.65,44.62 0.65,35.38%22 fill=%22url(%23a)%22/%3E%3Cpath d=%22M0.65 35.38L8.66 30.75L16.67 35.38%22 fill=%22none%22 stroke=%22%2330353B%22 stroke-width=%22.7%22/%3E%3C/svg%3E") 0 0/17.321px 30px,#0A0B0D}
+:root[data-tema="inchis"] .nav{background:#0F1114;border-right-color:#23262B}
+:root[data-tema="inchis"] :is(.card,.kpi,.tw,.gant){background:rgba(30,34,40,.62)}
+:root[data-tema="inchis"] .gant .gp{background:transparent}   /* lasă să se vadă linia de azi și weekendurile */
+}
+
 </style>
 </head>
 <body>
@@ -1377,7 +1389,7 @@ function arataEroare() {
 }
 /* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
    cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
-const VERSIUNE = '386733df260f';
+const VERSIUNE = '14e47b1b5ee3';
 function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
 const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
 async function verificaVersiune() {
@@ -3059,7 +3071,7 @@ function renderNav() {
   stare();
 }
 /* tema: închisă (implicit), luminoasă sau clasică (paleta de dinainte); alegerea se ține minte pe fiecare dispozitiv */
-const LS_TEMA = 'projecthq.tema', TEME = { inchis: '#16191F', luminos: '#F8FAFC', clasic: '#1B1B1B' };   // tema → culoarea barei browserului
+const LS_TEMA = 'projecthq.tema', TEME = { inchis: '#0A0B0D', luminos: '#F8FAFC', clasic: '#1B1B1B' };   // tema → culoarea barei browserului
 const temaCurenta = () => document.documentElement.dataset.tema in TEME ? document.documentElement.dataset.tema : 'inchis';
 function temaUI() {
   const t = temaCurenta(), m = $('meta[name="theme-color"]');
