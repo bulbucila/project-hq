@@ -713,8 +713,8 @@ VIEWS.panou = () => {
   const ZI_INI = ['D', 'L', 'M', 'M', 'J', 'V', 'S'], maxU = Math.max(...ev.urm.map(x => x.n), 1);
   const kc = (l, v, extra, badge, viz, nota, f, kid) => `<button class="kpi" data-k="${kid}" data-act="go" data-v="${f[0]}" ${f[1] ? `data-f="${f[1]}"` : ''}${resp && f[0] === 'sarcini' ? ` data-q="${esc(resp)}"` : ''}>
     <div class="k-h"><span class="k-l">${l}</span>${badge}</div>
-    <div class="k-v"><b>${v}</b>${extra ? `<span>${extra}</span>` : ''}</div>
-    <div class="k-viz">${viz}</div><div class="k-n">${nota}</div></button>`;
+    <div class="k-in"><div class="k-v"><b>${v}</b>${extra ? `<span>${extra}</span>` : ''}</div>
+    <div class="k-viz">${viz}</div><div class="k-n">${nota}</div></div></button>`;
   const kpis = [
     kc('Proiecte active', proiecteActive.length, resp ? `cu sarcinile lui ${esc(resp.split(' ').slice(-1)[0])}` : `din ${k.pt}`,
       progMed == null ? '' : insigna('neutru', '', `Ø ${progMed}% progres`, 'Progresul mediu al proiectelor active'),
@@ -743,7 +743,7 @@ VIEWS.panou = () => {
   const zileS = z => z == null ? '' : z < 0 ? `<span class="zl rd">întârziată ${-z} ${-z === 1 ? 'zi' : 'zile'}</span>` : z === 0 ? '<span class="zl or">azi</span>' : `<span class="zl ${z <= 7 ? 'am' : ''}">${z} ${z === 1 ? 'zi' : 'zile'}</span>`;
   const randS = x => `<div class="sr" data-act="openT" data-id="${x.id}"><div class="sr-n">${x.prio === 'Urgent' || x.prio === 'Ridicată' ? `<i class="psym ${CL_PRIO[x.prio]}" title="${x.prio}">${SIM_PRIO[x.prio]}</i>` : ''}<span class="tn">${esc(x.nume)}</span>${x.fixat ? `<i class="sr-pin" title="Fixată">${ICON.pin}</i>` : ''}<small>${esc(numeProiect(x.proiect) || 'fără proiect')}</small></div>
     <div class="sr-t">${chipT(x)}<span class="sr-d">${x.termen ? dataScurta(x.termen) : ''}${zileS(zileRamase(x))}</span></div></div>`;
-  const saptamana = grupe.length ? grupe.map(g => `<div class="sg-h ${g.cls}">${g.titlu} <em>${g.ts.length}</em></div>${g.ts.slice(0, (ui.pext || {})['sapt-' + g.filtru + '-' + g.cls] ? g.ts.length : MAXG).map(randS).join('')}${g.ts.length > MAXG ? `<button class="lnk pmore" data-act="pExt" data-k="sapt-${g.filtru}-${g.cls}">${(ui.pext || {})['sapt-' + g.filtru + '-' + g.cls] ? 'Arată mai puține' : `+ încă ${g.ts.length - MAXG}`}</button>` : ''}`).join('')
+  const saptamana = grupe.length ? grupe.map(g => `<div class="sg-h ${g.cls}">${g.titlu} <em>${g.ts.length}</em></div><div class="lst">${g.ts.slice(0, (ui.pext || {})['sapt-' + g.filtru + '-' + g.cls] ? g.ts.length : MAXG).map(randS).join('')}</div>${g.ts.length > MAXG ? `<button class="lnk pmore" data-act="pExt" data-k="sapt-${g.filtru}-${g.cls}">${(ui.pext || {})['sapt-' + g.filtru + '-' + g.cls] ? 'Arată mai puține' : `+ încă ${g.ts.length - MAXG}`}</button>` : ''}`).join('')
     : '<div class="empty">Nimic întârziat, urgent sau cu termen în următoarele 7 zile.</div>';
   // Proiecte de urmărit: depășite, în întârziere, urgente, fixate (doar cele active)
   const ORD = { 'Depășit': 0, 'În întârziere': 1 };
@@ -763,8 +763,8 @@ VIEWS.panou = () => {
     <div class="ph-a">${filtru}<button class="btn pri" data-act="nouT">${ICON.plus}Sarcină nouă</button></div></header>
   <section class="kpis k4">${kpis.join('')}</section>
   <div class="grid2 pgrid">
-    <section class="card"><div class="ch"><h2>Săptămâna aceasta</h2><span class="sp"></span><button class="lnk" data-act="go" data-v="sarcini" data-f="deschise"${resp ? ` data-q="${esc(resp)}"` : ''}>Toate sarcinile →</button></div>${saptamana}</section>
-    <section class="card"><div class="ch"><h2>Proiecte de urmărit</h2>${urm.length ? `<span class="cnt">${urm.length}</span>` : ''}<span class="sp"></span><button class="lnk" data-act="go" data-v="proiecte">Toate proiectele →</button></div>
+    <section class="card"><div class="ch"><i class="ch-i" aria-hidden="true">${ICON.sarcini}</i><h2>Săptămâna aceasta</h2><span class="sp"></span><button class="lnk" data-act="go" data-v="sarcini" data-f="deschise"${resp ? ` data-q="${esc(resp)}"` : ''}>Toate sarcinile →</button></div>${saptamana}</section>
+    <section class="card"><div class="ch"><i class="ch-i" aria-hidden="true">${ICON.proiecte}</i><h2>Proiecte de urmărit</h2>${urm.length ? `<span class="cnt">${urm.length}</span>` : ''}<span class="sp"></span><button class="lnk" data-act="go" data-v="proiecte">Toate proiectele →</button></div>
       ${urm.length ? urm.map(randP).join('') : '<div class="empty">Niciun proiect depășit, în întârziere, urgent sau fixat.</div>'}</section>
   </div>
   ${panouFluxuri(ts)}
@@ -784,18 +784,18 @@ function panouFluxuri(ts) {
   const carduri = [];
   if (S.setari.catAvize) {
     const av = dupaTermenStabil(ts.filter(t => eAviz(t) && t.stare !== 'Finalizat'));
-    carduri.push(`<section class="card"><div class="ch"><h2>Avize și autorizații</h2><span class="mut">${av.length} deschise</span><span class="sp"></span><button class="lnk" data-act="go" data-v="sarcini" data-f="avize">Toate →</button></div>
-      ${av.length ? sumar(FLUX.aviz, av, FLUX.aviz.gata) + av.slice(0, cate('av', av.length)).map(t => { const z = zileRamase(t); return `<div class="prow" data-act="openT" data-id="${t.id}">
-        <div class="pn"><span class="tn">${esc(t.nume)}</span><small>${esc(codNume(t))}${t.termen ? ' · termen ' + fmtSc(t.termen) : ''}</small></div>${chipFlux(FLUX.aviz, t.aviz, 'xs')}<span class="pz">${zile(z)}</span></div>`; }).join('') + maiMulte('av', av.length)
+    carduri.push(`<section class="card"><div class="ch"><i class="ch-i" aria-hidden="true">${ICON.registre}</i><h2>Avize și autorizații</h2><span class="mut">${av.length} deschise</span><span class="sp"></span><button class="lnk" data-act="go" data-v="sarcini" data-f="avize">Toate →</button></div>
+      ${av.length ? sumar(FLUX.aviz, av, FLUX.aviz.gata) + '<div class="lst">' + av.slice(0, cate('av', av.length)).map(t => { const z = zileRamase(t); return `<div class="prow" data-act="openT" data-id="${t.id}">
+        <div class="pn"><span class="tn">${esc(t.nume)}</span><small>${esc(codNume(t))}${t.termen ? ' · termen ' + fmtSc(t.termen) : ''}</small></div>${chipFlux(FLUX.aviz, t.aviz, 'xs')}<span class="pz">${zile(z)}</span></div>`; }).join('') + '</div>' + maiMulte('av', av.length)
         : '<div class="empty">Niciun aviz în lucru.</div>'}</section>`);
   }
   if (S.setari.catSpec) {
     const rang = t => ({ 'de verificat': 0, 'observații': 1 })[t.spec] ?? 2;
     const sp = dupaTermenStabil(ts.filter(t => eSpec(t) && t.stare !== 'Finalizat')).map((t, i) => ({ t, i })).sort((x, y) => rang(x.t) - rang(y.t) || x.i - y.i).map(x => x.t);
     const med = sp.length ? Math.round(sp.reduce((x, t) => x + progresT(t), 0) / sp.length) : 0;
-    carduri.push(`<section class="card"><div class="ch"><h2>Specialități</h2><span class="mut">${sp.length ? `${sp.length} deschise · progres mediu ${med}%` : ''}</span><span class="sp"></span><button class="lnk" data-act="go" data-v="sarcini" data-f="spec">Toate →</button></div>
-      ${sp.length ? sumar(FLUX.spec, sp, ['finalizat']) + sp.slice(0, cate('sp', sp.length)).map(t => `<div class="prow" data-act="openT" data-id="${t.id}">
-        <div class="pn"><span class="tn">${esc(t.nume)}</span><small>${esc(codNume(t))} · ${t.resp ? esc(t.resp) : '<i>fără responsabil</i>'}</small></div>${chipFlux(FLUX.spec, t.spec, 'xs')}<span class="pp">${progresT(t)}%</span></div>`).join('') + maiMulte('sp', sp.length)
+    carduri.push(`<section class="card"><div class="ch"><i class="ch-i" aria-hidden="true">${ICON.liste}</i><h2>Specialități</h2><span class="mut">${sp.length ? `${sp.length} deschise · progres mediu ${med}%` : ''}</span><span class="sp"></span><button class="lnk" data-act="go" data-v="sarcini" data-f="spec">Toate →</button></div>
+      ${sp.length ? sumar(FLUX.spec, sp, ['finalizat']) + '<div class="lst">' + sp.slice(0, cate('sp', sp.length)).map(t => `<div class="prow" data-act="openT" data-id="${t.id}">
+        <div class="pn"><span class="tn">${esc(t.nume)}</span><small>${esc(codNume(t))} · ${t.resp ? esc(t.resp) : '<i>fără responsabil</i>'}</small></div>${chipFlux(FLUX.spec, t.spec, 'xs')}<span class="pp">${progresT(t)}%</span></div>`).join('') + '</div>' + maiMulte('sp', sp.length)
         : '<div class="empty">Nicio specialitate în lucru.</div>'}</section>`);
   }
   if (ts === S.sarcini) { const co = cardOnorarii(); if (co) carduri.push(co); }
@@ -805,10 +805,10 @@ function panouFluxuri(ts) {
   const rand = nume.map(n => { const ts = dupaTermenStabil(desch.filter(t => t.resp === n)); return { n, ts, intarz: ts.filter(t => t.termen && t.termen < a).length, urm: ts.find(t => t.termen), med: ts.length ? Math.round(ts.reduce((x, t) => x + progresT(t), 0) / ts.length) : 0 }; });
   const cu = rand.filter(x => x.ts.length).sort((x, y) => y.intarz - x.intarz || (x.urm ? x.urm.termen : '9') .localeCompare(y.urm ? y.urm.termen : '9')), fara = rand.filter(x => !x.ts.length);
   const nealoc = S.setari.catSpec && ts === S.sarcini ? S.sarcini.filter(t => eSpec(t) && t.stare !== 'Finalizat' && !t.resp).length : 0;
-  carduri.push(`<section class="card"><div class="ch"><h2>Responsabili</h2><span class="mut">${cu.length ? `${cu.length} cu sarcini deschise` : ''}</span><span class="sp"></span><button class="lnk" data-act="go" data-v="liste">Lista →</button></div>
-    ${cu.length ? cu.slice(0, cate('rs', cu.length)).map(x => `<div class="prow" data-act="go" data-v="sarcini" data-f="deschise" data-q="${esc(x.n)}" title="Arată sarcinile deschise ale lui ${esc(x.n)}">
+  carduri.push(`<section class="card"><div class="ch"><i class="ch-i" aria-hidden="true">${ICON.mesaj}</i><h2>Responsabili</h2><span class="mut">${cu.length ? `${cu.length} cu sarcini deschise` : ''}</span><span class="sp"></span><button class="lnk" data-act="go" data-v="liste">Lista →</button></div>
+    ${cu.length ? '<div class="lst">' + cu.slice(0, cate('rs', cu.length)).map(x => `<div class="prow" data-act="go" data-v="sarcini" data-f="deschise" data-q="${esc(x.n)}" title="Arată sarcinile deschise ale lui ${esc(x.n)}">
       <div class="pn"><span class="tn">${esc(x.n)}</span><small>${x.ts.length} ${x.ts.length === 1 ? 'sarcină deschisă' : 'sarcini deschise'}${x.urm ? ` · următorul termen ${fmtSc(x.urm.termen)} (${esc(x.urm.nume)}, ${esc(cod(x.urm))})` : ''}</small></div>
-      ${x.intarz ? `<span class="chip xs z-rd">${x.intarz} întârziat${x.intarz === 1 ? 'ă' : 'e'}</span>` : '<span></span>'}<span class="pp" title="progres mediu">${x.med}%</span></div>`).join('')
+      ${x.intarz ? `<span class="chip xs z-rd">${x.intarz} întârziat${x.intarz === 1 ? 'ă' : 'e'}</span>` : '<span></span>'}<span class="pp" title="progres mediu">${x.med}%</span></div>`).join('') + '</div>'
       : `<div class="empty">${nume.length ? 'Niciun responsabil nu are sarcini deschise.' : 'Adaugă responsabilii în Liste și setări, apoi alege-i la sarcini.'}</div>`}
     ${maiMulte('rs', cu.length)}${fara.length ? `<p class="pnote" title="${fara.map(x => esc(x.n)).join(', ')}">${fara.length} ${fara.length === 1 ? 'responsabil' : 'responsabili'} fără sarcini deschise</p>` : ''}
     ${nealoc ? `<p class="pnote"><button class="lnk" data-act="go" data-v="sarcini" data-f="spec">${nealoc} ${nealoc === 1 ? 'specialitate deschisă nu are' : 'specialități deschise nu au'} responsabil →</button></p>` : ''}</section>`);
@@ -1591,8 +1591,8 @@ function cardOnorarii() {
   if (!L.length) return '';
   L.sort((a, b) => a.x.termen.localeCompare(b.x.termen));
   const tot = L.filter(y => y.t === 'neîncasată').reduce((s, y) => s + (+y.x.suma || 0), 0);
-  return `<section class="card"><div class="ch"><h2>Onorarii</h2><span class="mut">${tot ? 'neîncasat ' + lei(tot) : ''}</span></div>
-    ${L.slice(0, 8).map(y => `<div class="prow" data-act="fisaP" data-id="${y.p.id}"><div class="pn"><span class="tn">${esc(y.p.cod ? y.p.cod + ' · ' : '')}${esc(y.p.nume)}</span><small>${esc(y.x.den || 'tranșă')} · ${lei(y.x.suma)} · scadență ${fmtSc(y.x.termen)}</small></div><span class="chip xs z-${y.tip}">${y.t}</span><span></span></div>`).join('')}
+  return `<section class="card"><div class="ch"><i class="ch-i" aria-hidden="true">${ICON.raport}</i><h2>Onorarii</h2><span class="mut">${tot ? 'neîncasat ' + lei(tot) : ''}</span></div>
+    <div class="lst">${L.slice(0, 8).map(y => `<div class="prow" data-act="fisaP" data-id="${y.p.id}"><div class="pn"><span class="tn">${esc(y.p.cod ? y.p.cod + ' · ' : '')}${esc(y.p.nume)}</span><small>${esc(y.x.den || 'tranșă')} · ${lei(y.x.suma)} · scadență ${fmtSc(y.x.termen)}</small></div><span class="chip xs z-${y.tip}">${y.t}</span><span></span></div>`).join('')}</div>
     ${L.length > 8 ? `<p class="pnote">și încă ${L.length - 8}</p>` : ''}</section>`;
 }
 
