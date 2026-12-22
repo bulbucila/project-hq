@@ -1195,11 +1195,18 @@ body.anon .nav nav,body.anon .navfoot .undo,body.colab .navfoot .undo{display:no
 .gant .gp .gt,.gant .gk .gt{min-height:38px}
 .gtx{position:absolute;z-index:3;top:var(--by);transform:translateY(-50%);display:flex;gap:6px;padding:0 10px;font-size:12px;line-height:1.3;color:var(--mut);white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums;text-shadow:0 0 3px var(--panel),0 0 3px var(--panel),0 0 5px var(--panel)} .gtx b{font-weight:650;color:var(--tx)} .gtx.rd span{color:var(--rdtx)}
 .gtx.cap{padding:1px 7px;margin-right:4px;border-radius:999px;background:var(--panel)}
+.gtr{position:absolute;z-index:4;top:var(--by);height:24px;margin-top:-12px;touch-action:auto} .gtr.mv{cursor:grab;min-width:6px} .gtr.st,.gtr.dr{width:12px;cursor:ew-resize} .gtr.st{margin-left:-8px} .gtr.dr{margin-left:-4px}
+.gtr:is(.st,.dr)::after{content:'';position:absolute;top:4px;bottom:4px;left:4px;width:4px;border-radius:4px;background:var(--tx);box-shadow:0 0 0 2px var(--panel);opacity:0;transition:opacity .12s} .gt:hover .gtr::after{opacity:.55} .gtr:hover::after{opacity:1!important}
+@media (hover:none){ .gtr{display:none} }
+.gt.trg .gtx,.gt.trg .gtr::after{visibility:hidden} .gb.umbra{opacity:.28} .gt.trg .gb:not(.umbra){box-shadow:0 0 0 2px var(--panel),0 0 0 3px var(--acc)}
+body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage-mv *{cursor:grabbing!important} body.trage-dr *,body.trage-st *{cursor:ew-resize!important}
+.trage-b .dghost b{font-weight:650} .trage-b .dghost span{margin-left:8px;opacity:.75}
 .gdl+.gtx.cap{margin-right:22px}
 .gsm{position:absolute;z-index:3;top:46px;transform:translate(-50%,-50%);width:9px;height:9px;padding:0;border:0;border-radius:999px;background:var(--mut);color:var(--panel);font-size:10.5px;font-weight:700;line-height:16px;text-align:center;font-variant-numeric:tabular-nums;transition:box-shadow .15s} .gsm::before{content:'';position:absolute;inset:-5px}
 .gsm:hover{box-shadow:0 0 0 3px var(--hover)} .gsm.nr{width:16px;height:16px} .gsm.azi{background:var(--or)} .gsm.rd{background:var(--rd);color:#fff} .gsm.st{left:6px;transform:translateY(-50%);width:auto;height:16px;padding:0 6px}
 @media (max-width:900px){ .gant{--glw:170px} .gant .gk .gl{padding-left:14px} .gln .pnl{flex-direction:column;align-items:flex-start;gap:3px} .gln .tn{font-size:14px;max-width:100%} .gln small{flex-wrap:wrap} .gtx span,.gh-d,.gh-w.rar{display:none} }
 @media (max-width:1700px){ .gh-d{font-size:9px} }
+@media (max-width:1500px){ .gh-d.alt:not(.td),.gh-d.td+.gh-d,.gh-d:has(+.td){visibility:hidden} .gh-d{font-size:10px} }
 @media (min-width:901px) and (max-width:1500px){ .gant{--glw:300px} .gln .tn{font-size:15px} }
 
 /* ---------- telefon / ecran îngust ---------- */

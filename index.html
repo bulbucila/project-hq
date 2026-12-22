@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="versiune" content="720c3ea0193a">
+<meta name="versiune" content="8bc4a6337f2d">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
@@ -1211,11 +1211,18 @@ body.anon .nav nav,body.anon .navfoot .undo,body.colab .navfoot .undo{display:no
 .gant .gp .gt,.gant .gk .gt{min-height:38px}
 .gtx{position:absolute;z-index:3;top:var(--by);transform:translateY(-50%);display:flex;gap:6px;padding:0 10px;font-size:12px;line-height:1.3;color:var(--mut);white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums;text-shadow:0 0 3px var(--panel),0 0 3px var(--panel),0 0 5px var(--panel)} .gtx b{font-weight:650;color:var(--tx)} .gtx.rd span{color:var(--rdtx)}
 .gtx.cap{padding:1px 7px;margin-right:4px;border-radius:999px;background:var(--panel)}
+.gtr{position:absolute;z-index:4;top:var(--by);height:24px;margin-top:-12px;touch-action:auto} .gtr.mv{cursor:grab;min-width:6px} .gtr.st,.gtr.dr{width:12px;cursor:ew-resize} .gtr.st{margin-left:-8px} .gtr.dr{margin-left:-4px}
+.gtr:is(.st,.dr)::after{content:'';position:absolute;top:4px;bottom:4px;left:4px;width:4px;border-radius:4px;background:var(--tx);box-shadow:0 0 0 2px var(--panel);opacity:0;transition:opacity .12s} .gt:hover .gtr::after{opacity:.55} .gtr:hover::after{opacity:1!important}
+@media (hover:none){ .gtr{display:none} }
+.gt.trg .gtx,.gt.trg .gtr::after{visibility:hidden} .gb.umbra{opacity:.28} .gt.trg .gb:not(.umbra){box-shadow:0 0 0 2px var(--panel),0 0 0 3px var(--acc)}
+body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage-mv *{cursor:grabbing!important} body.trage-dr *,body.trage-st *{cursor:ew-resize!important}
+.trage-b .dghost b{font-weight:650} .trage-b .dghost span{margin-left:8px;opacity:.75}
 .gdl+.gtx.cap{margin-right:22px}
 .gsm{position:absolute;z-index:3;top:46px;transform:translate(-50%,-50%);width:9px;height:9px;padding:0;border:0;border-radius:999px;background:var(--mut);color:var(--panel);font-size:10.5px;font-weight:700;line-height:16px;text-align:center;font-variant-numeric:tabular-nums;transition:box-shadow .15s} .gsm::before{content:'';position:absolute;inset:-5px}
 .gsm:hover{box-shadow:0 0 0 3px var(--hover)} .gsm.nr{width:16px;height:16px} .gsm.azi{background:var(--or)} .gsm.rd{background:var(--rd);color:#fff} .gsm.st{left:6px;transform:translateY(-50%);width:auto;height:16px;padding:0 6px}
 @media (max-width:900px){ .gant{--glw:170px} .gant .gk .gl{padding-left:14px} .gln .pnl{flex-direction:column;align-items:flex-start;gap:3px} .gln .tn{font-size:14px;max-width:100%} .gln small{flex-wrap:wrap} .gtx span,.gh-d,.gh-w.rar{display:none} }
 @media (max-width:1700px){ .gh-d{font-size:9px} }
+@media (max-width:1500px){ .gh-d.alt:not(.td),.gh-d.td+.gh-d,.gh-d:has(+.td){visibility:hidden} .gh-d{font-size:10px} }
 @media (min-width:901px) and (max-width:1500px){ .gant{--glw:300px} .gln .tn{font-size:15px} }
 
 /* ---------- telefon / ecran îngust ---------- */
@@ -1492,7 +1499,7 @@ function arataEroare() {
 }
 /* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
    cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
-const VERSIUNE = '720c3ea0193a';
+const VERSIUNE = '8bc4a6337f2d';
 function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
 const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
 async function verificaVersiune() {
@@ -2888,6 +2895,7 @@ function dupaTermen(ts) {
 /* ---------------- modificări + anulare ---------------- */
 function modifica(fn) {
   if (RO) { toast('Doar vizualizare. Autentifică-te ca să poți modifica.'); render(); return; }
+  scoateToastBara();
   istoric.push(JSON.stringify(S)); if (istoric.length > 30) istoric.shift();
   const inainte = numaraSarcini(S), reg = D => D.registre ? [...D.registre.intrari, ...D.registre.verificari] : [];
   const existente = new Set([...S.proiecte, ...S.sarcini].map(x => x.id)), regInainte = new Map(reg(S).map(x => [x.id, semnReg(x)]));
@@ -2982,6 +2990,7 @@ function finalizeazaProiecteIncheiate() {
 function anuleaza() {
   if (RO) return;
   if (!istoric.length) return toast('Nu mai am ce anula');
+  scoateToastBara();
   S = JSON.parse(istoric.pop()); S.modificat = acum(); ui.lsel = {}; ui.vsel = []; salveaza(); render();
   if (ui.drawer) inchideDrawer(true);
   toast('Am anulat ultima modificare');
@@ -3661,6 +3670,9 @@ VIEWS.program = () => {
   };
   const bara = (e, f, cls, prog, titlu) => inView(e, f) ? `<div class="gb ${cls} ${e < s0 ? 'cst' : ''} ${f > fin_ ? 'cdr' : ''}" style="left:${poz(e)}%;width:${latime(e < s0 ? s0 : e, f > fin_ ? fin_ : f)}%" title="${esc(titlu)}">${prog != null ? `<i style="width:${umplut(e, f, prog)}%"></i>` : ''}</div>`
     : e && f ? `<span class="gout">${f < s0 ? '◄ ' + fmt(f) : fmt(e) + ' ►'}</span>` : '<span class="gout">fără date</span>';
+  // mânerele de tragere (doar pentru cine poate modifica): mijlocul mută bara, capetele schimbă începutul / termenul
+  const manere = (e, f, tip, id, titlu) => { if (RO || !inView(e, f)) return ''; const h = (m, st, t) => `<i class="gtr ${m}" data-dr="${m}" data-tip="${tip}" data-id="${id}" data-e="${e}" data-f="${f}" style="${st}" title="${esc(t)}"></i>`;
+    return h('mv', `left:${poz(e)}%;width:${latime(e < s0 ? s0 : e, f > fin_ ? fin_ : f)}%`, titlu + '\nTrage ca să o muți') + (tip === 't' && e >= s0 ? h('st', `left:${poz(e)}%`, 'Trage ca să schimbi începutul') : '') + (f <= fin_ ? h('dr', `left:${poz(plus(f, 1))}%`, tip === 'p' ? 'Trage ca să schimbi termenul final' : 'Trage ca să schimbi termenul') : ''); };
   const resp = P.resp, desf = P.desf || {};
   const respuri = [...new Set(S.sarcini.filter(deschisa).map(x => x.resp).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'ro'));
   const grup = [...urgenteSus(fixateSus(S.proiecte)).map(p => ({ p, id: p.id })), { p: null, id: '' }];
@@ -3683,13 +3695,13 @@ VIEWS.program = () => {
     rows += `<div class="grw gp ${g.p && g.p.prio === 'Urgent' ? 'urg' : ''} ${g.p && g.p.fixat ? 'fixat' : ''}">
       <div class="gl"><button class="chvb" data-act="progDesf" data-id="${g.id || '-'}" title="${deschis ? 'Ascunde sarcinile' : 'Arată sarcinile'}">${deschis ? '▾' : '▸'}</button>
         <div class="gln" ${g.p ? `data-act="openP" data-id="${g.p.id}" title="${esc(g.p.nume)}"` : ''}><div class="pnl">${g.p ? `${g.p.cod ? `<span class="cod">${esc(g.p.cod)}</span>` : ''}<span class="tn">${esc(g.p.nume)}</span>` : '<span class="tn mut">Fără proiect</span>'}</div><small>${ts.filter(deschisa).length} deschise${c ? ' · ' + chipSit(c.sit) : ''}</small></div></div>
-      <div class="gt ${sm ? 'cus' : ''}">${pe ? bara(pe, pf, 'gbp ' + sitCls, pp, `${g.p ? g.p.nume : 'Fără proiect'} · ${fmt(pe)} → ${fmt(pf)}${c ? ' · ' + c.sit + (c.prog != null ? ' · ' + pct(c.prog) : '') : ''}`) : '<span class="gout">fără date</span>'}${dl}${pe ? langa(pe, pf, etich(pp, pf, gataP), sitCls === 'rd') : ''}${sm}</div></div>`;
+      <div class="gt ${sm ? 'cus' : ''}">${pe ? bara(pe, pf, 'gbp ' + sitCls, pp, `${g.p ? g.p.nume : 'Fără proiect'} · ${fmt(pe)} → ${fmt(pf)}${c ? ' · ' + c.sit + (c.prog != null ? ' · ' + pct(c.prog) : '') : ''}`) : '<span class="gout">fără date</span>'}${dl}${pe ? langa(pe, pf, etich(pp, pf, gataP), sitCls === 'rd') : ''}${pe && g.p && !gataP ? manere(pe, pf, 'p', g.id, `${g.p.nume} · ${fmt(pe)} → ${fmt(pf)} · ${c.sit}${pp != null ? ' · ' + pp + '%' : ''}`) : ''}${sm}</div></div>`;
     if (deschis) for (const x of ts) {
       nrT++;
       const [e, f] = interval(x);
       rows += `<div class="grw gk ${x.stare === 'Finalizat' ? 'fin' : ''}" data-act="openT" data-id="${x.id}">
         <div class="gl"><span class="tn" title="${esc(x.nume)}">${x.prio === 'Urgent' || x.prio === 'Ridicată' ? `<i class="psym ${CL_PRIO[x.prio]}">${SIM_PRIO[x.prio]}</i>` : ''}${esc(x.nume)}</span>${x.resp && !resp ? `<small>${esc(x.resp)}</small>` : ''}</div>
-        <div class="gt">${e ? bara(e, f, 'b-' + culoare(x, f), x.stare === 'Finalizat' ? null : progresT(x), `${x.nume} · ${fmt(e)}${f !== e ? ' → ' + fmt(f) : ''} · ${flux(x) ? stadiuTxt(x[flux(x).k]) : x.stare} · ${progresT(x)}%${x.resp ? ' · ' + x.resp : ''}`) : '<span class="gout">fără date</span>'}${e ? langa(e, f, etich(progresT(x), f, x.stare === 'Finalizat'), culoare(x, f) === 'rd') : ''}</div></div>`;
+        <div class="gt">${e ? bara(e, f, 'b-' + culoare(x, f), x.stare === 'Finalizat' ? null : progresT(x), `${x.nume} · ${fmt(e)}${f !== e ? ' → ' + fmt(f) : ''} · ${flux(x) ? stadiuTxt(x[flux(x).k]) : x.stare} · ${progresT(x)}%${x.resp ? ' · ' + x.resp : ''}`) : '<span class="gout">fără date</span>'}${e ? langa(e, f, etich(progresT(x), f, x.stare === 'Finalizat'), culoare(x, f) === 'rd') : ''}${e && x.stare !== 'Finalizat' ? manere(e, f, 't', x.id, `${x.nume} · ${fmt(e)}${f !== e ? ' → ' + fmt(f) : ''} · ${x.stare} · ${progresT(x)}%${x.resp ? ' · ' + x.resp : ''}`) : ''}</div></div>`;
     }
   }
   // fundal: weekenduri (săptămâni) sau granițe de lună (luni), linia „azi”
@@ -3698,7 +3710,7 @@ VIEWS.program = () => {
     for (let i = 0; i < n; i++) { const d = plus(s0, i), w = zs(d);
       if (w === 6) fundal += `<i class="gwe" style="left:${i / n * 100}%;width:${2 / n * 100}%"></i>`;
       if (w === 1) { fundal += `<i class="gln2" style="left:${i / n * 100}%"></i>`; antet += `<span class="gh-w ${i / 7 % 3 ? 'rar' : ''}" style="left:${i / n * 100}%">${fmtSc(d).replace(/ \d{4}$/, '')}</span>`; }
-      antet += `<span class="gh-d ${w === 0 || w === 6 ? 'we' : ''} ${d === a ? 'td' : ''}" style="left:${i / n * 100}%;width:${100 / n}%">${+d.slice(8)}</span>`; }
+      antet += `<span class="gh-d ${(i % 7) % 2 || i % 7 === 6 ? 'alt' : ''} ${w === 0 || w === 6 ? 'we' : ''} ${d === a ? 'td' : ''}" style="left:${i / n * 100}%;width:${100 / n}%">${+d.slice(8)}</span>`; }
   } else {
     for (let d = s0; d <= fin_; d = plusLuni(d, 1)) { const i = dif(s0, d); fundal += `<i class="gln2 m" style="left:${i / n * 100}%"></i>`; antet += `<span class="gh-w ${(+d.slice(5, 7) - +s0.slice(5, 7) + 12) % 3 ? 'rar' : ''}" style="left:${i / n * 100}%">${LUNI[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}</span>`; }
     for (let d = lunDin(plus(s0, 6)); d <= fin_; d = plus(d, 7)) { const i = dif(s0, d); if (i >= 0) antet += `<span class="gh-d m" style="left:${i / n * 100}%">${+d.slice(8)}</span>`; }
@@ -3719,8 +3731,76 @@ VIEWS.program = () => {
   </div>
   ${rows ? `<div class="gant ${z}"><div class="gxh"><div class="gl">Proiect / sarcină</div><div class="gt">${antet}</div></div>
     <div class="gbody"><div class="gbg">${fundal}</div>${rows}<div class="gbg gbz">${azil}</div></div></div>` : '<div class="card empty">Nimic de afișat cu filtrele alese.</div>'}
-  <p class="hint">Bara proiectului merge de la primul început până la termenul final și e umplută cu progresul; culoarea arată situația. ◆ = termenul final. Punctele de sub bară sunt termenele sarcinilor deschise, roșii dacă sunt depășite; un număr înseamnă mai multe sarcini. Click pe un rând deschide fișa.</p>`;
+  <p class="hint">Bara proiectului merge de la primul început până la termenul final și e umplută cu progresul; culoarea arată situația. ◆ = termenul final. Punctele de sub bară sunt termenele sarcinilor deschise, roșii dacă sunt depășite; un număr înseamnă mai multe sarcini. Click pe un rând deschide fișa.${RO ? '' : ' Cu mouse-ul: trage o bară ca să o muți sau de capăt ca să schimbi termenul; <kbd>Esc</kbd> renunță, <kbd>Ctrl</kbd>+<kbd>Z</kbd> anulează.'}</p>`;
 };
+
+/* tragerea barelor din Program: mută sau lungește o sarcină / un proiect; datele se scriu abia la eliberarea mouse-ului */
+let tragB = null, tragClic = false;
+const scoateToastBara = () => $$('#toast .brt').forEach(x => x.remove());   // „Anulează” rămâne doar pentru ultima modificare
+const zileTxt = n => `${n > 0 ? '+' : '−'}${Math.abs(n)} ${Math.abs(n) === 1 ? 'zi' : 'zile'}`;
+document.addEventListener('pointerdown', ev => {
+  const h = ev.target.closest && ev.target.closest('.gtr'); if (!h || RO || ev.button !== 0 || ev.pointerType === 'touch') return;
+  ev.preventDefault();
+  const { s0, n } = perioadaProgram(), gt = h.closest('.gt');
+  tragB = { m: h.dataset.dr, tip: h.dataset.tip, id: h.dataset.id, e: h.dataset.e, f: h.dataset.f, e2: h.dataset.e, f2: h.dataset.f, x: ev.clientX, zi: gt.getBoundingClientRect().width / n, s0, n, gt, h, pid: ev.pointerId, d: 0, activ: false };
+});
+function mutaBara(ev) {
+  const t = tragB; if (!t) return;
+  if (!t.activ) {
+    if (Math.abs(ev.clientX - t.x) < 4) return;
+    t.activ = true; document.body.classList.add('trage-b', 'trage-' + t.m); t.gt.classList.add('trg');
+    try { t.h.setPointerCapture(t.pid); } catch (_) {}
+    t.gb = t.gt.querySelector('.gb'); t.dl = t.gt.querySelector('.gdl');
+    if (t.gb) { t.umbra = t.gb.cloneNode(true); t.umbra.classList.add('umbra'); t.gt.insertBefore(t.umbra, t.gb); }
+    t.fant = document.createElement('div'); t.fant.className = 'dghost'; document.body.appendChild(t.fant);
+  }
+  let d = Math.round((ev.clientX - t.x) / t.zi); const lung = dif(t.e, t.f);
+  if (t.m === 'dr') d = Math.max(d, -lung); else if (t.m === 'st') d = Math.min(d, lung);      // cel puțin o zi
+  t.d = d; t.e2 = t.m === 'dr' ? t.e : plus(t.e, d); t.f2 = t.m === 'st' ? t.f : plus(t.f, d);
+  const pz = x => Math.max(0, Math.min(100, x / t.n * 100)), a = dif(t.s0, t.e2), b = dif(t.s0, t.f2) + 1;
+  if (t.gb) { t.gb.style.left = pz(a) + '%'; t.gb.style.width = (pz(b) - pz(a)) + '%'; t.gb.classList.toggle('cst', a < 0); t.gb.classList.toggle('cdr', b > t.n); t.gb.style.visibility = b <= 0 || a >= t.n ? 'hidden' : ''; }
+  if (t.dl) { t.dl.style.left = ((b - 0.5) / t.n * 100) + '%'; t.dl.style.visibility = b <= 0 || b > t.n ? 'hidden' : ''; }
+  t.fant.innerHTML = `<b>${t.m === 'st' ? 'Început ' + fmtSc(t.e2) : t.m === 'dr' ? 'Termen ' + fmtSc(t.f2) : fmtSc(t.e2) + ' → ' + fmtSc(t.f2)}</b><span>${d ? zileTxt(d) : 'neschimbat'}</span>`;
+  t.fant.style.left = Math.min(ev.clientX + 14, innerWidth - t.fant.offsetWidth - 8) + 'px'; t.fant.style.top = Math.min(ev.clientY + 16, innerHeight - 44) + 'px';
+}
+function opresteBara(aplica) {
+  const t = tragB; if (!t) return; tragB = null;
+  if (!t.activ) return;                                       // simplu click: deschide fișa, ca înainte
+  tragClic = true; setTimeout(() => { tragClic = false; }, 0);
+  document.body.classList.remove('trage-b', 'trage-' + t.m); t.fant.remove();
+  render();                                                   // bara revine la datele salvate
+  if (aplica && t.d) aplicaBara(t);
+}
+async function aplicaBara(t) {
+  const L = t.tip === 'p' ? 'proiecte' : 'sarcini', gas = D => D[L].find(x => x.id === t.id), x0 = gas(S); if (!x0) return toast('Între timp a fost ștearsă.', 'err');
+  const muta = (x, d) => { for (const k of ['inceput', 'termen']) if (x[k]) x[k] = plus(x[k], d); };
+  const inv = (x, y) => x.inceput && x.termen && x.inceput > x.termen ? [x.termen, x.inceput] : [x.inceput || y, x.termen || y];
+  if (t.tip === 't') {
+    const [e, f] = inv(x0, x0.inceput || x0.termen); if (e !== t.e || f !== t.f) return toast('Datele sarcinii s-au schimbat între timp. Încearcă din nou.', 'err');
+    modifica(S => { const x = gas(S); if (t.m === 'mv') muta(x, t.d); else { if (t.m === 'st' || x.inceput) x.inceput = t.e2; if (t.m === 'dr' || x.termen) x.termen = t.f2; } });
+    return toast(`${x0.nume}: ${t.m === 'mv' ? fmtSc(t.e2) + ' → ' + fmtSc(t.f2) : t.m === 'st' ? 'începe ' + fmtSc(t.e2) : 'termen ' + fmtSc(t.f2)} (${zileTxt(t.d)})`, 'brt', ['Anulează', anuleaza]);
+  }
+  const des = D => D.sarcini.filter(x => x.proiect === t.id && deschisa(x) && (x.inceput || x.termen));
+  if (t.m === 'dr') {
+    if (x0.termen && x0.termen !== t.f) return toast('Termenul proiectului s-a schimbat între timp. Încearcă din nou.', 'err');
+    modifica(S => { gas(S).termen = t.f2; });
+    const n = des(S).filter(x => x.termen > t.f2).length;
+    return toast(`${x0.nume}: termen final ${fmtSc(t.f2)} (${zileTxt(t.d)})${n ? `. ${n === 1 ? 'O sarcină deschisă are' : n + ' sarcini deschise au'} termenul după această dată.` : ''}`, 'brt', ['Anulează', anuleaza]);
+  }
+  const n = des(S).length, are = !!(x0.inceput || x0.termen); let cu = !are;
+  if (n && are) {
+    const r = await intreaba(`Muți proiectul cu ${zileTxt(t.d)}?`, `<p><b>${esc(x0.nume)}</b>${x0.termen ? `<br>Termen final: ${fmtSc(x0.termen)} → <b>${fmtSc(plus(x0.termen, t.d))}</b>` : ''}</p><p>${n === 1 ? 'Are o sarcină deschisă' : `Are ${n} sarcini deschise`} cu date${(ui.prog || {}).resp ? ', la toți responsabilii' : ''}. Cele finalizate rămân pe loc.</p>`, [['tot', n === 1 ? 'Mută și sarcina' : 'Mută și sarcinile', 'pri'], ['doar', 'Doar proiectul'], ['nu', 'Renunță']]);
+    if (r !== 'tot' && r !== 'doar') return; cu = r === 'tot';
+  }
+  if (!gas(S)) return toast('Între timp a fost ștearsă.', 'err');
+  const m = cu ? des(S).length : 0;
+  modifica(S => { muta(gas(S), t.d); if (cu) des(S).forEach(x => muta(x, t.d)); });
+  toast(`${x0.nume}: mutat cu ${zileTxt(t.d)}${m ? `, împreună cu ${m === 1 ? 'o sarcină' : m + ' sarcini'}` : ''}`, 'brt', ['Anulează', anuleaza]);
+}
+document.addEventListener('pointermove', ev => { if (tragB) { ev.preventDefault(); mutaBara(ev); } });
+document.addEventListener('pointerup', () => opresteBara(true));
+document.addEventListener('pointercancel', () => opresteBara(false));
+document.addEventListener('click', ev => { if (tragClic) { ev.preventDefault(); ev.stopPropagation(); } }, true);   // eliberarea barei nu deschide fișa
 
 /* ---------- REGISTRE (Ideal Proiect / HH Architects, Arhis Design) + VERIFICĂRI ---------- */
 const intrariReg = reg => S.registre.intrari.filter(e => e.reg === reg);
@@ -5576,6 +5656,7 @@ document.addEventListener('keydown', e => {
   const t = e.target, tag = t.tagName, inField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
   if (e.key === 'Escape') {
     if (trag) { opresteTrag(false); return; }
+    if (tragB) { opresteBara(false); return; }
     if (cal) { inchideCal(); return; }
     if (!$('#modal').hidden) { inchideModal(null); return; }
     if (ui.drawer) { inchideDrawer(); return; }
