@@ -1136,6 +1136,14 @@ tr:hover > td > .fe-obact, .fe-obact:focus-within { opacity: 1; }
 .dg-capc .dg-ed tr.g > td:nth-child(-n+2) { color: var(--mut); }
 .dg-capc .dg-ed td.dv-elc { text-align: center; } .dg-capc .dg-ed td.dv-elc .dv-elb { margin: 0; }
 .fe-obcod { cursor: text; border-radius: 4px; } .fe-obcod:hover { background: var(--hover); }
+.cz-alte { grid-template-columns: auto 1fr minmax(170px, auto); }
+.cz-altdg { display: inline-flex; gap: 6px; align-items: center; justify-content: flex-end; white-space: nowrap; } .cz-altdg input { width: 120px; }
+.cz-altc { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border-radius: 8px; background: color-mix(in srgb, var(--amtx, #c80) 12%, transparent); font-size: 12.5px; }
+.cz-altb { display: flex; gap: 6px; flex-wrap: wrap; }
+.xm-ver { font-weight: 600; } .xm-vn { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 6px; border-radius: 9px; background: var(--amtx, #c80); color: #fff; font-size: 11.5px; text-align: center; } .xm-vn.i { background: var(--line); color: var(--tx2); }
+.fe-vmod { max-width: 640px; } .fe-vlist { display: flex; flex-direction: column; gap: 2px; max-height: 60vh; overflow: auto; margin: 8px 0; }
+.fe-v { white-space: normal; width: 100%; height: auto; justify-content: initial; display: grid; grid-template-columns: 22px minmax(0, 1fr) 18px; gap: 8px; align-items: start; text-align: left; padding: 6px 8px; border: 0; background: none; border-radius: 8px; font-size: 13px; color: var(--tx); cursor: pointer; }
+.fe-v:hover { background: var(--hover); } .fe-v { font-weight: 500; } .fe-v .mut { font-weight: 400; color: var(--mut); } .fe-v .go { color: var(--mut); } .fe-v.v-err .ic { color: #e5484d; } .fe-v.v-warn .ic { color: var(--amtx, #c80); } .fe-v.v-info { color: var(--tx2); }
 .dg-caph { background: none; border: 0; box-shadow: none; padding: 6px 4px 0; }
 .dg-ed .dg-flag { padding: 0 4px; margin-left: 6px; font-size: 12.5px; opacity: 0; vertical-align: middle; }
 .dg-ed tr:hover .dg-flag { opacity: .55; } .dg-ed .dg-flag:hover { opacity: 1; }
@@ -4593,7 +4601,8 @@ function rezumaLista(obj, pc) {
     const t = totaluriF3();
     r = { categorie: P.antet.categorie || '', obiect: (P.antet.obiect || '').replace(/^Obiectul:\s*/i, ''), obiectiv: P.antet.obiectiv || '',
           antet: { obiectiv: P.antet.obiectiv || '', adresa: P.antet.adresa || '', proiectant: P.antet.proiectant || '', proiectantScurt: P.antet.proiectantAntem || '', inregistrare: P.antet.inregistrare || '', semnatura: P.antet.semnatura || '' },
-          pc: pc0, art: P.elemente.filter((e) => e.tip === 'articol').length, mat: P.elemente.reduce((n, e) => n + ((e.sub || []).length), 0), vo: t.Vo };
+          pc: pc0, art: P.elemente.filter((e) => e.tip === 'articol').length,
+          fp: P.elemente.filter((e) => { if (e.tip !== 'articol' || e.faraF3) return false; const p = e.preturi || {}; return !(pEf(p.a) + pEf(p.b) + pEf(p.c) + pEf(p.d) + (e.sub || []).reduce((x, y) => x + pEf(y.pret), 0) > 0); }).length, mat: P.elemente.reduce((n, e) => n + ((e.sub || []).length), 0), vo: t.Vo };
   } catch (e) { r = { eroare: e.message }; }
   finally { P = salv; indexeaza(); calculeaza(); }
   return r;
@@ -5697,7 +5706,7 @@ function czGol() {
       semnatura: 'arh. Ciprian Hison', intocmit: 'Ciprian Hison - arhitect', faza: 'PT', data: '', preturiLa: '', curs: '' },
     tva: 21, cuPreturi: true,
     obiecte: [],
-    alte: { '3.5': { on: false, val: '' }, '5.1.2': { on: false, val: '' }, '6.2': { on: false, val: '' } },
+    alte: { '3.5': { on: false, val: '' }, '5.1.2': { on: false, val: '', src: 'dg' }, '6.2': { on: false, val: '', src: 'dg' } },
     f6: { unit: 'zile', n: 30, rd: {}, sub: {} },
     dg: dgGol()
   };
@@ -5817,7 +5826,21 @@ function czCalc() {
   return R;
 }
 const czTVA = (x) => r2(x * (czNum(CZ.tva) || 0) / 100);
-const czAlteVal = (k) => { const a = CZ.alte[k] || {}; return { v: a.on ? r2(czNum(a.val) || 0) : 0, h: !!a.on }; };
+/* F1: 5.1.2 și 6.2 iau valoarea din devizul general; 3.5 (doar „design & build”) rămâne scrisă separat, dacă nu alegi altfel.
+   Unde F1 avea deja altă valoare, nu se schimbă nimic până nu alegi (a.src: 'dg' | 'man'). */
+function czAlteDG(k) { try { const x = dgModel().val.get(k); return x ? r2(x.d || 0) : 0; } catch (e) { return 0; } }
+function czAlteStare(k) {
+  const a = CZ.alte[k] || {}; const f1s = String(a.val ?? '').trim(); const f1 = f1s === '' ? null : r2(czNum(a.val) || 0);
+  const dg = czAlteDG(k);
+  let src = a.src || (k === '3.5' ? 'man' : null), conf = false;
+  if (!src) { const f1e = a.on ? f1 : 0; if (f1e != null && Math.abs(f1e - dg) > 0.005) { conf = true; src = 'man'; } else src = 'dg'; }
+  return { a, f1, dg, src, conf };
+}
+const czAlteVal = (k) => {
+  const S = czAlteStare(k), a = S.a;
+  if (S.src === 'dg') return { v: S.dg, h: !!a.on || S.dg > 0.004 };
+  return { v: a.on ? r2(czNum(a.val) || 0) : 0, h: !!a.on };
+};
 
 /* ---------- modelul formularelor (aceleași rânduri pentru ecran, tipar și Excel) ---------- */
 /* F1: grupuri { nr, rows:[{ t, b, d:{v,h,f}, e:{v,h,f}|null }] }; f = de unde vine valoarea în Excel */
@@ -6183,11 +6206,25 @@ function czBifaManual(l) {
 function czHtmlAlteF1() {
   let h = `<div class="cz-card"><h3>Alte cheltuieli din F1</h3><div class="cz-alte">`;
   for (const a of CZ_ALTE) {
-    const x = CZ.alte[a.k] || {};
-    h += `<label class="ck"><input type="checkbox" data-alt="${a.k}"${x.on ? ' checked' : ''}> <b>${esc(a.k)}</b></label><span>${esc(a.t)}</span><input data-altv="${a.k}" class="czn" value="${esc(czAfisVal(x.val))}" placeholder="valoare (lei)"${x.on ? '' : ' disabled'}>`;
+    CZ.alte[a.k] = CZ.alte[a.k] || {};
+    const x = CZ.alte[a.k], S = czAlteStare(a.k);
+    let v;
+    if (S.conf) v = `<div class="cz-altc"><span>F1 are <b>${x.on ? esc(f2(S.f1)) : '„-” (rând nebifat)'}</b>, devizul general are <b>${esc(f2(S.dg))}</b> lei.</span><span class="cz-altb"><button class="sm" data-altsrc="${a.k}" data-v="dg">Ia din devizul general</button>${a.k !== '3.5' && x.on ? `<button class="sm" data-altsrc="${a.k}" data-v="f1dg">Trec ${esc(f2(S.f1))} în devizul general</button>` : ''}<button class="sm ghost" data-altsrc="${a.k}" data-v="man">Păstrez separat</button></span></div>`;
+    else if (S.src === 'dg') v = `<span class="cz-altdg"><b>${esc(f2(S.dg))}</b> <span class="mut">din devizul general</span> <button class="ghost sm" data-vnod="dg" title="Deschide devizul general (rândul ${a.k})">↗</button>${a.k === '3.5' ? ` <button class="ghost sm" data-altsrc="3.5" data-v="man" title="3.5 în F1 e doar pentru „design & build”">scrie separat</button>` : ''}</span>`;
+    else v = `<span class="cz-altdg"><input data-altv="${a.k}" class="czn" value="${esc(czAfisVal(x.val))}" placeholder="valoare (lei)"${x.on ? '' : ' disabled'}> <button class="ghost sm" data-altsrc="${a.k}" data-v="dg" title="Devizul general are ${esc(f2(S.dg))} lei la ${a.k}">ia din deviz</button></span>`;
+    h += `<label class="ck"><input type="checkbox" data-alt="${a.k}"${x.on ? ' checked' : ''}> <b>${esc(a.k)}</b></label><span>${esc(a.t)}</span>${v}`;
   }
-  return h + `</div><p class="hint">Bifat: rândul apare cu „x” (fără prețuri) sau cu valoarea scrisă; nebifat: „-”.</p></div>`;
+  return h + `</div><p class="hint">5.1.2 și 6.2 se iau din devizul general, ca să nu iasă diferite; 3.5 apare în F1 doar la „design & build”, așa că se scrie separat (sau „ia din deviz”). Bifat: rândul apare chiar fără valoare (cu „x”); nebifat și fără valoare: „-”.</p></div>`;
 }
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-altsrc]'); if (!b || !CZ) return;
+  const k = b.dataset.altsrc, v = b.dataset.v; const a = CZ.alte[k] = CZ.alte[k] || {};
+  if (v === 'f1dg') {
+    const L = dgL(k); L.val = a.on ? r2(czNum(a.val) || 0) : 0; if (k === '5.1.2') L.mod = 'v';
+    a.src = 'dg'; toast(`Am trecut ${f2(L.val)} lei la ${k} în devizul general; F1 îl ia de acolo.`, 4000);
+  } else { a.src = v; if (v === 'dg') a.on = a.on || czAlteDG(k) > 0.004; }
+  czSchimbat(true);
+});
 function czHtmlNeincadrate() {
   const nei = czNeincadrate(); if (!nei.length) return '';
   const optOb = `<option value="">Pune pe obiectul…</option>` + czObiecteOrd().map((o) => `<option value="${o.id}">${esc(czTextOb(o))}</option>`).join('') + `<option value="+">Obiect nou</option>`;
@@ -9683,6 +9720,45 @@ $('#dgRec').addEventListener('click', async () => { await czSalveaza(); libRez.c
 $('#dgTip').addEventListener('click', () => dgTipareste($('#dgCe').value));
 $('#dgPdf').addEventListener('click', () => dgExportPdf($('#dgCe').value));
 
+/* ---------- verificare înainte de tipar / export: ce lipsește sau nu se potrivește; un clic duce la problemă ---------- */
+function feVerifPred() {
+  const P_ = []; if (!CZ) return P_;
+  const add = (niv, t, nod, d) => P_.push({ niv, t, nod, d: d || '' });
+  const A = CZ.antet || {};
+  const lipsa = [['obiectiv', 'obiectivul'], ['adresa', 'adresa'], ['beneficiar', 'beneficiarul'], ['proiectant', 'proiectantul'], ['data', 'data întocmirii'], ['preturiLa', '„prețuri la data”']].filter(([k]) => !String(A[k] || '').trim()).map(([, t]) => t);
+  if (lipsa.length) add('warn', 'Antet incomplet: lipsește ' + lipsa.join(', '), 'pd');
+  for (const a of CZ_ALTE) { const S = czAlteStare(a.k); if (S.conf) add('err', `F1 ${a.k} (${S.a.on ? f2(S.f1) : '„-”'}) diferă de devizul general (${f2(S.dg)})`, 'f1', 'Alege în F1, la „Alte cheltuieli”, ce valoare rămâne.'); }
+  const nei = czNeincadrate().length; if (nei) add('warn', nei === 1 ? 'O listă din proiect nu e pe niciun obiect' : nei + ' liste din proiect nu sunt pe niciun obiect', 'nei');
+  const R_ = czCalc(); let eur = false;
+  for (const o of czObiecteOrd()) {
+    const nume = czTextOb(o) || 'Obiect fără nume', nod = 'f2:' + o.id;
+    if (!o.linii.length) { add('warn', nume + ': obiect fără rânduri', nod); continue; }
+    const r = R_.get(o.id);
+    for (const l of o.linii) {
+      const x = r.V.get(l.id) || {}; const ce = nume + ' › ' + (String(l.den || '').trim() || czSlot(l.slot).t);
+      if (x.lipsa) add('err', ce + ': lista legată nu mai există în proiect', nod);
+      else if (x.eroare) add('err', ce + ': lista nu se poate citi', nod);
+      else if (x.L && x.L.rez && x.L.rez.fp && !x.fara) add('warn', ce + ': ' + (x.L.rez.fp === 1 ? 'un articol fără preț' : x.L.rez.fp + ' articole fără preț') + ' în F3', nod);
+      else if (!(x.v > 0.004)) add('info', ce + ': valoare 0' + (x.L ? ' (lista n-are prețuri)' : x.f4 ? '' : ' (valoare scrisă)'), nod);
+      if (l.f4 && CZ_SIII.includes(l.slot)) for (const a of l.art || []) { if (czNum(a.eur)) eur = true; if (String(a.den || '').trim() && !(czValArt(a) > 0.004)) { add('info', ce + ': „' + String(a.den).trim().slice(0, 40) + '” fără cantitate sau preț', 'f4d'); break; } }
+    }
+  }
+  if (eur && !czNum(A.curs)) add('err', 'Sunt prețuri în euro, dar cursul euro nu e completat', 'pd');
+  return P_;
+}
+function feVerifModal() {
+  const L = feVerifPred(); const ic = { err: '⛔', warn: '⚠', info: 'ℹ' };
+  const ord = { err: 0, warn: 1, info: 2 }; L.sort((a, b) => ord[a.niv] - ord[b.niv]);
+  const html = L.length ? `<p class="hint">Clic pe un rând te duce la locul problemei. Rândurile ℹ sunt doar de verificat (pot fi intenționate, de ex. F1–F6 fără prețuri).</p><div class="fe-vlist">${L.map((x) => `<button class="fe-v v-${x.niv}" data-vnod="${esc(x.nod)}"><span class="ic">${ic[x.niv]}</span><span>${esc(x.t)}${x.d ? `<span class="mut"> ${esc(x.d)}</span>` : ''}</span><span class="go">↗</span></button>`).join('')}</div>` : '<p>Totul e în regulă: antetul e complet, F1 se potrivește cu devizul general și toate rândurile au valori.</p>';
+  const m = alertModal(L.length ? `Verificare înainte de tipar (${L.length})` : 'Verificare înainte de tipar', html);
+  m.querySelector('.modal').classList.add('fe-vmod');
+}
+document.addEventListener('click', (ev) => {
+  const v = ev.target.closest('[data-vnod]'); if (v) { const bg = v.closest('.modal-bg'); if (bg) bg.remove(); dvAlege(v.dataset.vnod); return; }
+  if (ev.target.closest('.xm-ver')) { feVerifModal(); return; }
+  const b = ev.target.closest('.xm-btn'); if (b && CZ) { const x = b.parentNode.querySelector('.xm-ver'); if (x) { const L = feVerifPred(); const n = L.filter((y) => y.niv !== 'info').length; x.innerHTML = `✓ Verificare înainte de tipar${n ? ` <span class="xm-vn">${n}</span>` : L.length ? ' <span class="xm-vn i">' + L.length + '</span>' : ''}`; } }
+}, true);
+['#dgTip', '#czTip'].forEach((id) => { const t = $(id); if (!t) return; const b = document.createElement('button'); b.className = 'xm-ver'; b.setAttribute('role', 'menuitem'); b.title = 'Ce lipsește înainte să predai: antet, valori 0, articole fără preț, liste neîncadrate, F1 față de devizul general'; b.textContent = '✓ Verificare înainte de tipar'; const sep = document.createElement('div'); sep.className = 'xm-sep'; t.parentNode.insertBefore(b, t.parentNode.firstChild); t.parentNode.insertBefore(sep, b.nextSibling); });
 /* ---------- design: meniul „Tipar și export”, explicațiile sub „?”, bara de totaluri ---------- */
 function xmInchide(ex) { $$('.xm').forEach((m) => { if (m === ex) return; const l = m.querySelector('.xm-list'); if (l) l.hidden = true; m.querySelector('.xm-btn').setAttribute('aria-expanded', 'false'); }); }
 document.addEventListener('click', (ev) => {
@@ -9790,7 +9866,7 @@ function czFiltrat(tip) {
   const E = dgElig().e || {}; const ok = (v) => (tip === 'el' ? !!v : !v);
   const C = Object.assign({}, CZ);
   C.obiecte = CZ.obiecte.map((o) => Object.assign({}, o, { linii: o.linii.filter((l) => ok(E[czElCheieLinie(o, l)])) })).filter((o) => o.linii.length);
-  C.alte = {}; for (const k of Object.keys(CZ.alte || {})) { const a = CZ.alte[k] || {}; C.alte[k] = Object.assign({}, a, { on: !!a.on && ok(E[czElAlte[k] || k]) }); }
+  C.alte = {}; for (const k of new Set([...Object.keys(CZ.alte || {}), ...CZ_ALTE.map((x) => x.k)])) { const a = CZ.alte[k] || {}; C.alte[k] = ok(E[czElAlte[k] || k]) ? Object.assign({}, a) : Object.assign({}, a, { on: false, src: 'man', val: '' }); }
   return C;
 }
 /* rulează fn pe proiectul restrâns la cheltuielile eligibile ('el') sau neeligibile ('ne');
