@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="versiune" content="d25e00110321">
+<meta name="versiune" content="04e5a34283c3">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
@@ -1480,7 +1480,7 @@ function arataEroare() {
 }
 /* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
    cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
-const VERSIUNE = 'd25e00110321';
+const VERSIUNE = '04e5a34283c3';
 function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
 const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
 async function verificaVersiune() {
@@ -2057,8 +2057,16 @@ function areAntem(pid) {
   if (MOD === 'colab') return colab.sarcini.some(t => t.pid === pid && eSarcinaAntem(t));
   return S.sarcini.some(t => t.proiect === pid && eSarcinaAntem(t) && (contDupaResp(t.resp) || {}).uid === nor.user.uid);
 }
-const butonAntem = (pid, cl) => areAntem(pid) ? `<button class="btn ${cl || ''}" data-act="antemP" data-id="${esc(pid)}" title="Deschide listele de cantități și devizele proiectului (fereastră nouă)">Antemăsurători</button>` : '';
-function deschideAntem(pid) { window.open('antemasuratori/' + (pid ? '?p=' + encodeURIComponent(pid) : ''), pid ? 'antem-' + pid : 'antem'); }
+const butonAntem = (pid, cl) => areAntem(pid) ? `<button class="btn ${cl || ''}" data-act="antemP" data-id="${esc(pid)}" title="Deschide listele de cantități și devizele proiectului">Antemăsurători</button>` : '';
+/* în aceeași fereastră, ca celelalte pagini; întâi termin salvarea începută (cel mult 8 secunde), altfel browserul ar întreba dacă pleci */
+async function deschideAntem(pid) {
+  if (nor.pending || nor.scrie) toast('Se salvează…');
+  for (let i = 0; i < 80 && (nor.pending || nor.scrie) && !nor.err && navigator.onLine; i++) {
+    if (nor.pending && !nor.scrie) scrieCloud();
+    await new Promise(r => setTimeout(r, 100));
+  }
+  location.href = 'antemasuratori/' + (pid ? '?p=' + encodeURIComponent(pid) : '');
+}
 
 /* rezumatul antemăsurătorilor în fișa proiectului și a sarcinii de cantități: liste, ultima modificare, devizul general
    (din antem/<pid> și din _proiect.json, unde aplicația de antemăsurători ține rezumatul pentru Home) */
@@ -2141,7 +2149,7 @@ function vAntem() {
       <td class="c">${i && i.n ? i.n : `<span class="mut2">${antemInfo.la ? 0 : '…'}</span>`}</td><td class="m">${i && i.mtime ? cand(i.mtime) : ''}</td>
       <td class="r"><button class="btn sm" data-act="antemP" data-id="${esc(p.pid)}">Deschide</button></td></tr>`; };
   return `<header class="ph"><div><h1>Antemăsurători</h1><div class="sub">Listele de cantități, F3 și devizele proiectelor. Se deschid într-o fereastră separată.</div></div>
-    <button class="btn pri" data-act="antemTot">Deschide antemăsurătorile ↗</button></header>
+    <button class="btn pri" data-act="antemTot">Deschide antemăsurătorile</button></header>
   <p class="hint">${admin ? 'Vezi proiectele cu sarcina „Liste de cantități de lucrări” sau din categoria „Cantități (F3) / Devize” și pe cele care au deja liste. Orice alt proiect îl deschizi din fișa lui.' : 'Vezi proiectele în care ai sarcina „Liste de cantități de lucrări” sau o sarcină din categoria „Cantități (F3) / Devize”.'}</p>
   <div class="tw"><table class="t tantem"><thead><tr><th>Proiect</th>${cuResp ? '<th>Fază</th><th>Responsabil cantități</th>' : ''}<th class="c">Liste</th><th>Modificat</th><th></th></tr></thead><tbody>
   ${L.map(rand).join('') || `<tr><td colspan="${cuResp ? 6 : 4}" class="empty">Nu ai încă sarcini de cantități.</td></tr>`}
