@@ -1144,6 +1144,12 @@ tr:hover > td > .fe-obact, .fe-obact:focus-within { opacity: 1; }
 .fe-vmod { max-width: 640px; } .fe-vlist { display: flex; flex-direction: column; gap: 2px; max-height: 60vh; overflow: auto; margin: 8px 0; }
 .fe-v { white-space: normal; width: 100%; height: auto; justify-content: initial; display: grid; grid-template-columns: 22px minmax(0, 1fr) 18px; gap: 8px; align-items: start; text-align: left; padding: 6px 8px; border: 0; background: none; border-radius: 8px; font-size: 13px; color: var(--tx); cursor: pointer; }
 .fe-v:hover { background: var(--hover); } .fe-v { font-weight: 500; } .fe-v .mut { font-weight: 400; color: var(--mut); } .fe-v .go { color: var(--mut); } .fe-v.v-err .ic { color: #e5484d; } .fe-v.v-warn .ic { color: var(--amtx, #c80); } .fe-v.v-info { color: var(--tx2); }
+.gr-f6b { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; max-width: 1240px; margin: 0 auto 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; color: var(--tx2); }
+.gr-f6b.on { border-color: color-mix(in srgb, var(--acc) 45%, var(--line)); background: color-mix(in srgb, var(--acc) 7%, transparent); }
+.gr-f6b > span { flex: 1 1 380px; }
+.czd.gr.ed tr.gr-f6 td.gm { cursor: not-allowed; }
+.gr-f6t { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 6px; font-size: 10px; font-weight: 700; color: var(--acc2); border: 1px solid currentColor; vertical-align: 1px; }
+@media print { .gr-f6t { display: none; } }
 .dg-caph { background: none; border: 0; box-shadow: none; padding: 6px 4px 0; }
 .dg-ed .dg-flag { padding: 0 4px; margin-left: 6px; font-size: 12.5px; opacity: 0; vertical-align: middle; }
 .dg-ed tr:hover .dg-flag { opacity: .55; } .dg-ed .dg-flag:hover { opacity: 1; }
@@ -6863,6 +6869,7 @@ czPeCorpuri('click', async (ev) => {
   if (c === 'fe-impdev') { await feImportDevize(); return; }
   if (c === 'fe-l+') { const o = b.closest('[data-o]'); if (o) await feListaNoua(o.dataset.o, b.dataset.slot); return; }
   if (c === 'pd-phq') { const n = pdDinPHQ(true); if (n) { if (libCur && libCur.proiect === czPr) aplicaAntetPeLista(CZ.antet); czSchimbat(true); } toast(n ? 'Am preluat datele din registru.' : 'Datele sunt deja la fel ca în registru.'); return; }
+  if (c === 'gr-nf6') { dgGr().n = Math.max(3, Math.min(72, +b.dataset.n || 24)); czSchimbat(true); return; }
   if (c === 'gr-auto' || c === 'gr-clr') {
     const G = dgGr();
     if (c === 'gr-clr') { if (!(await confirma('Golesc graficul?', '<p>Se șterg toate barele din eșalonarea costurilor.</p>', 'Golește', true))) return; G.rd = {}; }
@@ -9443,19 +9450,54 @@ function dgElTd(x) {
 
 /* ---------- devize: eșalonarea costurilor pe luni (graficul de realizare, valoric), cu toate obiectele ---------- */
 function dgGr() { const D = DG(); if (!D.gr || typeof D.gr !== 'object') D.gr = { n: 24, rd: {} }; if (!D.gr.rd) D.gr.rd = {}; if (!(D.gr.n > 0)) D.gr.n = 24; return D.gr; }
+/* ---------- un singur grafic: eșalonarea pe luni ia perioadele din F6 (graficul general de realizare) ----------
+   Rândurile cu sursă în F6 (obiectele, organizarea de șantier, proiectarea) primesc luna de început și durata din F6;
+   barele desenate de mână rămân salvate în G.rd și revin dacă debifezi „din F6”. */
+/* luna în care cade perioada k din F6 (începutul ei, sau sfârșitul ei cu sf) */
+function grLuna(k, unit, sf) { if (unit === 'luni') return k; const z = unit === 'săptămâni' ? 7 : 1; const zi = sf ? k * z : (k - 1) * z + 1; return Math.floor((zi - 1) / 30.4375) + 1; }
+function dgGrDinF6() {
+  const f = CZ.f6 || {}; const unit = CZ_UNIT.includes(f.unit) ? f.unit : 'zile'; const rd = f.rd || {}, sub = f.sub || {};
+  const iv = (ref) => [...f6Iv(rd[ref]), ...(sub[ref] || []).flatMap((x) => (x.h ? [] : f6Iv(x)))];
+  const env = (L) => { let a = Infinity, b = -Infinity; for (const [s0, d0] of L) { a = Math.min(a, s0); b = Math.max(b, s0 + (d0 || 1) - 1); } if (a === Infinity) return null; const s1 = grLuna(a, unit), e1 = grLuna(b, unit, true); return { s: s1, d: e1 - s1 + 1 }; };
+  const M = new Map();
+  for (const o of CZ.obiecte) {
+    const ls = o.linii; const lv = (fil) => ls.filter(fil).flatMap((l) => iv('ln:' + l.id));
+    const tot = env([...iv('ob:' + o.id), ...iv('cat:' + o.id), ...lv(() => true)]); if (!tot) continue;
+    const w = (L) => env(L) || tot;
+    M.set('g:ob:' + o.id + ':tot', tot);
+    M.set('g:ob:' + o.id + ':tI', w(lv((l) => CZ_SI.includes(l.slot))));
+    M.set('g:ob:' + o.id + ':tII', w(lv((l) => l.slot === '4.2')));
+    CZ_SIII.forEach((k) => M.set('g:ob:' + o.id + ':' + k, w(lv((l) => l.slot === k))));
+    ls.forEach((l) => M.set('g:ob:' + o.id + ':ln:' + l.id, w(iv('ln:' + l.id))));
+  }
+  const org = env(iv('org')), pr = env(iv('pr'));
+  const luni = f.n ? grLuna(f.n, unit, true) : 0;
+  return { M, org, pr, luni, unit };
+}
+function dgGrF6On() { const G = dgGr(); return G.f6 != null ? !!G.f6 : !Object.keys(G.rd).length; }
+function dgGrPerioada(key, F) {
+  if (!F) return null;
+  if (F.M.has(key)) return F.M.get(key);
+  const k = key.slice(2);
+  if (F.org && /^5\.1(\.|$)/.test(k) && !k.startsWith('5.1.1')) return F.org;
+  if (F.pr && /^3\.5(\.|$)/.test(k)) return F.pr;
+  return null;
+}
 function dgModelGrafic(M) {
   M = M || dgModel(); const G = dgGr(), n = G.n; const rows = [];
+  const F6 = dgGrF6On() ? dgGrDinF6() : null;
   const sum = new Array(n + 1).fill(0); let tot = 0, nerep = 0;
   const rand = (x, t, niv) => {
     const f = r2((x.d || 0) + (x.e || 0)); if (Math.abs(f) < 0.005) return;
     const key = 'g:' + (x.src ? 'ob:' + x.src.o.id + ':' + x.src.w : x.k);
-    const g = G.rd[key] || {}; const vals = {}; let s = +g.s || 0, d = +g.d || 0;
+    const pf = F6 ? dgGrPerioada(key, F6) : null;
+    const g = pf || G.rd[key] || {}; const vals = {}; let s = +g.s || 0, d = +g.d || 0;
     if (s && d) {
       const base = Math.floor(f / d * 100) / 100;
       for (let i = 0; i < d; i++) { const k = s + i; const v = i === d - 1 ? r2(f - base * (d - 1)) : base; vals[k] = v; if (k <= n) sum[k] = r2(sum[k] + v); }
     } else nerep = r2(nerep + f);
     tot = r2(tot + f);
-    rows.push({ key, t, niv, f, s, d, vals, peste: s && d && s + d - 1 > n });
+    rows.push({ key, t, niv, f, s, d, vals, peste: s && d && s + d - 1 > n, f6: !!pf });
   };
   let cap = null;
   for (const x of M.rows) {
@@ -9469,7 +9511,7 @@ function dgModelGrafic(M) {
       else rand(k, (k.tip === 'ob' ? (k.nr ? k.nr + ' ' : '') : (k.k ? k.k + ' ' : '')) + k.t, 0);
     }
   }
-  return { rows, sum, tot, nerep, n };
+  return { rows, sum, tot, nerep, n, F6 };
 }
 function dgHtmlGrafic(ed, M) {
   const A = CZ.antet; const Gm = dgModelGrafic(M); const n = Gm.n;
@@ -9487,7 +9529,7 @@ function dgHtmlGrafic(ed, M) {
   <tr class="th">${Array.from({ length: n }, (_, i) => `<td class="hd b2">${i + 1}</td>`).join('')}</tr>`;
   for (const r of Gm.rows) {
     if (r.cap) { h += `<tr class="dgc"><td colspan="${n + 2}" class="l2 r2">${esc(r.t)}</td></tr>`; continue; }
-    h += `<tr class="dgr${r.niv ? ' n3' : ''}${!r.d ? ' nerep' : ''}" data-gref="${esc(r.key)}"><td class="tx">${esc(r.t)}${ed && !r.d ? '<span class="gr-w">nerepartizat</span>' : ''}${ed && r.peste ? '<span class="gr-w">depășește durata</span>' : ''}</td>`;
+    h += `<tr class="dgr${r.niv ? ' n3' : ''}${!r.d ? ' nerep' : ''}${ed && r.f6 ? ' gr-f6' : ''}" ${ed && r.f6 ? 'data-grf6="1" title="Perioada vine din F6 (graficul general). O schimbi în F6 sau debifezi „din F6”."' : `data-gref="${esc(r.key)}"`}><td class="tx">${esc(r.t)}${ed && r.f6 ? '<span class="gr-f6t">F6</span>' : ''}${ed && !r.d ? '<span class="gr-w">nerepartizat</span>' : ''}${ed && r.peste ? '<span class="gr-w">depășește durata</span>' : ''}</td>`;
     for (let k = 1; k <= n; k++) { const v = r.vals[k]; h += `<td class="gm${v != null ? ' on' : ''}" data-k="${k}">${v != null ? vm(v) : ''}</td>`; }
     h += `<td class="r2">${dgF(r.f)}</td></tr>`;
   }
@@ -9498,8 +9540,14 @@ function dgHtmlGrafic(ed, M) {
   return h;
 }
 function dgHtmlGraficEd() {
-  const G = dgGr(); const M = dgModel();
-  return `<div class="cz-f6bar"><label>Durata (luni) <input data-gr="n" class="czn" value="${esc(G.n)}"></label>
+  const G = dgGr(); const M = dgModel(); const on = dgGrF6On(); const F = dgGrDinF6();
+  const Gm = dgModelGrafic(M); const nF6 = Gm.rows.filter((r) => r && r.f6).length;
+  let bara = '';
+  const cuF6 = Gm.rows.filter((r) => r && !r.cap && dgGrPerioada(r.key, F)).length;
+  const desenate = Object.keys(G.rd).length;
+  if (on) bara = `<div class="gr-f6b on"><label class="ck"><input type="checkbox" data-gr="f6" checked> Perioadele vin din F6</label><span>${nF6 ? `${nF6 === 1 ? 'Un rând își ia' : nF6 + ' rânduri își iau'} luna de început și durata din graficul general (F6, în ${esc(F.unit)}). Celelalte se desenează aici.` : 'F6 nu are încă perioade pentru obiecte, organizare sau proiectare: completează-l și barele apar aici singure.'}${desenate ? ` Barele desenate de mână (${desenate}) rămân salvate și revin dacă debifezi.` : ''}</span>${F.luni > G.n ? `<button class="sm" data-c="gr-nf6" data-n="${F.luni}">F6 durează ${F.luni} luni: durata = ${F.luni}</button>` : ''}<button class="ghost sm" data-vnod="f6">Deschide F6 ↗</button></div>`;
+  else if (cuF6) bara = `<div class="gr-f6b"><label class="ck"><input type="checkbox" data-gr="f6"> Perioadele vin din F6</label><span>F6 are perioade pentru ${cuF6 === 1 ? 'un rând' : cuF6 + ' rânduri'} de aici. Acum graficul folosește barele desenate de mână; dacă bifezi, rândurile acelea iau perioada din F6 (barele tale rămân salvate și revin dacă debifezi).</span></div>`;
+  return `${bara}<div class="cz-f6bar"><label>Durata (luni) <input data-gr="n" class="czn" value="${esc(G.n)}"></label>
     <button data-c="gr-auto" title="Rândurile fără bară primesc toată durata">Repartizează rândurile goale</button><button data-c="gr-clr" title="Șterge toate barele">Golește</button>
     <span class="hint">Trage pe grilă de la prima la ultima lună a fiecărui rând; valoarea cu TVA se împarte egal pe lunile alese. Un click pe o bară o șterge. Rândurile vin din devizul general, cu fiecare obiect separat.</span></div>
     <div class="cz-papers"><div class="paper czl ed">${dgHtmlGrafic(true, M)}</div></div>`;
@@ -9684,6 +9732,7 @@ function dgEv(ev) {
   if (t.dataset.dgel) { if (!fin) return true; const E = dgElig(); E[t.dataset.dgel] = t.checked; czSchimbat(true); return true; }
   if (t.dataset.dgeb != null && t.type === 'checkbox') { if (!fin) return true; const E = dgElig(); if (t.checked) E.e[t.dataset.dgeb] = true; else delete E.e[t.dataset.dgeb]; czSchimbat(true); return true; }
   if (t.dataset.dgek != null && t.dataset.dgek !== undefined && t.tagName === 'SELECT') { if (!fin) return true; const E = dgElig(); if (t.value) E.k[t.dataset.dgek] = t.value; else delete E.k[t.dataset.dgek]; czSchimbat(true); return true; }
+  if (t.dataset.gr === 'f6') { if (!fin) return true; dgGr().f6 = t.checked; czSchimbat(true); return true; }
   if (t.dataset.gr === 'n') { if (!fin) return true; dgGr().n = Math.max(3, Math.min(72, parseInt(t.value, 10) || 24)); czSchimbat(true); return true; }
   if (t.dataset.dgkw != null) {
     const D = DG(); D.kw = D.kw || {}; let v = t.value.trim();
