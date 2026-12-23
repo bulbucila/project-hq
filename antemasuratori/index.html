@@ -1255,6 +1255,18 @@ tr.rvc-t td { font-weight: 700; border-top: 2px solid var(--line); background: v
 .rvc-tg { border: 0; background: none; padding: 0 4px 0 0; margin-left: -16px; width: 16px; cursor: pointer; color: var(--mut); font-size: 11px; }
 .rvc-not { font-size: 12px; margin: 8px 10px; }
 @media print { body.rvc-print > *:not(.modal-bg) { display: none !important; } body.rvc-print .modal-bg { position: static; background: none; display: block; } body.rvc-print .rvc-mod { max-width: none; width: auto; max-height: none; overflow: visible; box-shadow: none; border: 0; padding: 0; } body.rvc-print .rvc-wrap { max-height: none; overflow: visible; border: 0; } body.rvc-print .mact, body.rvc-print .rvc-bar .ck, body.rvc-print .rvc-tg { display: none !important; } }
+.rev-list .rv-t { flex: 1; min-width: 0; }
+.rev-list .rv-t small.rv-o { white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; color: var(--tx2); font-style: italic; max-width: 360px; }
+.rev-list .rv-ed { opacity: 0; color: var(--mut); padding: 0 4px; border-radius: 6px; cursor: pointer; align-self: center; }
+.rev-list > button:hover .rv-ed, .rev-list > button:focus .rv-ed { opacity: 1; } .rev-list .rv-ed:hover { color: var(--tx); background: var(--hover2); }
+.rv-obsm textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; resize: vertical; border: 1px solid var(--line); border-radius: var(--rb); padding: 7px 9px; background: var(--field); color: var(--tx); }
+.rv-bobs { display: block; white-space: pre-line; font-style: italic; color: var(--tx2); margin-top: 4px; }
+.rvc-obs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; font-size: 12.5px; }
+.rvc-obs.gol { display: flex; gap: 6px; align-items: center; }
+.rvc-o { display: flex; gap: 8px; align-items: flex-start; padding: 7px 10px; border: 1px dashed var(--line); border-radius: var(--rb); }
+.rvc-o span { flex: 1; white-space: pre-line; color: var(--tx2); }
+.rvc-oe { border: 0; background: none; color: var(--mut); cursor: pointer; padding: 0 4px; font-size: 12.5px; } .rvc-oe:hover { color: var(--tx); }
+@media print { body.rvc-print .rvc-oe { display: none !important; } }
   .rev-list .rv-sep { height: 1px; background: var(--line); margin: 4px 2px; }
   .rev-ban { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 14px; margin: 8px 14px 0; border: 1px solid var(--accb); background: var(--accl); color: var(--tx); border-radius: var(--r); font-size: 13px; }
   .rev-ban[hidden] { display: none; }
@@ -9975,7 +9987,7 @@ function revEticheta() {
 }
 function revBanner() {
   document.body.classList.toggle('rev-ro', !!REV_V);
-  const h = REV_V ? `<span>Vezi revizia <b>${revNr(REV_V.nr)}</b> din ${esc(fmtData(REV_V.data))}${REV_V.nota ? ' · ' + esc(REV_V.nota) : ''}. E înghețată: modificările nu se salvează, dar o poți tipări și exporta. Valorile listelor F3 sunt cele de la data reviziei.</span>
+  const h = REV_V ? `<span>Vezi revizia <b>${revNr(REV_V.nr)}</b> din ${esc(fmtData(REV_V.data))}${REV_V.nota ? ' · ' + esc(REV_V.nota) : ''}. E înghețată: modificările nu se salvează, dar o poți tipări și exporta. Valorile listelor F3 sunt cele de la data reviziei.${revObs(REV_V.nr) ? `<span class="rv-bobs">${esc(revObs(REV_V.nr))}</span>` : ''}</span><button class="sm ghost" data-rved="${REV_V.nr}">✎ Observații</button>
     <span class="sp"></span><button class="sm" data-rv="inapoi">Înapoi la ${revNr(revInfo().nr)} (în lucru)</button><button class="sm" data-rv="reia" title="Revizia în lucru se îngheață și ea, iar lucrul continuă într-o revizie nouă cu conținutul acesteia">Continuă de la ${revNr(REV_V.nr)}…</button>` : '';
   $$('.rev-ban').forEach((b) => { b.hidden = !REV_V; b.innerHTML = h; });
   revEticheta();
@@ -10005,7 +10017,7 @@ async function revInchide(notaData) {
   const s = { app: 'revizie-hh', nr: R.nr, data: Date.now(), nota, de: (window.ONLINE && window.ONLINE.user && window.ONLINE.user.email) || '', vo: revVo(), cz: revCopie(CZ) };
   try { await scrieFisier(pr.dir, revFis(R.nr), JSON.stringify(s)); }
   catch (e) { alertModal('Revizia nu s-a putut salva', '<p>' + esc(e.message) + '</p>'); return false; }
-  CZ.rev = { nr: R.nr + 1, lista: [...R.lista.filter((x) => x.nr !== R.nr), { nr: R.nr, data: s.data, nota }] };
+  CZ.rev = { nr: R.nr + 1, lista: [...R.lista.filter((x) => x.nr !== R.nr), { nr: R.nr, data: s.data, nota }], obs: Object.assign({}, (CZ.rev || {}).obs) };
   czSchimbat(true); revBanner();
   toast(revNr(R.nr) + ' e înghețată. Lucrezi acum în ' + revNr(R.nr + 1) + '.', 4000);
   return true;
@@ -10026,7 +10038,8 @@ async function revArata(n) {
 }
 function revIesi() {
   if (!REV_V) return;
-  CZ = REV_V.lucru; REV_V = null; revBanner(); czRedeseneaza(); dvTreeRender();
+  const mod = REV_V.obsMod; CZ = REV_V.lucru; REV_V = null; revBanner(); czRedeseneaza(); dvTreeRender();
+  if (mod) czSchimbat(true);
 }
 async function revReia() {
   if (!REV_V) return;
@@ -10126,11 +10139,14 @@ async function revCompara(na, nb) {
     catch (e) { $q('.rvc-wrap').innerHTML = `<p>Nu pot citi revizia: ${esc(e.message)}</p>`; return; }
     const { h, nSch } = revHtmlCmp(MA, MB, MA, MB, cu, doar);
     const ta = cu ? MA.tg.f : MA.tg.d, tb = cu ? MB.tg.f : MB.tg.d, d = revDf(ta, tb);
-    $q('.rvc-rez').innerHTML = `<div class="rvc-sum${Math.abs(d) < 0.005 ? '' : d > 0 ? ' up' : ' dn'}"><span>Total general ${cu ? 'cu' : 'fără'} TVA</span><b>${f2(ta)} → ${f2(tb)} lei</b><span class="dd">${Math.abs(d) < 0.005 ? 'neschimbat' : revFmtD(d) + ' lei (' + revPct(ta, tb) + ')'}</span><span class="mut">${nSch ? nSch + (nSch === 1 ? ' rând s-a schimbat' : ' rânduri s-au schimbat') : 'niciun rând nu s-a schimbat'}${a > b ? ' · atenție: compari invers, de la cea nouă la cea veche' : ''}</span></div>`;
+    const ob = (n) => { const o = revObs(n); return `<div class="rvc-o"><b>${revNr(n)}</b>${o ? `<span>${esc(o)}</span>` : '<span class="mut">fără observații</span>'}<button class="rvc-oe" data-rved="${n}" title="Scrie observații">✎</button></div>`; };
+    const obsH = (revObs(a) || revObs(b)) ? `<div class="rvc-obs">${ob(a)}${ob(b)}</div>` : `<div class="rvc-obs gol"><span class="mut">Observații la revizii:</span> <button class="rvc-oe" data-rved="${a}">✎ ${revNr(a)}</button><button class="rvc-oe" data-rved="${b}">✎ ${revNr(b)}</button></div>`;
+    $q('.rvc-rez').innerHTML = obsH + `<div class="rvc-sum${Math.abs(d) < 0.005 ? '' : d > 0 ? ' up' : ' dn'}"><span>Total general ${cu ? 'cu' : 'fără'} TVA</span><b>${f2(ta)} → ${f2(tb)} lei</b><span class="dd">${Math.abs(d) < 0.005 ? 'neschimbat' : revFmtD(d) + ' lei (' + revPct(ta, tb) + ')'}</span><span class="mut">${nSch ? nSch + (nSch === 1 ? ' rând s-a schimbat' : ' rânduri s-au schimbat') : 'niciun rând nu s-a schimbat'}${a > b ? ' · atenție: compari invers, de la cea nouă la cea veche' : ''}</span></div>`;
     $q('.rvc-wrap').innerHTML = `<table class="rvc"><thead><tr><th>Devizul general</th><th>${revNr(a)}</th><th>${revNr(b)}</th><th>Diferență</th><th>%</th></tr></thead><tbody>${h}</tbody></table>
       <p class="mut rvc-not">Valori în lei${cu ? ', cu TVA' : ', fără TVA'}. Revizia înghețată folosește valorile listelor F3 de la data înghețării; cea în lucru, valorile de acum. ▸ arată rândurile din F2 ale obiectului.</p>`;
   };
   bg.addEventListener('change', (ev) => { if (ev.target.closest('[data-rvc]')) deseneaza(); });
+  const laObs = () => { if (bg.isConnected) deseneaza(); else document.removeEventListener('rev-obs', laObs); }; document.addEventListener('rev-obs', laObs);
   bg.addEventListener('click', (ev) => {
     const t = ev.target.closest('[data-rvt]');
     if (t) { const k = t.dataset.rvt; const on = t.textContent === '▸'; t.textContent = on ? '▾' : '▸'; bg.querySelectorAll('tr.rvc-l').forEach((r) => { if (r.dataset.rvo === k) r.hidden = !on; }); return; }
@@ -10141,9 +10157,39 @@ async function revCompara(na, nb) {
   bg.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') bg.remove(); });
   deseneaza();
 }
+/* observațiile reviziilor: text liber, se pot scrie oricând (și la cele înghețate), stau în CZ.rev.obs[nr] al proiectului în lucru */
+const revObs = (n) => { const C = REV_V ? REV_V.lucru : CZ; return String(((C && C.rev && C.rev.obs) || {})[n] || '').trim(); };
+function revObsEditeaza(n) {
+  const C = REV_V ? REV_V.lucru : CZ; if (!C) return;
+  const R = revInfo(); const x = R.lista.find((y) => y.nr === n); const lucru = n === R.nr;
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal rv-obsm"><h3>Observații la ${revNr(n)}${lucru ? ' (în lucru)' : ''}</h3>
+    ${x ? `<p class="mut">Înghețată ${esc(fmtData(x.data))}.</p><label class="mfield">Notă scurtă (apare în listă)<input type="text" maxlength="160" data-f="nota"></label>` : ''}
+    <label class="mfield">Observații: ce s-a schimbat, de ce, cui s-a predat<textarea rows="7" data-f="obs" placeholder="de ex. „Rev01: s-a scos podețul la cererea beneficiarului; prețuri actualizate la 12.2026”"></textarea></label>
+    <p class="mut" style="font-size:12px">Observațiile nu schimbă revizia înghețată și nu se tipăresc pe formulare; apar în lista reviziilor și la „Compară revizii”.</p>
+    <div class="mact"><button class="ghost" data-a="0">Renunță</button><button class="primary" data-a="1">Salvează</button></div></div>`;
+  const fN = bg.querySelector('[data-f=nota]'), fO = bg.querySelector('[data-f=obs]');
+  if (fN) fN.value = x.nota || ''; fO.value = ((C.rev && C.rev.obs) || {})[n] || '';
+  const gata = (ok) => {
+    bg.remove(); if (!ok) return;
+    C.rev = C.rev || { nr: R.nr, lista: [] }; C.rev.obs = Object.assign({}, C.rev.obs);
+    const v = fO.value.replace(/\s+$/, ''); if (v) C.rev.obs[n] = v; else delete C.rev.obs[n];
+    if (fN && x) x.nota = fN.value.trim();
+    document.dispatchEvent(new Event('rev-obs'));
+    if (REV_V) { REV_V.obsMod = true; if (REV_V.nr === n && fN) REV_V.nota = x.nota; revBanner(); toast('Observațiile se salvează când revii la revizia în lucru', 3500); }
+    else { czSchimbat(true); revBanner(); toast('Observațiile la ' + revNr(n) + ' sunt salvate'); }
+  };
+  bg.addEventListener('click', (ev) => { const b = ev.target.closest('button[data-a]'); if (b) gata(b.dataset.a === '1'); });
+  bg.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') gata(false); if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) gata(true); });
+  document.body.appendChild(bg); (fO).focus();
+}
+document.addEventListener('click', (ev) => {
+  const e = ev.target.closest('[data-rved]'); if (!e) return;
+  ev.preventDefault(); ev.stopPropagation(); xmInchide(); revObsEditeaza(+e.dataset.rved);
+}, true);
 function revMeniu(lista) {
   const R = revInfo(); const cur = revCur();
-  const rand = (n, t, sub) => `<button role="menuitem" data-rv="${n}" class="${n === cur ? 'on' : ''}"><span class="rv-n">${revNr(n)}</span><span class="rv-t">${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`;
+  const rand = (n, t, sub) => { const o = revObs(n); return `<button role="menuitem" data-rv="${n}" class="${n === cur ? 'on' : ''}"><span class="rv-n">${revNr(n)}</span><span class="rv-t">${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}${o ? `<small class="rv-o">${esc(o)}</small>` : ''}</span><span class="rv-ed" data-rved="${n}" title="Observații la ${revNr(n)}">✎</span></button>`; };
   lista.innerHTML = `<div class="rv-h">Reviziile devizelor și formularelor</div>${rand(R.nr, 'în lucru', '')}
     ${R.lista.slice().sort((a, b) => b.nr - a.nr).map((x) => rand(x.nr, 'înghețată ' + fmtData(x.data), x.nota)).join('')}
     <div class="rv-sep"></div><button role="menuitem" data-rv="cmp"${R.lista.length ? '' : ' disabled title="Ai nevoie de cel puțin o revizie înghețată"'}>⇄ Compară revizii…</button><button role="menuitem" data-rv="nou"${REV_V ? ' disabled' : ''}>＋ Îngheață ${revNr(R.nr)} și începe ${revNr(R.nr + 1)}…</button>`;
