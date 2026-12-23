@@ -1551,6 +1551,23 @@ tr.rvc-t td { font-weight: 700; border-top: 2px solid var(--line); background: v
   .mat-wd .mr i.prop { font-style: normal; font-size: 11px; color: var(--amtx); margin-left: 6px; }
   .mat-wd .minfo { color: var(--mut); font-size: 12.5px; padding: 10px 6px; }
 
+  /* listele deschise / nesalvate, sub „Antemăsurători” în bara stângă (pe ecran îngust: butonul din bara de sus) */
+  .ls-box { margin: 4px 0 8px 19px; padding-left: 12px; border-left: 1px solid var(--line2); max-height: 38vh; overflow-y: auto; }
+  .ls-t { font-size: 11.5px; color: var(--mut); padding: 4px 10px; }
+  .ls-r { display: flex; align-items: center; border-radius: var(--rb); min-width: 0; }
+  .ls-r:hover { background: var(--hover); }
+  .ls-r .ls-n { flex: 1; min-width: 0; display: block; padding: 5px 2px 5px 10px; border: 0; background: none; box-shadow: none; color: var(--tx2); font: inherit; font-size: 13px; text-align: left; cursor: pointer; min-height: 0; }
+  .ls-r .ls-n:hover { color: var(--tx); background: none; }
+  .ls-r .ls-n span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ls-r .ls-n small { display: block; font-size: 11px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ls-r .ls-n i { font-style: normal; color: var(--amtx); font-size: 10px; margin-right: 5px; vertical-align: 1px; }
+  .ls-r .ls-x { flex: none; width: 24px; height: 24px; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--mut); font-size: 11px; opacity: .45; cursor: pointer; justify-content: center; }
+  .ls-r:hover .ls-x, .ls-r .ls-x:focus-visible { opacity: 1; }
+  .ls-r .ls-x:hover { color: var(--tx); background: none; }
+  .fe-meniu.ls-m { max-width: calc(100vw - 16px); width: 300px; }
+  #bListe { display: none; }
+  @media (max-width: 900px) { #bListe:not([hidden]) { display: inline-flex; } }
+
 </style>
 <style>
 /* ---------- Tema închisă, ca în Proiecte HH (dec. 2026): fundal carbon, meniu negru, panouri transparente, butoane pastilă, butonul principal alb ----------
@@ -1639,6 +1656,7 @@ tr.rvc-t td { font-weight: 700; border-top: 2px solid var(--line); background: v
     <nav class="fe-crumb" id="feCrumb" aria-label="Unde ești"></nav>
     <span class="fname" id="fname"><b>Proiect nou</b></span>
     <span class="dirty" id="dirty"></span>
+    <button id="bListe" class="sm" type="button" title="Listele deschise și cele cu modificări nesalvate" hidden></button>
     <span class="sp"></span>
     <span class="fe-lbar">
     <button id="bNou" title="Proiect nou" hidden>Nou</button>
@@ -2246,16 +2264,138 @@ let libCur = null, libCurDir = null;   // lista deschisă, dacă e într-un proi
 let fileMtime = 0;                     // data fișierului la deschidere (avertizare dacă îl modifică altcineva)
 let listaSalvataLa = 0;
 function setDirty(v, salvata) {
-  dirty = v; if (!v) listaSalvataLa = salvata ? Date.now() : 0;
+  dirty = v; if (!v) { listaSalvataLa = salvata ? Date.now() : 0; clearTimeout(autoT); if (lsCiorna) { lsUita(lsCiorna); lsCiorna = null; } }
   $('#dirty').textContent = v ? '● nesalvată' : listaSalvataLa ? '✓ Salvat ' + feOra(listaSalvataLa) : ''; $('#dirty').title = v ? 'Lista are modificări nesalvate (Ctrl+S)' : ''; $('#dirty').classList.toggle('ok', !v && !!listaSalvataLa);
   $('#fname').innerHTML = '<b>' + esc(numeAfisat()) + '</b>';
   $('#fname').title = libCur ? 'Librărie › ' + libCur.proiect + ' › ' + libCur.fisier : (fileName || '');
   try { feBar(); } catch (e) {}
-  try { lhRender(); } catch (e) {}
+  try { lhRender(); lsRender(); } catch (e) {}
   const tl = $('#tLista'); if (tl) { const n = libCur ? libCur.fisier.replace(/\.json$/i, '') : (fileName || 'Listă nouă').replace(/\.json$/i, ''); tl.innerHTML = 'Lista: <b>' + esc(n) + '</b>' + (libCur && libCur.proiect !== prCur ? ' <span title="Lista e din alt proiect">(' + esc(libCur.proiect) + ')</span>' : ''); }
 }
 let autoT;
-function autosave() { clearTimeout(autoT); autoT = setTimeout(() => store.set('antem-autosave', { t: Date.now(), nume: fileName, p: P }), 800); }
+function autosaveAcum() { clearTimeout(autoT); store.set('antem-autosave', { t: Date.now(), nume: fileName, p: P, pr: libCur ? libCur.proiect : '', fis: libCur ? libCur.fisier : '', m: fileMtime, id: lsCiorna, fila: LS_FILA }); }
+function autosave() { clearTimeout(autoT); autoT = setTimeout(autosaveAcum, 800); }
+
+/* =====================================================================
+   Listele deschise: pe ecran e una singură (P), celelalte rămân în „Liste deschise” (bara stângă) până le închizi.
+   lsL = [{ id, pr, fis, nume, p, t, m }]: p există doar la cele cu modificări nesalvate (conținutul lor) și se ține
+   și în IndexedDB (cheia LS_K + id), ca să nu se piardă la închiderea paginii; cele salvate se țin minte doar în fila curentă.
+   ===================================================================== */
+const LS_K = 'lista-nesalvata:', LS_SES = 'antem-liste-deschise';
+const LS_FILA = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);   // fila de browser: ciorna unei file încă deschise nu se preia în alta
+let lsL = [], lsCiorna = null;      // lsCiorna: id-ul din IndexedDB al listei de pe ecran, dacă a fost reluată de acolo
+let lsFara = false;                 // următoarea incarcaProiect închide lista de pe ecran (nu o păstrează)
+let lsNepastrate = false;           // IndexedDB nu a mers: modificările sunt doar în memorie
+if (navigator.locks) navigator.locks.request('antem-fila-' + LS_FILA, () => new Promise(() => {}));
+const lsNume = (e) => String(e.fis || e.nume || 'Listă nouă').replace(/\.json$/i, '');
+const lsEste = (e, pr, fis) => !!fis && e.pr === pr && e.fis === fis;
+const lsNesalvata = (pr, fis) => lsL.find((e) => e.p && lsEste(e, pr, fis));
+const lsAltele = () => lsL.filter((e) => e.id !== lsCiorna && !(libCur && lsEste(e, libCur.proiect, libCur.fisier)));
+let lsScrieri = Promise.resolve();  // scrierile în IndexedDB, pe rând; plecarea din pagină le așteaptă (altfel browserul le anulează)
+function lsUita(id) { lsScrieri = lsScrieri.then(() => idb.del(LS_K + id)).catch((e) => console.warn(e)); }
+function lsScrie(e) { lsScrieri = lsScrieri.then(() => idb.set(LS_K + e.id, e)).catch((x) => { console.warn(x); lsNepastrate = true; toast('Atenție: browserul nu poate păstra modificările din ' + lsNume(e) + '. Salveaz-o înainte să închizi pagina.', 6000); }); return lsScrieri; }
+function lsTine() {
+  const L = lsL.filter((e) => !e.p).map((e) => ({ pr: e.pr, fis: e.fis }));
+  if (libCur && !L.some((e) => lsEste(e, libCur.proiect, libCur.fisier))) L.push({ pr: libCur.proiect, fis: libCur.fisier });
+  try { sessionStorage.setItem(LS_SES, JSON.stringify(L)); } catch (e) {}
+}
+/* lista de pe ecran urmează să fie înlocuită: rămâne în „Liste deschise”, cu modificările ei */
+function lsPastreaza() {
+  const fara = lsFara; lsFara = false; clearTimeout(autoT);
+  if (fara) return;                 // setDirty(false) șterge și ciorna
+  if (dirty && (libCur || P.elemente.length)) {
+    const e = { id: lsCiorna || LS_FILA + nid(), pr: libCur ? libCur.proiect : '', fis: libCur ? libCur.fisier : '', nume: fileName, p: P, t: Date.now(), m: fileMtime };
+    lsCiorna = null; lsL = lsL.filter((x) => x.id !== e.id && !lsEste(x, e.pr, e.fis)); lsL.push(e); lsScrie(e);
+  } else if (libCur && !lsL.some((x) => lsEste(x, libCur.proiect, libCur.fisier))) lsL.push({ id: LS_FILA + nid(), pr: libCur.proiect, fis: libCur.fisier });
+}
+function lsScoate(e) { lsL = lsL.filter((x) => x !== e); if (e.p) lsUita(e.id); lsTine(); lsRender(); }
+/* reia o listă cu modificări nesalvate, exact cum a rămas */
+async function lsReia(e) {
+  const pr = e.pr && gasestePr(e.pr), L = pr && pr.liste.find((x) => x.nume === e.fis);
+  if (pr && e.pr !== prCur) await setPrCur(e.pr, true);
+  incarcaProiect(e.p, e.fis || e.nume, L ? L.handle : null);
+  lsL = lsL.filter((x) => x.id !== e.id); lsCiorna = e.id;
+  dirty = true; await actualizeazaLocLib();
+  fileMtime = L ? e.m || 0 : 0; setDirty(true); autosaveAcum(); lsTine();
+  $('#tabs button[data-tab=antem]').click();
+}
+async function lsDeschide(id) {
+  const e = lsL.find((x) => x.id === id); if (!e) return;
+  if (e.p) { await lsReia(e); toast(lsNume(e) + ': are modificări nesalvate.'); return; }
+  if (!feListaExista(e.pr, e.fis)) { lsScoate(e); toast('Lista ' + lsNume(e) + ' nu mai există în proiect.', 4000); return; }
+  if (e.pr !== prCur) await setPrCur(e.pr, true);
+  await libDeschideLista(e.pr, e.fis);
+}
+async function lsInchide(id) {
+  if (id === 'cur') { await feInchideLista(); return; }
+  const e = lsL.find((x) => x.id === id); if (!e) return;
+  if (!e.p) { lsScoate(e); return; }
+  await lsReia(e); await feInchideLista();   // o arată, apoi întreabă: salvează / închide fără / renunță
+}
+const lsToateNesalvate = () => [...(dirty ? [{ cur: true, pr: libCur ? libCur.proiect : '', fis: libCur ? libCur.fisier : '', nume: fileName }] : []), ...lsAltele().filter((e) => e.p)];
+/* salvează pe rând toate listele nesalvate; false dacă una a rămas nesalvată (rămâne pe ecran) */
+async function lsSalveazaTot() {
+  if (dirty) { await salveaza(false); if (dirty) return false; }
+  for (const e of lsAltele().filter((x) => x.p)) { await lsReia(e); await salveaza(false); if (dirty) return false; }
+  return true;
+}
+function lsHtml() {
+  const lista = document.body.dataset.mod === 'lista', L = lsAltele();
+  const cur = !lista && (libCur || dirty) ? [{ id: 'cur', pr: libCur ? libCur.proiect : '', fis: libCur ? libCur.fisier : '', nume: fileName, p: dirty }] : [];
+  const T = [...cur, ...L].sort((a, b) => (b.p ? 1 : 0) - (a.p ? 1 : 0)); if (!T.length) return '';
+  const n = T.filter((e) => e.p).length;
+  return `<div class="ls-t">${lista ? 'Alte liste' : 'Liste deschise'}${n ? ` · ${n} ${n === 1 ? 'nesalvată' : 'nesalvate'}` : ''}</div>` + T.map((e) => {
+    const nume = lsNume(e), st = e.p ? 'modificări nesalvate' + (e.t ? ' din ' + feOra(e.t) : '') : 'fără modificări nesalvate';
+    return `<div class="ls-r"><button type="button" class="ls-n" data-lsd="${esc(e.id)}" title="${esc((e.pr ? e.pr + ' › ' : '') + nume)} (${st})"><span>${e.p ? '<i aria-label="nesalvată">●</i>' : ''}${esc(nume)}</span>${e.pr && e.pr !== prCur ? `<small>${esc(e.pr)}</small>` : ''}</button><button type="button" class="ls-x" data-lsx="${esc(e.id)}" title="Închide lista${e.p ? ' (te întreabă dacă o salvezi)' : ''}" aria-label="Închide ${esc(nume)}">✕</button></div>`;
+  }).join('');
+}
+function lsRender() {
+  const h = lsHtml(), box = $('#lsBox'), b = $('#bListe');
+  if (box) { box.hidden = !h; if (box.dataset.h !== h) { box.innerHTML = h; box.dataset.h = h; } }
+  if (b) { const n = (h.match(/data-lsd=/g) || []).length; b.hidden = !n; b.textContent = 'Liste deschise (' + n + ')'; }
+}
+document.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-lsd], [data-lsx]'); if (!b) return;
+  const m = $('.ls-m'); if (m) m.remove();
+  try {
+    if (b.dataset.lsx) await lsInchide(b.dataset.lsx);
+    else if (b.dataset.lsd === 'cur') $('#tabs button[data-tab=antem]').click();
+    else await lsDeschide(b.dataset.lsd);
+  } catch (e) { console.error(e); alertModal('Lista nu s-a putut deschide', '<p>' + esc(e.message) + '</p>'); }
+});
+$('#bListe').addEventListener('click', () => {
+  const v = $('.ls-m'); if (v) { v.remove(); return; }
+  const btn = $('#bListe'), m = document.createElement('div'); m.className = 'fe-meniu ls-m'; m.innerHTML = lsHtml(); document.body.appendChild(m);
+  const r = btn.getBoundingClientRect(); m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px';
+  const inchide = (e2) => { if (!m.contains(e2.target) && e2.target !== btn) { m.remove(); document.removeEventListener('mousedown', inchide); } };
+  setTimeout(() => document.addEventListener('mousedown', inchide), 0);
+});
+/* la pornire: listele rămase din sesiunea trecută; ciorna unei pagini închise (antem-autosave) devine și ea o listă nesalvată */
+async function lsPorneste() {
+  let ses = []; try { ses = JSON.parse(sessionStorage.getItem(LS_SES) || '[]'); } catch (e) {}
+  let ciorne = []; try { ciorne = (await idb.toate(LS_K)).filter((e) => e && e.p && Array.isArray(e.p.elemente)); } catch (e) { console.warn(e); }
+  const auto = store.get('antem-autosave', null); let din = null;
+  if (auto && auto.p && auto.p.elemente && auto.p.elemente.length) {
+    let vie = false;
+    if (auto.fila && navigator.locks) { const q = await navigator.locks.query(); vie = q.held.some((l) => l.name === 'antem-fila-' + auto.fila); }
+    if (!vie) {
+      din = { id: auto.id || LS_FILA + nid(), pr: auto.pr || '', fis: auto.fis || '', nume: auto.nume || '', p: auto.p, t: auto.t, m: auto.m || 0 };
+      ciorne = ciorne.filter((e) => e.id !== din.id); ciorne.push(din);
+      try { await idb.set(LS_K + din.id, din); store.del('antem-autosave'); } catch (e) { console.warn(e); }   // dacă nu se poate, ciorna rămâne unde era
+    }
+  }
+  lsL = [...ciorne, ...ses.filter((x) => x && x.fis && !ciorne.some((e) => lsEste(e, x.pr, x.fis))).map((x) => ({ id: LS_FILA + nid(), pr: x.pr, fis: x.fis }))];
+  lsRender();
+  return din;
+}
+/* altă fereastră a aplicației poate a salvat sau a închis între timp o listă nesalvată */
+window.addEventListener('focus', async () => {
+  if (inaN < 0 || lsNepastrate) return;
+  try {
+    const D = (await idb.toate(LS_K)).filter((e) => e && e.p && e.id !== lsCiorna), are = new Set(D.map((e) => e.id));
+    lsL = [...lsL.filter((e) => !e.p || are.has(e.id) || Date.now() - e.t < 10000), ...D.filter((e) => !lsL.some((x) => x.id === e.id))]; lsRender();
+  } catch (e) { console.warn(e); }
+});
 
 function dupaSchimbare(structura, doarEl) {
   indexeaza(); calculeaza();
@@ -4508,6 +4648,7 @@ const areFS = typeof window.showSaveFilePicker === 'function';
 const lok = () => (libCurDir || libDir) ? { startIn: libCurDir || libDir } : {};   // dialogurile pornesc din proiectul curent / librărie
 function incarcaProiect(obj, nume, handle) {
   if (!obj || !Array.isArray(obj.elemente)) throw new Error('Fișierul nu e un proiect de antemăsurătoare.');
+  lsPastreaza();
   const baza = proiectNou();
   P = Object.assign(baza, obj, { antet: Object.assign(baza.antet, obj.antet || {}), procente: Object.assign(baza.procente, obj.procente || {}), setari: Object.assign(baza.setari, obj.setari || {}) });
   fileName = nume || ''; fileHandle = handle || null; selId = null; libCur = null; libCurDir = null; fileMtime = 0;
@@ -4541,7 +4682,6 @@ async function salveaza(ca) {
   fileName = a.download; setDirty(false); store.del('antem-autosave'); toast('Fișierul a fost descărcat: ' + fileName);
 }
 async function deschide() {
-  if (dirty && !confirm('Ai modificări nesalvate. Deschizi alt proiect fără să le salvezi?')) return;
   if (typeof window.showOpenFilePicker === 'function') {
     try {
       const [h] = await window.showOpenFilePicker({ ...lok(), types: [{ description: 'Proiect antemăsurătoare', accept: { 'application/json': ['.json'] } }] });
@@ -4555,7 +4695,6 @@ $('#fOpen').addEventListener('change', async (ev) => {
   try { incarcaProiect(JSON.parse(await f.text()), f.name, null); toast('Am deschis ' + f.name); } catch (e) { toast('Nu pot deschide fișierul: ' + e.message, 4000); }
 });
 $('#bNou').addEventListener('click', () => {
-  if (dirty && !confirm('Ai modificări nesalvate. Începi un proiect nou fără să le salvezi?')) return;
   incarcaProiect(proiectNou(), '', null); store.del('antem-autosave');
   $('#tabs button[data-tab=datel]').click();
 });
@@ -4573,7 +4712,7 @@ document.addEventListener('keydown', (ev) => {
   if ((ev.ctrlKey || ev.metaKey) && !inField && k === 'y') { ev.preventDefault(); redo(); }
 });
 let pleacaOK = false;   // „Pleacă” a fost deja confirmat în fereastra aplicației: browserul nu mai întreabă o dată
-window.addEventListener('beforeunload', (ev) => { if (dirty && !pleacaOK) { ev.preventDefault(); ev.returnValue = ''; } });
+window.addEventListener('beforeunload', (ev) => { if ((dirty || lsNepastrate) && !pleacaOK) { ev.preventDefault(); ev.returnValue = ''; } });
 
 /* =====================================================================
    Librăria de proiecte: un folder (de ex. pe NAS) cu câte un subfolder pe proiect;
@@ -4590,7 +4729,9 @@ const idb = {
     }));
   },
   async get(k) { const db = await this.open(); return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
-  async set(k, v) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+  async set(k, v) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); },
+  async del(k) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); },
+  async toate(prefix) { const db = await this.open(); return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').getAll(IDBKeyRange.bound(prefix, prefix + '\uffff')); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
 };
 let libDir = null, libStare = 'nesetat';     // nesetat | permisiune | ok | eroare
 let libProiecte = [];                         // [{ nume, dir, liste:[{nume, handle, mtime, size}], alte:[…], mtime }]
@@ -4738,6 +4879,8 @@ async function actualizeazaLocLib() {
     } catch (e) {}
   }
   if (libCur) { if (libCur.proiect !== prCur) await setPrCur(libCur.proiect, true); aplicaAntetPeLista(await antetProiectSalvat(libCur.proiect)); }
+  if (libCur) lsL = lsL.filter((e) => e.p || !lsEste(e, libCur.proiect, libCur.fisier));
+  lsTine();
   setDirty(dirty);
   if (window.ONLINE) window.ONLINE.deschisa(libCurDir, libCur && libCur.fisier);
   if (tab === 'lib') renderLib();
@@ -4787,7 +4930,7 @@ async function antetProiectSalvat(prNume) {
 $('#prSel').addEventListener('change', (ev) => { setPrCur(ev.target.value).catch((e) => console.error(e)); });
 async function libDeschideLista(prNume, fisier) {
   if (libCur && libCur.proiect === prNume && libCur.fisier === fisier) { $('#tabs button[data-tab=antem]').click(); return; }   // e chiar lista deschisă: mă întorc la ea
-  if (dirty && !(await confirma('Modificări nesalvate', '<p>Lista deschisă acum are modificări nesalvate. Deschizi altă listă fără să le salvezi?</p>', 'Deschide fără să salvez', true))) return;
+  const cn = lsNesalvata(prNume, fisier); if (cn) { await lsDeschide(cn.id); return; }   // are modificări nesalvate: se reia cu ele
   const pr = gasestePr(prNume); const L = pr && pr.liste.find((x) => x.nume === fisier); if (!L) return;
   try {
     const f = await L.handle.getFile();
@@ -4814,7 +4957,6 @@ async function antetProiect(pr) {
   return null;
 }
 async function libListaNoua(prNume) {
-  if (dirty && !(await confirma('Modificări nesalvate', '<p>Lista deschisă acum are modificări nesalvate. Continui fără să le salvezi?</p>', 'Continuă', true))) return;
   const pr = gasestePr(prNume); if (!pr) return;
   const nume = await cereText('Listă nouă în ' + prNume, 'Categoria de lucrări (de ex. Arhitectură, Structură, Instalații sanitare)', '', 'Creează lista'); if (!nume) return;
   const fis = await numeLiber(pr.dir, nume, '.json');
@@ -4834,12 +4976,10 @@ async function libListaNoua(prNume) {
 }
 let libImportTinta = null;
 async function libImportExcel(prNume) {
-  if (dirty && !(await confirma('Modificări nesalvate', '<p>Lista deschisă acum are modificări nesalvate. Continui fără să le salvezi?</p>', 'Continuă', true))) return;
   libImportTinta = prNume; $('#fImportLib').click();
 }
 async function libImportFisier(prNume, file, intreaba) {
   const pr = gasestePr(prNume); if (!pr) return;
-  if (intreaba && dirty && !(await confirma('Modificări nesalvate', '<p>Lista deschisă acum are modificări nesalvate. Continui fără să le salvezi?</p>', 'Continuă', true))) return;
   try {
     toast('Citesc ' + file.name + '…', 5000);
     if (!window.XLSX) await loadScript('xlsx.full.min.js');
@@ -5078,6 +5218,7 @@ async function libRedenumeste(prNume, fisier) {
   const h = await scrieFisier(pr.dir, fis, await (await L.handle.getFile()).text());
   await pr.dir.removeEntry(fisier);
   if (libCur && libCur.proiect === prNume && libCur.fisier === fisier) { fileHandle = h; fileName = fis; fileMtime = (await h.getFile()).lastModified; }
+  lsL.forEach((e) => { if (lsEste(e, prNume, fisier)) { e.fis = fis; e.nume = fis; if (e.p) lsScrie(e); } });
   libRez.delete(prNume + '/' + fisier);
   await czRedenumesteLista(prNume, fisier, fis);
   await libCiteste(); await actualizeazaLocLib(); toast('Lista se numește acum ' + nume);
@@ -5093,6 +5234,7 @@ async function libSterge(prNume, fisier, faraConfirm) {
   await scrieFisier(cos, await numeLiber(cos, st + ' ' + fisier.replace(/\.json$/i, ''), '.json'), await (await L.handle.getFile()).text());
   await pr.dir.removeEntry(fisier);
   if (libCur && libCur.proiect === prNume && libCur.fisier === fisier) { fileHandle = null; setDirty(true); }
+  lsL.filter((e) => lsEste(e, prNume, fisier)).forEach(lsScoate);
   libRez.delete(prNume + '/' + fisier);
   await libCiteste(); await actualizeazaLocLib(); toast('Am mutat lista în ' + COS);
 }
@@ -5261,7 +5403,7 @@ $('#fImportLib').addEventListener('change', async (ev) => { const f = ev.target.
 /* =====================================================================
    Import din Excel (.xlsm ca modelul biroului)
    ===================================================================== */
-$('#bImport').addEventListener('click', () => { if (dirty && !confirm('Ai modificări nesalvate. Importul începe un proiect nou. Continui?')) return; $('#fImport').click(); });
+$('#bImport').addEventListener('click', () => { $('#fImport').click(); });
 $('#fImport').addEventListener('change', async (ev) => {
   const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
   try {
@@ -6192,7 +6334,7 @@ function czRender() {
   else if (czVedere === 'f6') v.innerHTML = czHtmlF6Ed();
   else v.innerHTML = czHtmlStructura(R);
 }
-const czDirtyHint = () => (dirty && libCur && libCur.proiect === czPr ? `<div class="banner">Lista deschisă (<b>${esc(libCur.fisier.replace(/\.json$/i, ''))}</b>) are modificări nesalvate; centralizatoarele și devizele folosesc ce e salvat în fișiere.</div>` : '');
+const czDirtyHint = () => { const N = lsToateNesalvate().filter((e) => e.pr && e.pr === czPr).map((e) => '<b>' + esc(lsNume(e)) + '</b>'); return N.length ? `<div class="banner">${N.length === 1 ? 'Lista ' + N[0] + ' are' : 'Listele ' + N.join(', ') + ' au'} modificări nesalvate; centralizatoarele și devizele folosesc ce e salvat în fișiere.</div>` : ''; };
 const czNotaDate = () => `<div class="cz-nota fe-expl">Obiectivul, adresa, proiectantul și celelalte date generale vin din <a href="#" data-c="la-pd">Date proiect</a>.</div>`;
 function czHtmlDateGen() {
   const A = CZ.antet;
@@ -7872,7 +8014,8 @@ function hqNavRender() {
   const sub = lista ? `<div class="sub">${libCur && libCur.proiect ? `<div class="lt" title="${esc(libCur.proiect)} › ${esc(nume)}"><b>${esc(nume)}</b></div>` : `<div class="lt"><b>${esc(nume)}</b></div>`}` +
     HQ_TABS.map(([t, n]) => `<button class="sb${tab === t ? ' on' : ''}" data-hqtab="${t}">${n}</button>`).join('') + '</div>' : '';
   nav.innerHTML = `<a class="brand" href="../" data-hq="panou" title="Proiecte HH"><div class="logo">${HQ_LOGO}</div><div><b>Proiecte HH</b><span>HH Architects</span></div></a><nav>` +
-    HQ_IT.map(([v, n]) => `<button class="nb${v === 'antem' ? ' on' : ''}" data-hq="${v}" title="${v === 'antem' ? 'Antemăsurători: toate proiectele și listele' : 'Deschide ' + n + ' în Proiecte HH'}">${HQ_ICO[v]}<span>${n}</span></button>` + (v === 'antem' ? sub : '')).join('') + '</nav>';
+    HQ_IT.map(([v, n]) => `<button class="nb${v === 'antem' ? ' on' : ''}" data-hq="${v}" title="${v === 'antem' ? 'Antemăsurători: toate proiectele și listele' : 'Deschide ' + n + ' în Proiecte HH'}">${HQ_ICO[v]}<span>${n}</span></button>` + (v === 'antem' ? sub + '<div class="ls-box" id="lsBox" hidden></div>' : '')).join('') + '</nav>';
+  lsRender();
 }
 $('#hqNav').addEventListener('click', (ev) => {
   const t = ev.target.closest('[data-hqtab]');
@@ -8021,7 +8164,7 @@ function inapoiScrie() {
 }
 async function inapoiStart() {   // după pornire; la reîncărcare sau la întoarcerea din Proiecte HH redeschide pagina de la pasul rămas
   const h = history.state && history.state.hh;
-  if (h && libStare === 'ok' && !(h.s.m === 'lista' && store.get('antem-autosave', null))) {   // ciorna nesalvată rămâne în banner
+  if (h && libStare === 'ok') {
     try { await inapoiDeschide(h.s); } catch (e) { console.warn(e); }
   }
   inaN = h ? h.n : 0;
@@ -8038,7 +8181,7 @@ window.addEventListener('popstate', async (ev) => {
 async function inapoiDeschide(s) {
   const lib = () => $('#tabs button[data-tab=lib]').click();
   if (s.m === 'lista') {
-    const aceeasi = s.f ? libCur && libCur.proiect === s.pr && libCur.fisier === s.f : !libCur;
+    const aceeasi = s.f ? libCur && libCur.proiect === s.pr && libCur.fisier === s.f : !libCur && (dirty || P.elemente.length > 0);
     if (!aceeasi) {
       const pr = s.f && gasestePr(s.pr); if (!pr || !pr.liste.some((L) => L.nume === s.f)) { lib(); return; }
       if (s.pr !== prCur) await setPrCur(s.pr, true);
@@ -8053,9 +8196,22 @@ async function inapoiDeschide(s) {
 }
 /* pleacă în Proiecte HH: întreabă o singură dată de lista nesalvată și termină salvarea devizelor */
 function fePleaca(mergi) {
-  const pleaca = async () => { if (czMod) await czSalveaza(); mergi(); };
-  if (!dirty) { pleaca(); return; }
-  confirma('Pleci din antemăsurători?', '<p>Lista are modificări nesalvate. Salveaz-o înainte, altfel modificările rămân doar în acest browser.</p>', 'Pleacă').then((ok) => { if (ok) { pleacaOK = true; pleaca(); } });
+  const pleaca = async () => { if (czMod) await czSalveaza(); await lsScrieri; mergi(); };
+  const N = lsToateNesalvate();
+  if (!N.length) { pleaca(); return; }
+  const una = N.length === 1, bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal"><h3>Pleci din antemăsurători?</h3><p>${una ? 'O listă are' : N.length + ' liste au'} modificări nesalvate:</p><ul>${N.map((e) => `<li>${e.pr ? esc(e.pr) + ' › ' : ''}<b>${esc(lsNume(e))}</b></li>`).join('')}</ul><p>Dacă pleci fără să ${una ? 'o' : 'le'} salvezi, modificările rămân doar în acest browser.</p><div class="mact"><button class="ghost" data-a="0">Renunță</button><button data-a="x">Pleacă fără să salvez</button><button class="primary" data-a="s">${una ? 'Salvează și pleacă' : 'Salvează tot și pleacă'}</button></div></div>`;
+  bg.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); bg.remove(); } });
+  bg.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('button[data-a]'); if (!b) return; bg.remove();
+    if (b.dataset.a === '0') return;
+    if (b.dataset.a === 's') {
+      let ok = false; try { ok = await lsSalveazaTot(); } catch (e) { console.error(e); alertModal('Salvarea nu a reușit', '<p>' + esc(e.message) + '</p>'); return; }
+      if (!ok) { toast('Lista ' + lsNume({ fis: libCur && libCur.fisier, nume: fileName }) + ' nu s-a salvat; am rămas aici.', 5000); return; }
+    } else if (dirty) autosaveAcum();
+    pleacaOK = true; pleaca();
+  });
+  document.body.appendChild(bg); bg.querySelector('[data-a=s]').focus();
 }
 function dinPHQ() {   // am venit din Proiecte HH, în aceeași fereastră?
   try { const a = new URL(document.referrer), b = new URL('../', location.href); return a.origin === b.origin && a.pathname.replace(/index\.html$/, '') === b.pathname; } catch (e) { return false; }
@@ -8085,7 +8241,7 @@ async function feInchideLista() {
     if (r === '0') return;
     if (r === 's') { await salveaza(false); if (dirty) return; }
   }
-  incarcaProiect(proiectNou(), '', null); store.del('antem-autosave');
+  lsFara = true; incarcaProiect(proiectNou(), '', null); store.del('antem-autosave'); lsTine();
   if (pr && pr !== prCur) await setPrCur(pr, true);
   dvAlege(pr ? 'ph' : 'ph'); if (!pr) $('#tabs button[data-tab=lib]').click();
 }
@@ -8343,7 +8499,6 @@ async function feListaNoua(oid, slot0) {
     return;
   }
   /* listă nouă: antetul din datele proiectului, obiectul și categoria din Structură */
-  if (dirty && !(await confirma('Modificări nesalvate', '<p>Lista deschisă acum are modificări nesalvate. Continui fără să le salvezi?</p>', 'Continuă', true))) return;
   const pr = gasestePr(czPr); if (!pr) return;
   const cat = r.cat || czSlot(r.slot).t;
   const fis = await numeLiber(pr.dir, numeSigur(cat + (CZ.obiecte.length > 1 ? ' - ' + (o.cod || o.den || '') : '')) || 'Listă', '.json');
@@ -8355,7 +8510,7 @@ async function feListaNoua(oid, slot0) {
   await scrieFisier(pr.dir, fis, JSON.stringify(p, null, 1));
   await libCiteste(); await czRezumate(gasestePr(czPr));
   await leaga(fis, czFrumos(cat));
-  setDirty(false); await libDeschideLista(czPr, fis);
+  await libDeschideLista(czPr, fis);
   toast('Lista e creată pe ' + (czTextOb(o) || 'obiect') + ' › ' + r.slot + '. Adaugă articolele din panoul din dreapta.', 4500);
 }
 
@@ -8412,8 +8567,6 @@ async function feMutaLista() {
 async function feImportInLista() {
   const pr = (libCur && libCur.proiect) || prCur;
   if (!pr || !gasestePr(pr)) { alertModal('Alege proiectul', '<p>Importul pune lista într-un proiect: deschide întâi proiectul din pagina Home.</p>'); return; }
-  if (dirty && !(await confirma('Modificări nesalvate', '<p>Lista deschisă acum are modificări nesalvate. Continui fără să le salvezi?</p>', 'Continuă', true))) return;
-  setDirty(false);
   const fis = await feImportaInProiect(pr); if (!fis) return;
   if (!(libCur && libCur.proiect === pr && libCur.fisier === fis)) await libDeschideLista(pr, fis);
   else $('#tabs button[data-tab=antem]').click();
@@ -9315,7 +9468,7 @@ async function feStergeLista(pr, fis, faraConfirm) {
     if (CZ.listeVazute) CZ.listeVazute = CZ.listeVazute.filter((x) => x !== fis);
     if (n) { czMod = true; czNou = false; await czSalveaza(); }
   }
-  if (eDeschisa) { incarcaProiect(proiectNou(), '', null); store.del('antem-autosave'); setDirty(false); dvAlege('ph'); }
+  if (eDeschisa) { lsFara = true; incarcaProiect(proiectNou(), '', null); store.del('antem-autosave'); setDirty(false); dvAlege('ph'); }
   else if (document.body.dataset.mod === 'proiect') czRedeseneaza();
   return true;
 }
@@ -10034,17 +10187,17 @@ $('#dgXls').addEventListener('click', () => dgExportExcel().catch((e) => { conso
    ===================================================================== */
 function pornire() {
   updUndo();
-  const auto = store.get('antem-autosave', null);
   indexeaza(); calculeaza(); renderEditor(); setDirty(false);
-  if (auto && auto.p && auto.p.elemente && auto.p.elemente.length) {
-    const d = new Date(auto.t);
+  $('#tabs button[data-tab=lib]').click();
+  const ls = lsPorneste().catch((e) => { console.warn(e); return null; });
+  libInit().then(() => { if (!feCerut && !P.elemente.length && tab !== 'lib') $('#tabs button[data-tab=lib]').click(); }).catch((e) => console.warn(e)).then(() => ls).then(async (din) => {
+    await inapoiStart(); lsRender();
+    if (!din || !lsL.includes(din)) return;      // lista rămasă nesalvată la închiderea paginii, dacă nu s-a redeschis deja
     const slot = $('#banner-slot');
-    slot.innerHTML = `<div class="banner">Am găsit lucru nesalvat din ${d.toLocaleString('ro-RO')}${auto.nume ? ' (' + esc(auto.nume) + ')' : ''}. <button class="primary" id="bRest">Restaurează</button><button id="bIgn">Ignoră</button></div>`;
-    $('#bRest').addEventListener('click', () => { incarcaProiect(auto.p, auto.nume, null); setDirty(true); slot.innerHTML = ''; toast('Am restaurat lucrul nesalvat. Salvează-l într-un fișier.'); });
-    $('#bIgn').addEventListener('click', () => { store.del('antem-autosave'); slot.innerHTML = ''; });
-  }
-  if (!(auto && auto.p && auto.p.elemente && auto.p.elemente.length)) $('#tabs button[data-tab=lib]').click(); else feMod();
-  libInit().then(() => { if (!feCerut && !P.elemente.length && tab !== 'lib') $('#tabs button[data-tab=lib]').click(); }).catch((e) => console.warn(e)).then(inapoiStart);
+    slot.innerHTML = `<div class="banner">Am găsit lucru nesalvat din ${new Date(din.t).toLocaleString('ro-RO')} (${esc(lsNume(din))}). <button class="primary" id="bRest">Deschide lista</button><button id="bIgn">Mai târziu</button></div>`;
+    $('#bRest').addEventListener('click', () => { slot.innerHTML = ''; lsDeschide(din.id).catch((e) => alertModal('Lista nu s-a putut deschide', '<p>' + esc(e.message) + '</p>')); });
+    $('#bIgn').addEventListener('click', () => { slot.innerHTML = ''; toast('O găsești în „Liste deschise”.'); });
+  });
   incarcaArticole().then(() => { cautaPanou(); }).catch((e) => { $('#pinfo').textContent = e.message; });
   if (typeof DecompressionStream === 'undefined') toast('Browserul e prea vechi: deschide pagina în Edge sau Chrome actualizat.', 6000);
 }
@@ -10654,6 +10807,7 @@ async function bakFisiere(pr) {
   for await (const [n, h] of pr.dir.entries()) {
     if (h.kind !== 'file' || n.startsWith('~$')) continue;
     if (libCur && libCur.proiect === pr.nume && libCur.fisier === n && dirty) { F.push({ nume: n, t: JSON.stringify(P, null, 1), nesalvat: true }); continue; }
+    const cn = lsNesalvata(pr.nume, n); if (cn) { F.push({ nume: n, t: JSON.stringify(cn.p, null, 1), nesalvat: true }); continue; }
     const f = await h.getFile();
     if (/\.json$/i.test(n)) F.push({ nume: n, t: await f.text(), mtime: f.lastModified });
     else { const b = new Uint8Array(await f.arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); F.push({ nume: n, b64: btoa(s), mtime: f.lastModified }); }
@@ -10714,7 +10868,7 @@ async function bakRestaureaza() {
       clearTimeout(czT); czMod = false;
       await libCiteste(); await czIncarca(pr.nume);
       const deschisa = libCur && libCur.proiect === pr.nume && ales.find((x) => x.nume === libCur.fisier);
-      if (deschisa) { try { const h = await pr.dir.getFileHandle(libCur.fisier); const fl = await h.getFile(); const fis = libCur.fisier; incarcaProiect(JSON.parse(await fl.text()), fl.name, h); fileMtime = fl.lastModified; await actualizeazaLocLib(); void fis; } catch (e) { console.warn(e); } }
+      if (deschisa) { try { const h = await pr.dir.getFileHandle(libCur.fisier); const fl = await h.getFile(); const fis = libCur.fisier; lsFara = true; incarcaProiect(JSON.parse(await fl.text()), fl.name, h); fileMtime = fl.lastModified; await actualizeazaLocLib(); void fis; } catch (e) { console.warn(e); } }
       czRedeseneaza(); dvTreeRender(); revBanner();
       toast('Am restaurat ' + ales.length + ' fișiere din backup.', 4000);
     } catch (e) { console.error(e); alertModal('Restaurarea nu a reușit', '<p>' + esc(e.message) + '</p>'); b.disabled = false; b.textContent = 'Restaurează'; }
