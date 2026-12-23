@@ -594,9 +594,6 @@
   tr.cz-dbl input[data-lf=val] { border-color: var(--amtx, #b45309); }
   .cz-warn { display: block; color: var(--amtx, #b45309); font-size: 11.5px; }
   .cz-obf { display: flex; gap: 10px; align-items: center; padding: 6px 10px 8px; font-size: 12.5px; color: var(--mut); font-variant-numeric: tabular-nums; } .cz-obf .sp { flex: 1; }
-  .cz-alte { display: grid; grid-template-columns: auto 1fr 170px; gap: 8px 12px; align-items: center; font-size: 13.5px; }
-  .cz-alte label.ck { display: inline-flex; gap: 6px; align-items: center; }
-  .cz-alte input[type=checkbox] { accent-color: var(--acc); width: 15px; height: 15px; }
   .cz-f6bar { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; max-width: 1240px; margin: 0 auto 12px; font-size: 13.5px; color: var(--tx2); }
   .cz-f6bar label { display: inline-flex; gap: 6px; align-items: center; }
   .cz-f6bar input.czn { width: 64px; }
@@ -1223,7 +1220,32 @@ tr:hover > td > input.cz-src, input.cz-src:focus { background-image: url("data:i
   .dvo tr.dvo-sl .dvo-r { position: relative; } .dvo .dvo-add { position: absolute; right: 0; top: 50%; transform: translateY(-50%); background: var(--panel); border-radius: 12px; opacity: 0; }
 }
 @media (hover: none) { .dvo tr.dvo-sl .dvo-add { opacity: 1; position: static; transform: none; } }
-.cz-alte { grid-template-columns: auto 1fr minmax(170px, auto); }
+/* centralizatoarele F1 și F2: aspectul devizelor (.dvo / .dg-r); aici doar ce au în plus */
+.cen tbody.cz-ob { border: 0; }
+.cen .dg-capt { display: flex; align-items: center; gap: 8px; } .cen .dg-capt > span:first-child { flex: 1 1 auto; min-width: 0; } .cen .dg-capt:hover .dvo-add { opacity: 1; }
+.cen .dg-capt .dvo-add button.sm { padding: 1px 8px; font-size: 12px; font-weight: 500; }
+.cen .dg-capc .dg-r tr.cen-ob > td:first-child { text-align: right; padding: 0; } .cen tr.cen-ob .fe-expb { margin: 0; }
+.cen .dg-capc .dg-r tr.cen-ob > td:nth-child(2) { padding-left: 4px; }
+.cen .dg-capc .dg-r tr.cen-ob.on { --rc: var(--tx); --rw: 600; }
+.cen .dg-capc .dg-r tbody.fe-exob tr.dvo-ln > td:nth-child(2) { padding-left: 16px; } .cen .dg-capc .dg-r tr.cen-add > td:nth-child(2) { padding: 4px 0 8px 20px; }
+.cen .cen-sl { flex: 0 0 auto; color: var(--mut); font-size: 12.5px; }
+.cen .dg-capc .dg-r td.dvo-art { padding: 2px 8px 10px 30px; font-size: 12.5px; border-top: 0; }
+.cen .dg-capc .dg-r td.dvo-art .cz-art :is(td, th) { padding: 3px; font-size: 12.5px; text-align: left; } .cen .dg-capc .dg-r td.dvo-art .cz-art th { font-size: 11.5px; } .cen .dg-capc .dg-r td.dvo-art .cz-art .n { text-align: right; }
+.cen .dg-capc .dg-r td.dvo-art .cz-art td input:not([type=checkbox]) { width: 100%; margin: 0; padding: 4px 2px; font-size: 13px; }
+.cen .dg-capc .dg-r td.dvo-art .cz-art th:nth-child(2) { padding: 0; text-overflow: clip; }
+.cen .dg-capc .dg-r tr:is(.cen-ob, .dvo-ln) { height: 29px; }
+.cen .dg-capc .dg-r td.dg-af .cz-man { margin: 0 !important; }
+.cen .cz-altc { margin: 4px 0; font-weight: 400; }
+/* ecran îngust: Total I / II / III rămân în eticheta valorii; în afara cardului stau doar bifele */
+@container (max-width: 980px) {
+  .cen-f1 .dg-capc { --af: 104px !important; }
+  .cen-f1 .dg-capc .dg-r :is(th, td).dg-eur { visibility: hidden; overflow: hidden; padding: 0; } .cen-f1 .dg-r th.dg-eur { width: 104px !important; } .cen-f1 .dg-r th.dg-eur ~ th.dg-eur { width: 0 !important; }
+  .cen-f1 .dg-r th.dg-eur { white-space: nowrap; } .cen-f1 .dg-capc .dg-r .cen-sl + input[data-lf="den"] { flex: 1 0 calc(100% - 52px); width: calc(100% - 52px); }
+  .cen :is(.cen-add, .dg-capt) .dvo-add { position: static; transform: none; opacity: .55; } .cen :is(.cen-add, .dg-capt):hover .dvo-add { opacity: 1; }
+  .cen .dg-capc .dg-r td.dvo-art { padding-left: 4px; padding-right: 4px; }
+  .cen .dvo-art .cz-art:not(.fe-ev) th:nth-child(6) { width: 62px !important; } .cen .dvo-art .cz-art:not(.fe-ev) th:nth-child(7) { width: 68px !important; } .cen .dvo-art .cz-art:not(.fe-ev) th:nth-child(10) { width: 38px !important; } .cen .dvo-art .cz-art:not(.fe-ev) th:nth-child(11) { width: 64px !important; }
+  .cen .dvo-art .cz-art td.act button { padding: 0 4px; min-width: 0; }
+}
 .cz-altdg { display: inline-flex; gap: 6px; align-items: center; justify-content: flex-end; white-space: nowrap; } .cz-altdg input { width: 120px; }
 .cz-altc { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border-radius: 8px; background: color-mix(in srgb, var(--amtx, #c80) 12%, transparent); font-size: 12.5px; }
 .cz-altb { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -6495,7 +6517,7 @@ function czRender() {
   $('#czTitlu').textContent = { f1: 'F1 – Centralizatorul cheltuielilor pe obiectiv', f2: oF ? 'F2 – ' + (czTextOb(oF) || 'Obiect') : 'F2 – Centralizatoarele pe obiecte', f4: lF.l ? 'F4 – ' + (czTextOb(lF.o) || 'Obiect') + czSufix(lF.l) : 'F4 – Listele de utilaje, echipamente și dotări', f6: 'F6 – Graficul general de realizare a investiției' }[czVedere] || 'Structura proiectului (F2) și alte cheltuieli din F1';
   bar.classList.toggle('fe-str', czVedere === 'str');
   if (czVedere === 'str') $('#czTitlu').textContent = dvObFoc() ? 'Structura proiectului › ' + (czTextOb(dvObFoc()) || 'Obiect') : 'Structura proiectului';
-  if (czVedere === 'f1') v.innerHTML = `<div class="cz-ed dv-ed">${czDirtyHint()}${feHtmlF1Ed(R)}${czHtmlAlteF1()}</div><div class="cz-papers"><div class="paper czp">${czHtmlF1(R)}</div></div>`;
+  if (czVedere === 'f1') v.innerHTML = `<div class="cz-ed dv-ed">${czDirtyHint()}${feHtmlF1Ed(R)}</div><div class="cz-papers"><div class="paper czp">${czHtmlF1(R)}</div></div>`;
   else if (czVedere === 'f2') v.innerHTML = (oF ? feSpreStructura(oF) : '') + `<div class="cz-papers">${(oF ? [oF] : czObiecteOrd()).map((o) => `<div class="paper czp">${czHtmlF2(o, R)}</div>`).join('') || '<div class="empty-doc">Nu ai încă obiecte. Le adaugi cu <b>+ Obiect</b> în arborele din stânga.</div>'}</div>`;
   else if (czVedere === 'f4') { const L = czListeF4().filter((F) => !lF.l || F.l.id === lF.l.id); v.innerHTML = (lF.l && lF.l.f4 ? dvHtmlF4Ed(lF.o, lF.l) : '') + `<div class="cz-papers">${L.map((F) => `<div class="paper czp4">${czHtmlF4(F)}</div>`).join('') || '<div class="empty-doc"><p>Nu ai încă liste F4.</p><p class="mut">La un obiect, pe un rând de la 4.3–4.6 (utilaje, dotări, active necorporale), alege ca sursă a valorii <b>Lista F4</b> și completează pozițiile.</p></div>'}</div>`; }
   else if (czVedere === 'f6') v.innerHTML = czHtmlF6Ed();
@@ -6616,7 +6638,6 @@ document.addEventListener('scroll', (ev) => { if (czSM && !(ev.target.nodeType =
 function czHtmlObiecte(R, ctx, doar) {
   const optSlot = (cur) => CZ_SLOTS.map((s) => `<option value="${s.k}"${s.k === cur ? ' selected' : ''}>${esc(s.s)}</option>`).join('');
   const optCap = (cur) => CZ_CAPS.map((c) => `<option value="${c.k}"${c.k === cur ? ' selected' : ''}>${esc(c.s)}</option>`).join('');
-  const cen = ctx === 'exc'; if (cen) ctx = 'ex';   // centralizatoare (F1/F2): valoarea vine doar din liste
   const exM = ctx === 'ex';                          // obiect desfăcut sub rândul lui: fără antet (capitol, cod, denumire)
   const dg = ctx === 'dg', st = ctx === 'str';
   let h = `<div class="cz-card"><div class="cz-h"><h3>${st ? 'Structura proiectului: obiecte și liste' : dg ? 'Obiecte (devizele pe obiect)' : 'Obiecte și categorii de lucrări (F2)'}</h3><span class="sp"></span>${czNeincadrate().length ? `<button data-c="gen" title="Pune listele neîncadrate pe obiecte, după „Obiectul” și „Categoria de lucrări” din antetul lor">Adaugă listele neîncadrate (${czNeincadrate().length})</button>` : ''}<button class="primary" data-c="ob+">+ Obiect</button></div>
@@ -6635,21 +6656,21 @@ function czHtmlObiecte(R, ctx, doar) {
       <input data-of="den" class="den" value="${esc(o.den)}" placeholder="Denumirea obiectului">
       <span class="tot" title="Total fără TVA (C+M = Total I + Total II)">${esc(f2(r.tot))} lei</span>
       <button class="ghost" data-c="ob-sus" title="Mută obiectul mai sus">↑</button><button class="ghost" data-c="ob-jos" title="Mută obiectul mai jos">↓</button><button class="ghost" data-c="ob-x" title="Șterge obiectul">✕</button></div>`}`;
-    const ls = cen ? czLiniiCz(o) : czLiniiOrd(o);
+    const ls = czLiniiOrd(o);
     if (ls.length) {
-      h += `<table class="cz-lin"><thead><tr><th style="width:190px">Subcapitol</th><th>Categoria de lucrări</th><th class="n" style="width:${cen ? 230 : 190}px">Valoare (lei)</th><th></th></tr></thead><tbody>`;
+      h += `<table class="cz-lin"><thead><tr><th style="width:190px">Subcapitol</th><th>Categoria de lucrări</th><th class="n" style="width:190px">Valoare (lei)</th><th></th></tr></thead><tbody>`;
       for (const l of ls) {
         const x = r.V.get(l.id);
         const w = x.lipsa ? 'lista nu mai există în proiect' : x.eroare ? 'lista are erori de calcul' : x.fara ? 'lista nu are prețuri' : '';
         const dbl = czListaPeSlot(o, l);
         h += `<tr data-l="${l.id}"${dbl ? ' class="cz-dbl"' : ''}><td><select data-lf="slot">${optSlot(l.slot)}</select></td><td><input data-lf="den" value="${esc(l.den)}" placeholder="ex. Arhitectură"></td>
-          <td class="n">${cen ? czBifaManual(l) : ''}${!cen ? czValEd(l, x) + czSursaEt(l, x) + (w && !l.f4 ? `<span class="cz-warn">${esc(w)}</span>` : '') + (dbl ? `<span class="cz-warn">se adună și cu lista de pe ${esc(l.slot)}</span>` : '') : l.f4 ? esc(f2(x.v)) + `<span class="cz-mut">${x.n === 1 ? '1 poziție' : x.n + ' poziții'}</span>` : l.lista ? esc(f2(x.v)) + (w ? `<span class="cz-warn">${esc(w)}</span>` : '') : `<input data-lf="val" ${czIn(l.val)} placeholder="0,00">${czEuNota(l.val)}` + (dbl ? `<span class="cz-warn" title="Totalul obiectului adună și valoarea scrisă aici, și lista ${esc(dbl.den || '')}">se adună și cu lista de pe ${esc(l.slot)}</span>` : '')}</td>
+          <td class="n">${czValEd(l, x) + czSursaEt(l, x) + (w && !l.f4 ? `<span class="cz-warn">${esc(w)}</span>` : '') + (dbl ? `<span class="cz-warn">se adună și cu lista de pe ${esc(l.slot)}</span>` : '')}</td>
           <td class="act">${dbl ? '<button class="sm" data-c="l-preia" title="Rândul ia valoarea din listă, iar rândul dublat al listei dispare. Valoarea scrisă se păstrează: o readuci cu clic în căsuța valorii.">Ia din listă</button>' : ''}${czAreLista(czListaRand(l)) ? '<button class="sm" data-c="l-desch" title="Deschide lista (antemăsurătoarea)">Deschide</button>' : ''}<button class="ghost" data-c="l-sus" title="Mai sus">↑</button><button class="ghost" data-c="l-jos" title="Mai jos">↓</button><button class="ghost" data-c="l-x" title="Șterge rândul">✕</button></td></tr>`;
         if (l.f4) h += czHtmlArtEd(l).replace('<td colspan="5">', '<td colspan="4">');
       }
       h += `</tbody></table>`;
     }
-    h += `<div class="cz-obf"><button class="sm primary" data-c="fe-l+" title="Listă F3 (antemăsurătoare) sau F4 (utilaje, dotări) pe acest obiect">+ Listă</button><button class="sm" data-c="l+" title="${cen ? 'Rând cu valoare scrisă manual, pentru excepții (listele cu prețuri sunt în altă parte)' : 'Rând cu valoarea scrisă de mână (de ex. la D.T.A.C.)'}">+ Rând</button><span class="sp"></span><span>Total I ${esc(f2(r.tI))} · Total II ${esc(f2(r.tII))} · Total III ${esc(f2(r.tIII))} · C+M ${esc(f2(r.cm))}</span></div></div>`;
+    h += `<div class="cz-obf"><button class="sm primary" data-c="fe-l+" title="Listă F3 (antemăsurătoare) sau F4 (utilaje, dotări) pe acest obiect">+ Listă</button><button class="sm" data-c="l+" title="Rând cu valoarea scrisă de mână (de ex. la D.T.A.C.)">+ Rând</button><span class="sp"></span><span>Total I ${esc(f2(r.tI))} · Total II ${esc(f2(r.tII))} · Total III ${esc(f2(r.tIII))} · C+M ${esc(f2(r.cm))}</span></div></div>`;
   }
   return h + `</div>`;
 }
@@ -6658,18 +6679,13 @@ function czBifaManual(l) {
   const man = !l.lista && !l.f4, poate = !l.dinEv && (!man || l.listaM || l.fis || (l.f4M && CZ_SIII.includes(l.slot)));
   return `<label class="ck cz-man" title="${l.dinEv ? 'În deviz rândul ia valoarea din evaluare, aici din lista F3. O sumă scrisă se pune din devizul pe obiect, în căsuța valorii' : poate ? (man ? 'Debifează: rândul ia din nou valoarea din listă' : 'Bifează ca să scrii valoarea manual (excepție: lista cu prețuri e în altă parte)') : 'Rândul nu are listă: valoarea se scrie manual'}"><input type="checkbox" data-lf="man"${man ? ' checked' : ''}${poate ? '' : ' disabled'}> manual</label>`;
 }
-function czHtmlAlteF1() {
-  let h = `<div class="cz-card"><h3>Alte cheltuieli din F1</h3><div class="cz-alte">`;
-  for (const a of CZ_ALTE) {
-    CZ.alte[a.k] = CZ.alte[a.k] || {};
-    const x = CZ.alte[a.k], S = czAlteStare(a.k);
-    let v;
-    if (S.conf) v = `<div class="cz-altc"><span>F1 are <b>${x.on ? esc(f2(S.f1)) : '„-” (rând nebifat)'}</b>, devizul general are <b>${esc(f2(S.dg))}</b> lei.</span><span class="cz-altb"><button class="sm" data-altsrc="${a.k}" data-v="dg">Ia din devizul general</button>${a.k !== '3.5' && x.on ? `<button class="sm" data-altsrc="${a.k}" data-v="f1dg">Trec ${esc(f2(S.f1))} în devizul general</button>` : ''}<button class="sm ghost" data-altsrc="${a.k}" data-v="man">Păstrez separat</button></span></div>`;
-    else if (S.src === 'dg') v = `<span class="cz-altdg"><b>${esc(f2(S.dg))}</b> <span class="mut">din devizul general</span> <button class="ghost sm" data-vnod="dg" title="Deschide devizul general (rândul ${a.k})">↗</button>${a.k === '3.5' ? ` <button class="ghost sm" data-altsrc="3.5" data-v="man" title="3.5 în F1 e doar pentru „design & build”">scrie separat</button>` : ''}</span>`;
-    else v = `<span class="cz-altdg"><input data-altv="${a.k}" class="czn" ${czIn(x.val)} placeholder="valoare (lei)"${x.on ? '' : ' disabled'}>${czEuNota(x.val)} <button class="ghost sm" data-altsrc="${a.k}" data-v="dg" title="Devizul general are ${esc(f2(S.dg))} lei la ${a.k}">ia din deviz</button></span>`;
-    h += `<label class="ck"><input type="checkbox" data-alt="${a.k}"${x.on ? ' checked' : ''}> <b>${esc(a.k)}</b></label><span>${esc(a.t)}</span>${v}`;
-  }
-  return h + `</div><p class="hint">5.1.2 și 6.2 se iau din devizul general, ca să nu iasă diferite; 3.5 apare în F1 doar la „design & build”, așa că se scrie separat (sau „ia din deviz”). Bifat: rândul apare chiar fără valoare (cu „x”); nebifat și fără valoare: „-”.</p></div>`;
+function czHtmlAltF1(k) {
+  const a = CZ_ALTE.find((q) => q.k === k), x = CZ.alte[k] = CZ.alte[k] || {}, S = czAlteStare(k), dg = S.src === 'dg', v = czAlteVal(k).v;
+  const but = S.conf ? '' : dg ? `<span class="cz-set">din devizul general</span>${k === '3.5' ? '<button class="sm" data-altsrc="3.5" data-v="man" title="3.5 în F1 e doar pentru „design &amp; build”">scrie separat</button>' : ''}`
+    : `<button class="sm" data-altsrc="${k}" data-v="dg" title="Devizul general are ${esc(f2(S.dg))} lei la ${k}">ia din deviz</button>`;
+  const conf = !S.conf ? '' : `<div class="cz-altc"><span>F1 are <b>${x.on ? esc(f2(S.f1)) : '„-” (rând nebifat)'}</b>, devizul general are <b>${esc(f2(S.dg))}</b> lei.</span><span class="cz-altb"><button class="sm" data-altsrc="${k}" data-v="dg">Ia din devizul general</button>${k !== '3.5' && x.on ? `<button class="sm" data-altsrc="${k}" data-v="f1dg">Trec ${esc(f2(S.f1))} în devizul general</button>` : ''}<button class="sm ghost" data-altsrc="${k}" data-v="man">Păstrez separat</button></span></div>`;
+  const val = dg || S.conf ? esc(f2(v)) : `<input data-altv="${k}" ${czIn(x.val)} placeholder="0,00"${x.on ? '' : ' disabled title="Bifează „rând în F1” ca să scrii valoarea"'}>${czEuNota(x.val)}`;
+  return `<tr class="v1 b dvo-sl cen-alt"><td>${esc(k)}</td><td><div class="dvo-r"><span class="dvo-t">${esc(a.t)}</span>${dg ? `<button class="ghost fe-expb" data-vnod="dg" title="Deschide devizul general (rândul ${k})">↗</button>` : ''}<span class="dvo-add">${but}</span></div>${conf}</td><td class="n">${val}</td><td class="n"></td><td class="dg-af" colspan="3"><label class="ck cz-man" title="Bifat: rândul apare în F1 chiar fără valoare (cu „x”). Nebifat și fără valoare: „-”"><input type="checkbox" data-alt="${k}"${x.on ? ' checked' : ''}> rând în F1</label></td></tr>`;
 }
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-altsrc]'); if (!b || !CZ) return;
@@ -7356,7 +7372,7 @@ czPeCorpuri('click', async (ev) => {
   else if (c === 'ob-x') { if (await confirma('Șterg obiectul?', `<p>Obiectul <b>${esc(czTextOb(o) || 'fără nume')}</b> și rândurile lui F2 dispar din centralizatoare. Listele F3 cu articole rămân în proiect; cele goale, făcute odată cu rândurile, se mută în coș.</p>`, 'Șterge', true)) { CZ.obiecte.splice(CZ.obiecte.indexOf(o), 1); czRenumeroteaza(o.cap); czSchimbat(true); await czCuratGoale(o.linii); } }
   else if (c === 'l+s') { const n = { id: nid(), slot: b.dataset.slot, den: '', lista: '', val: '', nou: true }; o.linii.push(n); czSchimbat(true); feFlash(o.id, n.id); }
   else if (c === 'ev+') { const k = b.dataset.slot; o.linii.push({ id: nid(), slot: k, den: czSlot(k).t, lista: '', val: '', f4: true, art: [{ id: nid(), tip: 'q', den: '', cant: '', um: 'buc', pret: '' }] }); czSchimbat(true); }
-  else if (c === 'l+') { const ult = czLiniiOrd(o).slice(-1)[0]; o.linii.push({ id: nid(), slot: ult ? ult.slot : '4.1.3', den: '', lista: '', val: '' }); czSchimbat(true); }
+  else if (c === 'l+') { const ult = czLiniiOrd(o).slice(-1)[0]; const n = { id: nid(), slot: b.dataset.slot || (ult ? ult.slot : '4.1.3'), den: '', lista: '', val: '' }; o.linii.push(n); czSchimbat(true); feFlash(o.id, n.id); }
   else if (c === 'ev-fol') { czPuneSursa(l, '#f4'); czSchimbat(true); }
   else if (c === 'l-x') await feStergeRand(o, l);
   else if (c === 'l-preia') { const d = czListaPeSlot(o, l); if (d) { l.lista = d.lista; l.den = d.den || l.den; o.linii.splice(o.linii.indexOf(d), 1); czSchimbat(true); toast('Rândul ia acum valoarea din listă. Valoarea scrisă de mână o readuci cu clic în căsuța valorii.', 5000); } }
@@ -8262,7 +8278,7 @@ function dvTreeRender() {
   const s = el.scrollTop; el.innerHTML = dvHtmlTree(); el.scrollTop = s;
   const bar = $('.bar'); if (bar) document.documentElement.style.setProperty('--barh', bar.offsetHeight + 'px');
 }
-const feFlash = (oid, lid, faraFocus) => setTimeout(() => { const tr = $(`:is(.fe-exob, .fe-obed) .cz-ob[data-o="${oid}"] [data-l="${lid}"]`); if (tr) { tr.scrollIntoView({ block: 'center' }); tr.classList.add('dv-flash'); const i = $('input[data-lf=val]:not([data-src]), input[data-af=den], input[data-lf=den]', tr); if (i && !faraFocus) i.focus(); } }, 320);
+const feFlash = (oid, lid, faraFocus) => setTimeout(() => { const tr = $(`:is(.fe-exob, .fe-obed, .cen) .cz-ob[data-o="${oid}"] [data-l="${lid}"]`); if (tr) { tr.scrollIntoView({ block: 'center' }); tr.classList.add('dv-flash'); const i = $('input[data-lf=val]:not([data-src]), input[data-af=den], input[data-lf=den]', tr); if (i && !faraFocus) i.focus(); } }, 320);
 function feObiectNou() {
   cereText('Obiect nou', 'Denumirea obiectului (în capitolul 4)', '', 'Creează', true).then((den) => {
     if (!den) return;
@@ -9555,21 +9571,48 @@ document.addEventListener('dblclick', (ev) => {
 const feBtnExp = (o) => `<button class="ghost fe-expb" data-c="fe-exp" data-x="${o.id}" title="${feExp.has(o.id) ? 'Restrânge obiectul' : 'Desfă obiectul: rândurile lui (F2) și listele F3 / F4'}">${feExp.has(o.id) ? '▾' : '▸'}</button>`;
 /* rândul unui obiect în devizul general editabil: nu se desface, se editează în devizul pe obiect (↗) */
 const dgCuLeg = (html, x) => html.replace('</td><td>', () => `</td><td><button class="ghost fe-expb" ${dgObLeg(x)}>↗</button>`);
+/* centralizatoare: un rând din F2 (o categorie de lucrări), la fel în F2 și în obiectul desfăcut din F1. f1 = are și coloana C+M, iar subcapitolul e scris în rând */
+function czRandCen(o, l, x, f1) {
+  const goala = l.lista && !l.f4 && l.lista === l.fis && !czArticole(l.fis) && !x.lipsa && !x.eroare;
+  const w = x.lipsa ? 'lista nu mai există în proiect' : x.eroare ? 'lista are erori de calcul' : x.fara && !goala ? 'lista nu are prețuri' : '';
+  const dbl = czListaPeSlot(o, l), man = !l.lista && !l.f4;
+  const et = goala ? 'F3 goală' : l.f4 ? (x.n === 1 ? '1 poziție' : x.n + ' poziții') : '';
+  const nota = dbl ? `<span class="cz-warn" title="Totalul obiectului adună și valoarea scrisă aici, și lista ${esc(dbl.den || '')}">se adună și cu lista de pe ${esc(l.slot)} <button class="sm" data-c="l-preia" title="Rândul ia valoarea din listă, iar rândul dublat al listei dispare. Valoarea scrisă se păstrează: o readuci cu bifa „manual”.">Ia din listă</button></span>` : w && !l.f4 ? `<span class="cz-warn">${esc(w)}</span>` : '';
+  const act = `<span class="dvo-act"><button class="ghost dvo-m" title="Mută, ordinea, șterge" aria-label="Mută, ordinea, șterge">⋯</button><span class="dvo-pop"><select class="dvs-mut" data-lf="slot" title="Mută rândul în alt subcapitol"><option value="" hidden selected>Mută la…</option>${CZ_SLOTS.map((q) => `<option value="${q.k}"${q.k === l.slot ? ' disabled' : ''}>${esc(q.s)}</option>`).join('')}</select><button class="ghost" data-c="l-sus" title="Mai sus">↑</button><button class="ghost" data-c="l-jos" title="Mai jos">↓</button><button class="ghost" data-c="l-x" title="Șterge rândul">✕</button></span></span>`;
+  let h = `<tr class="v2 dg-cp dvo-ln${dbl ? ' cz-dbl' : ''}" data-l="${l.id}"><td>${czAreLista(czListaRand(l)) ? '<button class="ghost fe-expb" data-c="l-desch" title="Deschide lista (antemăsurătoarea)">↗</button>' : ''}</td><td><div class="dvo-r">${f1 ? `<span class="cen-sl" title="${esc(czSlot(l.slot).t)}">${esc(l.slot)}</span>` : ''}<input data-lf="den" value="${esc(l.den)}" placeholder="${esc(czSlot(l.slot).t)}">${et ? `<span class="cz-set">${et}</span>` : ''}${act}</div>${nota}</td>
+    <td class="n">${man ? `<input data-lf="val" ${czIn(l.val)} placeholder="0,00">${czEuNota(l.val)}` : esc(f2(x.v))}</td>${f1 ? `<td class="n">${CZ_SIII.includes(l.slot) ? '' : esc(f2(x.v))}</td>` : ''}<td class="dg-af"${f1 ? ' colspan="3"' : ''}>${czBifaManual(l)}</td></tr>`;
+  if (l.f4) h += czHtmlArtEd(l).replace('<td colspan="5">', `<td colspan="${f1 ? 4 : 3}" class="dvo-art">`).replace(/<\/tr>$/, `<td class="dg-af"${f1 ? ' colspan="3"' : ''}></td></tr>`);
+  return h;
+}
+const czCenAdd = (k) => `<button class="sm" data-c="fe-l+"${k ? ` data-slot="${k}"` : ''} title="Listă nouă${k ? ' pe ' + k : ''}: ${k ? (CZ_SIII.includes(k) ? 'listă de achiziții (F4)' : 'antemăsurătoare F3') : 'antemăsurătoare F3 sau listă F4 (utilaje, dotări)'}">+ Listă</button><button class="sm" data-c="l+"${k ? ` data-slot="${k}"` : ''} title="Rând cu valoare scrisă manual, pentru excepții (listele cu prețuri sunt în altă parte)">+ Rând</button>`;
+/* F1: câte un card pe capitol, ca în devizul general; în card stau coloanele formularului (valoare, din care C+M), în afara lui Total I / II / III */
 function feHtmlF1Ed(R) {
-  const nei = czNeincadrate().length;
-  let h = `<div class="cz-card"><div class="cz-h"><h3>Obiectele investiției</h3><span class="sp"></span>${nei ? `<button data-c="gen" title="Pune listele neîncadrate pe obiecte, după antetul lor">Adaugă listele neîncadrate (${nei})</button>` : ''}</div>
-  <p class="hint cz-intro fe-expl">Obiectele pe capitolele devizului general, ca în F1. Cu <b>+ Obiect</b> pe un capitol scrii doar denumirea; cu <b>▸</b> desfaci obiectul în categoriile lui de lucrări (F2), fiecare cu valoarea din lista F3 sau F4 (bifa <b>manual</b> doar pentru excepții); cu <b>+ Listă</b> faci o listă nouă pe obiect. Dublu-clic pe nume îl redenumește; ↑↓ și ⋯ apar când treci cu mouse-ul peste rând. Aceleași obiecte apar în devize.</p>
-  <table class="cz-lin fe-f1ed"><thead><tr><th style="width:34px"></th><th>Obiect</th><th class="n">Total I</th><th class="n">Total II</th><th class="n">Total III</th><th class="n">Total fără TVA</th></tr></thead><tbody>`;
-  for (const c of CZ_CAPS) {
-    const obs = czObiecteOrd().filter((o) => o.cap === c.k);
-    h += `<tr class="fe-capr"><td colspan="5">${esc(c.k === '5.1' ? '5.1.1 Lucrări de construcții și instalații aferente organizării de șantier' : c.nr + ' ' + (c.k === '4' ? 'Investiția de bază' : c.t))}</td><td class="n"><button class="sm" data-c="fe-ob+" data-cap="${c.k}" title="Obiect nou pe acest capitol">+ Obiect</button></td></tr>`;
-    for (const o of obs) {
-      const r = R.get(o.id);
-      h += `<tr class="fe-obr${feExp.has(o.id) ? ' on' : ''}" data-o="${o.id}"><td>${feBtnExp(o)}</td><td>${String(o.cod || '').trim() ? `<span class="fe-obcod" data-obcod="${o.id}" title="Dublu-clic: schimbă numărul obiectului">${esc(String(o.cod).trim())}</span><span class="fe-obsep">${/[.)]$/.test(String(o.cod).trim()) ? ' ' : ' - '}</span>` : ''}<span class="fe-obnm" data-obren="${o.id}" title="Dublu-clic: redenumește obiectul">${esc(String(o.den || '').trim() || (String(o.cod || '').trim() ? '' : 'Obiect fără nume'))}</span>${feObAct(o)}</td><td class="n">${esc(f2(r.tI))}</td><td class="n">${esc(f2(r.tII))}</td><td class="n">${esc(f2(r.tIII))}</td><td class="n"><b>${esc(f2(r.tot))}</b></td></tr>`;
-      if (feExp.has(o.id)) h += `<tr class="fe-exr"><td colspan="6">${czHtmlObiecte(R, 'exc', o.id)}</td></tr>`;
-    }
-  }
-  return h + `</tbody></table></div>`;
+  const nei = czNeincadrate().length, M = czModelF1(R);
+  const TH = (cls, fara) => `<table class="dg-ed dg-r"><thead${cls || ''}><tr><th style="width:46px">Nr.</th><th>Denumire</th><th class="n" style="width:124px">Valoare fără TVA</th><th class="n" style="width:122px">Din care C+M</th>${[[112, 'I', 'Construcții și instalații (4.1)'], [94, 'II', 'Montaj (4.2)'], [98, 'III', 'Procurare (4.3–4.6)']].map(([w, n, tt]) => `<th class="n dg-eur" style="width:${w}px" title="${tt}">${fara ? '' : 'Total ' + n}</th>`).join('')}</tr></thead>`;
+  const val = (S) => `<td class="n"${S.tI == null ? '' : ` title="Total I ${esc(f2(S.tI))} · Total II ${esc(f2(S.tII))} · Total III ${esc(f2(S.tIII))}"`}>${esc(f2(S.tot))}</td><td class="n">${S.cm == null ? '' : esc(f2(S.cm))}</td>${[S.tI, S.tII, S.tIII].map((v) => `<td class="n dg-eur">${v == null ? '' : esc(f2(v))}</td>`).join('')}`;
+  const suma = (L) => L.reduce((a, r) => { for (const k of ['tot', 'cm', 'tI', 'tII', 'tIII']) a[k] = r2(a[k] + (r[k] || 0)); return a; }, { tot: 0, cm: 0, tI: 0, tII: 0, tIII: 0 });
+  const add = (k) => `<button class="sm" data-c="fe-ob+" data-cap="${k}" title="Obiect nou pe acest capitol">+ Obiect</button>`;
+  const rOb = (o) => {
+    const r = R.get(o.id), on = feExp.has(o.id), cod = String(o.cod || '').trim();
+    let h = `<tbody><tr class="v2 o cen-ob${on ? ' on' : ''}" data-o="${o.id}"><td>${feBtnExp(o)}</td><td>${cod ? `<span class="fe-obcod" data-obcod="${o.id}" title="Dublu-clic: schimbă numărul obiectului">${esc(cod)}</span><span class="fe-obsep">${/[.)]$/.test(cod) ? ' ' : ' - '}</span>` : ''}<span class="fe-obnm" data-obren="${o.id}" title="Dublu-clic: redenumește obiectul">${esc(String(o.den || '').trim() || (cod ? '' : 'Obiect fără nume'))}</span>${feObAct(o)}</td>${val(r)}</tr></tbody>`;
+    if (on) h += `<tbody class="cz-ob fe-exob" data-o="${o.id}" data-x="${o.id}">${czLiniiCz(o).map((l) => czRandCen(o, l, r.V.get(l.id), true)).join('')}<tr class="v2 cen-add"><td></td><td><span class="dvo-add">${czCenAdd()}</span></td><td></td><td></td><td class="dg-af" colspan="3"></td></tr></tbody>`;
+    return h;
+  };
+  const obs = (k) => czObiecteOrd().filter((o) => o.cap === k), sOb = (k) => suma(obs(k).map((o) => R.get(o.id)));
+  const sub = (k, nr, t) => `<tbody><tr class="v1 b dvo-sl"><td>${nr}</td><td><div class="dvo-r"><span class="dvo-t">${esc(t)}</span><span class="dvo-add">${add(k)}</span></div></td>${val(sOb(k))}</tr></tbody>${obs(k).map(rOb).join('')}`;
+  const alt = (k) => `<tbody>${czHtmlAltF1(k)}</tbody>`, sAlt = (k) => ({ tot: czAlteVal(k).v });
+  const tot = (t, S) => `<tbody><tr class="t"><td></td><td>${esc(t)}</td>${val(S)}</tr></tbody>`;
+  const cap = (n, t, corp, S, k) => `<div class="cz-card dg-capc" style="--af:304px"><div class="dg-capt"><span>CAPITOLUL ${n} — ${esc(t)}</span>${k ? `<span class="dvo-add">${add(k)}</span>` : ''}</div>${TH('', S.tI == null)}${corp}${tot('Total capitol ' + n, S)}</table></div>`;
+  const nm = (k) => CZ_CAPS.find((c) => c.k === k).t, tI = suma([...R.values()]);
+  return `<div class="cen cen-f1 dvo"><div class="cz-card dg-caph"><div class="cz-h"><h3>Obiectele investiției</h3><span class="sp"></span>${nei ? `<button data-c="gen" title="Pune listele neîncadrate pe obiecte, după antetul lor">Adaugă listele neîncadrate (${nei})</button>` : ''}</div>
+  <p class="hint cz-intro fe-expl">Obiectele pe capitolele devizului general, ca în F1. Cu <b>+ Obiect</b> pe un capitol scrii doar denumirea; cu <b>▸</b> desfaci obiectul în categoriile lui de lucrări (F2), fiecare cu valoarea din lista F3 sau F4 (bifa <b>manual</b> doar pentru excepții); cu <b>+ Listă</b> faci o listă nouă pe obiect. Dublu-clic pe nume îl redenumește; ↑↓ și ⋯ apar când treci cu mouse-ul peste rând. Aceleași obiecte apar în devize. 5.1.2 și 6.2 se iau din devizul general, ca să nu iasă diferite; 3.5 apare în F1 doar la „design & build”, așa că se scrie separat (sau „ia din deviz”).</p></div>
+  <div class="dvo-ob">${cap(1, 'Obținerea și amenajarea terenului', sub('1.2', '1.2', nm('1.2')) + sub('1.3', '1.3', nm('1.3')) + sub('1.4', '1.4', nm('1.4')), suma(['1.2', '1.3', '1.4'].map(sOb)))}
+  ${cap(2, 'Asigurarea utilităților necesare obiectivului de investiții', obs('2').map(rOb).join(''), sOb('2'), '2')}
+  ${cap(3, 'Proiectare și asistență tehnică', alt('3.5'), sAlt('3.5'))}
+  ${cap(4, 'Investiția de bază', obs('4').map(rOb).join(''), sOb('4'), '4')}
+  ${cap(5, 'Alte cheltuieli', sub('5.1', '5.1.1', 'Lucrări de construcții și instalații aferente organizării de șantier') + alt('5.1.2'), suma([sOb('5.1'), sAlt('5.1.2')]))}
+  ${cap(6, 'Probe tehnologice și teste', alt('6.2'), sAlt('6.2'))}
+  <div class="cz-card dg-capc dg-tg" style="--af:304px">${TH(' class="dg-th0"')}${tot('TOTAL F1 (fără TVA)', Object.assign(tI, { tot: M.tot.v, cm: M.totE.v }))}</table></div></div></div>`;
 }
 czPeCorpuri('click', async (ev) => {
   const b = ev.target.closest('[data-c="fe-exp"], [data-c="fe-ob+"]'); if (!b || !CZ) return;
@@ -9601,9 +9644,19 @@ document.addEventListener('click', (ev) => {
 const feDoarDocumente = (sel) => { for (const x of $$(sel + ' > .cz-ed')) x.parentNode.removeChild(x); };
 const feFaraDocumente = (sel) => { for (const x of $$(sel + ' > .cz-papers')) x.parentNode.removeChild(x); };
 const feGol = (t) => `<div class="cz-ed dv-ed"><div class="cz-card"><div class="empty-doc">${t}</div></div></div>`;
-/* editorul unui obiect (F2 / deviz pe obiect): rândurile, sursa valorilor și listele, cu + Listă */
-function feHtmlObEd(o, R, ce) {
-  return `<div class="cz-ed dv-ed fe-obed">${czDirtyHint()}<div class="cz-card"><div class="cz-h"><h3>${esc(ce)} – ${esc(czTextOb(o) || 'Obiect')}</h3></div><p class="hint fe-expl">Rândurile ${ce === 'F2' ? 'formularului F2: categoriile de lucrări, cu valoarea din lista F3 sau F4 (bifa „manual” doar pentru excepții).' : 'devizului pe obiect: categoriile de lucrări și de unde vine valoarea fiecăruia.'} Cu <b>+ Listă</b> inserezi o antemăsurătoare F3 sau o listă F4 pe obiect; cu <b>+ Rând</b> o valoare scrisă de mână.</p>${czHtmlObiecte(R, ce === 'F2' ? 'exc' : 'ex', o.id)}</div></div>`;
+/* editorul F2 al unui obiect, cu aspectul devizului pe obiect: carduri I, II, III și totalul; bifa „manual” stă în afara cardului */
+function feHtmlF2Ed(o, R) {
+  const r = R.get(o.id);
+  const TH = (cls) => `<table class="dg-ed dg-r"><thead${cls || ''}><tr><th style="width:46px">Nr.</th><th>Denumire</th><th class="n" style="width:136px">Valoare fără TVA</th><th class="dg-af" style="width:104px"></th></tr></thead><tbody>`;
+  const rd = (v) => `<td class="n">${esc(f2(v))}</td><td class="dg-af"></td></tr>`;
+  const slot = (k) => `<tr class="v1 b dvo-sl"><td>${k}</td><td><div class="dvo-r"><span class="dvo-t">${esc(czSlot(k).t)}</span><span class="dvo-add">${czCenAdd(k)}</span></div></td>${rd(r.S[k])}` + czLiniiCz(o).filter((l) => l.slot === k).map((l) => czRandCen(o, l, r.V.get(l.id))).join('');
+  const tot = (t, v) => `<tr class="t"><td></td><td>${esc(t)}</td>${rd(v)}`;
+  const card = (cls) => `<div class="cz-card dg-capc${cls || ''}" style="--af:104px">`;
+  const cap = (n, t, ks, v) => `${card()}<div class="dg-capt">CAPITOLUL ${n} — ${esc(t)}</div>${TH()}${ks.map(slot).join('')}${tot('Total ' + n, v)}</tbody></table></div>`;
+  return `<div class="cz-ed dv-ed fe-obed cen dvo">${czDirtyHint()}<div class="cz-card dg-caph"><div class="cz-h"><h3>F2 – ${esc(czTextOb(o) || 'Obiect')}</h3></div>
+  <p class="hint cz-intro fe-expl">Rândurile formularului F2: categoriile de lucrări, cu valoarea din lista F3 sau F4 (bifa <b>manual</b> doar pentru excepții). Cu <b>+ Listă</b> de pe un subcapitol faci o antemăsurătoare F3 sau o listă F4 direct acolo; cu <b>+ Rând</b>, o valoare scrisă de mână. <b>↗</b> deschide lista rândului. Mutarea, ordinea și ștergerea sunt în <b>⋯</b>, la capătul rândului.</p></div>
+  <div class="dvo-ob cz-ob" data-o="${o.id}">${cap('I', 'Construcții și instalații', CZ_SI, r.tI)}${cap('II', 'Montaj', ['4.2'], r.tII)}${cap('III', 'Procurare', CZ_SIII, r.tIII)}
+  ${card(' dg-tg')}${TH(' class="dg-th0"')}${tot('TOTAL F2 (fără TVA)', r.tot)}${tot('din care C+M (Total I + Total II)', r.cm)}</tbody></table></div></div></div>`;
 }
 /* D3: devizul pe obiect (editare), cu aspectul devizului general: câte un card pe capitol – I (4.1.1–4.1.4), II (4.2), III (4.3–4.6) – și totalul.
    M = dgModel(true): de acolo vin rândurile din devizul general ale obiectului, pentru eligibil, cheie și marcaj (aceleași chei în ambele editoare) */
@@ -9810,7 +9863,7 @@ const feF4Ed = (L, gol) => (L.length ? L.map((F) => dvHtmlF4Ed(F.o, F.l)).join('
       feDoarDocumente('#cz-body');
     } else if (czVedere === 'f2') {
       const oF = dvObFoc();
-      v.innerHTML = oF ? feHtmlObEd(oF, czCalcCz(), 'F2') : feGol('Nu ai încă obiecte. Le adaugi din <b>F1</b>, cu <b>+ Obiect</b>.');
+      v.innerHTML = oF ? feHtmlF2Ed(oF, czCalcCz()) : feGol('Nu ai încă obiecte. Le adaugi din <b>F1</b>, cu <b>+ Obiect</b>.');
     } else if (czVedere === 'f4') {
       const lF = dvLinieFoc(); v.innerHTML = feF4Ed(czListeF4().filter((F) => !lF.l || F.l.id === lF.l.id), '<p>Nu ai încă liste F4.</p><p class="mut">La un obiect, pe un rând de la 4.3–4.6 (utilaje, dotări, active necorporale), alege <b>Lista F4</b> ca sursă a valorii.</p>');
     } else if (czVedere === 'f1') feFaraDocumente('#cz-body');
