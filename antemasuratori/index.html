@@ -1149,6 +1149,21 @@ tr:hover > td > .fe-obact, .fe-obact:focus-within { opacity: 1; }
 .dg-capc .dg-ed tr.g > td:nth-child(-n+2) { color: var(--mut); }
 .dg-capc .dg-ed td.dv-elc { text-align: center; } .dg-capc .dg-ed td.dv-elc .dv-elb { margin: 0; }
 .fe-obcod { cursor: text; border-radius: 4px; } .fe-obcod:hover { background: var(--hover); }
+/* culorile pe niveluri în devizul general: titlurile albe, tot mai estompate în jos */
+.dg-capc .dg-capt { color: var(--tx); }
+.dg-capc .dg-ed tr:is([class*="v"], .t) { --rc: var(--tx); --rw: 400; } .dg-capc .dg-ed tr:is(.v1:not(.o), .t) { --rw: 650; }
+.dg-capc .dg-ed tr:is(.o, .dg-cp, .ed, [data-o]) { --rc: var(--mut); --rw: 400; }
+.dg-capc .dg-ed tr:is([class*="v"], .t) > td:nth-child(-n+6) { color: var(--rc); font-weight: var(--rw); opacity: 1; }
+.dg-capc .dg-ed tr[class*="v"] > td:nth-child(-n+6) :is(input:not(.dg-nm.gol > input), select, .mut, .cz-mut, .dg-calc, .dg-obc, .dg-obs, .dg-obn, .fe-obnm, .fe-expb) { color: var(--rc); font-weight: inherit; }
+.dg-capc .dg-ed tr[class*="v"] > td:nth-child(-n+6) input:not(.dg-nm.gol > input)::placeholder { color: var(--rc); opacity: 1; }
+.dg-capc .dg-ed td:has(> .dg-nm.gol) { position: relative; } .dg-capc .dg-ed td:nth-child(2) .dg-nm.gol { max-width: calc(100% - 34px); }
+.dg-capc .dg-ed .dg-nm.gol .dg-lin { display: none; }
+.dg-capc .dg-ed .dg-nm.gol > input { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 170px; min-width: 0; opacity: 0; background: var(--panel); border-color: var(--line); }
+.dg-capc .dg-ed tr:hover .dg-nm.gol > input, .dg-capc .dg-ed .dg-nm.gol > input:focus { opacity: 1; }
+.dg-capc .dg-ed td:nth-child(2) .dg-nm:not(.gol) { max-width: calc(100% - 144px); } .dg-capc .dg-ed .dg-nm:not(.gol) > input { field-sizing: content; flex: 0 1 auto; text-overflow: ellipsis; padding-left: 4px; }
+.dg-capc .dg-ed tr.ed > td:nth-child(2) { position: relative; } .dg-capc .dg-ed tr.ed > td > .fe-obact { position: absolute; right: 118px; top: 50%; transform: translateY(-50%); margin: 0; background: var(--panel); border-radius: 6px; pointer-events: none; } .dg-capc .dg-ed tr.ed:hover > td > .fe-obact { pointer-events: auto; }
+.dg-capc .dg-ed .dg-nm .dg-obc { white-space: nowrap; }
+.dg-capc .dg-ed td:nth-child(2) .dg-calc { min-height: 26px; }
 .cz-alte { grid-template-columns: auto 1fr minmax(170px, auto); }
 .cz-altdg { display: inline-flex; gap: 6px; align-items: center; justify-content: flex-end; white-space: nowrap; } .cz-altdg input { width: 120px; }
 .cz-altc { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border-radius: 8px; background: color-mix(in srgb, var(--amtx, #c80) 12%, transparent); font-size: 12.5px; }
@@ -7504,7 +7519,7 @@ function dgHtmlEd() {
     const tvaCell = x.man || x.calc ? (def.ft ? '<span class="mut">fără TVA</span>' : `<input data-dgt="${def.k}" class="czn" value="${esc(f2(x.e))}" title="Scrie 0 dacă rândul nu are TVA. Golește căsuța ca TVA-ul să se calculeze din nou.">`) : esc(f2(x.e));
     const b = x.niv <= 1;
     const edit = x.man || x.calc;
-    h += `<tr class="v${Math.min(x.niv || 1, 4)}${x.kids && x.kids.length ? ' g' : ''}${b ? ' b' : ''}${x.niv >= 3 ? ' n3' : ''}${edit && FL[def.k] ? ' dg-mk' : ''}"${def.lege ? ` title="${esc(def.lege)}"` : ''}><td>${x.plus ? addBtn(x.plus) : ''}${esc(x.k)}</td><td>${esc(x.t)}${def.lege ? `<span class="cz-mut">${esc(def.lege)}</span>` : ''}${calc ? `<span class="dg-calc">${calc}</span>` : ''}</td><td class="n">${valc}</td><td class="n">${tvaCell}</td><td class="n">${esc(f2(x.f))}</td>${ext(x.d, edit ? def.k : '', x)}</tr>`;
+    h += `<tr class="v${Math.min(x.niv || 1, 4)}${x.kids && x.kids.length ? ' g' : ''}${b ? ' b' : ''}${x.niv >= 3 ? ' n3' : ''}${edit && FL[def.k] ? ' dg-mk' : ''}${x.niv > 1 && (x.man || (x.calc && dgMod(def) === 'v')) ? ' dg-cp' : ''}"${def.lege ? ` title="${esc(def.lege)}"` : ''}><td>${x.plus ? addBtn(x.plus) : ''}${esc(x.k)}</td><td>${esc(x.t)}${def.lege ? `<span class="cz-mut">${esc(def.lege)}</span>` : ''}${calc ? `<span class="dg-calc">${calc}</span>` : ''}</td><td class="n">${valc}</td><td class="n">${tvaCell}</td><td class="n">${esc(f2(x.f))}</td>${ext(x.d, edit ? def.k : '', x)}</tr>`;
   }
   h += `<div class="cz-card dg-capc dg-tg" style="--af:${EL ? 154 : 108}px">${TH.replace('<thead>', '<thead class="dg-th0">')}<tr class="t"><td></td><td>TOTAL GENERAL</td><td class="n">${esc(f2(M.tg.d))}</td><td class="n">${esc(f2(M.tg.e))}</td><td class="n">${esc(f2(M.tg.d + M.tg.e))}</td>${eur(M.tg.d)}${EL ? '<td class="dg-af"></td>' : ''}<td class="dg-kw"></td></tr>
   <tr class="t"><td></td><td>din care C+M (1.2 + 1.3 + 1.4 + 2 + 4.1 + 4.2 + 5.1.1)</td><td class="n">${esc(f2(M.cm.d))}</td><td class="n">${esc(f2(M.cm.e))}</td><td class="n">${esc(f2(M.cm.d + M.cm.e))}</td>${eur(M.cm.d)}${EL ? '<td class="dg-af"></td>' : ''}<td class="dg-kw"></td></tr></tbody></table></div>
@@ -7518,17 +7533,18 @@ function dgHtmlPlus(k) {
   return `<select class="dg-plus" data-dgplus="${k}" title="Rând nou la ${k}, pentru un obiect din capitolul 4"><option value="">+ rând pentru…</option>${obs.map((o) => `<option value="${o.id}">${esc(czTextOb(o) || 'Obiect')}</option>`).join('')}<option value="+">obiect nou</option></select>`;
 }
 /* rândul unui obiect în tabelul devizului: se scrie direct dacă are un singur rând cu valoare scrisă */
+const dgNumeOb = (t) => { const m = /^(Obiect\s+\S+|\d[\d.]*)\s*(?:[-–]\s*)?(.*)$/i.exec(String(t || '')); return m && m[2] ? `<span class="dg-obc">${esc(m[1])}</span><span class="dg-obs"> - </span><span class="dg-obn">${esc(m[2])}</span>` : `<span class="dg-obn">${esc(t || '')}</span>`; };
 function dgHtmlRandOb(x, cap) {
   const o = x.o, l = x.ln;
   const cls = cap ? 'b' : 'o';
   const nr = cap ? esc(x.k) : '';
   const act = x.nume === 'ob' ? feObAct(o) : '', dto = x.nume === 'ob' ? ` data-o="${o.id}"` : '';
-  if (!l) return `<tr class="${cls}"${dto}><td>${nr}</td><td>${x.nume === 'ob' ? `<span class="fe-obnm" data-obren="${o.id}" title="Dublu-clic: redenumește obiectul">${esc(x.t)}</span>` : esc(x.t)}${act}</td><td class="mut" title="Valoarea vine din rândurile obiectului (▸)">din obiect</td><td class="n">${esc(f2(x.d))}</td><td class="n">${esc(f2(x.e))}</td><td class="n">${esc(f2(x.f))}</td></tr>`;
+  if (!l) return `<tr class="${cls}"${dto}><td>${nr}</td><td>${x.nume === 'ob' ? `<span class="fe-obnm" data-obren="${o.id}" title="Dublu-clic: redenumește obiectul">${dgNumeOb(x.t)}</span>` : dgNumeOb(x.t)}${act}</td><td class="mut" title="Valoarea vine din rândurile obiectului (▸)">din obiect</td><td class="n">${esc(f2(x.d))}</td><td class="n">${esc(f2(x.e))}</td><td class="n">${esc(f2(x.f))}</td></tr>`;
   let nume;
-  if (x.nume === 'ln') nume = `<div class="dg-nm"><span class="mut">${esc(czTextOb(o) || 'Obiect')} –</span><input data-dglden="${l.id}" value="${esc(l.den)}" placeholder="${esc(czSlot(l.slot).t)}"></div>`;
+  if (x.nume === 'ln') nume = `<div class="dg-nm${String(l.den || '').trim() ? '' : ' gol'}"><span class="dg-obt">${dgNumeOb(czTextOb(o) || 'Obiect')}<span class="dg-obs dg-lin"> –</span></span><input data-dglden="${l.id}" value="${esc(l.den)}" placeholder="${esc(czSlot(l.slot).t)}"></div>`;
   else {
     const pref = o.cap === '4' ? (o.cod || '') + ' -' : (x.pref || x.nr || '');
-    nume = `<div class="dg-nm">${cap ? `<span class="mut">${esc(x.t)}:</span>` : ''}${pref ? `<span class="mut">${esc(pref)}</span>` : ''}<input data-dgden="${o.id}" value="${esc(o.den)}" placeholder="denumirea rândului"></div>`;
+    nume = `<div class="dg-nm">${cap ? `<span class="mut">${esc(x.t)}:</span>` : ''}${pref ? `<span class="dg-obc">${esc(pref)}</span>` : ''}<input data-dgden="${o.id}" value="${esc(o.den)}" placeholder="denumirea rândului"></div>`;
   }
   const sl = (x.slot ? `<select data-dgsl="${l.id}" title="Categoria de lucrări (pentru devizul pe obiect și F2)">${CZ_SI.map((k) => `<option value="${k}"${k === l.slot ? ' selected' : ''}>${esc(czSlot(k).t)}</option>`).join('')}</select>` : '') + '';
   return `<tr class="${cls} ed"${dto}><td>${nr}</td><td>${nume}${act}</td><td>${sl}</td><td class="n"><input data-dgob="${l.id}" data-o="${o.id}" class="czn" value="${esc(czAfisVal(l.val))}" placeholder="0,00"></td><td class="n">${esc(f2(x.e))}</td><td class="n">${esc(f2(x.f))}<button class="ghost dg-x" data-c="dg-x" data-o="${o.id}" data-l="${l.id}" title="Șterge rândul">✕</button></td></tr>`;
