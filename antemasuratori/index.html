@@ -715,6 +715,15 @@
   .czd.f4 .f4p { margin-top: auto; padding-top: 16px; line-height: 1.25; }
   /* ---- devize (deviz general și devize pe obiect) ---- */
   .paper.dgp { width: 210mm; padding: 0.39in 0.2in 0.39in 0.69in; }   /* marginea mai mare în stânga (legare) */
+  .czd.dgd.rsd .rs-f { text-align: right; font-weight: 700; margin: -14px 0 6px; }
+  .czd.dgd.rsd .rs-ob { text-align: center; margin: 6px 0 10px; }
+  .czd.dgd.rsd .dgm td.c { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .czd.dgd.rsd tr.rs-sb td { background: #f2f2f2; padding-top: 3px; }
+  .rs-bar { display: flex; align-items: center; justify-content: flex-start; gap: 12px; flex-wrap: wrap; text-align: left; }
+  .rs-info { text-align: left; } .rs-bar .sp { flex: 1; } .rs-bar select { margin-left: 6px; max-width: 320px; }
+  .rs-seg button { white-space: nowrap; }
+  .rs-info > div { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; } .rs-info p { font-size: 12.5px; margin: 6px 0 0; }
+  .rs-ok { color: var(--grtx); } .rs-df { color: var(--amtx); }
   .czd.dgd { font-family: Arial, "Liberation Sans", Helvetica, sans-serif; font-size: 8.5pt; line-height: 1.2; }
   .czd.dgd .dga { font-size: 8.5pt; margin-bottom: 6px; }
   .czd.dgd .dgt1 { text-align: center; font-weight: 700; font-size: 13pt; } .czd.dgd .dgt1.sp { margin-top: 10px; }
@@ -2279,7 +2288,7 @@ function incarcaMateriale() {
     W.matPromise = loadScript('date-retete.js').then(async () => {
       const meta = JSON.parse(await gunzipB64(window.WINDOC_RETETE_META));
       W.retB64 = window.WINDOC_RETETE;                       // rețetele, decodate doar când se cer prețuri
-      W.metaL = meta.L; W.metaG = meta.generice; W.metaU = meta.U;
+      W.metaL = meta.L; W.metaG = meta.generice; W.metaU = meta.U; W.metaO = meta.O; W.metaT = meta.T;
       window.WINDOC_RETETE_META = window.WINDOC_RETETE = null;
       const M = meta.M; const m = { cod: [], den: [], um: [], txt: [], codn: [] };
       for (const r of M) { m.cod.push(r[0]); m.den.push(r[1]); m.um.push(r[2]); const cn = norm(r[0]); m.codn.push(cn); m.txt.push(cn + ' ' + norm(r[1])); }
@@ -7427,14 +7436,15 @@ function dgRender() {
   if (!are) { dvTreeRender(); v.innerHTML = `<div class="cz-ed"><div class="empty-doc"><p><b>Alege proiectul</b> din lista de sus.</p></div></div>`; czStare(''); return; }
   if (!czMod) czStare(czNou ? 'Propunere din liste: se salvează la prima modificare' : (czMtime ? feSalvatTxt() : ''));
   if ((dgVedere === 'el' || dgVedere === 'ne') && !dgElig().on) dgVedere = 'ed';
-  if (feSimplu() && ['ob', 'f4', 'ev', 'gr'].includes(dgVedere)) { dgVedere = 'dg'; if (/^(ob|f4d|ev|gr)\b/.test(dvSel)) dvSel = 'dg'; }
+  if (feSimplu() && ['ob', 'f4', 'ev', 'gr', 'rs'].includes(dgVedere)) { dgVedere = 'dg'; if (/^(ob|f4d|ev|gr|rs)\b/.test(dvSel)) dvSel = 'dg'; }
   dvSincron(); dvTreeRender();
   const oF = dgVedere === 'ob' ? dvObFoc() : null, lF = dgVedere === 'f4' || dgVedere === 'ev' ? dvLinieFoc() : {};
-  $('#dgTitlu').textContent = { dg: 'Devizul general – previzualizare', ob: oF ? 'Devizul obiectului ' + (czTextOb(oF) || '') : 'Devizele pe obiect', f4: lF.l ? 'Lista de achiziții – ' + (czTextOb(lF.o) || 'Obiect') + czSufix(lF.l) : 'Listele de achiziții', gr: 'Eșalonarea costurilor (grafic)', el: 'Devizul general – cheltuieli eligibile', ne: 'Devizul general – cheltuieli neeligibile', vf: 'Verificări: buget, finanțare, reguli', ev: lF.l ? 'Evaluare – ' + (czTextOb(lF.o) || 'Obiect') + ' › ' + (String(lF.l.den || '').trim() || czSlot(lF.l.slot).t) : 'Evaluările lucrărilor' }[dgVedere] || 'Devizul general: obiecte, capitole 1–7, eligibilitate';
+  $('#dgTitlu').textContent = { dg: 'Devizul general – previzualizare', ob: oF ? 'Devizul obiectului ' + (czTextOb(oF) || '') : 'Devizele pe obiect', f4: lF.l ? 'Lista de achiziții – ' + (czTextOb(lF.o) || 'Obiect') + czSufix(lF.l) : 'Listele de achiziții', gr: 'Eșalonarea costurilor (grafic)', rs: 'Extrasele de resurse (C6–C9)', el: 'Devizul general – cheltuieli eligibile', ne: 'Devizul general – cheltuieli neeligibile', vf: 'Verificări: buget, finanțare, reguli', ev: lF.l ? 'Evaluare – ' + (czTextOb(lF.o) || 'Obiect') + ' › ' + (String(lF.l.den || '').trim() || czSlot(lF.l.slot).t) : 'Evaluările lucrărilor' }[dgVedere] || 'Devizul general: obiecte, capitole 1–7, eligibilitate';
   if (dgVedere === 'dg') v.innerHTML = `<div class="cz-papers"><div class="paper dgp">${dgHtmlDG()}</div></div>`;
   else if (dgVedere === 'ob') { const R = czCalc(), OB = dgObiecte(R); v.innerHTML = (oF ? feSpreStructura(oF) : '') + `<div class="cz-papers">${(oF ? [oF] : czObiecteOrd()).map((o) => `<div class="paper dgp">${dgHtmlOb(o, OB)}</div>`).join('') || '<div class="empty-doc">Nu ai încă obiecte. Le adaugi cu <b>+ Obiect</b> în arborele din stânga.</div>'}</div>`; }
   else if (dgVedere === 'f4') { const L = czListeF4().filter((F) => !lF.l || F.l.id === lF.l.id); v.innerHTML = (lF.l && lF.l.f4 ? dvHtmlF4Ed(lF.o, lF.l) : '') + `<div class="cz-papers">${L.map((F) => `<div class="paper dgp">${dgHtmlAchizitii(F)}</div>`).join('') || '<div class="empty-doc"><p>Nu ai încă liste de achiziții.</p><p class="mut">La un obiect, pe un rând de la 4.3–4.6 (utilaje, dotări, active necorporale), alege ca sursă a valorii <b>Lista F4</b> și completează pozițiile.</p></div>'}</div>`; }
   else if (dgVedere === 'gr') v.innerHTML = dgHtmlGraficEd();
+  else if (dgVedere === 'rs') v.innerHTML = rsHtmlEd();
   else if (dgVedere === 'vf') v.innerHTML = feHtmlVerif();
   else if (dgVedere === 'ev') { const L = feEvaluari().filter((x) => !lF.l || x.l.id === lF.l.id); v.innerHTML = (lF.l && lF.l.f4 ? dvHtmlF4Ed(lF.o, lF.l) : '') + `<div class="cz-papers"><div class="paper dgp">${dgHtmlEval(L)}</div></div>`; }
   else if (dgVedere === 'el' || dgVedere === 'ne') { const M = dgModel(); v.innerHTML = `<div class="cz-ed dv-ed">${dgHtmlElSum(M)}</div><div class="cz-papers"><div class="paper dgp">${dgHtmlDG(dgModelEl(dgVedere, M))}</div></div>`; }
@@ -7447,6 +7457,7 @@ function dgHtmlTipar(ce) {
     if (dgVedere === 'ob') return (oF ? [oF] : czObiecteOrd()).map((o) => `<div class="czpg dg">${dgHtmlOb(o, M.OB)}</div>`).join('');
     if (dgVedere === 'f4') return czListeF4().filter((F) => !lF.l || F.l.id === lF.l.id).map((F) => `<div class="czpg dg">${dgHtmlAchizitii(F)}</div>`).join('');
     if (dgVedere === 'gr') return `<div class="czpg l">${dgHtmlGrafic(false, M)}</div>`;
+    if (dgVedere === 'rs') return rsHtmlTipar();
     if (dgVedere === 'ev') return `<div class="czpg dg">${dgHtmlEval(feEvaluari().filter((x) => !lF.l || x.l.id === lF.l.id))}</div>`;
     if (dgVedere === 'el' || dgVedere === 'ne') return `<div class="czpg dg">${dgHtmlDG(dgModelEl(dgVedere, M))}</div>`;
     ce = 'dg';
@@ -7700,10 +7711,10 @@ let dvSel = store.get('dv-sel', 'ph');   // nodul ales în arbore
 let dvFoc = null;                         // obiectul sau rândul arătat singur (null = toate)
 const DV_VEDERI = {                       // nod → [tab, vederea din tab]
   ph: ['ph'], pd: ['proiect'], str: ['cz', 'str'], liste: ['liste'],
-  dg: ['dg', 'ed'], dgv: ['dg', 'dg'], ed: ['dg', 'ed'], el: ['dg', 'el'], ne: ['dg', 'ne'], ob: ['dg', 'ob'], f4d: ['dg', 'f4'], gr: ['dg', 'gr'], vf: ['dg', 'vf'], ev: ['dg', 'ev'],
+  dg: ['dg', 'ed'], dgv: ['dg', 'dg'], ed: ['dg', 'ed'], el: ['dg', 'el'], ne: ['dg', 'ne'], ob: ['dg', 'ob'], f4d: ['dg', 'f4'], gr: ['dg', 'gr'], vf: ['dg', 'vf'], ev: ['dg', 'ev'], rs: ['dg', 'rs'],
   f1: ['cz', 'f1'], f2: ['cz', 'f2'], f4: ['cz', 'f4'], f6: ['cz', 'f6']
 };
-const DV_SECT = { dev: ['vf', 'dg', 'dgv', 'ed', 'el', 'ne', 'ob', 'f4d', 'ev', 'gr'], pte: ['f1', 'f2', 'f4', 'f6'] };
+const DV_SECT = { dev: ['vf', 'dg', 'dgv', 'ed', 'el', 'ne', 'ob', 'f4d', 'ev', 'gr', 'rs'], pte: ['f1', 'f2', 'f4', 'f6'] };
 let feCerut = false;
 let feVz = false;                         // vizualizare / tipărire: doar documentele, pe taburi                      // online: pagina s-a deschis din Proiecte HH pe un proiect
 /* datele proiectului din Proiecte HH (doar online): { cod, nume, loc, benef, faza } */
@@ -7800,6 +7811,7 @@ function dvHtmlTree() {
     c2 += nod('gr', 1, { t: 'Gr', c: 'gr' }, 'Grafic (eșalonarea costurilor)', null, { title: 'Graficul valoric pe luni; cuprinde toate obiectele' });
     c2 += nod('ev', 1, { t: 'Ev', c: 'f4' }, 'Evaluări', null, { title: 'Evaluarea lucrărilor (cantitate × preț, sume, procente), ca foaia „Evaluari”' });
     for (const { o, l } of feEvaluari()) c2 += nod('ev:' + l.id, 2, null, (czTextOb(o) || 'Obiect') + ' › ' + (String(l.den || '').trim() || czSlot(l.slot).t), R.get(o.id).V.get(l.id).v, { k: l.slot });
+    c2 += nod('rs', 1, { t: 'Rs', c: 'f4' }, 'Extrase de resurse (C6–C9)', null, { title: 'Materiale, manoperă, utilaje și transporturi, adunate din rețetele WinDoc ale articolelor din listele F3' });
   }
   /* 3. centralizatoare (editare) */
   let c3 = nod('f1', 1, { t: 'F1', c: 'f1' }, 'F1 – Centralizatorul pe obiectiv', null, { title: 'F1 editabil: obiectele pe capitole, rândurile F2 și listele lor, alte cheltuieli din F1' });
@@ -9415,6 +9427,141 @@ function dgHtmlAchizitii(F) {
   h += `<tr class="dgtt b2 t2"><td class="l2"></td><td class="c">TOTAL</td><td>${dgF(t.d)}</td><td>${dgF(t.e)}</td><td class="r2">${dgF(t.d + t.e)}</td></tr>`;
   return h + `</tbody></table>${dgSemnHtml()}</div>`;
 }
+
+/* ---------- extrasele de resurse C6–C9: rețetele WinDoc ale articolelor din listele F3 legate de obiecte ---------- */
+const RS_F = {
+  C6: { t: 'M', f: 'a', titlu: 'consumurile de resurse materiale', den: 'Denumirea resursei materiale', q: 'Cantitate', p: 'Preț unitar', scurt: 'Materiale' },
+  C7: { t: 'O', f: 'b', titlu: 'consumurile cu mâna de lucru', den: 'Denumirea meseriei', q: 'Consum (ore)', p: 'Tarif orar', scurt: 'Manoperă' },
+  C8: { t: 'U', f: 'c', titlu: 'consumurile de ore de funcționare a utilajelor de construcții', den: 'Denumirea utilajului', q: 'Ore de funcționare', p: 'Tarif orar', scurt: 'Utilaje' },
+  C9: { t: 'T', f: 'd', titlu: 'consumurile privind transporturile', den: 'Denumirea transportului', q: 'Cantitate', p: 'Tarif unitar', scurt: 'Transport' }
+};
+let RS = { k: '', L: null, busy: false, err: '' };
+let rsSc = store.get('rs-sc', 'tot'), rsC = store.get('rs-c', 'C6');
+function rsListe() {
+  const out = []; const LL = czListe();
+  for (const o of czObiecteOrd()) for (const l of czLiniiOrd(o)) if (l.lista && !l.f4) { const L = LL.find((x) => x.nume === l.lista); if (L) out.push({ o, l, L }); }
+  return out;
+}
+const rsCheie = () => rsListe().map((x) => x.o.id + ':' + x.L.nume + '@' + x.L.mtime).join('|');
+/* o listă: P devine temporar lista, ca la rezumaLista */
+function rsLista(obj) {
+  const salv = P; const R = { M: new Map(), O: new Map(), U: new Map(), T: new Map(), fara: [], f3: null, lipsa: 0, nArt: 0, nWD: 0 };
+  try {
+    P = normalizeaza(obj); indexeaza(); migreazaReferinte(); calculeaza();
+    const coef = coefPreturi(), tarif = tarifProiect(), pr = W.pret;
+    const add = (t, cod, den, um, q, p) => {
+      if (!q) return; const key = cheieCod(cod) || 'd:' + norm(den || ''); let y = R[t].get(key);
+      if (!y) { y = { c: String(cod || ''), d: String(den || ''), u: String(um || ''), q: 0, v: 0 }; R[t].set(key, y); }
+      y.q += q; y.v += q * (p || 0);
+    };
+    const t3 = totaluriF3(); R.f3 = { M: t3.M, O: t3.m, U: t3.U, T: t3.t };
+    for (const e of P.elemente) {
+      if (e.tip !== 'articol' || e.faraF3) continue;
+      const q = (CALC.get(e.id) || {}).cant || 0; if (!q) continue; R.nArt++;
+      for (const sb of e.sub || []) add('M', sb.simbol, sb.denumire, sb.um, (CALC.get(sb.id) || {}).cant || 0, pEf(sb.pret));
+      const i = idxArticolWD(e.simbol);
+      if (i < 0) { const pp = e.preturi || {}; R.fara.push({ s: e.simbol || '', d: e.denumire || '', u: e.um || '', q, M: q * pEf(pp.a), O: q * pEf(pp.b), U: q * pEf(pp.c), T: q * pEf(pp.d) }); continue; }
+      R.nWD++;
+      const r = retetaWD(i); const res = e.resurse || {};
+      const meta = (A, j, um) => (A && A[j]) || ['', '', um];
+      r.M.forEach((x) => add('M', W.mat.cod[x.i], W.mat.den[x.i], W.mat.um[x.i], q * x.q, (pr.M[x.i] || 0) * coef));
+      r.O.forEach((x) => { const m = meta(W.metaO, x.i, 'ora'); add('O', m[0], m[1], m[2], q * x.q, (tarif != null ? tarif : (pr.O[x.i] || 0)) * coef); });
+      r.U.forEach((x) => { const m = meta(W.metaU, x.i, 'ora'); add('U', m[0], m[1], m[2], q * x.q, (pr.U[x.i] || 0) * coef); });
+      r.T.forEach((x) => { const m = meta(W.metaT, x.i, 't'); add('T', m[0], m[1], m[2], q * x.q, (pr.T[x.i] || 0) * coef); });
+      r.L.forEach((x, k) => {
+        const al = res[k]; const j = resursaWD(al);
+        if (j < 0) {   // nealeasă: cantitatea se știe, prețul nu
+          R.lipsa++; const Lm = W.metaL[x.i] || ['', 'resursă', []]; const o0 = Lm[2] && Lm[2][0] ? resursaInfo(Lm[2][0]) : null;
+          if (!o0 || o0.t !== 'U') add('M', '', Lm[1] + ' (de ales)', o0 ? o0.u : '', q * x.q, 0); return;
+        }
+        if (al.t !== 'U' && materialDinLista(e, al)) return;   // e deja rând de material
+        if (al.t === 'U') { const m = meta(W.metaU, j, 'ora'); add('U', m[0], m[1], m[2], q * x.q, (pr.U[j] || 0) * coef); }
+        else add('M', W.mat.cod[j], W.mat.den[j], W.mat.um[j], q * x.q, (pr.M[j] || 0) * coef);
+      });
+    }
+  } finally { P = salv; indexeaza(); calculeaza(); }
+  return R;
+}
+async function rsCalc() {
+  const k = rsCheie(); if ((RS.k === k && RS.L) || RS.busy) return;
+  RS.busy = true; RS.err = '';
+  try {
+    if (!W.art && window.WINDOC_DATE) await incarcaArticole();
+    for (let i = 0; !W.art && i < 40; i++) await new Promise((r) => setTimeout(r, 250));   // articolele se încarcă la pornire
+    if (!W.art) throw new Error('Baza WinDoc (articolele) nu e încărcată încă. Reîncarcă pagina și încearcă din nou.');
+    await incarcaPreturi();
+    const memo = new Map(), out = [];
+    for (const x of rsListe()) {
+      if (!memo.has(x.L.nume)) memo.set(x.L.nume, rsLista(JSON.parse(await (await x.L.handle.getFile()).text())));
+      out.push({ o: x.o.id, nume: x.L.nume, r: memo.get(x.L.nume) });
+    }
+    RS = { k, L: out, busy: false, err: '' };
+  } catch (e) { console.error(e); RS = { k: '', L: null, busy: false, err: e.message || String(e) }; }
+  if (tab === 'dg' && dgVedere === 'rs') dgRender();
+}
+/* resursele unei forme pe obiectiv sau pe un obiect */
+function rsAgreg(c, sc) {
+  const F = RS_F[c]; const M = new Map(); const fara = []; let f3 = 0, nL = 0;
+  for (const x of RS.L || []) {
+    if (sc !== 'tot' && x.o !== sc) continue; nL++;
+    for (const [k, y] of x.r[F.t]) { let z = M.get(k); if (!z) { z = { c: y.c, d: y.d, u: y.u, q: 0, v: 0 }; M.set(k, z); } z.q += y.q; z.v += y.v; }
+    for (const a of x.r.fara) if (Math.abs(a[F.t]) >= 0.005) { const y = fara.find((z) => z.s === a.s && z.d === a.d); if (y) y.v += a[F.t]; else fara.push({ s: a.s, d: a.d, v: a[F.t] }); }
+    f3 += x.r.f3[F.t];
+  }
+  const rows = [...M.values()].filter((y) => Math.abs(y.q) > 1e-9).sort((a, b) => a.d.localeCompare(b.d, 'ro', { numeric: true }));
+  rows.forEach((y) => { y.v = r2(y.v); y.p = y.q ? y.v / y.q : 0; });
+  const tR = r2(rows.reduce((a, y) => a + y.v, 0)), tF = r2(fara.reduce((a, y) => a + y.v, 0));
+  return { rows, fara, tR, tF, tot: r2(tR + tF), f3: r2(f3), nL };
+}
+function rsHtmlForm(c, sc) {
+  const F = RS_F[c], A = CZ.antet, G = rsAgreg(c, sc); const o = sc === 'tot' ? null : CZ.obiecte.find((x) => x.id === sc);
+  const W = [34, 74, 292, 46, 84, 80, 96];
+  let h = `<div class="czd dgd rsd">${dgAntetHtml()}
+  <div class="rs-f">Formularul ${c}</div>
+  <div class="dgt1 sp">LISTA</div><div class="dgt3">cuprinzând ${esc(F.titlu)}</div>
+  <div class="dgt4">${esc(A.obiectiv)}</div><div class="dgt5">${esc(A.adresa)}</div>
+  <div class="rs-ob">${o ? 'Obiectul: <b>' + esc(czTextOb(o)) + '</b>' : 'Toate obiectele'}</div>
+  <table class="dgm" style="width:${W.reduce((a, b) => a + b, 0)}px"><colgroup>${W.map((w) => `<col style="width:${w}px">`).join('')}</colgroup><tbody>
+  <tr class="th"><td class="hd l2 t2">Nr.<br>crt.</td><td class="hd t2">Cod<br>resursă</td><td class="hd t2">${esc(F.den)}</td><td class="hd t2">U.M.</td><td class="hd t2">${esc(F.q)}</td><td class="hd t2">${esc(F.p)}<br>lei</td><td class="hd t2 r2">Valoare<br>(fără TVA) lei</td></tr>
+  <tr class="nrc">${[0, 1, 2, 3, 4, 5, 6].map((i) => `<td class="hd${i === 0 ? ' l2' : ''}${i === 6 ? ' r2' : ''} b2">${i}</td>`).join('')}</tr>`;
+  G.rows.forEach((y, i) => { h += `<tr class="dgr"><td class="l2 c">${i + 1}</td><td class="c">${esc(y.c)}</td><td class="tx">${esc(y.d)}</td><td class="c">${esc(y.u)}</td><td>${fNr(y.q, 3)}</td><td>${dgF(y.p)}</td><td class="r2">${dgF(y.v)}</td></tr>`; });
+  if (!G.rows.length) h += `<tr class="dgr"><td class="l2"></td><td></td><td class="tx"><i>nicio resursă din rețetele WinDoc</i></td><td></td><td></td><td></td><td class="r2"></td></tr>`;
+  if (G.fara.length) {
+    h += `<tr class="dgr rs-sb"><td class="l2"></td><td></td><td class="tx" colspan="4"><b>Articole fără rețetă WinDoc</b> (valoarea ${esc(F.scurt.toLowerCase())} din F3)</td><td class="r2"></td></tr>`;
+    G.fara.forEach((a, i) => { h += `<tr class="dgr"><td class="l2 c">${G.rows.length + i + 1}</td><td class="c">${esc(a.s)}</td><td class="tx">${esc(a.d)}</td><td></td><td></td><td></td><td class="r2">${dgF(a.v)}</td></tr>`; });
+  }
+  h += `<tr class="dgtt b2 t2"><td class="l2"></td><td></td><td class="c" colspan="4">TOTAL ${esc(F.scurt.toUpperCase())}</td><td class="r2">${dgF(G.tot)}</td></tr></tbody></table>`;
+  return h + `${dgSemnHtml()}</div>`;
+}
+function rsVerif(c, sc) {
+  const G = rsAgreg(c, sc); const d = r2(G.tot - G.f3);
+  if (Math.abs(d) < 0.5) return `<span class="rs-ok">✓ ${esc(RS_F[c].scurt)}: ${dgF(G.tot)} lei, la fel ca în F3</span>`;
+  return `<span class="rs-df">${esc(RS_F[c].scurt)}: extras ${dgF(G.tot)} lei · F3 ${dgF(G.f3)} lei · diferență ${d > 0 ? '+' : '−'}${f2(Math.abs(d))}</span>`;
+}
+function rsHtmlEd() {
+  const LL = rsListe();
+  const opt = `<option value="tot"${rsSc === 'tot' ? ' selected' : ''}>Tot obiectivul (${LL.length} ${LL.length === 1 ? 'listă' : 'liste'})</option>` + czObiecteOrd().filter((o) => LL.some((x) => x.o === o)).map((o) => `<option value="${esc(o.id)}"${rsSc === o.id ? ' selected' : ''}>${esc(czTextOb(o) || 'Obiect')}</option>`).join('');
+  const seg = ['C6', 'C7', 'C8', 'C9', 'toate'].map((c) => `<button class="${rsC === c ? 'on' : ''}" data-rsc="${c}">${c === 'toate' ? 'Toate' : c + ' ' + RS_F[c].scurt}</button>`).join('');
+  const bar = `<div class="cz-ed dv-ed rs-bar"><label>Pentru <select data-rs="sc">${opt}</select></label><div class="seg rs-seg">${seg}</div><span class="sp"></span><button class="sm ghost" data-rs="re" title="Recitește listele și rețetele">↻ Recalculează</button></div>`;
+  if (!LL.length) return bar + '<div class="cz-papers"><div class="empty-doc"><p><b>Nicio listă F3 pe obiecte.</b></p><p>Extrasele se fac din listele F3 legate de obiecte în devizul general.</p></div></div>';
+  if (RS.err) return bar + `<div class="cz-papers"><div class="empty-doc"><p><b>Nu am putut calcula extrasele.</b></p><p>${esc(RS.err)}</p></div></div>`;
+  if (!RS.L || RS.k !== rsCheie()) { setTimeout(rsCalc, 0); return bar + `<div class="cz-papers"><div class="empty-doc"><p>Adun resursele din ${LL.length} ${LL.length === 1 ? 'listă' : 'liste'} și din rețetele WinDoc…</p></div></div>`; }
+  if (rsSc !== 'tot' && !RS.L.some((x) => x.o === rsSc)) rsSc = 'tot';
+  const cs = rsC === 'toate' ? ['C6', 'C7', 'C8', 'C9'] : [rsC];
+  const nF = RS.L.filter((x) => rsSc === 'tot' || x.o === rsSc).reduce((a, x) => a + x.r.fara.length, 0), nLp = RS.L.filter((x) => rsSc === 'tot' || x.o === rsSc).reduce((a, x) => a + x.r.lipsa, 0);
+  const info = `<div class="cz-ed dv-ed rs-info"><div>${cs.map((c) => rsVerif(c, rsSc)).join('')}</div>
+    <p class="mut">Cantitățile vin din rețetele WinDoc × cantitățile articolelor; prețurile sunt cele din WinDoc (cu tariful de manoperă și coeficientul listei). Diferența față de F3 vine din prețurile scrise de mână pe articole.${nF ? ` ${nF} ${nF === 1 ? 'articol nu are' : 'articole nu au'} rețetă WinDoc: intră cu valoarea din F3, la sfârșitul listei.` : ''}${nLp ? ` <b>${nLp} ${nLp === 1 ? 'material' : 'materiale'} din rețete nu ${nLp === 1 ? 'e ales' : 'sunt alese'}</b> (beton, mortar…): apar „(de ales)”, cu cantitate dar fără preț; alege-le în antemăsurătoare.` : ''}${REV_V ? ' Listele nu sunt înghețate în revizii: extrasele arată listele de acum.' : ''}</p></div>`;
+  return bar + info + `<div class="cz-papers">${cs.map((c) => `<div class="paper dgp">${rsHtmlForm(c, rsSc)}</div>`).join('')}</div>`;
+}
+function rsHtmlTipar() {
+  if (!RS.L) return '<div class="czpg dg"><p>Extrasele nu sunt calculate încă.</p></div>';
+  return (rsC === 'toate' ? ['C6', 'C7', 'C8', 'C9'] : [rsC]).map((c) => `<div class="czpg dg">${rsHtmlForm(c, rsSc)}</div>`).join('');
+}
+document.addEventListener('change', (ev) => { const t = ev.target.closest('[data-rs="sc"]'); if (!t) return; rsSc = t.value; store.set('rs-sc', rsSc); dgRender(); });
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-rsc]'); if (b) { rsC = b.dataset.rsc; store.set('rs-c', rsC); dgRender(); return; }
+  if (ev.target.closest('[data-rs="re"]')) { RS = { k: '', L: null, busy: false, err: '' }; dgRender(); }
+});
 
 /* ---------- eligibil / neeligibil ---------- */
 const DG_EL_CAT = [['', '—  neeligibil'], ['Bz', 'eligibil · bază'], ['Cn', 'eligibil · conexe'], ['Ind', 'eligibil · indirecte']];
