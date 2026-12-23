@@ -1182,6 +1182,10 @@ tr:hover > td > .fe-obact, .fe-obact:focus-within { opacity: 1; }
 /* butoanele obiectului (la hover) nu mai ocupă un rând gol sub nume */
 .dg-capc .dg-r tr[data-o] > td:nth-child(2) { position: relative; }
 .dg-capc .dg-r tr[data-o]:not(.ed) > td > .fe-obact { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); margin: 0; background: var(--panel); border-radius: 6px; pointer-events: none; } .dg-capc .dg-r tr[data-o]:not(.ed):hover > td > .fe-obact { pointer-events: auto; }
+/* rândurile eligibile: fundal turcoaz subtil la valoarea fără TVA; eligibil parțial = doar jumătatea din dreapta, estompată */
+.dg-capc .dg-r tr:has(input[data-dgeb]:checked) > td:nth-child(3) { background-image: linear-gradient(rgba(20,184,166,.13), rgba(20,184,166,.13)); }
+.dg-capc .dg-r tr:has(input[data-dgeb]:checked):has(.dg-elpb.on) > td:nth-child(3) { background-image: linear-gradient(to left, rgba(20,184,166,.13) 25%, transparent 80%); }
+.dg-capc .dg-r tr.o .dg-elp { padding-left: 28px; }
 .cz-alte { grid-template-columns: auto 1fr minmax(170px, auto); }
 .cz-altdg { display: inline-flex; gap: 6px; align-items: center; justify-content: flex-end; white-space: nowrap; } .cz-altdg input { width: 120px; }
 .cz-altc { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border-radius: 8px; background: color-mix(in srgb, var(--amtx, #c80) 12%, transparent); font-size: 12.5px; }
