@@ -1751,7 +1751,7 @@ tr.rvc-t td { font-weight: 700; border-top: 2px solid var(--line); background: v
 @keyframes inc-gr{0%,20%{transform:scaleX(0);opacity:1}46%,78%{transform:none;opacity:1}94%,100%{transform:none;opacity:0}}
 .inc-t{margin-top:18px;font-size:13.5px;line-height:1.45;color:var(--mut,#9BA4B1);text-align:center}
 .inc-in{padding:72px 20px}
-#inc{position:fixed;inset:0;z-index:990;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .16s,visibility 0s .16s}
+#inc{position:fixed;inset:0;z-index:990;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;visibility:hidden}
 #inc.on{opacity:1;visibility:visible;transition:opacity .16s}
 #inc .inc-c{min-width:220px;max-width:min(360px,calc(100% - 32px));padding:26px 28px 20px;border-radius:18px;background:var(--panel,#1E2228);border:1px solid var(--line2,#41464F);box-shadow:var(--sh4,0 24px 64px rgba(0,0,0,.4))}
 #inc.plin{background:var(--bg,#0A0B0D);pointer-events:auto}
@@ -1767,15 +1767,11 @@ tr.rvc-t td { font-weight: 700; border-top: 2px solid var(--line); background: v
    gata.text(t) schimbă textul; await gata.desenat() așteaptă să se vadă, înaintea unui calcul lung.
    incarcareHTML(t): aceeași animație, pusă direct în pagină. */
 (function () {
-  var INTARZIERE = 300, MINIM = 350, LENT = 20000, L = [], el = null, de = 0, tAsc = 0;
+  var INTARZIERE = 300, LENT = 20000, L = [], el = null;
   var SIGLA = '<span class="inc-s" aria-hidden="true"><i class="st ex"></i><i class="st"></i><i class="st"></i><i class="st ex"></i><i class="gr"></i><i class="gr"></i></span>';
   function deseneaza() {
     var V = L.filter(function (x) { return x.vazut; }), x = V[V.length - 1];
-    clearTimeout(tAsc);
-    if (!x) {
-      if (el && el.classList.contains('on')) tAsc = setTimeout(function () { el.classList.remove('on'); }, Math.max(0, MINIM - (Date.now() - de)));
-      return;
-    }
+    if (!x) { if (el) el.classList.remove('on'); return; }   // dispare imediat: conținutul e gata
     if (!el) {
       el = document.createElement('div'); el.id = 'inc'; el.setAttribute('role', 'status');
       el.innerHTML = '<div class="inc-c">' + SIGLA + '<div class="inc-t"></div><button type="button" class="btn" hidden>Reîncarcă pagina</button></div>';
@@ -1786,7 +1782,7 @@ tr.rvc-t td { font-weight: 700; border-top: 2px solid var(--line); background: v
     el.querySelector('.inc-t').textContent = x.t + (lent ? ' Durează mai mult decât de obicei; verifică și conexiunea la internet.' : '');
     el.querySelector('button').hidden = !(lent && plin);
     el.classList.toggle('plin', plin);
-    if (!el.classList.contains('on')) { de = Date.now(); el.classList.add('on'); }
+    el.classList.add('on');
   }
   window.incarcareHTML = function (t) { var d = document.createElement('div'); d.textContent = t; return '<div class="inc-in" role="status">' + SIGLA + '<div class="inc-t">' + d.innerHTML + '</div></div>'; };
   window.incarcare = function (t, opt) {
@@ -5003,10 +4999,11 @@ async function libReconecteaza() {
 }
 async function libCiteste() {
   if (!libDir) return;
-  const proiecte = [];
+  let proiecte = [];
   try {
-    for await (const [nume, h] of libDir.entries()) {
-      if (h.kind !== 'directory' || nume.startsWith('.') || nume.startsWith('_')) continue;
+    const dirs = [];
+    for await (const [nume, h] of libDir.entries()) if (h.kind === 'directory' && !nume.startsWith('.') && !nume.startsWith('_')) dirs.push([nume, h]);
+    proiecte = await Promise.all(dirs.map(async ([nume, h]) => {   // toate odată; ordinea rămâne cea din librărie
       const pr = { nume, dir: h, liste: [], alte: [], mtime: 0 };
       for await (const [n2, h2] of h.entries()) {
         if (h2.kind !== 'file' || n2.startsWith('~$') || n2.startsWith('.') || n2.startsWith('_')) continue;   // _centralizatoare.json nu e o listă
@@ -5017,8 +5014,8 @@ async function libCiteste() {
       }
       pr.liste.sort((a, b) => a.nume.localeCompare(b.nume, 'ro', { numeric: true }));
       pr.alte.sort((a, b) => a.nume.localeCompare(b.nume, 'ro', { numeric: true }));
-      proiecte.push(pr);
-    }
+      return pr;
+    }));
     libProiecte = proiecte; libStare = 'ok';
     mpSync().catch((e) => console.warn(e));
   } catch (e) {
