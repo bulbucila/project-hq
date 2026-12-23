@@ -9799,7 +9799,7 @@ function feHtmlObStr(o, R, M) {
   ${card(' dg-tg')}${TH(' class="dg-th0"')}${tot('TOTAL DEVIZ PE OBIECT', r.tot, V.Ttot, xTot)}</tbody></table></div></div>
   <datalist id="dgChei">${[...new Set([...(EL ? ['Bz', 'Cn', 'Ind'] : []), ...Object.values(KW)])].map((v) => `<option value="${esc(v)}">`).join('')}</datalist></div>`;
 }
-/* D5: lista de achiziții pe sub-taburi 4.3 / 4.4 / 4.5 / 4.6 */
+/* D5: lista de achiziții pe sub-taburi 4.3 / 4.4 / 4.5 / 4.6 (și F4 din centralizatoare) */
 let feAchK = '4.3';
 const FE_ACH_T = { '4.3': 'Utilaje cu montaj', '4.4': 'Utilaje fără montaj', '4.5': 'Dotări', '4.6': 'Active necorporale' };
 function feHtmlAch(R, lF) {
@@ -9922,14 +9922,14 @@ document.addEventListener('pointerup', () => {
 });
 document.addEventListener('pointercancel', curataTragF);
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && tragF) curataTragF(); });
-document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-achk]'); if (!b || !CZ) return; feAchK = b.dataset.achk; dvAlege('f4d'); });
+document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-achk]'); if (!b || !CZ) return; feAchK = b.dataset.achk; dvAlege(tab === 'cz' ? 'f4' : 'f4d'); });
 document.addEventListener('change', (ev) => {
   const t = ev.target; if (!t.matches || !t.matches('select[data-achob]') || !CZ || !t.value) return;
   const o = CZ.obiecte.find((x) => x.id === t.value); if (!o) return;
   const l = { id: nid(), slot: feAchK, den: '', lista: '', val: '', f4: true, art: [{ id: nid(), den: '', cant: '', um: 'buc', pret: '', fisa: true }] };
-  o.linii.push(l); czSchimbat(true); feFlash(o.id, l.id);
+  o.linii.push(l); czSchimbat(true);
+  setTimeout(() => { const i = $$(`tr[data-l="${l.id}"] input[data-lf=den]`).find((x) => x.offsetParent); if (i) { i.scrollIntoView({ block: 'center' }); i.focus(); } }, 320);
 });
-const feF4Ed = (L, gol) => (L.length ? L.map((F) => dvHtmlF4Ed(F.o, F.l)).join('') : feGol(gol));
 {
   const dgR0 = dgRender;
   dgRender = function () {
@@ -9964,7 +9964,7 @@ const feF4Ed = (L, gol) => (L.length ? L.map((F) => dvHtmlF4Ed(F.o, F.l)).join('
       const oF = dvObFoc();
       v.innerHTML = oF ? feHtmlF2Ed(oF, czCalcCz()) : feGol('Nu ai încă obiecte. Le adaugi din <b>F1</b>, cu <b>+ Obiect</b>.');
     } else if (czVedere === 'f4') {
-      const lF = dvLinieFoc(); v.innerHTML = feF4Ed(czListeF4().filter((F) => !lF.l || F.l.id === lF.l.id), '<p>Nu ai încă liste F4.</p><p class="mut">La un obiect, pe un rând de la 4.3–4.6 (utilaje, dotări, active necorporale), alege <b>Lista F4</b> ca sursă a valorii.</p>');
+      v.innerHTML = feHtmlAch(czCalcCz(), dvLinieFoc());   // la fel ca Liste de achiziții din devize
     } else if (czVedere === 'f1') feFaraDocumente('#cz-body');
     v.insertAdjacentHTML('afterbegin', feTabs('cz'));
   };
