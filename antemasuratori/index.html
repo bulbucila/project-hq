@@ -6029,6 +6029,7 @@ function czNormalizeaza(o) {
   ['faza', 'preturiLa', 'curs', 'data', 'beneficiar', 'intocmit'].forEach((k) => { if (dgVechi[k] != null && dgVechi[k] !== '' && !(o && o.antet && o.antet[k])) r.antet[k] = dgVechi[k]; });
   r.alte = Object.assign(czGol().alte, (o && o.alte) || {});
   r.f6 = Object.assign(czGol().f6, (o && o.f6) || {}); r.f6.rd = r.f6.rd || {}; r.f6.sub = r.f6.sub || {};
+  (r.obiecte || []).forEach((x) => (x.linii || []).forEach((l) => { if (l.lista && l.den && l.den === czNumeLista(l.lista)) l.den = czFaraF3(l.den); }));   // denumire luată din numele fișierului: fără „F3 - 1.2.1 -”
   r.dg = Object.assign(dgGol(), (o && o.dg) || {}); r.dg.linii = r.dg.linii || {}; dgSetariVechi(r.dg);
   ['faza', 'preturiLa', 'curs', 'data', 'beneficiar', 'intocmit'].forEach((k) => delete r.dg[k]);
   /* valori scrise direct pe 1.2–1.4, 2, 5.1.1 (versiunea de ieri) => obiecte, ca să apară și în F1/F2 */
@@ -6336,7 +6337,7 @@ function czAdaugaDinListe(doar) {
       if (!o.cod) o.cod = czCodNou(o.cap);
       CZ.obiecte.push(o);
     }
-    const den = czFrumos(r.categorie) || L.nume.replace(/\.json$/i, '');
+    const den = czDenLista(L.nume);
     const slot = czGhicesteSlot(r.categorie || L.nume);
     /* rândul scris de mână (de ex. la D.T.A.C.) pe aceeași categorie se leagă de listă: valoarea vine de acum din F3 */
     const man = o.linii.find((l) => !l.lista && !l.f4 && l.slot === slot);
@@ -6466,19 +6467,23 @@ function czHtmlDateGen() {
 }
 /* căsuța valorii unui rând din devizul pe obiect (l = rândul, v = czValLinie(l)): scrii suma sau, cu clic, alegi de unde vine (czSursaMeniu) */
 const czNumeLista = (n) => String(n || '').replace(/\.json$/i, '');
+/* „434 - F3 - 1.2.1 - Sistematizare” -> „Sistematizare” */
+const czFaraF3 = (t) => String(t || '').replace(/^(?:.*\s[-–_]\s*|\s*[-–_]\s*)?F3\s*[-–_]\s*(?:\d+(?:\.\d+)*\.?\s*[-–_:]?\s*)?(?=\S)/i, '');
+/* denumirea unei liste F3, așa cum se vede în devize: categoria de lucrări din listă; fără ea, numele fișierului fără prefix */
+const czDenLista = (n) => { const L = czListe().find((x) => x.nume === n); return czFrumos(czFaraF3(L && L.rez && L.rez.categorie)) || czFaraF3(czNumeLista(n)); };
 const czEvNume = (l) => (CZ_SIII.includes(l.slot) ? 'Listă de achiziții (F4)' : 'Evaluare (cantitate × preț)');
 const czPozitii = (n) => (n === 1 ? '1 poziție' : n + ' poziții');
 function czValEd(l, v) {
   if (!l.lista && !l.f4) return `<input data-lf="val" class="cz-src" aria-haspopup="menu" autocomplete="off" ${czIn(l.val).replace(/ title="[^"]*"$/, '')} title="Scrie suma (și în euro, de ex. 120 eur) sau alege din meniu de unde vine" placeholder="0,00">${czEuNota(l.val)}`;
   if (REV_V) return esc(f2(v.v));
-  return `<input data-lf="val" data-src="1" class="cz-src" aria-haspopup="menu" autocomplete="off" value="${esc(f2(v.v))}" title="${esc(l.f4 ? czEvNume(l) : 'Din lista F3 ' + czNumeLista(l.lista))}. Scrie altă sumă ca să o înlocuiești sau alege din meniu altă sursă">`;
+  return `<input data-lf="val" data-src="1" class="cz-src" aria-haspopup="menu" autocomplete="off" value="${esc(f2(v.v))}" title="${esc(l.f4 ? czEvNume(l) : 'Din lista F3 ' + czDenLista(l.lista))}. Scrie altă sumă ca să o înlocuiești sau alege din meniu altă sursă">`;
 }
 /* eticheta discretă de lângă valoare: F3, evaluare, F4 sau manual */
 function czSursaEt(l, v) {
   if (l.f4) return `<span class="cz-set" title="${esc(czEvNume(l))}">${CZ_SIII.includes(l.slot) ? 'F4' : 'evaluare'} · ${czPozitii(v.n)}</span>`;
-  if (l.lista) return `<span class="cz-set" title="${esc('Lista F3 ' + czNumeLista(l.lista))}">F3</span>`;
+  if (l.lista) return `<span class="cz-set" title="${esc('Lista F3 ' + czDenLista(l.lista))}">F3</span>`;
   if (!czVal(l.val)) return '';
-  const t = l.listaM ? `Valoare scrisă de mână în locul listei F3 ${czNumeLista(l.listaM)}` : l.f4M ? 'Valoare scrisă de mână în locul: ' + czEvNume(l) : 'Valoare scrisă de mână';
+  const t = l.listaM ? `Valoare scrisă de mână în locul listei F3 ${czDenLista(l.listaM)}` : l.f4M ? 'Valoare scrisă de mână în locul: ' + czEvNume(l) : 'Valoare scrisă de mână';
   return `<span class="cz-set" title="${esc(t)}">manual</span>`;
 }
 /* src: '' = valoarea scrisă, '#f4' = evaluare / listă F4, altfel numele listei F3. Trecerea pe manual ține minte sursa (listaM / f4M), iar valoarea scrisă rămâne în l.val */
@@ -6488,7 +6493,7 @@ function czPuneSursa(l, src) {
   if (src === '#f4') { l.f4 = true; l.lista = ''; l.art = l.art || []; if (!l.art.length) l.art.push({ id: nid(), den: '', cant: '', um: 'buc', pret: '', fisa: true }); return; }
   l.f4 = false; l.lista = src;
   const L = czListe().find((x) => x.nume === src);
-  if (L && !String(l.den || '').trim()) l.den = czFrumos(L.rez && L.rez.categorie) || czNumeLista(L.nume);
+  if (L && !String(l.den || '').trim()) l.den = czDenLista(L.nume);
 }
 let czSM = null;   // meniul deschis: { m = meniul, t = căsuța, y = unde era căsuța pe ecran }
 function czSursaInchide() { if (czSM) { czSM.m.remove(); czSM.t.removeAttribute('aria-expanded'); czSM = null; } }
@@ -6503,13 +6508,18 @@ function czSursaMeniu(t) {
   const sub = (src, x) => [src === inainte ? 'sursa dinainte' : '', x].filter(Boolean).join(' · ');
   const ev = czValLinie(Object.assign({}, l, { f4: true }));
   const liste = czListe().slice().sort((a, b) => unde.has(a.nume) - unde.has(b.nume));
+  const cheie = (L) => norm(czDenLista(L.nume)), obL = (L) => String((L.rez && L.rez.obiect) || '').trim();
+  const deosebire = (L) => {
+    const la = liste.filter((x) => x !== L && cheie(x) === cheie(L)); if (!la.length) return '';
+    return obL(L) && !la.some((x) => norm(obL(x)) === norm(obL(L))) ? (unde.has(L.nume) ? '' : obL(L)) : 'fișierul ' + czNumeLista(L.nume);
+  };
   const lipsa = [l.lista, inainte].find((n) => n && n !== '#f4' && !liste.some((L) => L.nume === n));
   const m = document.createElement('div'); m.className = 'fe-meniu cz-sm'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'De unde vine valoarea');
   m.innerHTML = rand('', 'Scrisă de mână', act && !czVal(l.val) ? 'scrii suma în căsuță' : '', act && !czVal(l.val) ? null : czVal(l.val) || 0)
     + rand('#f4', czEvNume(l), sub('#f4', ev.n ? czPozitii(ev.n) : 'fără poziții încă'), ev.n ? ev.v : null)
     + (liste.length || lipsa ? '<div class="fe-mt">Liste F3 din proiect</div>' : '')
-    + liste.map((L) => { const c = czFrumos(L.rez && L.rez.categorie) || '', n = czNumeLista(L.nume); return rand(L.nume, n, sub(L.nume, [norm(c) === norm(n) ? '' : c, unde.has(L.nume) ? 'folosită la ' + unde.get(L.nume) : ''].filter(Boolean).join(' · ')), (L.rez && L.rez.vo) || 0); }).join('')
-    + (lipsa ? rand(lipsa, czNumeLista(lipsa), 'nu mai există în proiect') : '')
+    + liste.map((L) => rand(L.nume, czDenLista(L.nume), sub(L.nume, [unde.has(L.nume) ? 'folosită la ' + unde.get(L.nume) : '', deosebire(L)].filter(Boolean).join(' · ')), (L.rez && L.rez.vo) || 0)).join('')
+    + (lipsa ? rand(lipsa, czDenLista(lipsa), 'nu mai există în proiect') : '')
     + (liste.length || lipsa ? '' : '<div class="fe-mt">Proiectul nu are încă liste F3. Le faci din Centralizatoare, cu + Listă, apoi apar aici.</div>');
   document.body.appendChild(m); const r = t.getBoundingClientRect(); czSM = { m, t, y: r.top }; t.setAttribute('aria-expanded', 'true');
   const jos = innerHeight - r.bottom - 12, sus = r.top - 12, H = Math.min(m.scrollHeight + 2, 380), peSus = jos < H && sus > jos;
@@ -7187,7 +7197,7 @@ czPeCorpuri('change', async (ev) => {
     const { l } = czGasesteLinie(t); if (!l) return;
     if (l.lista || l.f4) {   // sumă scrisă peste o listă sau o evaluare: devine manuală, iar sursa se ține minte
       if (!t.value.trim()) { czSchimbat(true); return; }
-      const ce = l.f4 ? (CZ_SIII.includes(l.slot) ? 'Lista de achiziții' : 'Evaluarea') : 'Lista ' + czNumeLista(l.lista);
+      const ce = l.f4 ? (CZ_SIII.includes(l.slot) ? 'Lista de achiziții' : 'Evaluarea') : 'Lista ' + czDenLista(l.lista);
       czPuneSursa(l, ''); toast(ce + ' rămâne în proiect. O readuci cu clic în căsuța valorii.', 5000);
     }
     l.val = czScris(t.value); czSchimbat(true); return;
@@ -7226,7 +7236,7 @@ czPeCorpuri('change', async (ev) => {
       o = { id: nid(), cap: p.cap, cod: p.cod || czCodNou(p.cap), den: p.den || '', linii: [] }; CZ.obiecte.push(o);
     }
     if (!o) return;
-    o.linii.push({ id: nid(), slot: czGhicesteSlot((L.rez && L.rez.categorie) || L.nume), den: czFrumos(L.rez && L.rez.categorie) || L.nume.replace(/\.json$/i, ''), lista: L.nume, val: '' });
+    o.linii.push({ id: nid(), slot: czGhicesteSlot((L.rez && L.rez.categorie) || L.nume), den: czDenLista(L.nume), lista: L.nume, val: '' });
     czSchimbat(true); return;
   }
   if (t.dataset.f6) {
@@ -8139,7 +8149,7 @@ function dvHtmlTree() {
       for (const l of czLiniiOrd(o)) {
         const x = r.V.get(l.id); const den = String(l.den || '').trim() || czSlot(l.slot).t;
         if (l.f4) { h += nod('sl:' + o.id + ':' + l.id, 3, CZ_SIII.includes(l.slot) ? { t: 'F4', c: 'f4' } : { t: 'Ev' }, den, x.v, { k: l.slot, title: CZ_SIII.includes(l.slot) ? 'Lista F4 (utilaje, echipamente, dotări): ' + den : 'Evaluare (cantitate × preț)' }); continue; }
-        if (l.lista) { h += nod('f3:' + o.id + ':' + l.id, 3, { t: 'F3', c: 'f3' }, den, x.v, { k: l.slot, cls: x.lipsa ? 'warn' : '', title: x.lipsa ? 'Lista ' + l.lista.replace(/\.json$/i, '') + ' nu mai există în proiect' : 'Deschide antemăsurătoarea ' + l.lista.replace(/\.json$/i, '') }); continue; }
+        if (l.lista) { h += nod('f3:' + o.id + ':' + l.id, 3, { t: 'F3', c: 'f3' }, den, x.v, { k: l.slot, cls: x.lipsa ? 'warn' : '', title: x.lipsa ? 'Lista ' + czDenLista(l.lista) + ' nu mai există în proiect' : 'Deschide antemăsurătoarea ' + czDenLista(l.lista) }); continue; }
         h += nod('sl:' + o.id + ':' + l.id, 3, { t: '✎' }, den, x.v, { k: l.slot, title: 'Valoare scrisă manual' });
       }
     }
@@ -8698,8 +8708,8 @@ async function feListaNoua(oid, slot0) {
   }
   const leaga = async (fis, den) => {
     const man = o.linii.find((l) => !l.lista && !l.f4 && l.slot === r.slot);
-    if (man) { man.lista = fis; man.den = den || man.den || fis.replace(/\.json$/i, ''); setTimeout(() => toast('Lista a luat locul rândului scris de mână de pe ' + r.slot + ', ca să nu se adune de două ori. Valoarea scrisă o readuci cu clic în căsuța valorii.', 6000), 3800); }
-    else o.linii.push({ id: nid(), slot: r.slot, den: den || czFrumos((gasestePr(czPr).liste.find((L) => L.nume === fis) || {}).rez?.categorie) || fis.replace(/\.json$/i, ''), lista: fis, val: '' });
+    if (man) { man.lista = fis; man.den = den || man.den || czDenLista(fis); setTimeout(() => toast('Lista a luat locul rândului scris de mână de pe ' + r.slot + ', ca să nu se adune de două ori. Valoarea scrisă o readuci cu clic în căsuța valorii.', 6000), 3800); }
+    else o.linii.push({ id: nid(), slot: r.slot, den: den || czDenLista(fis), lista: fis, val: '' });
     CZ.listeVazute = [...new Set([...(CZ.listeVazute || []), fis])];
     czMod = true; czNou = false; await czSalveaza();
   };
@@ -9513,7 +9523,7 @@ function feHtmlEvAll(R, lF) {
     CZ_SI.forEach((k, i) => {
       const ls = czLiniiOrd(o).filter((l) => l.slot === k);
       h += `<tr class="dvs-sl"><td colspan="4">${i + 1}. ${esc(czSlot(k).t)}</td><td class="n">= ${esc(f2(r.S[k]))} lei</td></tr>`;
-      ls.filter((l) => !l.f4).forEach((l) => { const x = r.V.get(l.id); h += `<tr class="ev-alt"><td colspan="4">${l.lista ? 'din lista ' + esc(l.lista.replace(/\.json$/i, '')) : 'valoare scrisă'}${String(l.den || '').trim() ? ' · ' + esc(l.den) : ''}</td><td class="n">${esc(f2(x.v))}</td></tr>`; });
+      ls.filter((l) => !l.f4).forEach((l) => { const x = r.V.get(l.id); h += `<tr class="ev-alt"><td colspan="4">${l.lista ? 'din lista ' + esc(czDenLista(l.lista)) : 'valoare scrisă'}${String(l.den || '').trim() ? ' · ' + esc(l.den) : ''}</td><td class="n">${esc(f2(x.v))}</td></tr>`; });
       const ev = ls.filter((l) => l.f4);
       ev.forEach((l) => { h += feHtmlEvEd(l); });
       if (!ev.length) h += `<tr><td colspan="5"><button class="sm" data-c="ev+" data-slot="${k}" title="Evaluare (cantitate × preț) la ${esc(czSlot(k).t)}">+ rând</button></td></tr>`;
@@ -9711,7 +9721,7 @@ async function feStergeLista(pr, fis, faraConfirm) {
 /* ✕ pe un rând F2 legat de o listă: doar rândul sau rândul și lista */
 async function feStergeRand(o, l) {
   if (!l.lista || !feListaExista(czPr, l.lista)) { o.linii.splice(o.linii.indexOf(l), 1); czSchimbat(true); return; }
-  const nume = l.lista.replace(/\.json$/i, '');
+  const nume = czDenLista(l.lista);
   const r = await new Promise((res) => {
     const bg = document.createElement('div'); bg.className = 'modal-bg';
     bg.innerHTML = `<div class="modal"><h3>Șterg rândul?</h3><p>Rândul <b>${esc(l.den || l.slot)}</b> folosește lista <b>${esc(nume)}</b>.</p><p class="mut">Dacă ștergi și lista, ea se mută în ${esc(COS)} (de unde se poate recupera).</p><div class="mact"><button class="ghost" data-a="0">Renunță</button><button data-a="r">Doar rândul</button><button class="danger" data-a="l">Rândul și lista</button></div></div>`;
