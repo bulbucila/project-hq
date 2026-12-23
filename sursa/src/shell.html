@@ -13,6 +13,7 @@
 </style>
 </head>
 <body>
+<!--__INCARCARE__-->
 <div id="app">
   <aside class="nav">
     <div class="brand"><div class="logo"><svg viewBox="-300 -420 3150 2350" role="img" aria-label="HH architects"><rect x="-300" y="-420" width="3150" height="2350" rx="560" fill="#fff"/><rect x="-16.6" y="0" width="116.2" height="1510" fill="#404040"/><rect x="2450.4" y="0" width="116.2" height="1510" fill="#404040"/><rect x="1064.2" y="0" width="117.6" height="1510" fill="#44b67b"/><rect x="1368.2" y="0" width="117.6" height="1510" fill="#44b67b"/><rect x="317" y="697.4" width="848" height="116.2" fill="#44b67b"/><rect x="1385" y="697.4" width="848" height="116.2" fill="#44b67b"/></svg></div><div><b>Proiecte HH</b><span id="brand-sub"></span></div></div>
@@ -31,6 +32,7 @@
     </div>
   </aside>
   <main id="main"><div class="empty">Se încarcă…</div></main>
+  <script>document.getElementById('main').innerHTML = incarcareHTML('Se încarcă proiectele…');</script>
 </div>
 <div id="fisa" hidden></div>
 <div id="scrim" hidden></div>

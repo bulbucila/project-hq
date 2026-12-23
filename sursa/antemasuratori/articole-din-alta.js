@@ -112,7 +112,7 @@ async function artDinAltaLista() {
     };
     const alegeLista = async () => {
       const L = sp && (surse.find((x) => x.p.nume === sp.value) || {}).liste.find((x) => x.nume === sl.value); if (!L) return;
-      tab.innerHTML = '<div class="gol">Se încarcă…</div>';
+      tab.innerHTML = incarcareHTML('Citesc lista…');
       sursaNume = sp.value + ' › ' + L.nume.replace(/\.json$/i, '');
       try { incarca(await artCitesteLista(L)); } catch (e) { S = null; rand = []; tab.innerHTML = '<div class="gol">Nu am putut citi lista: ' + esc(e.message) + '</div>'; actualizeaza(); }
     };

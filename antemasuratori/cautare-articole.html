@@ -311,6 +311,74 @@
 </style>
 </head>
 <body>
+<style>
+/* ---------- animația de încărcare (sigla HH care se construiește): stâlpii cresc, apoi grinzile ----------
+   Doar transform și opacity, ca să meargă lin și când pagina calculează. */
+.inc-s{position:relative;display:block;width:84px;height:50px;margin:0 auto}
+.inc-s i{position:absolute;display:block;border-radius:1px;background:#44b67b;animation:2.2s cubic-bezier(.3,.7,.3,1) infinite both}
+.inc-s .st{width:4px;height:50px;top:0;transform-origin:50% 100%;animation-name:inc-st}
+.inc-s .gr{width:28px;height:4px;top:23px;animation-name:inc-gr}
+.inc-s .ex{background:var(--mut,#9BA4B1)}
+.inc-s i:nth-child(1){left:0} .inc-s i:nth-child(2){left:35px;animation-delay:.1s}
+.inc-s i:nth-child(3){left:45px;animation-delay:.2s} .inc-s i:nth-child(4){left:80px;animation-delay:.3s}
+.inc-s i:nth-child(5){left:10px;transform-origin:100% 50%;animation-delay:.1s} .inc-s i:nth-child(6){left:45px;transform-origin:0 50%;animation-delay:.2s}
+@keyframes inc-st{0%{transform:scaleY(0);opacity:1}28%,78%{transform:none;opacity:1}94%,100%{transform:none;opacity:0}}
+@keyframes inc-gr{0%,20%{transform:scaleX(0);opacity:1}46%,78%{transform:none;opacity:1}94%,100%{transform:none;opacity:0}}
+.inc-t{margin-top:18px;font-size:13.5px;line-height:1.45;color:var(--mut,#9BA4B1);text-align:center}
+.inc-in{padding:72px 20px}
+#inc{position:fixed;inset:0;z-index:990;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .16s,visibility 0s .16s}
+#inc.on{opacity:1;visibility:visible;transition:opacity .16s}
+#inc .inc-c{min-width:220px;max-width:min(360px,calc(100% - 32px));padding:26px 28px 20px;border-radius:18px;background:var(--panel,#1E2228);border:1px solid var(--line2,#41464F);box-shadow:var(--sh4,0 24px 64px rgba(0,0,0,.4))}
+#inc.plin{background:var(--bg,#0A0B0D);pointer-events:auto}
+#inc.plin .inc-c{background:none;border-color:transparent;box-shadow:none}
+#inc:not(.on) i{animation:none}
+#inc button{display:block;margin:14px auto 0}
+@media (prefers-reduced-motion:reduce){.inc-s i.st,.inc-s i.gr{animation:inc-op 2.4s ease-in-out infinite;animation-delay:0s!important}@keyframes inc-op{0%,100%{opacity:.35}50%{opacity:1}}}
+@media print{#inc{display:none!important}}
+</style>
+<script>
+/* gata = incarcare('Deschid lista…'); … gata();
+   Apare doar dacă așteptarea trece de 0,3 s (opt.acum: imediat). opt.plin: acoperă toată pagina.
+   gata.text(t) schimbă textul; await gata.desenat() așteaptă să se vadă, înaintea unui calcul lung.
+   incarcareHTML(t): aceeași animație, pusă direct în pagină. */
+(function () {
+  var INTARZIERE = 300, MINIM = 350, LENT = 20000, L = [], el = null, de = 0, tAsc = 0;
+  var SIGLA = '<span class="inc-s" aria-hidden="true"><i class="st ex"></i><i class="st"></i><i class="st"></i><i class="st ex"></i><i class="gr"></i><i class="gr"></i></span>';
+  function deseneaza() {
+    var V = L.filter(function (x) { return x.vazut; }), x = V[V.length - 1];
+    clearTimeout(tAsc);
+    if (!x) {
+      if (el && el.classList.contains('on')) tAsc = setTimeout(function () { el.classList.remove('on'); }, Math.max(0, MINIM - (Date.now() - de)));
+      return;
+    }
+    if (!el) {
+      el = document.createElement('div'); el.id = 'inc'; el.setAttribute('role', 'status');
+      el.innerHTML = '<div class="inc-c">' + SIGLA + '<div class="inc-t"></div><button type="button" class="btn" hidden>Reîncarcă pagina</button></div>';
+      el.querySelector('button').addEventListener('click', function () { location.reload(); });
+      document.body.appendChild(el);
+    }
+    var plin = V.some(function (y) { return y.plin; }), lent = V.some(function (y) { return y.lent; });
+    el.querySelector('.inc-t').textContent = x.t + (lent ? ' Durează mai mult decât de obicei; verifică și conexiunea la internet.' : '');
+    el.querySelector('button').hidden = !(lent && plin);
+    el.classList.toggle('plin', plin);
+    if (!el.classList.contains('on')) { de = Date.now(); el.classList.add('on'); }
+  }
+  window.incarcareHTML = function (t) { var d = document.createElement('div'); d.textContent = t; return '<div class="inc-in" role="status">' + SIGLA + '<div class="inc-t">' + d.innerHTML + '</div></div>'; };
+  window.incarcare = function (t, opt) {
+    opt = opt || {};
+    var x = { t: t, plin: !!opt.plin, vazut: !!opt.acum, lent: false }; L.push(x);
+    var t1 = opt.acum ? 0 : setTimeout(function () { x.vazut = true; deseneaza(); }, INTARZIERE);
+    var t2 = setTimeout(function () { x.lent = true; deseneaza(); }, LENT);
+    if (opt.acum) deseneaza();
+    function gata() { clearTimeout(t1); clearTimeout(t2); var i = L.indexOf(x); if (i >= 0) { L.splice(i, 1); deseneaza(); } }
+    gata.text = function (n) { x.t = n; clearTimeout(t2); x.lent = false; t2 = setTimeout(function () { x.lent = true; deseneaza(); }, LENT); if (x.vazut) deseneaza(); };
+    gata.desenat = function () { x.vazut = true; deseneaza(); return new Promise(function (r) { requestAnimationFrame(function () { setTimeout(r, 0); }); setTimeout(r, 120); }); };   // în filele din fundal nu există cadre
+    return gata;
+  };
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { L.length = 0; deseneaza(); } });   // înapoi din istoric: pagina revine așa cum a rămas
+})();
+</script>
+<script>window.incPagina = incarcare("Deschid căutarea de articole…", { plin: true, acum: true });</script>
 <header>
   <h1>Articole WinDoc</h1>
   <span class="meta" id="meta">se încarcă datele…</span>
@@ -471,7 +539,7 @@
   }
 
   async function incarca() {
-    if (window.ONLINE) { await window.ONLINE.gata; META = window.WINDOC_META; }   // online: baza vine din Firebase, după conectare
+    if (window.ONLINE) { await window.ONLINE.gata; META = window.WINDOC_META; if (window.incPagina) { window.incPagina(); window.incPagina = null; } }   // online: baza vine din Firebase, după conectare
     if (!META || !window.WINDOC_DATE) throw new Error('Nu găsesc fișierul date-articole.js lângă pagină.');
     if (typeof DecompressionStream === 'undefined') throw new Error('Browserul e prea vechi. Deschide pagina în Edge sau Chrome actualizat.');
     const text = await gunzipB64(window.WINDOC_DATE);

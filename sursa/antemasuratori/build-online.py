@@ -85,6 +85,12 @@ def font64(n):
 TEMA = (AICI / 'tema-carbon.css').read_text(encoding='utf-8').replace('__MONO_LATIN__', font64('geist-mono-latin.woff2')).replace('__MONO_RO__', font64('geist-mono-ro.woff2'))
 rep('</head>', '<style>\n' + TEMA + '</style>\n</head>')
 
+# animația de încărcare: prima din pagină, ca să se vadă cât timp se descarcă restul
+INC = (AICI / 'incarcare.html').read_text(encoding='utf-8')
+def cu_incarcare(text):
+    return INC + f"<script>window.incPagina = incarcare({json.dumps(text, ensure_ascii=False)}, {{ plin: true, acum: true }});</script>\n"
+rep('<body data-mod="home" class="hq-nav">\n', '<body data-mod="home" class="hq-nav">\n' + cu_incarcare('Deschid antemăsurătorile…'))
+
 DIST.mkdir(exist_ok=True)
 (DIST / 'index.html').write_text(html, encoding='utf-8')
 
@@ -93,7 +99,8 @@ html = (SURSA / 'cautare-articole.html').read_text(encoding='utf-8')
 rep('<script src="date-articole.js"></script>\n',
     sdk + f'\n<script>window.FIREBASE_CONFIG_ANTEM = {json.dumps(cfg)};</script>\n<script src="online-antem.js"></script>\n')
 rep("  const META = window.WINDOC_META;", "  let META = window.WINDOC_META;")
-rep("  async function incarca() {\n", "  async function incarca() {\n    if (window.ONLINE) { await window.ONLINE.gata; META = window.WINDOC_META; }   // online: baza vine din Firebase, după conectare\n")
+rep("  async function incarca() {\n", "  async function incarca() {\n    if (window.ONLINE) { await window.ONLINE.gata; META = window.WINDOC_META; if (window.incPagina) { window.incPagina(); window.incPagina = null; } }   // online: baza vine din Firebase, după conectare\n")
+rep('<body>\n', '<body>\n' + cu_incarcare('Deschid căutarea de articole…'))
 rep("      retPromise = new Promise((resolve, reject) => {", "      retPromise = (window.ONLINE ? window.ONLINE.loadScript('date-retete.js') : new Promise((resolve, reject) => {")
 rep("      }).then(async () => {", "      })).then(async () => {")
 rep('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"')

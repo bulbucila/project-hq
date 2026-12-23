@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="versiune" content="2ae1711061ca">
+<meta name="versiune" content="ad39b9313c00">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
@@ -1458,6 +1458,74 @@ body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage
 </style>
 </head>
 <body>
+<style>
+/* ---------- animația de încărcare (sigla HH care se construiește): stâlpii cresc, apoi grinzile ----------
+   Doar transform și opacity, ca să meargă lin și când pagina calculează. */
+.inc-s{position:relative;display:block;width:84px;height:50px;margin:0 auto}
+.inc-s i{position:absolute;display:block;border-radius:1px;background:#44b67b;animation:2.2s cubic-bezier(.3,.7,.3,1) infinite both}
+.inc-s .st{width:4px;height:50px;top:0;transform-origin:50% 100%;animation-name:inc-st}
+.inc-s .gr{width:28px;height:4px;top:23px;animation-name:inc-gr}
+.inc-s .ex{background:var(--mut,#9BA4B1)}
+.inc-s i:nth-child(1){left:0} .inc-s i:nth-child(2){left:35px;animation-delay:.1s}
+.inc-s i:nth-child(3){left:45px;animation-delay:.2s} .inc-s i:nth-child(4){left:80px;animation-delay:.3s}
+.inc-s i:nth-child(5){left:10px;transform-origin:100% 50%;animation-delay:.1s} .inc-s i:nth-child(6){left:45px;transform-origin:0 50%;animation-delay:.2s}
+@keyframes inc-st{0%{transform:scaleY(0);opacity:1}28%,78%{transform:none;opacity:1}94%,100%{transform:none;opacity:0}}
+@keyframes inc-gr{0%,20%{transform:scaleX(0);opacity:1}46%,78%{transform:none;opacity:1}94%,100%{transform:none;opacity:0}}
+.inc-t{margin-top:18px;font-size:13.5px;line-height:1.45;color:var(--mut,#9BA4B1);text-align:center}
+.inc-in{padding:72px 20px}
+#inc{position:fixed;inset:0;z-index:990;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .16s,visibility 0s .16s}
+#inc.on{opacity:1;visibility:visible;transition:opacity .16s}
+#inc .inc-c{min-width:220px;max-width:min(360px,calc(100% - 32px));padding:26px 28px 20px;border-radius:18px;background:var(--panel,#1E2228);border:1px solid var(--line2,#41464F);box-shadow:var(--sh4,0 24px 64px rgba(0,0,0,.4))}
+#inc.plin{background:var(--bg,#0A0B0D);pointer-events:auto}
+#inc.plin .inc-c{background:none;border-color:transparent;box-shadow:none}
+#inc:not(.on) i{animation:none}
+#inc button{display:block;margin:14px auto 0}
+@media (prefers-reduced-motion:reduce){.inc-s i.st,.inc-s i.gr{animation:inc-op 2.4s ease-in-out infinite;animation-delay:0s!important}@keyframes inc-op{0%,100%{opacity:.35}50%{opacity:1}}}
+@media print{#inc{display:none!important}}
+</style>
+<script>
+/* gata = incarcare('Deschid lista…'); … gata();
+   Apare doar dacă așteptarea trece de 0,3 s (opt.acum: imediat). opt.plin: acoperă toată pagina.
+   gata.text(t) schimbă textul; await gata.desenat() așteaptă să se vadă, înaintea unui calcul lung.
+   incarcareHTML(t): aceeași animație, pusă direct în pagină. */
+(function () {
+  var INTARZIERE = 300, MINIM = 350, LENT = 20000, L = [], el = null, de = 0, tAsc = 0;
+  var SIGLA = '<span class="inc-s" aria-hidden="true"><i class="st ex"></i><i class="st"></i><i class="st"></i><i class="st ex"></i><i class="gr"></i><i class="gr"></i></span>';
+  function deseneaza() {
+    var V = L.filter(function (x) { return x.vazut; }), x = V[V.length - 1];
+    clearTimeout(tAsc);
+    if (!x) {
+      if (el && el.classList.contains('on')) tAsc = setTimeout(function () { el.classList.remove('on'); }, Math.max(0, MINIM - (Date.now() - de)));
+      return;
+    }
+    if (!el) {
+      el = document.createElement('div'); el.id = 'inc'; el.setAttribute('role', 'status');
+      el.innerHTML = '<div class="inc-c">' + SIGLA + '<div class="inc-t"></div><button type="button" class="btn" hidden>Reîncarcă pagina</button></div>';
+      el.querySelector('button').addEventListener('click', function () { location.reload(); });
+      document.body.appendChild(el);
+    }
+    var plin = V.some(function (y) { return y.plin; }), lent = V.some(function (y) { return y.lent; });
+    el.querySelector('.inc-t').textContent = x.t + (lent ? ' Durează mai mult decât de obicei; verifică și conexiunea la internet.' : '');
+    el.querySelector('button').hidden = !(lent && plin);
+    el.classList.toggle('plin', plin);
+    if (!el.classList.contains('on')) { de = Date.now(); el.classList.add('on'); }
+  }
+  window.incarcareHTML = function (t) { var d = document.createElement('div'); d.textContent = t; return '<div class="inc-in" role="status">' + SIGLA + '<div class="inc-t">' + d.innerHTML + '</div></div>'; };
+  window.incarcare = function (t, opt) {
+    opt = opt || {};
+    var x = { t: t, plin: !!opt.plin, vazut: !!opt.acum, lent: false }; L.push(x);
+    var t1 = opt.acum ? 0 : setTimeout(function () { x.vazut = true; deseneaza(); }, INTARZIERE);
+    var t2 = setTimeout(function () { x.lent = true; deseneaza(); }, LENT);
+    if (opt.acum) deseneaza();
+    function gata() { clearTimeout(t1); clearTimeout(t2); var i = L.indexOf(x); if (i >= 0) { L.splice(i, 1); deseneaza(); } }
+    gata.text = function (n) { x.t = n; clearTimeout(t2); x.lent = false; t2 = setTimeout(function () { x.lent = true; deseneaza(); }, LENT); if (x.vazut) deseneaza(); };
+    gata.desenat = function () { x.vazut = true; deseneaza(); return new Promise(function (r) { requestAnimationFrame(function () { setTimeout(r, 0); }); setTimeout(r, 120); }); };   // în filele din fundal nu există cadre
+    return gata;
+  };
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { L.length = 0; deseneaza(); } });   // înapoi din istoric: pagina revine așa cum a rămas
+})();
+</script>
+
 <div id="app">
   <aside class="nav">
     <div class="brand"><div class="logo"><svg viewBox="-300 -420 3150 2350" role="img" aria-label="HH architects"><rect x="-300" y="-420" width="3150" height="2350" rx="560" fill="#fff"/><rect x="-16.6" y="0" width="116.2" height="1510" fill="#404040"/><rect x="2450.4" y="0" width="116.2" height="1510" fill="#404040"/><rect x="1064.2" y="0" width="117.6" height="1510" fill="#44b67b"/><rect x="1368.2" y="0" width="117.6" height="1510" fill="#44b67b"/><rect x="317" y="697.4" width="848" height="116.2" fill="#44b67b"/><rect x="1385" y="697.4" width="848" height="116.2" fill="#44b67b"/></svg></div><div><b>Proiecte HH</b><span id="brand-sub"></span></div></div>
@@ -1476,6 +1544,7 @@ body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage
     </div>
   </aside>
   <main id="main"><div class="empty">Se încarcă…</div></main>
+  <script>document.getElementById('main').innerHTML = incarcareHTML('Se încarcă proiectele…');</script>
 </div>
 <div id="fisa" hidden></div>
 <div id="scrim" hidden></div>
@@ -1510,14 +1579,16 @@ function publicDin(d) {                               // ce vede cine are linkul
   p.registre = { intrari: (p.registre && p.registre.intrari) || [], verificari: [] };
   return p;
 }
+/* după conectare: animația stă peste pagină până vin primele date (la pornire e direct în pagină, din shell.html) */
+function gataIncarcare() { if (nor.inc) { nor.inc(); nor.inc = null; } }
 function arataEroare() {
-  stare();
+  gataIncarcare(); stare();
   if (S) return render();
   $('#main').innerHTML = `<div class="empty" style="padding:60px 20px"><p>${esc(nor.eroare || 'Nu mă pot conecta la baza de date.')}</p><button class="btn pri" data-act="reincearca">Încearcă din nou</button></div>`;
 }
 /* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
    cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
-const VERSIUNE = '2ae1711061ca';
+const VERSIUNE = 'ad39b9313c00';
 function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
 const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
 async function verificaVersiune() {
@@ -1557,7 +1628,7 @@ function pornesteOnline() {
 }
 function aboneaza() {
   if (nor.unsub) { nor.unsub(); nor.unsub = null; }
-  opresteColab(); opresteValidari(); opresteMesaje();
+  gataIncarcare(); opresteColab(); opresteValidari(); opresteMesaje();
   const colab = nor.user ? colaboratorDupaUid(nor.user.uid) : null;
   const editor = !!nor.user && !colab;
   RO = !editor; nor.gata = false; nor.gol = false; nor.rev = 0; nor.ultim = null; nor.err = null;
@@ -1566,12 +1637,13 @@ function aboneaza() {
   if (ui.drawer) inchideDrawer(true);
   istoric.length = 0;
   if (MOD === 'anon') { S = normalizeaza({ proiecte: [], sarcini: [] }); nor.gata = true; aboneazaNoutati(); render(); stare(); return; }   // linkul e privat: fără cont nu se citește nimic
+  if (S || MOD === 'colab') nor.inc = incarcare('Se încarcă proiectele…');
   if (MOD === 'colab') return aboneazaColab(colab);
   const ref = nor.db.doc('hq/privat');
   let primul = true, dinCache = false, secv = 0;
   nor.unsub = ref.onSnapshot(async snap => {
     const nr = ++secv;
-    nor.gata = true; nor.eroare = null;
+    gataIncarcare(); nor.gata = true; nor.eroare = null;
     const cache = snap.metadata.fromCache, cacheAnt = dinCache; dinCache = cache;
     if (snap.metadata.hasPendingWrites) return;                 // ecoul local al propriei salvări
     if (!snap.exists) {
@@ -2102,6 +2174,7 @@ async function deschideAntem(pid) {
     if (nor.pending && !nor.scrie) scrieCloud();
     await new Promise(r => setTimeout(r, 100));
   }
+  const gata = incarcare('Deschid antemăsurătorile…', { acum: true }); setTimeout(gata, 15000);   // rămâne până apare pagina nouă; dacă plecarea e anulată, dispare singură
   location.href = 'antemasuratori/' + (pid ? '?p=' + encodeURIComponent(pid) : '');
 }
 
@@ -2201,7 +2274,7 @@ function opresteColab() {
 function aboneazaColab(c) {
   colab.c = c; S = normalizeaza({ proiecte: [], sarcini: [] }); ui.view = 'colab';
   colab.unsub = nor.db.doc('colab/' + c.uid).onSnapshot(s => {
-    nor.gata = true; nor.eroare = null; memSesiune('hq-reincarcat', null);
+    gataIncarcare(); nor.gata = true; nor.eroare = null; memSesiune('hq-reincarcat', null);
     try { colab.sarcini = s.exists ? JSON.parse(s.data().json) : []; colab.salvat = s.exists ? s.data().salvat || '' : ''; } catch (e) { colab.sarcini = []; }
     colab.gataS = s.exists; verificaNoiColab();                // până nu există copia, nu stabilesc ce e „văzut”
     render(); stare();
