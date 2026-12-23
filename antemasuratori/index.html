@@ -1145,10 +1145,10 @@ tr:hover > td > .fe-obact, .fe-obact:focus-within { opacity: 1; }
 .dg-capc .dg-capt { color: var(--tx); }
 .dg-capc .dg-ed tr:is([class*="v"], .t) { --rc: var(--tx); --rw: 400; } .dg-capc .dg-ed tr:is(.v1:not(.o), .t) { --rw: 650; }
 .dg-capc .dg-ed tr:is(.o, .dg-cp, .ed, [data-o]) { --rc: var(--mut); --rw: 400; }
-.dg-capc .dg-ed tr:is([class*="v"], .t) > td:nth-child(-n+6) { color: var(--rc); font-weight: var(--rw); opacity: 1; }
-.dg-capc .dg-ed tr[class*="v"] > td:nth-child(-n+6) :is(input:not(.dg-nm.gol > input), select, .mut, .cz-mut, .dg-calc, .dg-obc, .dg-obs, .dg-obn, .fe-expb) { color: var(--rc); font-weight: inherit; }
+.dg-capc .dg-ed tr:is([class*="v"], .t) > :is(td:nth-child(-n+5), .dg-eur) { color: var(--rc); font-weight: var(--rw); opacity: 1; }
+.dg-capc .dg-ed tr[class*="v"] > :is(td:nth-child(-n+5), .dg-eur) :is(input:not(.dg-nm.gol > input), select, .mut, .cz-mut, .dg-calc, .dg-obc, .dg-obs, .dg-obn, .fe-expb) { color: var(--rc); font-weight: inherit; }
 .dg-oblk { cursor: pointer; } .dg-oblk:hover .dg-obn { text-decoration: underline; }
-.dg-capc .dg-ed tr[class*="v"] > td:nth-child(-n+6) input:not(.dg-nm.gol > input)::placeholder { color: var(--rc); opacity: 1; }
+.dg-capc .dg-ed tr[class*="v"] > :is(td:nth-child(-n+5), .dg-eur) input:not(.dg-nm.gol > input)::placeholder { color: var(--rc); opacity: 1; }
 .dg-capc .dg-ed td:has(> .dg-nm.gol) { position: relative; } .dg-capc .dg-ed td:nth-child(2) .dg-nm.gol { max-width: calc(100% - 34px); }
 .dg-capc .dg-ed .dg-nm.gol .dg-lin { display: none; }
 .dg-capc .dg-ed .dg-nm.gol > input { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 170px; min-width: 0; opacity: 0; background: var(--panel); border-color: var(--line); }
@@ -1157,6 +1157,31 @@ tr:hover > td > .fe-obact, .fe-obact:focus-within { opacity: 1; }
 .dg-capc .dg-ed tr.ed > td:nth-child(2) { position: relative; } .dg-capc .dg-ed tr.ed > td > .fe-obact { position: absolute; right: 118px; top: 50%; transform: translateY(-50%); margin: 0; background: var(--panel); border-radius: 6px; pointer-events: none; } .dg-capc .dg-ed tr.ed:hover > td > .fe-obact { pointer-events: auto; }
 .dg-capc .dg-ed .dg-nm .dg-obc { white-space: nowrap; }
 .dg-capc .dg-ed td:nth-child(2) .dg-calc { min-height: 26px; }
+/* devizul general: numărul la stânga cu trepte mici, denumirea imediat lângă el; numerele lungi ies din coloana îngustă */
+.dg-capc .dg-r { font-size: 14px; }
+.dg-capc .dg-r tr > td:first-child { font-size: 14px; text-align: left; padding: 2px 0 2px 8px; overflow: visible; z-index: 1; }
+.dg-capc .dg-r tr.v2 > td:first-child { padding-left: 14px; } .dg-capc .dg-r tr:is(.v3, .v4) > td:first-child { padding-left: 20px; }
+.dg-capc .dg-r tr:is(.v1, .t) > td:nth-child(2), .dg-capc .dg-r th:nth-child(2) { padding-left: 1px; }
+.dg-capc .dg-r tr.v2 > td:nth-child(2) { padding-left: 18px; }
+.dg-capc .dg-r tr.v3 > td:nth-child(2) { padding-left: 34px; }
+.dg-capc .dg-r tr.v4 > td:nth-child(2) { padding-left: 44px; }
+/* obiectele: săgeata ↗ vine sub începutul denumirii de deasupra, numele cu o treaptă mai în dreapta */
+.dg-capc .dg-r tr.o.v2 > td:nth-child(2) { padding-left: 1px; } .dg-capc .dg-r tr.o.v3 > td:nth-child(2) { padding-left: 17px; } .dg-capc .dg-r tr.o.v4 > td:nth-child(2) { padding-left: 33px; }
+.dg-capc .dg-r tr.o > td:nth-child(2), .dg-capc .dg-r tr > td:nth-child(2) .dg-nm input { font-size: 14px; }
+.dg-capc .dg-r tr > td.n:not(.dg-eur), .dg-capc .dg-r tr > td.n input, .dg-capc .dg-r tr.o > td.n:not(.dg-eur), .dg-capc .dg-r tr.o > td.n input { font-size: 14px; }
+.dg-capc .dg-r tr > td.dg-eur, .dg-capc .dg-r tr.o > td.dg-eur { font-size: 12.5px; }
+.dg-capc .dg-r :is(td, th).dg-eur { background: none !important; border-top-color: transparent !important; border-bottom-color: transparent !important; }
+.dg-capc .dg-r :is(td, th).dg-kw { padding-left: 4px; padding-right: 6px; }
+.dg-capc .dg-r :is(td.dg-af, td.dg-kw:nth-child(6)) { position: relative; } .dg-capc .dg-r :is(td, th).dg-kw:nth-child(6) { padding-left: 20px; }
+.dg-capc .dg-r :is(.dg-af, .dg-kw) > .dg-flag { position: absolute; left: 1px; top: 50%; transform: translateY(-50%); margin: 0; padding: 0 1px; }
+/* totalurile de capitol, mai mari decât rândurile */
+.dg-capc .dg-r tr.t > td:not(.dg-eur), .dg-capc .dg-r tr.t > td.n:not(.dg-eur) { font-size: 15px; } .dg-capc .dg-r tr.t > td.n { padding-left: 2px; } .dg-capc .dg-r tr.t > td.dg-eur { font-size: 13px; }
+/* coloană îngustă: categoria de lucrări trece sub nume, nu peste el */
+.dg-capc .dg-r td:nth-child(2) .dg-nm:not(.gol) { min-width: min(100% - 34px, 230px); }
+@media (max-width: 1600px) { .dg-capc .dg-r td:nth-child(2) .dg-nm:has(> .mut) { flex-wrap: wrap; } }
+/* butoanele obiectului (la hover) nu mai ocupă un rând gol sub nume */
+.dg-capc .dg-r tr[data-o] > td:nth-child(2) { position: relative; }
+.dg-capc .dg-r tr[data-o]:not(.ed) > td > .fe-obact { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); margin: 0; background: var(--panel); border-radius: 6px; pointer-events: none; } .dg-capc .dg-r tr[data-o]:not(.ed):hover > td > .fe-obact { pointer-events: auto; }
 .cz-alte { grid-template-columns: auto 1fr minmax(170px, auto); }
 .cz-altdg { display: inline-flex; gap: 6px; align-items: center; justify-content: flex-end; white-space: nowrap; } .cz-altdg input { width: 120px; }
 .cz-altc { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border-radius: 8px; background: color-mix(in srgb, var(--amtx, #c80) 12%, transparent); font-size: 12.5px; }
@@ -7484,26 +7509,27 @@ function dgHtmlEd() {
   <div class="cz-card dg-caph"><div class="cz-h"><h3>Capitolele devizului general</h3><span class="sp"></span><span class="dg-sum">Total general <b>${esc(f2(M.tg.d))}</b> lei fără TVA · <b>${esc(f2(M.tg.d + M.tg.e))}</b> lei cu TVA${czNum(CZ.antet.curs) ? ' · ' + esc(f2((M.tg.d + M.tg.e) / czNum(CZ.antet.curs))) + ' euro' : ''} · C+M <b>${esc(f2(M.cm.d))}</b> lei</span></div>
   <p class="hint cz-intro fe-expl">Aici definești structura proiectului. La 1.2–1.4, 2, 4 și 5.1.1 adaugi obiecte cu <b>+ Obiect</b>; un clic pe obiect (<b>↗</b>) îi deschide devizul pe obiect, unde îi completezi rândurile și listele. Construcțiile și instalațiile lui vin la 4.1, montajul la 4.2, iar procurările la 4.3–4.6. Aceleași obiecte apar în F1–F6. Cotele și procentele se calculează singure; le poți trece pe valoare scrisă.</p>
 </div>`;
-  const TH = `<table class="dg-ed"><thead><tr><th style="width:74px">Nr.</th><th>Denumire</th><th class="n" style="width:108px">Valoare fără TVA</th><th class="n" style="width:104px">TVA</th><th class="n" style="width:106px">Cu TVA</th><th class="n dg-eur" style="width:94px" title="Valoarea fără TVA în euro, la cursul din Date proiect (nu se tipărește)">Euro</th>${EL ? '<th class="dg-af" style="width:62px" title="Cheltuială eligibilă. Cu ½ scrii suma eligibilă, dacă rândul e eligibil doar parțial">Elig.</th>' : ''}<th class="dg-kw" style="width:${EL ? 88 : 104}px" title="Cheie pe rând (nu se tipărește): scrii una nouă sau alegi una deja scrisă${EL ? '; Bz / Cn / Ind încadrează rândul eligibil pentru indici' : ''}">Cheie</th></tr></thead><tbody>`;
+  const TH = `<table class="dg-ed dg-r"><thead><tr><th style="width:40px">Nr.</th><th>Denumire</th><th class="n" style="width:122px">Valoare fără TVA</th><th class="n" style="width:118px">TVA</th><th class="n" style="width:130px">Cu TVA</th>${EL ? '<th class="dg-af" style="width:62px" title="Cheltuială eligibilă. Cu ½ scrii suma eligibilă, dacă rândul e eligibil doar parțial">Elig.</th>' : ''}<th class="dg-kw" style="width:${EL ? 72 : 90}px" title="Cheie pe rând (nu se tipărește): scrii una nouă sau alegi una deja scrisă${EL ? '; Bz / Cn / Ind încadrează rândul eligibil pentru indici' : ''}">Cheie</th><th class="n dg-eur" style="width:104px" title="Valoarea fără TVA în euro, la cursul din Date proiect (nu se tipărește)">Euro</th></tr></thead><tbody>`;
   const FL = D.flag || {};
   const flBtn = (k) => `<button class="ghost dg-flag${FL[k] ? ' on' : ''}" data-c="dg-flag" data-fk="${esc(k)}" title="${FL[k] ? 'Rând marcat. Click = scoate marcajul' : 'Marchează rândul'}">⚑</button>`;
   const cuFlag = (html, k) => html.replace('<tr class="', '<tr class="' + (FL[k] ? 'dg-mk ' : ''));
   const obK = (x) => 'o:' + x.o.id + (x.nume === 'ln' && x.ln ? ':' + x.ln.id : '');
   const curs = czNum(CZ.antet.curs), KW = D.kw || {};
-  const eur = (v, k) => `<td class="n dg-eur">${k ? flBtn(k) : ''}${curs ? esc(f2((v || 0) / curs)) : '—'}</td>`;
+  const eur = (v) => `<td class="n dg-eur">${curs ? esc(f2((v || 0) / curs)) : '—'}</td>`;
   const af = (el) => (el || '').replace(/^<td( class="([^"]*)")?/, (m, a, c) => '<td class="dg-af' + (c ? ' ' + c : '') + '"');
   const ext = (v, k, x) => {
     const el = x ? dgElTd(x) : (EL ? '<td></td>' : ''); const ek = EL && x && dgElFrunza(x) ? dgElCheie(x) : '';
     const val = KW[k] || (ek ? dgElCat(x) : '') || '';
-    return eur(v, k) + af(el) + `<td class="dg-kw">${k || ek ? `<input data-dgkw="${esc(k || ek)}"${ek ? ` data-dgek2="${esc(ek)}"` : ''} list="dgChei" autocomplete="off" value="${esc(val)}" maxlength="24" placeholder="—">` : ''}</td>`;
+    const fl = k ? flBtn(k) : '';
+    return af(el).replace(/^<td[^>]*>/, (m) => m + fl) + `<td class="dg-kw">${EL ? '' : fl}${k || ek ? `<input data-dgkw="${esc(k || ek)}"${ek ? ` data-dgek2="${esc(ek)}"` : ''} list="dgChei" autocomplete="off" value="${esc(val)}" maxlength="24" placeholder="—">` : ''}</td>` + eur(v);
   };
   const addBtn = (k) => `<button class="ghost dg-add" data-c="dg-add" data-k="${esc(k)}" title="Adaugă ${DG_PLUS[k] ? 'un obiect' : 'un rând'} la ${esc(k)}">+</button>`;
   const fara3 = (html) => html.replace(/^(<tr[^>]*><td[^>]*>[^]*?<\/td><td[^>]*>)([^]*?)<\/td><td[^>]*>([^]*?)(<\/td>)/, (m, a, nm, c, z) => a + nm + (c.trim() ? `<span class="dg-calc">${c}</span>` : '') + z);
   let nivAnt = 1;   // obiectele stau cu o treaptă sub rândul de deasupra lor
   for (const x of M.rows) {
     if (x.tip === 'row') nivAnt = x.niv || 1;
-    if (x.tip === 'cap') { h += `<div class="cz-card dg-capc" style="--af:${EL ? 154 : 108}px"><div class="dg-capt">${x.n === 2 ? '<button class="ghost dg-add" data-c="dg-add" data-k="2" title="Rețea sau racord nou (devine obiect, apare și în F1/F2)">+</button>' : ''}CAPITOLUL ${x.n} — ${esc(x.t.replace(/^CAPITOLUL \d+ - /, ''))}</div>${TH}`; continue; }
-    if (x.tip === 'tot') { h += `<tr class="t"><td></td><td>${esc(x.t)}</td><td class="n">${esc(f2(x.d))}</td><td class="n">${esc(f2(x.e))}</td><td class="n">${esc(f2(x.f))}</td>${eur(x.d)}${EL ? '<td class="dg-af"></td>' : ''}<td class="dg-kw"></td></tr></tbody></table></div>`; continue; }
+    if (x.tip === 'cap') { h += `<div class="cz-card dg-capc" style="--af:${EL ? 238 : 194}px"><div class="dg-capt">${x.n === 2 ? '<button class="ghost dg-add" data-c="dg-add" data-k="2" title="Rețea sau racord nou (devine obiect, apare și în F1/F2)">+</button>' : ''}CAPITOLUL ${x.n} — ${esc(x.t.replace(/^CAPITOLUL \d+ - /, ''))}</div>${TH}`; continue; }
+    if (x.tip === 'tot') { h += `<tr class="t"><td></td><td>${esc(x.t)}</td><td class="n">${esc(f2(x.d))}</td><td class="n">${esc(f2(x.e))}</td><td class="n">${esc(f2(x.f))}</td>${EL ? '<td class="dg-af"></td>' : ''}<td class="dg-kw"></td>${eur(x.d)}</tr></tbody></table></div>`; continue; }
     if (x.tip === 'ob') { h += dgCuLeg(dgCuParte(fara3(cuFlag(dgHtmlRandOb(x), obK(x))), x).replace(/<\/tr>$/, ext(x.d, obK(x), x) + '</tr>').replace('<tr class="', '<tr class="v' + Math.min(nivAnt + 1, 4) + ' '), x); continue; }
     const def = x.def; const L = dgL(def.k);
     let calc = '', valc = esc(f2(x.d));
@@ -7520,8 +7546,8 @@ function dgHtmlEd() {
     const edit = x.man || x.calc;
     h += `<tr class="v${Math.min(x.niv || 1, 4)}${x.kids && x.kids.length ? ' g' : ''}${b ? ' b' : ''}${x.niv >= 3 ? ' n3' : ''}${edit && FL[def.k] ? ' dg-mk' : ''}${x.niv > 1 && (x.man || (x.calc && dgMod(def) === 'v')) ? ' dg-cp' : ''}"${def.lege ? ` title="${esc(def.lege)}"` : ''}><td>${x.plus ? addBtn(x.plus) : ''}${esc(x.k)}</td><td>${esc(x.t)}${def.lege ? `<span class="cz-mut">${esc(def.lege)}</span>` : ''}${calc ? `<span class="dg-calc">${calc}</span>` : ''}${dgElParteHtml(x)}</td><td class="n">${valc}</td><td class="n">${tvaCell}</td><td class="n">${esc(f2(x.f))}</td>${ext(x.d, edit ? def.k : '', x)}</tr>`;
   }
-  h += `<div class="cz-card dg-capc dg-tg" style="--af:${EL ? 154 : 108}px">${TH.replace('<thead>', '<thead class="dg-th0">')}<tr class="t"><td></td><td>TOTAL GENERAL</td><td class="n">${esc(f2(M.tg.d))}</td><td class="n">${esc(f2(M.tg.e))}</td><td class="n">${esc(f2(M.tg.d + M.tg.e))}</td>${eur(M.tg.d)}${EL ? '<td class="dg-af"></td>' : ''}<td class="dg-kw"></td></tr>
-  <tr class="t"><td></td><td>din care C+M (1.2 + 1.3 + 1.4 + 2 + 4.1 + 4.2 + 5.1.1)</td><td class="n">${esc(f2(M.cm.d))}</td><td class="n">${esc(f2(M.cm.e))}</td><td class="n">${esc(f2(M.cm.d + M.cm.e))}</td>${eur(M.cm.d)}${EL ? '<td class="dg-af"></td>' : ''}<td class="dg-kw"></td></tr></tbody></table></div>
+  h += `<div class="cz-card dg-capc dg-tg" style="--af:${EL ? 238 : 194}px">${TH.replace('<thead>', '<thead class="dg-th0">')}<tr class="t"><td></td><td>TOTAL GENERAL</td><td class="n">${esc(f2(M.tg.d))}</td><td class="n">${esc(f2(M.tg.e))}</td><td class="n">${esc(f2(M.tg.d + M.tg.e))}</td>${EL ? '<td class="dg-af"></td>' : ''}<td class="dg-kw"></td>${eur(M.tg.d)}</tr>
+  <tr class="t"><td></td><td>din care C+M (1.2 + 1.3 + 1.4 + 2 + 4.1 + 4.2 + 5.1.1)</td><td class="n">${esc(f2(M.cm.d))}</td><td class="n">${esc(f2(M.cm.e))}</td><td class="n">${esc(f2(M.cm.d + M.cm.e))}</td>${EL ? '<td class="dg-af"></td>' : ''}<td class="dg-kw"></td>${eur(M.cm.d)}</tr></tbody></table></div>
   ${EL ? dgHtmlElSum(M) : ''}<datalist id="dgChei">${[...new Set([...(EL ? ['Bz', 'Cn', 'Ind'] : []), ...Object.values(KW)])].map((v) => `<option value="${esc(v)}">`).join('')}</datalist></div>`;
   return h;
 }
@@ -7539,7 +7565,7 @@ function dgHtmlRandOb(x, cap) {
   const cls = cap ? 'b' : 'o';
   const nr = cap ? esc(x.k) : '';
   const act = x.nume === 'ob' ? feObAct(o) : '', dto = x.nume === 'ob' ? ` data-o="${o.id}"` : '';
-  if (!l) return `<tr class="${cls}"${dto}><td>${nr}</td><td><span class="dg-oblk" ${dgObLeg(x)}>${dgNumeOb(x.t)}</span>${act}</td><td class="mut" title="Valoarea vine din devizul pe obiect">din obiect</td><td class="n">${esc(f2(x.d))}</td><td class="n">${esc(f2(x.e))}</td><td class="n">${esc(f2(x.f))}</td></tr>`;
+  if (!l) return `<tr class="${cls}"${dto}><td>${nr}</td><td><span class="dg-oblk" ${dgObLeg(x)}>${dgNumeOb(x.t)}</span>${act}</td><td class="mut"></td><td class="n">${esc(f2(x.d))}</td><td class="n">${esc(f2(x.e))}</td><td class="n">${esc(f2(x.f))}</td></tr>`;
   let nume;
   if (x.nume === 'ln') nume = `<div class="dg-nm${String(l.den || '').trim() ? '' : ' gol'}"><span class="dg-obt">${dgNumeOb(czTextOb(o) || 'Obiect')}<span class="dg-obs dg-lin"> –</span></span><input data-dglden="${l.id}" value="${esc(l.den)}" placeholder="${esc(czSlot(l.slot).t)}"></div>`;
   else {
