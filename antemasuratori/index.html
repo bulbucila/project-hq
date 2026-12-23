@@ -1109,7 +1109,7 @@ tr:hover > td > .fe-obact, .fe-obact:focus-within { opacity: 1; }
 .dg-ed .dg-calc.mut, .dg-ed .dg-calc { color: var(--mut); }
 .dg-capc .dg-ed .dg-calc button.sm { padding: 1px 7px; font-size: 12px; }
 .dg-capc .dg-ed .dg-calc select { width: 104px; font-size: 12px; padding: 1px 4px; }
-.dg-capc .dg-ed .dg-calc .dgc2 select { width: 50px; } .dg-capc .dg-ed .dg-calc .dgc2 input { width: 48px; }
+.dg-capc .dg-ed .dg-calc .dgc2 select { width: 50px; } .dg-capc .dg-ed .dg-calc .dgc2 input { width: 48px; } .dg-capc .dg-ed .dg-calc .dgc2 select[data-dgb] { width: 104px; } .dg-capc .dg-ed .dgc2:has([data-dgb]) { flex-wrap: wrap; justify-content: flex-end; }
 .dg-capc .dg-ed td:nth-child(2) .dg-nm { display: inline-flex; width: auto; max-width: calc(100% - 110px); vertical-align: middle; }
 /* cardul se oprește înaintea coloanei „Cheie”: cheile stau în afara lui, în dreapta */
 .dg-capc { position: relative; isolation: isolate; background: none; border: 0; box-shadow: none; }
@@ -7230,7 +7230,7 @@ const DG_C = [
     { k: '6.1', t: 'Pregătirea personalului de exploatare' },
     { k: '6.2', t: 'Probe tehnologice și teste' }] },
   { n: 7, t: 'Cheltuieli aferente marjei de buget și pentru constituirea rezervei de implementare pentru ajustarea de preț', r: [
-    { k: '7.1', t: 'Cheltuieli aferente marjei de buget', tip: 'calc', b: 'b7', p: 25, mod: 'p', lege: 'HG nr. 907/2016, anexa 7, secțiunea a 7-a (HG nr. 1116/2023): 25% din 1.2+1.3+1.4+2+3.1+3.2+3.3+3.5+3.7+3.8+4+5.1.1.' },
+    { k: '7.1', t: 'Cheltuieli aferente marjei de buget', tip: 'calc', b: 'b7', bEl: true, p: 25, mod: 'p', lege: 'HG nr. 907/2016, anexa 7, secțiunea a 7-a (HG nr. 1116/2023): 25% din 1.2+1.3+1.4+2+3.1+3.2+3.3+3.5+3.7+3.8+4+5.1.1.' },
     { k: '7.2', t: 'Cheltuieli pentru constituirea rezervei de implementare pentru ajustarea de preț', tip: 'calc', b: 'b7', p: 5, mod: 'p', lege: 'HG nr. 907/2016 nu fixează procentul: se estimează după formulele de ajustare a prețurilor din contracte.' }] }
 ];
 const DG_SLOT_OB = { '4.1.1': 'Terasamente, sistematizare pe verticală și amenajări exterioare', '4.1.2': 'Rezistență', '4.1.3': 'Arhitectură', '4.1.4': 'Instalații',
@@ -7240,7 +7240,7 @@ const DG_CAP_OB = { '1.2': ['Cap. 1 - Cheltuieli pentru obținerea și amenajare
   '1.4': ['Cap. 1 - Cheltuieli pentru obținerea și amenajarea terenului', '1.4. - Cheltuieli pentru relocarea/protecția utilităților'], '2': ['Cap. 2 - Cheltuieli pentru asigurarea utilităților necesare obiectivului de investiții', ''],
   '4': ['Cap. 4 - Cheltuieli pentru investiția de bază', ''], '5.1': ['Cap. 5 - Alte cheltuieli', '5.1. - Organizare de șantier'] };
 
-function dgGol() { return { ascunde: false, linii: {} }; }
+function dgGol() { return { ascunde: false, linii: { '7.1': { baza: 'el' } } }; }
 /* setări scoase (tipul lucrărilor, bifa cap. 7): proiectele vechi își păstrează valorile, trecute în rândurile lor.
    fara7 = capitolul 7 era debifat: rândurile au 0% și nu apar în documente până nu primesc o valoare. */
 function dgFara7(D) { D.fara7 = true; ['7.1', '7.2'].forEach((k) => { D.linii[k] = { p: 0, mod: 'p' }; }); }
@@ -7256,6 +7256,8 @@ const dgDef = (() => { const m = new Map(); const walk = (a) => a.forEach((x) =>
 const dgTva = () => (czNum(CZ.tva) || 0) / 100;
 const dgMod = (d) => (dgL(d.k).mod || d.mod || 'v');
 const dgP = (d) => { const x = czNum(dgL(d.k).p); if (x != null) return x; return d.p; };
+/* procentul se aplică doar cheltuielilor eligibile din bază (7.1, dacă proiectul are eligibilitate) */
+const dgPeElig = (d) => !!d.bEl && dgElig().on && dgL(d.k).baza === 'el';
 const dgCuTva = (d) => !d.ft && dgL(d.k).tva !== false;
 const dgNrOb = (o, i) => { const m = /(\d+)\.?$/.exec(String(o.cod || '').trim()); return (m ? m[1] : String(i + 1)) + '.'; };
 
@@ -7347,13 +7349,15 @@ function dgModel(ed) {   // ed = editorul: arată capitolul 7 și când nu e fol
   const sumG = (x) => { if (!x.kids || x.src) return; x.kids.forEach(sumG); x.d = r2(x.kids.reduce((a, y) => a + y.d, 0)); x.e = r2(x.kids.reduce((a, y) => a + y.e, 0)); };
   const refa = () => capete.forEach((t) => { t.kids.forEach(sumG); t.d = r2(t.kids.reduce((a, y) => a + y.d, 0)); t.e = r2(t.kids.reduce((a, y) => a + y.e, 0)); });
   const baza = (b) => r2(DG_BAZE[b].k.reduce((a, k) => a + ((k === '2' || k === '4' ? val.get('T' + k) : val.get(k)) || { d: 0 }).d, 0));
+  /* rândurile eligibile dintr-o bază */
+  const bazaEl = (b) => { const out = []; const ia = (x) => { if (!x) return; if (dgElFrunza(x)) { if (dgElEste(x)) out.push(x); } else (x.kids || []).forEach(ia); }; DG_BAZE[b].k.forEach((k) => ia(k === '2' || k === '4' ? val.get('T' + k) : val.get(k))); return out; };
   refa();
   /* ordinea: 5.1.2 și 5.2 (din C+M), apoi 5.3, apoi capitolul 7 */
   const ordine = ['5.1.2', '5.2.1', '5.2.2', '5.2.3', '5.2.4', '5.2.5', '5.3', '7.1', '7.2'];
   calcPend.sort((a, b) => ordine.indexOf(a.k) - ordine.indexOf(b.k)).forEach((x) => {
     const def = x.def; const L = dgL(def.k); const cu = dgCuTva(def);
     let d;
-    if (dgMod(def) === 'p') { const b = baza(def.b), p = dgP(def) || 0; d = def.fl ? Math.floor(b * p / 100 + 1e-9) : r2(b * p / 100); x.base = b; x.p = p; }
+    if (dgMod(def) === 'p') { if (dgPeElig(def)) x.elig = bazaEl(def.b); const b = x.elig ? r2(x.elig.reduce((a, y) => a + y.d, 0)) : baza(def.b), p = dgP(def) || 0; d = def.fl ? Math.floor(b * p / 100 + 1e-9) : r2(b * p / 100); x.base = b; x.p = p; }
     else d = r2(czNum(L.val) || 0);
     x.d = d; x.e = cu ? r2(d * rate) : 0;
     refa();
@@ -7501,9 +7505,9 @@ function dgHtmlEd() {
     let calc = '', valc = esc(f2(x.d));
     if (x.calc) {
       const mod = dgMod(def);
-      calc = `<div class="dgc2"><select data-dgm="${def.k}"><option value="p"${mod === 'p' ? ' selected' : ''}>%</option><option value="v"${mod === 'v' ? ' selected' : ''}>valoare</option></select>${mod === 'p' ? `<input data-dgp="${def.k}" class="czn" value="${esc(fmtG(dgP(def) || 0))}">` : ''}</div>`;
+      calc = `<div class="dgc2"><select data-dgm="${def.k}"><option value="p"${mod === 'p' ? ' selected' : ''}>%</option><option value="v"${mod === 'v' ? ' selected' : ''}>valoare</option></select>${mod === 'p' ? `<input data-dgp="${def.k}" class="czn" value="${esc(fmtG(dgP(def) || 0))}">${def.bEl && EL ? `<select data-dgb="${def.k}" title="Din ce se calculează procentul: din toate cheltuielile din bază sau doar din cele bifate eligibile"><option value="tot"${x.elig ? '' : ' selected'}>din total</option><option value="el"${x.elig ? ' selected' : ''}>din eligibil</option></select>` : ''}` : ''}</div>`;
       if (mod === 'v') valc = `<input data-dgv="${def.k}" class="czn" value="${esc(czAfisVal(L.val))}" placeholder="0,00">`;
-      else valc = `${esc(f2(x.d))}<span class="cz-mut" title="Baza: ${esc(DG_BAZE[def.b].t)}">din ${def.b === 'cm' ? 'C+M' : 'bază'} = ${esc(f2(x.base))}</span>`;
+      else valc = `${esc(f2(x.d))}<span class="cz-mut" title="Baza: ${x.elig ? 'cheltuielile eligibile din ' : ''}${esc(DG_BAZE[def.b].t)}">din ${x.elig ? 'eligibil' : def.b === 'cm' ? 'C+M' : 'bază'} = ${esc(f2(x.base))}</span>`;
     } else if (x.man) valc = `<input data-dgv="${def.k}" class="czn" value="${esc(czAfisVal(L.val))}" placeholder="0,00">`;
     if (x.plus && !x.src) calc = '';
     if (x.src) { h += dgCuLeg(fara3(cuFlag(dgHtmlRandOb(x, true), obK(x))).replace(/<\/tr>$/, ext(x.d, obK(x), x) + '</tr>').replace('<tr class="', '<tr class="v' + Math.min(x.niv || 1, 4) + (x.kids && x.kids.length ? ' g' : '') + ' ').replace(/^(<tr[^>]*><td[^>]*>)/, (m) => m + (x.plus ? addBtn(x.plus) : '')), x); continue; }
@@ -7814,7 +7818,7 @@ async function dgExportExcel() {
     } else if (x.kids && x.kids.length) {
       const ks = x.kids.map((y) => y.row); d = valF(ks.map((k) => 'D' + k).join('+'), x.d); e = valF(ks.map((k) => 'E' + k).join('+'), x.e);
     } else if (x.calc && dgMod(x.def) === 'p') {
-      const p = x.p || 0; const baz = bazaF(x.def.b);
+      const p = x.p || 0; const baz = x.elig ? x.elig.map((y) => 'D' + y.row).join('+') || '0' : bazaF(x.def.b);
       d = valF(x.def.fl ? 'FLOOR((' + baz + ')*' + p + '/100,1)' : 'ROUND((' + baz + ')*' + p + '/100,2)', x.d); e = tvaE(row, x);
     } else { d = x.d; e = x.def ? tvaE(row, x) : valF('ROUND(D' + row + '*$I$4,2)', x.e); }
     randVal(ws, row, nr, txt, d, e, { b, i: x.tip === 'ob' });
@@ -9078,13 +9082,14 @@ function feAplicaDevize(R, grafic) {
   }
   CZ.listeVazute = czListe().map((L) => L.nume);
   /* devizul general: valorile scrise; cotele calculate trec pe valoare doar unde diferă */
-  const D = DG(); D.linii = {}; if (D.fara7) { if (R.dg.has('7.1') || R.dg.has('7.2')) delete D.fara7; else dgFara7(D); } let M = dgModel();
+  const D = DG(); const b71 = dgL('7.1').baza; D.linii = {}; if (D.fara7) { if (R.dg.has('7.1') || R.dg.has('7.2')) delete D.fara7; else dgFara7(D); } let M = dgModel();
   for (const x of M.rows) {
     if (x.src || !x.k || !R.dg.has(x.k) || !(x.man || x.calc)) continue;
     const v = R.dg.get(x.k);
     if (x.man) dgL(x.k).val = v || '';
     else if (Math.abs((x.d || 0) - v) > 0.5) { const L = dgL(x.k); L.mod = 'v'; L.val = v; }
   }
+  if (b71 && dgL('7.1').mod === 'v') dgL('7.1').baza = b71;
   M = dgModel();
   const tg = R.dg.get('TG'); for (const [k, v] of R.dg) { const x = M.rows.find((y) => !y.src && y.k === k && y.tip === 'row'); if (x && /^\d$/.test(k) === false && x.niv <= 1 && Math.abs((x.d || 0) - v) > 1) rap.push(k + ' ' + x.t + ': ' + f2(x.d) + ' lei în aplicație, ' + f2(v) + ' în fișier'); }
   /* eligibilitatea */
@@ -9793,7 +9798,7 @@ function dgHtmlElSum(M) {
   ${S.Bz.f || S.Cn.f ? rd('&nbsp;&nbsp;&nbsp;&nbsp;de bază (Bz)', S.Bz) + rd('&nbsp;&nbsp;&nbsp;&nbsp;conexe (Cn)', S.Cn, S.Bz.f ? (pr(S.Cn.f, S.Bz.f).replace(' · ', '') + ' din cheltuielile de bază') : '') : ''}
   ${S.Ind.f ? rd('&nbsp;&nbsp;indirecte (Ind)', S.Ind, dir.f ? (pr(S.Ind.f, dir.f).replace(' · ', '') + ' din cheltuielile directe') : '') : ''}
   ${rd('<b>Total neeligibil</b>', S.ne, dgElig().tva === false ? 'include TVA-ul cheltuielilor eligibile' : '')}
-  </tbody></table><p class="hint fe-expl">Rândurile nebifate sunt neeligibile. Cheia Bz / Cn / Ind e opțională: o folosești când programul cere încadrarea în indici (vezi Verificări). Procentele (5.1.2, 5.2, 5.3, cap. 7) se împart după rândul lor din devizul general, nu se recalculează pe baza eligibilă.</p></div>`;
+  </tbody></table><p class="hint fe-expl">Rândurile nebifate sunt neeligibile. Cheia Bz / Cn / Ind e opțională: o folosești când programul cere încadrarea în indici (vezi Verificări). Procentele (5.1.2, 5.2, 5.3, cap. 7) se împart după rândul lor din devizul general, nu se recalculează pe baza eligibilă. La 7.1 poți alege în devizul general ca procentul să se aplice doar cheltuielilor eligibile.</p></div>`;
 }
 /* selectul de eligibilitate dintr-un rând al paginii de completare */
 function dgElTd(x) {
@@ -10100,6 +10105,7 @@ function dgEv(ev) {
   if (t.dataset.dgv) { dgL(t.dataset.dgv).val = fin ? (czNum(t.value) ?? '') : t.value; czSchimbat(fin); return true; }
   if (t.dataset.dgp) { if (!fin) { dgL(t.dataset.dgp).p = t.value; czSchimbat(false); return true; } dgL(t.dataset.dgp).p = czNum(t.value) ?? ''; czSchimbat(true); return true; }
   if (t.dataset.dgm) { if (!fin) return true; dgL(t.dataset.dgm).mod = t.value; czSchimbat(true); return true; }
+  if (t.dataset.dgb) { if (!fin) return true; dgL(t.dataset.dgb).baza = t.value; czSchimbat(true); return true; }
   if (t.dataset.dgt) {   // 0 = rândul nu are TVA; gol sau altă valoare = TVA calculat cu cota proiectului
     if (!fin) return true;
     const L = dgL(t.dataset.dgt), v = czNum(t.value), cu = v !== 0;
