@@ -6068,6 +6068,13 @@ const czOrdSlot = (k) => CZ_SLOTS.findIndex((s) => s.k === k);
 const czOrdCap = (k) => { const i = CZ_CAPS.findIndex((c) => c.k === k); return i < 0 ? 4 : i; };
 /* obiectele în ordinea din F1: pe capitole, apoi în ordinea în care le-ai pus */
 const czObiecteOrd = () => CZ.obiecte.map((o, i) => [o, i]).sort((a, b) => czOrdCap(a[0].cap) - czOrdCap(b[0].cap) || a[1] - b[1]).map((x) => x[0]);
+/* Centralizatoarele (F1, F2, F6) nu folosesc evaluările: ele sunt doar pentru devize.
+   czLinieCz(l) = rândul așa cum intră în F1/F2 (cel cu evaluare ia valoarea listei lui F3; null dacă nu are listă);
+   czLiniiCz(o) = rândurile vizibile ale obiectului, în ordinea din F2; czCalcCz() = calculul, ca czCalc() pentru devize */
+const czEEvaluare = (l) => !!l.f4 && !CZ_SIII.includes(l.slot);
+const czLinieCz = (l) => { if (!czEEvaluare(l)) return l; const n = czListaRand(l); return n ? Object.assign({}, l, { f4: false, lista: n, dinEv: true }) : null; };
+const czLiniiCz = (o) => czLiniiOrd(o.liniiCz ? { linii: o.liniiCz } : { linii: o.linii.map(czLinieCz).filter(Boolean) });
+const czCalcCz = () => czCalc(czLiniiCz);
 const czLiniiOrd = (o) => o.linii.map((l, i) => [l, i]).sort((a, b) => czOrdSlot(a[0].slot) - czOrdSlot(b[0].slot) || a[1] - b[1]).map((x) => x[0]);
 
 /* „ARHITECTURĂ PODEȚ” -> „Arhitectură podeț”; fără „Categoria de lucrări:” și numerotare în față */
@@ -6134,15 +6141,17 @@ function czValLinie(l) {
   }
   return { v: r2(czVal(l.val) || 0), manual: true };
 }
-function czCalc() {
+/* linii(o) = rândurile adunate; cele lăsate afară rămân în V cu valoarea 0 */
+function czCalc(linii) {
   const R = new Map();
   for (const o of CZ.obiecte) {
     const S = {}, H = {}, V = new Map();
     CZ_SLOTS.forEach((s) => { S[s.k] = 0; H[s.k] = false; });
-    for (const l of o.linii) { const x = czValLinie(l); V.set(l.id, x); S[l.slot] = r2(S[l.slot] + x.v); H[l.slot] = true; }
+    const L = linii ? linii(o) : o.linii; if (linii) o.linii.forEach((l) => V.set(l.id, { v: 0 }));
+    for (const l of L) { const x = czValLinie(l); V.set(l.id, x); S[l.slot] = r2(S[l.slot] + x.v); H[l.slot] = true; }
     const sum = (ks) => r2(ks.reduce((a, k) => a + S[k], 0)), has = (ks) => ks.some((k) => H[k]);
     const tI = sum(CZ_SI), tII = S['4.2'], tIII = sum(CZ_SIII), tot = r2(tI + tII + tIII);
-    R.set(o.id, { S, H, V, tI, tII, tIII, tot, cm: r2(tI + tII), hI: has(CZ_SI), hII: H['4.2'], hIII: has(CZ_SIII), h: o.linii.length > 0 });
+    R.set(o.id, { S, H, V, tI, tII, tIII, tot, cm: r2(tI + tII), hI: has(CZ_SI), hII: H['4.2'], hIII: has(CZ_SIII), h: L.length > 0 });
   }
   return R;
 }
@@ -6184,7 +6193,7 @@ function czModelF1(R) {
   const sub = (titlu, filtru, fd, fe) => {
     const rows = [];
     ob4.filter((o) => filtru(R.get(o.id))).forEach((o) => {
-      const r = R.get(o.id); const ls = CZ_SIII.includes(fd.w) ? czLiniiOrd(o).filter((l) => l.slot === fd.w) : [];
+      const r = R.get(o.id); const ls = CZ_SIII.includes(fd.w) ? czLiniiCz(o).filter((l) => l.slot === fd.w) : [];
       if (ls.length > 1) ls.forEach((l) => rows.push({ t: '   ' + czTextOb(o) + czSufix(l), d: val(r.V.get(l.id).v, true, { o, w: 'ln:' + l.id }), e: null }));
       else rows.push({ t: '   ' + czTextOb(o), d: val(fd(r), true, { o, w: fd.w }), e: fe ? val(fe(r), true, { o, w: fe.w }) : null });
     });
@@ -6218,7 +6227,7 @@ function czModelF1(R) {
 function czModelF2(o, R) {
   const r = R.get(o.id); const rows = [];
   const bloc = (k) => {
-    const s = czSlot(k); const ls = czLiniiOrd(o).filter((l) => l.slot === k);
+    const s = czSlot(k); const ls = czLiniiCz(o).filter((l) => l.slot === k);
     rows.push({ k: 'h', nr: k + '.', t: s.t, b: r.H[k], v: r.S[k], h: r.H[k], slot: k, n: Math.max(1, ls.length) + 1 });
     if (!ls.length) rows.push({ k: 'gol' });
     ls.forEach((l) => rows.push({ k: 'ln', t: czTextLinie(l), v: r.V.get(l.id).v, h: true, l }));
@@ -6263,10 +6272,12 @@ function czModelF6() {
   top('pr', 'Proiectare');
   for (const o of czObiecteOrd()) {
     top('ob:' + o.id, czTextOb(o) || 'Obiect');
-    if (!o.linii.length) continue;
+    const areBara = (l) => { const r = rd['ln:' + l.id]; return !!(r && r.s) || (f.sub['ln:' + l.id] || []).length > 0; };
+    const ls = czLiniiOrd(o).filter((l) => czLinieCz(l) || areBara(l));
+    if (!ls.length) continue;
     const par = rows[rows.length - 1 - ((f.sub['ob:' + o.id] || []).length)];
     rand('cat:' + o.id, 'Categoria de lucrări:', 1, true, par.h);
-    for (const l of czLiniiOrd(o)) {
+    for (const l of ls) {
       let d = String(l.den || '').trim() || czSlot(l.slot).t;
       if (CZ_SIII.includes(l.slot) && !/^procur|^achizi|^furniz/i.test(d)) d = 'Procurare ' + d.charAt(0).toLocaleLowerCase('ro-RO') + d.slice(1);
       rand('ln:' + l.id, '  - ' + d, 2, false, par.h);
@@ -6335,8 +6346,9 @@ function czListeNoi() {
 }
 /* listele din proiect care nu apar încă în niciun rând F2 */
 const czLegate = () => new Set(CZ.obiecte.flatMap((o) => o.linii.flatMap((l) => [l.lista || l.listaM, l.fis])).filter(Boolean));   // și lista unui rând bifat „manual” sau cu evaluare rămâne încadrată
+const czRandEv = (o, slot, den) => o.linii.find((l) => czEEvaluare(l) && !czListaRand(l) && l.slot === slot && (!String(l.den || '').trim() || norm(l.den) === norm(den)));
 /* lista F3 a unui rând, chiar dacă valoarea vine acum din altă parte (l.fis = lista făcută odată cu rândul) */
-const czListaRand = (l) => (l.f4 ? '' : l.lista || l.listaM) || l.fis || '';
+const czListaRand = (l) => (l.f4 && !czEEvaluare(l) ? '' : l.lista || l.listaM) || l.fis || '';
 const czAreLista = (n) => !!n && czListe().some((L) => L.nume === n);
 const czListaPeSlot = (o, l) => (!l.lista && !l.f4 && !l.fis && czVal(l.val)) ? o.linii.find((x) => x !== l && x.lista && x.lista !== x.fis && !x.f4 && x.slot === l.slot) : null;
 const czNeincadrate = () => { const s = czLegate(); return czListe().filter((L) => !s.has(L.nume)); };
@@ -6355,6 +6367,7 @@ function czAdaugaDinListe(doar) {
     const den = czDenLista(L.nume);
     const slot = czGhicesteSlot(r.categorie || L.nume);
     /* rândul scris de mână (de ex. la D.T.A.C.) pe aceeași categorie se leagă de listă: valoarea vine de acum din F3 */
+    const ev = czRandEv(o, slot, den); if (ev) { ev.listaM = L.nume; ev.den = ev.den || den; n++; continue; }
     const man = o.linii.find((l) => !l.lista && !l.f4 && !l.fis && l.slot === slot);
     if (man) { czLegateAcum.push(czTextOb(o) + ' – ' + czSlot(slot).t); man.lista = L.nume; man.den = den; delete man.auto; n++; continue; }
     o.linii.push({ id: nid(), slot, den, lista: L.nume, val: '' });
@@ -6477,7 +6490,7 @@ function czRender() {
   dvSincron(); dvTreeRender();
   $('#czPret').checked = !!CZ.cuPreturi;
   if (!czMod) czStare(czNou ? 'Propunere din liste: se salvează la prima modificare' : (czMtime ? feSalvatTxt() : ''));
-  const R = czCalc();
+  const R = czVedere === 'str' ? czCalc() : czCalcCz();
   const oF = czVedere === 'f2' ? dvObFoc() : null, lF = czVedere === 'f4' ? dvLinieFoc() : {};
   $('#czTitlu').textContent = { f1: 'F1 – Centralizatorul cheltuielilor pe obiectiv', f2: oF ? 'F2 – ' + (czTextOb(oF) || 'Obiect') : 'F2 – Centralizatoarele pe obiecte', f4: lF.l ? 'F4 – ' + (czTextOb(lF.o) || 'Obiect') + czSufix(lF.l) : 'F4 – Listele de utilaje, echipamente și dotări', f6: 'F6 – Graficul general de realizare a investiției' }[czVedere] || 'Structura proiectului (F2) și alte cheltuieli din F1';
   bar.classList.toggle('fe-str', czVedere === 'str');
@@ -6536,8 +6549,8 @@ function czSursaEt(l, v) {
 /* src: '' = valoarea scrisă, '#f4' = evaluare / listă F4, altfel numele listei F3. Trecerea pe manual ține minte sursa (listaM / f4M), iar valoarea scrisă rămâne în l.val */
 function czPuneSursa(l, src) {
   if (!src) { if (l.f4) { l.f4M = true; l.f4 = false; } else if (l.lista) { l.listaM = l.lista; l.lista = ''; } return; }
-  delete l.listaM; delete l.f4M;
-  if (src === '#f4') { l.f4 = true; l.lista = ''; l.art = l.art || []; if (!l.art.length) l.art.push({ id: nid(), den: '', cant: '', um: 'buc', pret: '', fisa: true }); return; }
+  const F3 = l.lista || l.listaM; delete l.listaM; delete l.f4M;
+  if (src === '#f4') { if (F3 && F3 !== l.fis && !CZ_SIII.includes(l.slot)) l.listaM = F3; l.f4 = true; l.lista = ''; l.art = l.art || []; if (!l.art.length) l.art.push({ id: nid(), den: '', cant: '', um: 'buc', pret: '', fisa: true }); return; }
   l.f4 = false; l.lista = src;
   const L = czListe().find((x) => x.nume === src);
   if (L && !String(l.den || '').trim()) l.den = czDenLista(L.nume);
@@ -6622,9 +6635,10 @@ function czHtmlObiecte(R, ctx, doar) {
       <input data-of="den" class="den" value="${esc(o.den)}" placeholder="Denumirea obiectului">
       <span class="tot" title="Total fără TVA (C+M = Total I + Total II)">${esc(f2(r.tot))} lei</span>
       <button class="ghost" data-c="ob-sus" title="Mută obiectul mai sus">↑</button><button class="ghost" data-c="ob-jos" title="Mută obiectul mai jos">↓</button><button class="ghost" data-c="ob-x" title="Șterge obiectul">✕</button></div>`}`;
-    if (o.linii.length) {
+    const ls = cen ? czLiniiCz(o) : czLiniiOrd(o);
+    if (ls.length) {
       h += `<table class="cz-lin"><thead><tr><th style="width:190px">Subcapitol</th><th>Categoria de lucrări</th><th class="n" style="width:${cen ? 230 : 190}px">Valoare (lei)</th><th></th></tr></thead><tbody>`;
-      for (const l of czLiniiOrd(o)) {
+      for (const l of ls) {
         const x = r.V.get(l.id);
         const w = x.lipsa ? 'lista nu mai există în proiect' : x.eroare ? 'lista are erori de calcul' : x.fara ? 'lista nu are prețuri' : '';
         const dbl = czListaPeSlot(o, l);
@@ -6641,8 +6655,8 @@ function czHtmlObiecte(R, ctx, doar) {
 }
 /* centralizatoare: bifa „manual” a unui rând F2 (excepție: listele cu prețuri sunt în altă parte); lista legată se ține minte */
 function czBifaManual(l) {
-  const man = !l.lista && !l.f4, poate = !man || l.listaM || l.f4M || l.fis;
-  return `<label class="ck cz-man" title="${poate ? (man ? 'Debifează: rândul ia din nou valoarea din listă' : 'Bifează ca să scrii valoarea manual (excepție: lista cu prețuri e în altă parte)') : 'Rândul nu are listă: valoarea se scrie manual'}"><input type="checkbox" data-lf="man"${man ? ' checked' : ''}${poate ? '' : ' disabled'}> manual</label>`;
+  const man = !l.lista && !l.f4, poate = !l.dinEv && (!man || l.listaM || l.fis || (l.f4M && CZ_SIII.includes(l.slot)));
+  return `<label class="ck cz-man" title="${l.dinEv ? 'În deviz rândul ia valoarea din evaluare, aici din lista F3. O sumă scrisă se pune din devizul pe obiect, în căsuța valorii' : poate ? (man ? 'Debifează: rândul ia din nou valoarea din listă' : 'Bifează ca să scrii valoarea manual (excepție: lista cu prețuri e în altă parte)') : 'Rândul nu are listă: valoarea se scrie manual'}"><input type="checkbox" data-lf="man"${man ? ' checked' : ''}${poate ? '' : ' disabled'}> manual</label>`;
 }
 function czHtmlAlteF1() {
   let h = `<div class="cz-card"><h3>Alte cheltuieli din F1</h3><div class="cz-alte">`;
@@ -6885,7 +6899,7 @@ function czHtmlF4(F) {
 
 /* ---------- tipar ---------- */
 function czHtmlTipar(ce) {
-  const R = czCalc(); let h = '';
+  const R = czCalcCz(); let h = '';
   if (ce === 'sel') {
     const oF = dvObFoc(), lF = dvLinieFoc();
     if (czVedere === 'f2') return (oF ? [oF] : czObiecteOrd()).map((o) => `<div class="czpg">${czHtmlF2(o, R)}</div>`).join('');
@@ -6917,7 +6931,7 @@ async function czExportExcel() {
   if (!window.ExcelJS) { toast('Pregătesc exportul Excel…', 4000); await loadScript('exceljs.min.js'); }
   const EJ = window.ExcelJS; const wb = new EJ.Workbook();
   wb.creator = CZ.antet.proiectant || 'HH Architects'; wb.created = new Date(); wb.calcProperties.fullCalcOnLoad = true;
-  const A = CZ.antet, cuP = !!CZ.cuPreturi, R = czCalc(), M = czModelF1(R);
+  const A = CZ.antet, cuP = !!CZ.cuPreturi, R = czCalcCz(), M = czModelF1(R);
   const tva = czNum(CZ.tva) || 0;
   const NV = '#,##0.00;-#,##0.00;"-"';
   const argb = (h) => 'FF' + h;
@@ -7284,7 +7298,8 @@ czPeCorpuri('change', async (ev) => {
       o = { id: nid(), cap: p.cap, cod: p.cod || czCodNou(p.cap), den: p.den || '', linii: [] }; CZ.obiecte.push(o);
     }
     if (!o) return;
-    o.linii.push({ id: nid(), slot: czGhicesteSlot((L.rez && L.rez.categorie) || L.nume), den: czDenLista(L.nume), lista: L.nume, val: '' });
+    const slot = czGhicesteSlot((L.rez && L.rez.categorie) || L.nume), den = czDenLista(L.nume), ev = czRandEv(o, slot, den);
+    if (ev) { ev.listaM = L.nume; ev.den = ev.den || den; } else o.linii.push({ id: nid(), slot, den, lista: L.nume, val: '' });
     czSchimbat(true); return;
   }
   if (t.dataset.f6) {
@@ -7345,7 +7360,7 @@ czPeCorpuri('click', async (ev) => {
   else if (c === 'ev-fol') { czPuneSursa(l, '#f4'); czSchimbat(true); }
   else if (c === 'l-x') await feStergeRand(o, l);
   else if (c === 'l-preia') { const d = czListaPeSlot(o, l); if (d) { l.lista = d.lista; l.den = d.den || l.den; o.linii.splice(o.linii.indexOf(d), 1); czSchimbat(true); toast('Rândul ia acum valoarea din listă. Valoarea scrisă de mână o readuci cu clic în căsuța valorii.', 5000); } }
-  else if (c === 'l-sus' || c === 'l-jos') { if (muta(o.linii, l, c === 'l-sus' ? -1 : 1, (y) => y.slot === l.slot)) czSchimbat(true); }
+  else if (c === 'l-sus' || c === 'l-jos') { if (muta(o.linii, l, c === 'l-sus' ? -1 : 1, (y) => y.slot === l.slot && (!b.closest('#cz-body') || !!czLinieCz(y)))) czSchimbat(true); }
   else if (c === 'a+h') { (l.art = l.art || []).push({ id: nid(), tip: 'h', den: '' }); czSchimbat(true); const i = $$(`tr.cz-f4r[data-l="${l.id}"] input[data-af=den]`).pop(); if (i) i.focus(); }
   else if (c === 'a+') { (l.art = l.art || []).push(CZ_SIII.includes(l.slot) ? { id: nid(), den: '', cant: '', um: 'buc', pret: '', fisa: true } : { id: nid(), tip: 'q', den: '', cant: '', um: 'buc', pret: '' }); czSchimbat(true); const i = $$(`tr.cz-f4r[data-l="${l.id}"] input[data-af=den]`).pop(); if (i) i.focus(); }
   else if (c === 'a-flag') { const a = czGasesteArt(b); if (a) { a.flag = !a.flag; czSchimbat(true); } }
@@ -8180,7 +8195,7 @@ function dvHtmlTree() {
   if (libStare !== 'ok') return '<div class="dv-gol">Alege întâi librăria.</div>';
   if (!czPr || !CZ) return '<div class="dv-gol">Se încarcă proiectul…</div>';
   dvSincron();
-  const R = czCalc(), M = dgModel(); const inch = new Set(feSecInchise()); const A = CZ.antet;
+  const R = czCalc(), Rcz = czCalcCz(), M = dgModel(); const inch = new Set(feSecInchise()); const A = CZ.antet;
   const nod = (sel, niv, tag, t, val, o) => {
     o = o || {};
     return `<div class="dv-n l${niv}${!feVz && dvSel === sel ? ' on' : ''}${o.cls ? ' ' + o.cls : ''}" data-dvn="${esc(sel)}" title="${esc(o.title || t)}">${tag ? feTag(tag) : ''}${o.k ? `<span class="dv-k">${esc(o.k)}</span>` : ''}<span class="t">${esc(t)}</span>${val != null ? `<span class="v">${esc(f2(val))}</span>` : ''}</div>`;
@@ -8188,14 +8203,14 @@ function dvHtmlTree() {
   const sec = (k, t, sub, faza) => `<div class="fe-sec${inch.has(k) ? ' inchis' : ''}" data-fes="${k}" title="${inch.has(k) ? 'Deschide' : 'Restrânge'} secțiunea"><span class="car">${inch.has(k) ? '▸' : '▾'}</span><span>${esc(t)}</span>${sub ? `<span class="fe-sub">${esc(sub)}</span>` : ''}${faza ? '<span class="fe-fz" title="Faza proiectului">faza</span>' : ''}</div>`;
   const nei = czNeincadrate().length, nL = czListe().length, pte = A.faza === 'PT';
   /* obiectele și listele lor, sub documentul principal al fazei (deviz general sau F1) */
-  const arbOb = () => {
+  const arbOb = (cen) => {
     let h = '';
     let capAnt = null;
     for (const o of czObiecteOrd()) {
       if (o.cap !== capAnt) { capAnt = o.cap; const c = CZ_CAPS.find((x) => x.k === o.cap); h += `<div class="dv-cap l2">${esc(c ? (c.k === '4' ? 'Cap. 4 – Investiția de bază' : c.k === '5.1' ? '5.1 – Organizare de șantier' : c.k === '2' ? 'Cap. 2 – Utilități' : c.nr + ' ' + c.t) : '')}</div>`; }
-      const r = R.get(o.id);
+      const r = (cen ? Rcz : R).get(o.id);
       h += nod('str:' + o.id, 2, { t: 'Ob', c: 'ob' }, czTextOb(o) || 'Obiect fără nume', r.tot, { title: 'Obiectul și listele lui: ' + (czTextOb(o) || ''), cls: !pte && feSimplu() && !feVz && dvSel === 'ob:' + o.id ? 'on' : '' });
-      for (const l of czLiniiOrd(o)) {
+      for (const l of cen ? czLiniiCz(o) : czLiniiOrd(o)) {
         const x = r.V.get(l.id); const den = String(l.den || '').trim() || czSlot(l.slot).t;
         if (l.f4) { h += nod('sl:' + o.id + ':' + l.id, 3, CZ_SIII.includes(l.slot) ? { t: 'F4', c: 'f4' } : { t: 'Ev' }, den, x.v, { k: l.slot, title: CZ_SIII.includes(l.slot) ? 'Lista F4 (utilaje, echipamente, dotări): ' + den : 'Evaluare (cantitate × preț)' }); continue; }
         if (l.lista) { h += nod('f3:' + o.id + ':' + l.id, 3, { t: 'F3', c: 'f3' }, den, x.v, { k: l.slot, cls: x.lipsa ? 'warn' : '', title: x.lipsa ? 'Lista ' + czDenLista(l.lista) + ' nu mai există în proiect' : 'Deschide antemăsurătoarea ' + czDenLista(l.lista) }); continue; }
@@ -8230,9 +8245,9 @@ function dvHtmlTree() {
   }
   /* 3. centralizatoare (editare) */
   let c3 = nod('f1', 1, { t: 'F1', c: 'f1' }, 'F1 – Centralizatorul pe obiectiv', null, { title: 'F1 editabil: obiectele pe capitole, rândurile F2 și listele lor, alte cheltuieli din F1' });
-  if (pte) c3 += arbOb();
+  if (pte) c3 += arbOb(true);
   c3 += nod('f2', 1, { t: 'F2', c: 'f2' }, 'F2 – Centralizatoarele pe obiect', null);
-  for (const o of czObiecteOrd()) c3 += nod('f2:' + o.id, 2, null, czTextOb(o) || 'Obiect fără nume', R.get(o.id).tot);
+  for (const o of czObiecteOrd()) c3 += nod('f2:' + o.id, 2, null, czTextOb(o) || 'Obiect fără nume', Rcz.get(o.id).tot);
   c3 += nod('f4', 1, { t: 'F4', c: 'f4' }, 'F4 – Utilaje, echipamente, dotări', null, { title: 'F4 – Listele cu utilaje, echipamente tehnologice, dotări' });
   for (const F of czListeF4()) c3 += nod('f4:' + F.l.id, 2, null, (czTextOb(F.o) || 'Obiect') + czSufix(F.l), R.get(F.o.id).V.get(F.l.id).v, { k: F.l.slot });
   c3 += nod('f6', 1, { t: 'F6', c: 'gr' }, 'F6 – Graficul general de realizare', null);
@@ -8829,13 +8844,15 @@ async function feListaNoua(oid, slot0) {
     o.linii.push(l); czSchimbat(false); feDupaLista(o); feFlash(o.id, l.id); return;
   }
   const leaga = async (fis, den) => {
-    const man = o.linii.find((l) => !l.lista && !l.f4 && !l.fis && l.slot === r.slot);
-    if (man) { man.lista = fis; man.den = den || man.den || czDenLista(fis); setTimeout(() => toast('Lista a luat locul rândului scris de mână de pe ' + r.slot + ', ca să nu se adune de două ori. Valoarea scrisă o readuci cu clic în căsuța valorii.', 6000), 3800); }
+    const ev = czRandEv(o, r.slot, den || czDenLista(fis));
+    const man = !ev && o.linii.find((l) => !l.lista && !l.f4 && !l.fis && l.slot === r.slot);
+    if (ev) { ev.listaM = fis; ev.den = ev.den || den || czDenLista(fis); }
+    else if (man) { man.lista = fis; man.den = den || man.den || czDenLista(fis); setTimeout(() => toast('Lista a luat locul rândului scris de mână de pe ' + r.slot + ', ca să nu se adune de două ori. Valoarea scrisă o readuci cu clic în căsuța valorii.', 6000), 3800); }
     else o.linii.push({ id: nid(), slot: r.slot, den: den || czDenLista(fis), lista: fis, val: '' });
     CZ.listeVazute = [...new Set([...(CZ.listeVazute || []), fis])];
     czMod = true; czNou = false; await czSalveaza();
   };
-  if (r.src === 'ex') { await leaga(r.ex, r.cat); feDupaLista(o); feFlash(o.id, (o.linii.find((l) => l.lista === r.ex) || {}).id, true); toast('Am pus lista ' + r.ex.replace(/\.json$/i, '') + ' pe ' + (czTextOb(o) || 'obiect') + '.'); return; }
+  if (r.src === 'ex') { await leaga(r.ex, r.cat); feDupaLista(o); feFlash(o.id, (o.linii.find((l) => czListaRand(l) === r.ex) || {}).id, true); toast('Am pus lista ' + r.ex.replace(/\.json$/i, '') + ' pe ' + (czTextOb(o) || 'obiect') + '.'); return; }
   if (r.src === 'imp') {
     await czSalveaza();
     const fis = await feImportaInProiect(czPr); if (!fis) return;
@@ -9793,7 +9810,7 @@ const feF4Ed = (L, gol) => (L.length ? L.map((F) => dvHtmlF4Ed(F.o, F.l)).join('
       feDoarDocumente('#cz-body');
     } else if (czVedere === 'f2') {
       const oF = dvObFoc();
-      v.innerHTML = oF ? feHtmlObEd(oF, czCalc(), 'F2') : feGol('Nu ai încă obiecte. Le adaugi din <b>F1</b>, cu <b>+ Obiect</b>.');
+      v.innerHTML = oF ? feHtmlObEd(oF, czCalcCz(), 'F2') : feGol('Nu ai încă obiecte. Le adaugi din <b>F1</b>, cu <b>+ Obiect</b>.');
     } else if (czVedere === 'f4') {
       const lF = dvLinieFoc(); v.innerHTML = feF4Ed(czListeF4().filter((F) => !lF.l || F.l.id === lF.l.id), '<p>Nu ai încă liste F4.</p><p class="mut">La un obiect, pe un rând de la 4.3–4.6 (utilaje, dotări, active necorporale), alege <b>Lista F4</b> ca sursă a valorii.</p>');
     } else if (czVedere === 'f1') feFaraDocumente('#cz-body');
@@ -10533,12 +10550,13 @@ function feVerifPred() {
   if (lipsa.length) add('warn', 'Antet incomplet: lipsește ' + lipsa.join(', '), 'pd');
   for (const a of CZ_ALTE) { const S = czAlteStare(a.k); if (S.conf) add('err', `F1 ${a.k} (${S.a.on ? f2(S.f1) : '„-”'}) diferă de devizul general (${f2(S.dg)})`, 'f1', 'Alege în F1, la „Alte cheltuieli”, ce valoare rămâne.'); }
   const nei = czNeincadrate().length; if (nei) add('warn', nei === 1 ? 'O listă din proiect nu e pe niciun obiect' : nei + ' liste din proiect nu sunt pe niciun obiect', 'nei');
-  const R_ = czCalc(); let eur = false;
+  const cen = tab === 'cz', R_ = cen ? czCalcCz() : czCalc(); let eur = false;
   for (const o of czObiecteOrd()) {
     const nume = czTextOb(o) || 'Obiect fără nume', nod = 'f2:' + o.id;
     if (!o.linii.length) { add('warn', nume + ': obiect fără rânduri', nod); continue; }
-    const r = R_.get(o.id);
-    for (const l of o.linii) {
+    const r = R_.get(o.id), ls = cen ? czLiniiCz(o) : o.linii;
+    if (!ls.length) { add('warn', nume + ': are doar evaluări, fără liste F3 pentru centralizatoare', nod); continue; }
+    for (const l of ls) {
       const x = r.V.get(l.id) || {}; const ce = nume + ' › ' + (String(l.den || '').trim() || czSlot(l.slot).t);
       if (x.lipsa) add('err', ce + ': lista legată nu mai există în proiect', nod);
       else if (x.eroare) add('err', ce + ': lista nu se poate citi', nod);
@@ -10594,10 +10612,10 @@ function feTotBar() {
     try {
       const M = dgModel(); const curs = czNum(CZ.antet.curs); const cu = M.tg.d + M.tg.e;
       const it = (k, v, u, cls) => `<div class="ft-i${cls ? ' ' + cls : ''}"><span class="k">${k}</span><span class="v"><b>${esc(f2(v))}</b>${u ? ` <span class="u">${u}</span>` : ''}</span></div>`;
-      let s = `<div class="ft-g"><span class="ft-t">Proiect</span>` + it('Total general', M.tg.d, 'lei fără TVA', 'ft-main') + it('Cu TVA', cu, 'lei') + it('C+M', M.cm.d, 'lei') + (curs ? it('În euro', cu / curs, 'cu TVA') : '') + `</div>`;
+      let s = `<div class="ft-g"><span class="ft-t">${p === 'cz' ? 'Deviz general' : 'Proiect'}</span>` + it('Total general', M.tg.d, 'lei fără TVA', 'ft-main') + it('Cu TVA', cu, 'lei') + it('C+M', M.cm.d, 'lei') + (curs ? it('În euro', cu / curs, 'cu TVA') : '') + `</div>`;
       const o = dvObFoc() || dvLinieFoc().o;
       if (o) {
-        const R = czCalc(), r = R.get(o.id), OB = dgObiecte(R), v = OB.get(o.id);
+        const R = p === 'cz' ? czCalcCz() : czCalc(), r = R.get(o.id), OB = dgObiecte(R), v = OB.get(o.id);
         if (r && v) s += `<div class="ft-g ft-ob"><span class="ft-t" title="${esc(czTextOb(o) || 'Obiect')}">${esc(czTextOb(o) || 'Obiect')}</span>` + it('Fără TVA', r.tot, 'lei', 'ft-main') + it('Cu TVA', r.tot + v.Ttot, 'lei') + it('C+M', r.cm, 'lei') + `</div>`;
       }
       el.innerHTML = s; el.hidden = false;
@@ -10673,14 +10691,15 @@ const czElAlte = { '3.5': '3.5.6', '5.1.2': '5.1.2', '6.2': '6.2' };
 function czFiltrat(tip) {
   const E = dgElig().e || {}; const ok = (v) => (tip === 'el' ? !!v : !v);
   /* rândurile eligibile parțial apar în ambele variante, fiecare cu partea ei (ca valoare scrisă, pentru că o listă nu se poate împărți) */
-  const fr = new Map(); let R = null;
+  const fr = new Map(); let R = null, Rcz = null;
   for (const x of dgModel().rows) if (dgElFrunza(x)) { const p = dgElPart(x); if (p != null) fr.set(dgElCheie(x), { p, d: x.d }); }
   const parte = (F, v) => { const el = r2(v * F.p / F.d); return tip === 'el' ? el : r2(v - el); };
-  const linii = (o) => {
+  const linii = (o, cen) => {
     const rest = new Map(), out = [];   // rotunjirea rămasă intră în ultimul rând cu valoare
-    o.linii.forEach((l) => {
+    (cen ? czLiniiCz(o) : o.linii).forEach((l) => {
       const k = czElCheieLinie(o, l), F = fr.get(k); if (!F) { if (ok(E[k])) out.push(l); return; }
-      R = R || czCalc(); const v = R.get(o.id).V.get(l.id).v; const z = rest.get(k) || { v: 0, s: 0, n: null };
+      if (cen) Rcz = Rcz || czCalcCz(); else R = R || czCalc();
+      const v = (cen ? Rcz : R).get(o.id).V.get(l.id).v; const z = rest.get(k) || { v: 0, s: 0, n: null };
       const n = Object.assign({}, l, { lista: '', f4: false, listaM: l.lista || l.listaM, val: parte(F, v) }); if (l.f4) n.elF4 = { v, p: n.val };
       z.v = r2(z.v + v); z.s = r2(z.s + n.val); if (v) z.n = n; rest.set(k, z); out.push(n);
     });
@@ -10688,7 +10707,7 @@ function czFiltrat(tip) {
     return out;
   };
   const C = Object.assign({}, CZ);
-  C.obiecte = CZ.obiecte.map((o) => Object.assign({}, o, { linii: linii(o) })).filter((o) => o.linii.length);
+  C.obiecte = CZ.obiecte.map((o) => Object.assign({}, o, { linii: linii(o), liniiCz: linii(o, true) })).filter((o) => o.linii.length);
   C.alte = {}; for (const k of new Set([...Object.keys(CZ.alte || {}), ...CZ_ALTE.map((x) => x.k)])) { const a = CZ.alte[k] || {}; const F = fr.get(czElAlte[k] || k); if (F) { const v = parte(F, czAlteVal(k).v); C.alte[k] = Object.assign({}, a, { on: v > 0.004, src: 'man', val: v }); continue; } C.alte[k] = ok(E[czElAlte[k] || k]) ? Object.assign({}, a) : Object.assign({}, a, { on: false, src: 'man', val: '' }); }
   return C;
 }
