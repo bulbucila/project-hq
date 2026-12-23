@@ -13,6 +13,7 @@ SDK = "12.16.0"
 
 def construieste(online):
     html = shell.replace("/*__CSS__*/", css)
+    html = html.replace("<!--__INCARCARE__-->", (root / "antemasuratori" / "incarcare.html").read_text(encoding="utf-8"))   # animația de încărcare, aceeași ca în antemăsurători
     if online:
         cfg = json.loads((root / "firebase-config.json").read_text(encoding="utf-8"))
         tags = "\n".join(f'<script src="https://www.gstatic.com/firebasejs/{SDK}/firebase-{m}-compat.js"></script>' for m in ("app", "auth", "firestore"))

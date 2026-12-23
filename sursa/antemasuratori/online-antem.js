@@ -421,8 +421,11 @@
   /* ---------- conectarea ---------- */
   const esteAdmin = () => !!(user && user.uid === ADMIN);
   let ecran = null;
-  function stare(t) { const e = ecran && ecran.querySelector('.on-stare'); if (e) e.textContent = t; const b = document.querySelector('#on-bara-stare'); if (b) b.textContent = t; }
+  function stare(t) { const e = ecran && ecran.querySelector('.on-stare'); if (e) e.textContent = t; const b = document.querySelector('#on-bara-stare'); if (b) b.textContent = t; if (t && window.incPagina) window.incPagina.text(t); }
+  /* animația de la deschiderea paginii (incarcare.html) ține până pornește aplicația sau până apare conectarea / o eroare */
+  function paginaInc(t) { if (!window.incarcare) return; if (window.incPagina) window.incPagina.text(t); else window.incPagina = window.incarcare(t, { plin: true, acum: true }); }
   function arataEcran(html) {
+    if (window.incPagina) { window.incPagina(); window.incPagina = null; }
     if (!ecran) {
       ecran = document.createElement('div'); ecran.id = 'on-ecran';
       document.body.appendChild(ecran);
@@ -489,10 +492,11 @@
       user = u;
       if (!u) { if (pornit) location.reload(); else ecranConectare(); return; }
       if (pornit) return;
-      arataEcran('<p class="on-sub">Se încarcă…</p>');
+      if (ecran) ecran.hidden = true;
+      paginaInc('Se încarcă baza de articole…');
       try {
         await incarcaFisier('date-articole.js');
-        pornit = true; ecran.hidden = true; bara(); gataRes({ user: u });
+        pornit = true; bara(); gataRes({ user: u });
       } catch (e) {
         console.error(e);
         ecranEroare(e.code === 'permission-denied' ? 'Contul ' + (u.email || '') + ' nu are acces la antemăsurători.' : e.message, esteAdmin() && /nu e încă încărcată/.test(e.message));

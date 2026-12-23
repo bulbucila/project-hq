@@ -13,8 +13,10 @@ function publicDin(d) {                               // ce vede cine are linkul
   p.registre = { intrari: (p.registre && p.registre.intrari) || [], verificari: [] };
   return p;
 }
+/* după conectare: animația stă peste pagină până vin primele date (la pornire e direct în pagină, din shell.html) */
+function gataIncarcare() { if (nor.inc) { nor.inc(); nor.inc = null; } }
 function arataEroare() {
-  stare();
+  gataIncarcare(); stare();
   if (S) return render();
   $('#main').innerHTML = `<div class="empty" style="padding:60px 20px"><p>${esc(nor.eroare || 'Nu mă pot conecta la baza de date.')}</p><button class="btn pri" data-act="reincearca">Încearcă din nou</button></div>`;
 }
@@ -60,7 +62,7 @@ function pornesteOnline() {
 }
 function aboneaza() {
   if (nor.unsub) { nor.unsub(); nor.unsub = null; }
-  opresteColab(); opresteValidari(); opresteMesaje();
+  gataIncarcare(); opresteColab(); opresteValidari(); opresteMesaje();
   const colab = nor.user ? colaboratorDupaUid(nor.user.uid) : null;
   const editor = !!nor.user && !colab;
   RO = !editor; nor.gata = false; nor.gol = false; nor.rev = 0; nor.ultim = null; nor.err = null;
@@ -69,12 +71,13 @@ function aboneaza() {
   if (ui.drawer) inchideDrawer(true);
   istoric.length = 0;
   if (MOD === 'anon') { S = normalizeaza({ proiecte: [], sarcini: [] }); nor.gata = true; aboneazaNoutati(); render(); stare(); return; }   // linkul e privat: fără cont nu se citește nimic
+  if (S || MOD === 'colab') nor.inc = incarcare('Se încarcă proiectele…');
   if (MOD === 'colab') return aboneazaColab(colab);
   const ref = nor.db.doc('hq/privat');
   let primul = true, dinCache = false, secv = 0;
   nor.unsub = ref.onSnapshot(async snap => {
     const nr = ++secv;
-    nor.gata = true; nor.eroare = null;
+    gataIncarcare(); nor.gata = true; nor.eroare = null;
     const cache = snap.metadata.fromCache, cacheAnt = dinCache; dinCache = cache;
     if (snap.metadata.hasPendingWrites) return;                 // ecoul local al propriei salvări
     if (!snap.exists) {
@@ -605,6 +608,7 @@ async function deschideAntem(pid) {
     if (nor.pending && !nor.scrie) scrieCloud();
     await new Promise(r => setTimeout(r, 100));
   }
+  const gata = incarcare('Deschid antemăsurătorile…', { acum: true }); setTimeout(gata, 15000);   // rămâne până apare pagina nouă; dacă plecarea e anulată, dispare singură
   location.href = 'antemasuratori/' + (pid ? '?p=' + encodeURIComponent(pid) : '');
 }
 
@@ -704,7 +708,7 @@ function opresteColab() {
 function aboneazaColab(c) {
   colab.c = c; S = normalizeaza({ proiecte: [], sarcini: [] }); ui.view = 'colab';
   colab.unsub = nor.db.doc('colab/' + c.uid).onSnapshot(s => {
-    nor.gata = true; nor.eroare = null; memSesiune('hq-reincarcat', null);
+    gataIncarcare(); nor.gata = true; nor.eroare = null; memSesiune('hq-reincarcat', null);
     try { colab.sarcini = s.exists ? JSON.parse(s.data().json) : []; colab.salvat = s.exists ? s.data().salvat || '' : ''; } catch (e) { colab.sarcini = []; }
     colab.gataS = s.exists; verificaNoiColab();                // până nu există copia, nu stabilesc ce e „văzut”
     render(); stare();
