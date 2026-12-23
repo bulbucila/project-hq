@@ -1136,7 +1136,10 @@ tr:hover > td > .fe-obact, .fe-obact:focus-within { opacity: 1; }
 .dg-capc .dg-ed tr.v4 td:nth-child(2) { padding-left: 36px; }
 .dg-capc .dg-ed tr.v2 td:first-child, .dg-capc .dg-ed tr.v3 td:first-child, .dg-capc .dg-ed tr.v4 td:first-child { color: var(--mut); }
 .dg-capc .dg-ed tr.g > td:nth-child(-n+2) { color: var(--mut); }
-.dg-capc .dg-ed td.dv-elc { text-align: center; } .dg-capc .dg-ed td.dv-elc .dv-elb { margin: 0; }
+.dg-capc .dg-ed td.dv-elc { text-align: left; padding-right: 0; } .dg-capc .dg-ed td.dv-elc .dv-elb { margin: 0; vertical-align: middle; }
+.dg-elpb { padding: 0 5px !important; min-width: 0 !important; font-size: 13px; line-height: 18px; color: var(--mut); opacity: .55; vertical-align: middle; } .dg-elpb:is(:hover, :focus-visible, .on) { opacity: 1; } .dg-elpb.on { color: var(--acc2); font-weight: 700; }
+.dg-elp { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; clear: both; font-size: 12px; font-weight: 400; color: var(--mut); }
+.dg-capc .dg-ed .dg-elp input { width: 92px; font-size: 12px; padding: 1px 4px; text-align: right; color: var(--tx); border: 0; border-bottom: 1px dashed var(--line3); border-radius: 0; background: none; }
 .fe-obcod { cursor: text; border-radius: 4px; } .fe-obcod:hover { background: var(--hover); }
 /* culorile pe niveluri în devizul general: titlurile albe, tot mai estompate în jos */
 .dg-capc .dg-capt { color: var(--tx); }
@@ -6605,9 +6608,9 @@ function czListeF4() {
   const out = []; let nf = 0;
   for (const k of CZ_SIII) for (const o of czObiecteOrd()) {
     const toate = czLiniiOrd(o).filter((l) => l.slot === k);
-    for (const l of toate.filter((x) => x.f4)) {
+    for (const l of toate.filter((x) => x.f4 || x.elF4)) {
       const art = (l.art || []).filter((a) => String(a.den || '').trim() || czNum(a.cant)).map((a) => Object.assign({}, a, { v: czValArt(a), nrFisa: a.fisa !== false ? ++nf : null }));
-      out.push({ o, l, k, titlu1: k + '. - ' + CZ_F4[k].t, titlu2: czTextOb(o) + (toate.length > 1 ? czSufix(l) : ''), art, tot: r2(art.reduce((x, a) => x + a.v, 0)) });
+      out.push({ o, l, k, titlu1: k + '. - ' + CZ_F4[k].t, titlu2: czTextOb(o) + (toate.length > 1 ? czSufix(l) : '') + (l.elF4 ? ' (' + (CZ_EL === 'ne' ? 'neeligibil' : 'eligibil') + ' parțial' + (CZ.cuPreturi ? ': ' + f2(l.elF4.p) + ' din ' + f2(l.elF4.v) + ' lei' : '') + ')' : ''), art, tot: r2(art.reduce((x, a) => x + a.v, 0)) });
     }
   }
   return out;
@@ -7082,6 +7085,7 @@ czPeCorpuri('click', async (ev) => {
     if (pl) { const den = await cereText('Obiect nou', 'Denumirea obiectului', '', 'Creează', true); if (!den) return; CZ.obiecte.push({ id: nid(), cap: pl[0], cod: czCodNou(pl[0]), den, linii: [] }); czSchimbat(true); return; }
     const r = dgAdaugaRand(b.dataset.k); czSchimbat(true); dgFocus(r); return;
   }
+  if (c === 'dg-elp') { const k = b.dataset.k; dgElpDesc = k; czRedeseneaza(); const i = $$('input[data-dgep]').find((x) => x.dataset.dgep === k); if (i) { i.focus(); i.select(); } return; }
   if (c === 'dg-flag') { const D = DG(); D.flag = D.flag || {}; const k = b.dataset.fk; if (D.flag[k]) delete D.flag[k]; else D.flag[k] = true; czSchimbat(true); return; }
   if (c === 'dg-x') {
     const o = CZ.obiecte.find((x) => x.id === b.dataset.o); if (!o) return;
@@ -7357,7 +7361,7 @@ function dgModel(ed) {   // ed = editorul: arată capitolul 7 și când nu e fol
   calcPend.sort((a, b) => ordine.indexOf(a.k) - ordine.indexOf(b.k)).forEach((x) => {
     const def = x.def; const L = dgL(def.k); const cu = dgCuTva(def);
     let d;
-    if (dgMod(def) === 'p') { if (dgPeElig(def)) x.elig = bazaEl(def.b); const b = x.elig ? r2(x.elig.reduce((a, y) => a + y.d, 0)) : baza(def.b), p = dgP(def) || 0; d = def.fl ? Math.floor(b * p / 100 + 1e-9) : r2(b * p / 100); x.base = b; x.p = p; }
+    if (dgMod(def) === 'p') { if (dgPeElig(def)) x.elig = bazaEl(def.b); const b = x.elig ? r2(x.elig.reduce((a, y) => a + dgElVal(y).d, 0)) : baza(def.b), p = dgP(def) || 0; d = def.fl ? Math.floor(b * p / 100 + 1e-9) : r2(b * p / 100); x.base = b; x.p = p; }
     else d = r2(czNum(L.val) || 0);
     x.d = d; x.e = cu ? r2(d * rate) : 0;
     refa();
@@ -7480,7 +7484,7 @@ function dgHtmlEd() {
   <div class="cz-card dg-caph"><div class="cz-h"><h3>Capitolele devizului general</h3><span class="sp"></span><span class="dg-sum">Total general <b>${esc(f2(M.tg.d))}</b> lei fără TVA · <b>${esc(f2(M.tg.d + M.tg.e))}</b> lei cu TVA${czNum(CZ.antet.curs) ? ' · ' + esc(f2((M.tg.d + M.tg.e) / czNum(CZ.antet.curs))) + ' euro' : ''} · C+M <b>${esc(f2(M.cm.d))}</b> lei</span></div>
   <p class="hint cz-intro fe-expl">Aici definești structura proiectului. La 1.2–1.4, 2, 4 și 5.1.1 adaugi obiecte cu <b>+ Obiect</b>; un clic pe obiect (<b>↗</b>) îi deschide devizul pe obiect, unde îi completezi rândurile și listele. Construcțiile și instalațiile lui vin la 4.1, montajul la 4.2, iar procurările la 4.3–4.6. Aceleași obiecte apar în F1–F6. Cotele și procentele se calculează singure; le poți trece pe valoare scrisă.</p>
 </div>`;
-  const TH = `<table class="dg-ed"><thead><tr><th style="width:74px">Nr.</th><th>Denumire</th><th class="n" style="width:108px">Valoare fără TVA</th><th class="n" style="width:104px">TVA</th><th class="n" style="width:106px">Cu TVA</th><th class="n dg-eur" style="width:94px" title="Valoarea fără TVA în euro, la cursul din Date proiect (nu se tipărește)">Euro</th>${EL ? '<th class="dg-af" style="width:46px" title="Cheltuială eligibilă">Elig.</th>' : ''}<th class="dg-kw" style="width:104px" title="Cheie pe rând (nu se tipărește): scrii una nouă sau alegi una deja scrisă${EL ? '; Bz / Cn / Ind încadrează rândul eligibil pentru indici' : ''}">Cheie</th></tr></thead><tbody>`;
+  const TH = `<table class="dg-ed"><thead><tr><th style="width:74px">Nr.</th><th>Denumire</th><th class="n" style="width:108px">Valoare fără TVA</th><th class="n" style="width:104px">TVA</th><th class="n" style="width:106px">Cu TVA</th><th class="n dg-eur" style="width:94px" title="Valoarea fără TVA în euro, la cursul din Date proiect (nu se tipărește)">Euro</th>${EL ? '<th class="dg-af" style="width:62px" title="Cheltuială eligibilă. Cu ½ scrii suma eligibilă, dacă rândul e eligibil doar parțial">Elig.</th>' : ''}<th class="dg-kw" style="width:${EL ? 88 : 104}px" title="Cheie pe rând (nu se tipărește): scrii una nouă sau alegi una deja scrisă${EL ? '; Bz / Cn / Ind încadrează rândul eligibil pentru indici' : ''}">Cheie</th></tr></thead><tbody>`;
   const FL = D.flag || {};
   const flBtn = (k) => `<button class="ghost dg-flag${FL[k] ? ' on' : ''}" data-c="dg-flag" data-fk="${esc(k)}" title="${FL[k] ? 'Rând marcat. Click = scoate marcajul' : 'Marchează rândul'}">⚑</button>`;
   const cuFlag = (html, k) => html.replace('<tr class="', '<tr class="' + (FL[k] ? 'dg-mk ' : ''));
@@ -7500,7 +7504,7 @@ function dgHtmlEd() {
     if (x.tip === 'row') nivAnt = x.niv || 1;
     if (x.tip === 'cap') { h += `<div class="cz-card dg-capc" style="--af:${EL ? 154 : 108}px"><div class="dg-capt">${x.n === 2 ? '<button class="ghost dg-add" data-c="dg-add" data-k="2" title="Rețea sau racord nou (devine obiect, apare și în F1/F2)">+</button>' : ''}CAPITOLUL ${x.n} — ${esc(x.t.replace(/^CAPITOLUL \d+ - /, ''))}</div>${TH}`; continue; }
     if (x.tip === 'tot') { h += `<tr class="t"><td></td><td>${esc(x.t)}</td><td class="n">${esc(f2(x.d))}</td><td class="n">${esc(f2(x.e))}</td><td class="n">${esc(f2(x.f))}</td>${eur(x.d)}${EL ? '<td class="dg-af"></td>' : ''}<td class="dg-kw"></td></tr></tbody></table></div>`; continue; }
-    if (x.tip === 'ob') { h += dgCuLeg(fara3(cuFlag(dgHtmlRandOb(x), obK(x))).replace(/<\/tr>$/, ext(x.d, obK(x), x) + '</tr>').replace('<tr class="', '<tr class="v' + Math.min(nivAnt + 1, 4) + ' '), x); continue; }
+    if (x.tip === 'ob') { h += dgCuLeg(dgCuParte(fara3(cuFlag(dgHtmlRandOb(x), obK(x))), x).replace(/<\/tr>$/, ext(x.d, obK(x), x) + '</tr>').replace('<tr class="', '<tr class="v' + Math.min(nivAnt + 1, 4) + ' '), x); continue; }
     const def = x.def; const L = dgL(def.k);
     let calc = '', valc = esc(f2(x.d));
     if (x.calc) {
@@ -7510,11 +7514,11 @@ function dgHtmlEd() {
       else valc = `${esc(f2(x.d))}<span class="cz-mut" title="Baza: ${x.elig ? 'cheltuielile eligibile din ' : ''}${esc(DG_BAZE[def.b].t)}">din ${x.elig ? 'eligibil' : def.b === 'cm' ? 'C+M' : 'bază'} = ${esc(f2(x.base))}</span>`;
     } else if (x.man) valc = `<input data-dgv="${def.k}" class="czn" value="${esc(czAfisVal(L.val))}" placeholder="0,00">`;
     if (x.plus && !x.src) calc = '';
-    if (x.src) { h += dgCuLeg(fara3(cuFlag(dgHtmlRandOb(x, true), obK(x))).replace(/<\/tr>$/, ext(x.d, obK(x), x) + '</tr>').replace('<tr class="', '<tr class="v' + Math.min(x.niv || 1, 4) + (x.kids && x.kids.length ? ' g' : '') + ' ').replace(/^(<tr[^>]*><td[^>]*>)/, (m) => m + (x.plus ? addBtn(x.plus) : '')), x); continue; }
+    if (x.src) { h += dgCuLeg(dgCuParte(fara3(cuFlag(dgHtmlRandOb(x, true), obK(x))), x).replace(/<\/tr>$/, ext(x.d, obK(x), x) + '</tr>').replace('<tr class="', '<tr class="v' + Math.min(x.niv || 1, 4) + (x.kids && x.kids.length ? ' g' : '') + ' ').replace(/^(<tr[^>]*><td[^>]*>)/, (m) => m + (x.plus ? addBtn(x.plus) : '')), x); continue; }
     const tvaCell = x.man || x.calc ? (def.ft ? '<span class="mut">fără TVA</span>' : `<input data-dgt="${def.k}" class="czn" value="${esc(f2(x.e))}" title="Scrie 0 dacă rândul nu are TVA. Golește căsuța ca TVA-ul să se calculeze din nou.">`) : esc(f2(x.e));
     const b = x.niv <= 1;
     const edit = x.man || x.calc;
-    h += `<tr class="v${Math.min(x.niv || 1, 4)}${x.kids && x.kids.length ? ' g' : ''}${b ? ' b' : ''}${x.niv >= 3 ? ' n3' : ''}${edit && FL[def.k] ? ' dg-mk' : ''}${x.niv > 1 && (x.man || (x.calc && dgMod(def) === 'v')) ? ' dg-cp' : ''}"${def.lege ? ` title="${esc(def.lege)}"` : ''}><td>${x.plus ? addBtn(x.plus) : ''}${esc(x.k)}</td><td>${esc(x.t)}${def.lege ? `<span class="cz-mut">${esc(def.lege)}</span>` : ''}${calc ? `<span class="dg-calc">${calc}</span>` : ''}</td><td class="n">${valc}</td><td class="n">${tvaCell}</td><td class="n">${esc(f2(x.f))}</td>${ext(x.d, edit ? def.k : '', x)}</tr>`;
+    h += `<tr class="v${Math.min(x.niv || 1, 4)}${x.kids && x.kids.length ? ' g' : ''}${b ? ' b' : ''}${x.niv >= 3 ? ' n3' : ''}${edit && FL[def.k] ? ' dg-mk' : ''}${x.niv > 1 && (x.man || (x.calc && dgMod(def) === 'v')) ? ' dg-cp' : ''}"${def.lege ? ` title="${esc(def.lege)}"` : ''}><td>${x.plus ? addBtn(x.plus) : ''}${esc(x.k)}</td><td>${esc(x.t)}${def.lege ? `<span class="cz-mut">${esc(def.lege)}</span>` : ''}${calc ? `<span class="dg-calc">${calc}</span>` : ''}${dgElParteHtml(x)}</td><td class="n">${valc}</td><td class="n">${tvaCell}</td><td class="n">${esc(f2(x.f))}</td>${ext(x.d, edit ? def.k : '', x)}</tr>`;
   }
   h += `<div class="cz-card dg-capc dg-tg" style="--af:${EL ? 154 : 108}px">${TH.replace('<thead>', '<thead class="dg-th0">')}<tr class="t"><td></td><td>TOTAL GENERAL</td><td class="n">${esc(f2(M.tg.d))}</td><td class="n">${esc(f2(M.tg.e))}</td><td class="n">${esc(f2(M.tg.d + M.tg.e))}</td>${eur(M.tg.d)}${EL ? '<td class="dg-af"></td>' : ''}<td class="dg-kw"></td></tr>
   <tr class="t"><td></td><td>din care C+M (1.2 + 1.3 + 1.4 + 2 + 4.1 + 4.2 + 5.1.1)</td><td class="n">${esc(f2(M.cm.d))}</td><td class="n">${esc(f2(M.cm.e))}</td><td class="n">${esc(f2(M.cm.d + M.cm.e))}</td>${eur(M.cm.d)}${EL ? '<td class="dg-af"></td>' : ''}<td class="dg-kw"></td></tr></tbody></table></div>
@@ -7818,7 +7822,7 @@ async function dgExportExcel() {
     } else if (x.kids && x.kids.length) {
       const ks = x.kids.map((y) => y.row); d = valF(ks.map((k) => 'D' + k).join('+'), x.d); e = valF(ks.map((k) => 'E' + k).join('+'), x.e);
     } else if (x.calc && dgMod(x.def) === 'p') {
-      const p = x.p || 0; const baz = x.elig ? x.elig.map((y) => 'D' + y.row).join('+') || '0' : bazaF(x.def.b);
+      const p = x.p || 0; const baz = x.elig ? x.elig.map((y) => (dgElPart(y) == null ? 'D' + y.row : dgElPart(y))).join('+') || '0' : bazaF(x.def.b);
       d = valF(x.def.fl ? 'FLOOR((' + baz + ')*' + p + '/100,1)' : 'ROUND((' + baz + ')*' + p + '/100,2)', x.d); e = tvaE(row, x);
     } else { d = x.d; e = x.def ? tvaE(row, x) : valF('ROUND(D' + row + '*$I$4,2)', x.e); }
     randVal(ws, row, nr, txt, d, e, { b, i: x.tip === 'ob' });
@@ -8809,6 +8813,12 @@ const feEvCap = (o) => (o.cap === '4' ? '4.1 - ' : '') + (czTextOb(o) || '');
 
 /* ---------- eligibil: bifă pe rând; cheia Bz / Cn / Ind e opțională, pentru verificarea indicilor ---------- */
 const dgElEste = (x) => !!dgElig().e[dgElCheie(x)];
+/* cât din rând e eligibil, fără TVA (d) și TVA (e): tot rândul sau doar suma scrisă în elig.p (cel mult cât rândul) */
+const dgElPart = (x) => { const p = dgElEste(x) ? czNum((dgElig().p || {})[dgElCheie(x)]) : null; return p != null && x.d > 0 && p < x.d ? Math.max(0, r2(p)) : null; };
+function dgElVal(x) {
+  if (!dgElEste(x)) return { d: 0, e: 0 };
+  const p = dgElPart(x); return p == null ? { d: x.d || 0, e: x.e || 0 } : { d: p, e: r2((x.e || 0) * p / x.d) };
+}
 const DG_EL_CHEI = [['', 'cheie'], ['Bz', 'Bz'], ['Cn', 'Cn'], ['Ind', 'Ind']];   // Bz = bază, Cn = conexe, Ind = indirecte
 
 /* ---------- verificări: dashboardul devizelor (ca în coloanele K, L, M ale devizului general) ---------- */
@@ -8926,7 +8936,7 @@ function feCheieSlot(t) {
   return null;
 }
 function feParseDevize(wb) {
-  const X = window.XLSX; const R = { antet: {}, ob: [], dg: new Map(), el: [], ach: [], ev: [], gr: {}, rap: [] };
+  const X = window.XLSX; const R = { antet: {}, ob: [], dg: new Map(), el: [], elp: new Map(), ach: [], ev: [], gr: {}, rap: [] };
   const foaie = (ws) => { const rg = X.utils.decode_range(ws['!ref'] || 'A1:A1'); const V = (r, c) => { const x = ws[X.utils.encode_cell({ r, c })]; return x ? x.v : undefined; }; const S = (r, c) => { const v = V(r, c); return v == null ? '' : String(v).replace(/\s+/g, ' ').trim(); }; const N = (r, c) => { const v = V(r, c); return typeof v === 'number' ? v : (typeof v === 'string' && /^\s*-?[\d.,]+\s*$/.test(v) ? czNum(v.trim()) : null); }; return { rg, V, S, N }; };
   const parteOb = (rest, cap) => {   // „Obiect 1 - Amenajare” / „1. Desfacere construcții” / „Lucrări …”
     let m = /^(Obiect\s*\d+)\s*[-–]\s*(.+)$/i.exec(rest); if (m) return { cod: m[1].replace(/\s+/, ' '), den: m[2].trim() };
@@ -8937,6 +8947,11 @@ function feParseDevize(wb) {
   for (const nume of wb.SheetNames) {
     const ws = wb.Sheets[nume]; if (!ws || !ws['!ref']) continue; const { rg, S, N } = foaie(ws);
     const sus = []; for (let r = rg.s.r; r <= Math.min(rg.e.r, 14); r++) sus.push(S(r, 1));
+    /* foaia „Eligibil”: valorile eligibile pe rând (unele rânduri sunt eligibile doar parțial) */
+    if (/^eligibil$/i.test(nume)) {
+      for (let r = rg.s.r; r <= rg.e.r; r++) { const B = S(r, 1), D = N(r, 3); const m = /^\d+(\.\d+)+\.?$/.test(B) ? [0, B.replace(/\.$/, '')] : /^(\d+(?:\.\d+)+)\.?\s/.exec(S(r, 2)); if (m && D != null) R.elp.set(m[1], r2(D)); }
+      continue;
+    }
     /* devizul general */
     if (/^deviz general/i.test(nume)) {
       R.antet.obiectiv = S(7, 1); R.antet.adresa = S(8, 1);
@@ -9093,7 +9108,7 @@ function feAplicaDevize(R, grafic) {
   M = dgModel();
   const tg = R.dg.get('TG'); for (const [k, v] of R.dg) { const x = M.rows.find((y) => !y.src && y.k === k && y.tip === 'row'); if (x && /^\d$/.test(k) === false && x.niv <= 1 && Math.abs((x.d || 0) - v) > 1) rap.push(k + ' ' + x.t + ': ' + f2(x.d) + ' lei în aplicație, ' + f2(v) + ' în fișier'); }
   /* eligibilitatea */
-  const E = dgElig(); E.e = {}; E.k = {}; if (R.antet.tvaEl != null) E.tva = R.antet.tvaEl;
+  const E = dgElig(); E.e = {}; E.k = {}; E.p = {}; if (R.antet.tvaEl != null) E.tva = R.antet.tvaEl;
   const secX = (x) => { const w = x.src.w; if (w === 'tot') return x.src.o.cap === '4' ? '4.1' : x.src.o.cap; if (w === 'tI') return '4.1'; if (w === 'tII') return '4.2'; if (/^ln:/.test(w)) { const l = x.src.o.linii.find((y) => 'ln:' + y.id === w); return l ? l.slot.split('.').slice(0, 2).join('.') : ''; } return w.split('.').slice(0, 2).join('.'); };
   let nE = 0;
   for (const x of M.rows) {
@@ -9105,7 +9120,7 @@ function feAplicaDevize(R, grafic) {
       if (!rec) { const kc = o.cap === '5.1' ? '5.1.1' : o.cap; rec = R.el.find((r) => r.cod === kc); }
     } else rec = R.el.find((r) => r.cod === x.k);
     if (!rec) continue; const k = dgElCheie(x);
-    if (rec.E) { E.e[k] = true; nE++; } if (rec.key) E.k[k] = rec.key;
+    if (rec.E) { E.e[k] = true; nE++; const p = x.src ? null : R.elp.get(x.k); if (p > 0 && p < (x.d || 0) - 0.005) E.p[k] = p; } if (rec.key) E.k[k] = rec.key;
   }
   if (nE) E.on = true;
   if (R.antet.buget) feFin().buget = R.antet.buget;
@@ -9759,7 +9774,7 @@ function dgModelEl(tip, M) {
   const calc = (x) => {
     const c = mp.get(x); if (!c || c._ok) return c || { d: 0, e: 0 };
     if (dgElFrunza(x)) {
-      const el = dgElEste(x); const de = el ? x.d : 0, ee = el && cuT ? x.e : 0;
+      const pv = dgElVal(x); const de = pv.d, ee = cuT ? pv.e : 0;
       if (tip === 'el') { c.d = de; c.e = ee; } else { c.d = r2(x.d - de); c.e = r2(x.e - ee); }
     } else if (x.kids) { const ks = x.kids.map(calc); c.d = r2(ks.reduce((a, y) => a + y.d, 0)); c.e = r2(ks.reduce((a, y) => a + y.e, 0)); }
     if (c.d != null) c.f = r2((c.d || 0) + (c.e || 0));
@@ -9780,7 +9795,7 @@ function dgElSume(M) {
   for (const x of M.rows) {
     if (!dgElFrunza(x) || (!x.d && !x.e)) continue;
     const c = dgElCat(x);
-    if (dgElEste(x)) { const f = r2(x.d + (cuT ? x.e : 0)); if (S[c]) { S[c].d = r2(S[c].d + x.d); S[c].f = r2(S[c].f + f); } S.el.d = r2(S.el.d + x.d); S.el.f = r2(S.el.f + f); if (!cuT) { S.ne.f = r2(S.ne.f + x.e); } }
+    if (dgElEste(x)) { const v = dgElVal(x), f = r2(v.d + (cuT ? v.e : 0)); if (S[c]) { S[c].d = r2(S[c].d + v.d); S[c].f = r2(S[c].f + f); } S.el.d = r2(S.el.d + v.d); S.el.f = r2(S.el.f + f); S.ne.d = r2(S.ne.d + x.d - v.d); S.ne.f = r2(S.ne.f + x.d + x.e - f); }
     else { S.ne.d = r2(S.ne.d + x.d); S.ne.f = r2(S.ne.f + x.d + x.e); S.fara++; }
   }
   return S;
@@ -9798,14 +9813,23 @@ function dgHtmlElSum(M) {
   ${S.Bz.f || S.Cn.f ? rd('&nbsp;&nbsp;&nbsp;&nbsp;de bază (Bz)', S.Bz) + rd('&nbsp;&nbsp;&nbsp;&nbsp;conexe (Cn)', S.Cn, S.Bz.f ? (pr(S.Cn.f, S.Bz.f).replace(' · ', '') + ' din cheltuielile de bază') : '') : ''}
   ${S.Ind.f ? rd('&nbsp;&nbsp;indirecte (Ind)', S.Ind, dir.f ? (pr(S.Ind.f, dir.f).replace(' · ', '') + ' din cheltuielile directe') : '') : ''}
   ${rd('<b>Total neeligibil</b>', S.ne, dgElig().tva === false ? 'include TVA-ul cheltuielilor eligibile' : '')}
-  </tbody></table><p class="hint fe-expl">Rândurile nebifate sunt neeligibile. Cheia Bz / Cn / Ind e opțională: o folosești când programul cere încadrarea în indici (vezi Verificări). Procentele (5.1.2, 5.2, 5.3, cap. 7) se împart după rândul lor din devizul general, nu se recalculează pe baza eligibilă. La 7.1 poți alege în devizul general ca procentul să se aplice doar cheltuielilor eligibile.</p></div>`;
+  </tbody></table><p class="hint fe-expl">Rândurile nebifate sunt neeligibile. Dacă un rând e eligibil doar parțial, apeși ½ lângă bifă și scrii suma eligibilă fără TVA; restul rândului e neeligibil, iar TVA-ul se împarte proporțional. Cheia Bz / Cn / Ind e opțională: o folosești când programul cere încadrarea în indici (vezi Verificări). Procentele (5.1.2, 5.2, 5.3, cap. 7) se împart după rândul lor din devizul general, nu se recalculează pe baza eligibilă. La 7.1 poți alege în devizul general ca procentul să se aplice doar cheltuielilor eligibile.</p></div>`;
 }
+let dgElpDesc = '';   // rândul la care tocmai s-a deschis căsuța sumei eligibile
+/* sub denumire: cât din rând e eligibil (doar la rândurile eligibile parțial) */
+function dgElParteHtml(x) {
+  if (!dgElig().on || !dgElFrunza(x) || !dgElEste(x)) return '';
+  const k = dgElCheie(x), p = (dgElig().p || {})[k]; if (p == null && dgElpDesc !== k) return '';
+  const v = dgElVal(x).d, mare = czNum(p) != null && czNum(p) > r2(x.d || 0);
+  return `<span class="dg-elp">din care eligibil <input data-dgep="${esc(k)}" class="czn" value="${esc(typeof p === 'number' ? f2(p) : p || '')}" placeholder="suma fără TVA" aria-label="Suma eligibilă, fără TVA" title="Suma eligibilă fără TVA. Golește căsuța ca să fie eligibil tot rândul.">${mare ? '<span class="fe-st w">depășește rândul, se ia tot rândul</span>' : p != null ? `<span>neeligibil ${esc(f2(x.d - v))}</span>` : ''}</span>`;
+}
+const dgCuParte = (html, x) => { const s = dgElParteHtml(x); return s ? html.replace(/^(<tr[^>]*><td[^>]*>[^]*?<\/td><td[^>]*>[^]*?)(<\/td>)/, (m, a, z) => a + s + z) : html; };
 /* selectul de eligibilitate dintr-un rând al paginii de completare */
 function dgElTd(x) {
   if (!dgElig().on) return '';
   if (!dgElFrunza(x)) return '<td></td>';
   const k = dgElCheie(x), c = dgElCat(x), e = dgElEste(x);
-  return `<td class="dv-elc"><label class="ck dv-elb${e ? ' e' : ''}" title="Cheltuială eligibilă (cheia Bz / Cn / Ind, opțională, o scrii în coloana Cheie)"><input type="checkbox" data-dgeb="${esc(k)}"${e ? ' checked' : ''}></label></td>`;
+  return `<td class="dv-elc"><label class="ck dv-elb${e ? ' e' : ''}" title="Cheltuială eligibilă (cheia Bz / Cn / Ind, opțională, o scrii în coloana Cheie)"><input type="checkbox" data-dgeb="${esc(k)}"${e ? ' checked' : ''}></label>${e ? `<button class="ghost dg-elpb${dgElPart(x) != null ? ' on' : ''}" data-c="dg-elp" data-k="${esc(k)}" title="Eligibil doar parțial: scrii cât din rând e eligibil" aria-label="Eligibil doar parțial">½</button>` : ''}</td>`;
 }
 
 /* ---------- devize: eșalonarea costurilor pe luni (graficul de realizare, valoric), cu toate obiectele ---------- */
@@ -10090,7 +10114,8 @@ function dgEv(ev) {
     D[k] = t.value; czSchimbat(false); return true;
   }
   if (t.dataset.dgel) { if (!fin) return true; const E = dgElig(); E[t.dataset.dgel] = t.checked; czSchimbat(true); return true; }
-  if (t.dataset.dgeb != null && t.type === 'checkbox') { if (!fin) return true; const E = dgElig(); if (t.checked) E.e[t.dataset.dgeb] = true; else delete E.e[t.dataset.dgeb]; czSchimbat(true); return true; }
+  if (t.dataset.dgeb != null && t.type === 'checkbox') { if (!fin) return true; const E = dgElig(); if (t.checked) E.e[t.dataset.dgeb] = true; else { delete E.e[t.dataset.dgeb]; if (E.p) delete E.p[t.dataset.dgeb]; } dgElpDesc = ''; czSchimbat(true); return true; }
+  if (t.dataset.dgep != null) { const E = dgElig(), v = czNum(t.value); E.p = E.p || {}; if (v == null || v < 0) delete E.p[t.dataset.dgep]; else E.p[t.dataset.dgep] = fin ? v : t.value; if (fin) dgElpDesc = ''; czSchimbat(fin); return true; }
   if (t.dataset.dgek != null && t.dataset.dgek !== undefined && t.tagName === 'SELECT') { if (!fin) return true; const E = dgElig(); if (t.value) E.k[t.dataset.dgek] = t.value; else delete E.k[t.dataset.dgek]; czSchimbat(true); return true; }
   if (t.dataset.gr === 'f6') { if (!fin) return true; dgGr().f6 = t.checked; czSchimbat(true); return true; }
   if (t.dataset.gr === 'n') { if (!fin) return true; dgGr().n = Math.max(3, Math.min(72, parseInt(t.value, 10) || 24)); czSchimbat(true); return true; }
@@ -10280,9 +10305,24 @@ function czElCheieLinie(o, l) {
 const czElAlte = { '3.5': '3.5.6', '5.1.2': '5.1.2', '6.2': '6.2' };
 function czFiltrat(tip) {
   const E = dgElig().e || {}; const ok = (v) => (tip === 'el' ? !!v : !v);
+  /* rândurile eligibile parțial apar în ambele variante, fiecare cu partea ei (ca valoare scrisă, pentru că o listă nu se poate împărți) */
+  const fr = new Map(); let R = null;
+  for (const x of dgModel().rows) if (dgElFrunza(x)) { const p = dgElPart(x); if (p != null) fr.set(dgElCheie(x), { p, d: x.d }); }
+  const parte = (F, v) => { const el = r2(v * F.p / F.d); return tip === 'el' ? el : r2(v - el); };
+  const linii = (o) => {
+    const rest = new Map(), out = [];   // rotunjirea rămasă intră în ultimul rând cu valoare
+    o.linii.forEach((l) => {
+      const k = czElCheieLinie(o, l), F = fr.get(k); if (!F) { if (ok(E[k])) out.push(l); return; }
+      R = R || czCalc(); const v = R.get(o.id).V.get(l.id).v; const z = rest.get(k) || { v: 0, s: 0, n: null };
+      const n = Object.assign({}, l, { lista: '', f4: false, listaM: l.lista || l.listaM, val: parte(F, v) }); if (l.f4) n.elF4 = { v, p: n.val };
+      z.v = r2(z.v + v); z.s = r2(z.s + n.val); if (v) z.n = n; rest.set(k, z); out.push(n);
+    });
+    rest.forEach((z, k) => { if (!z.n) return; const dif = r2(parte(fr.get(k), z.v) - z.s); if (dif) { z.n.val = r2(z.n.val + dif); if (z.n.elF4) z.n.elF4.p = z.n.val; } });
+    return out;
+  };
   const C = Object.assign({}, CZ);
-  C.obiecte = CZ.obiecte.map((o) => Object.assign({}, o, { linii: o.linii.filter((l) => ok(E[czElCheieLinie(o, l)])) })).filter((o) => o.linii.length);
-  C.alte = {}; for (const k of new Set([...Object.keys(CZ.alte || {}), ...CZ_ALTE.map((x) => x.k)])) { const a = CZ.alte[k] || {}; C.alte[k] = ok(E[czElAlte[k] || k]) ? Object.assign({}, a) : Object.assign({}, a, { on: false, src: 'man', val: '' }); }
+  C.obiecte = CZ.obiecte.map((o) => Object.assign({}, o, { linii: linii(o) })).filter((o) => o.linii.length);
+  C.alte = {}; for (const k of new Set([...Object.keys(CZ.alte || {}), ...CZ_ALTE.map((x) => x.k)])) { const a = CZ.alte[k] || {}; const F = fr.get(czElAlte[k] || k); if (F) { const v = parte(F, czAlteVal(k).v); C.alte[k] = Object.assign({}, a, { on: v > 0.004, src: 'man', val: v }); continue; } C.alte[k] = ok(E[czElAlte[k] || k]) ? Object.assign({}, a) : Object.assign({}, a, { on: false, src: 'man', val: '' }); }
   return C;
 }
 /* rulează fn pe proiectul restrâns la cheltuielile eligibile ('el') sau neeligibile ('ne');
