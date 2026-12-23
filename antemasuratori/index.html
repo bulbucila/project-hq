@@ -1233,6 +1233,28 @@ body[data-mod=proiect] .fe-lay { grid-template-columns: 390px minmax(0, 1fr); }
   .rev-list > button.on { background: var(--hover); box-shadow: inset 3px 0 0 var(--acc); }
   .rev-list .rv-n { font-weight: 650; min-width: 46px; }
   .rev-list .rv-t small { display: block; color: var(--mut); font-size: 12px; }
+.rvc-mod { max-width: 1040px; width: calc(100% - 40px); }
+.rvc-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 2px 0 10px; font-size: 13px; }
+.rvc-bar select { margin-left: 6px; max-width: 300px; } .rvc-bar .sp { flex: 1; } .rvc-bar .ck { display: flex; gap: 5px; align-items: center; color: var(--tx2); }
+.rvc-sum { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding: 9px 12px; border-radius: var(--rb); background: var(--panel2); border: 1px solid var(--line3); margin-bottom: 10px; font-size: 13px; }
+.rvc-sum b { font-size: 15px; font-variant-numeric: tabular-nums; } .rvc-sum .dd { font-weight: 650; font-variant-numeric: tabular-nums; }
+.rvc-sum.up .dd { color: var(--rdtx); } .rvc-sum.dn .dd { color: var(--grtx); }
+.rvc-wrap { max-height: 58vh; overflow: auto; border: 1px solid var(--line3); border-radius: var(--rb); }
+table.rvc { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+table.rvc th { position: sticky; top: 0; background: var(--panel2); text-align: right; font-weight: 600; color: var(--mut); padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.rvc th:first-child { text-align: left; }
+table.rvc td { padding: 4px 8px; border-bottom: 1px solid var(--line3); vertical-align: top; }
+table.rvc td:first-child { padding-left: calc(8px + var(--niv, 1) * 14px - 14px); }
+table.rvc td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; width: 1%; }
+table.rvc td.d, table.rvc td.p { color: var(--mut); } table.rvc td.up { color: var(--rdtx); } table.rvc td.dn { color: var(--grtx); } table.rvc td.d.up, table.rvc td.d.dn { font-weight: 600; }
+tr.rvc-cap td { font-weight: 650; background: var(--bg2); padding-top: 7px; } tr.rvc-g td:first-child { color: var(--tx2); font-weight: 600; }
+tr.rvc-r:not(.sch) td, tr.rvc-ob:not(.sch) td { color: var(--mut); }
+tr.rvc-l td { font-size: 12px; color: var(--tx2); background: var(--panel2); } tr.rvc-l td:first-child { padding-left: 64px; }
+tr.rvc-l .sl { display: inline-block; min-width: 40px; color: var(--mut); font-size: 11px; margin-right: 6px; }
+tr.rvc-t td { font-weight: 700; border-top: 2px solid var(--line); background: var(--bg2); }
+.rvc-tg { border: 0; background: none; padding: 0 4px 0 0; margin-left: -16px; width: 16px; cursor: pointer; color: var(--mut); font-size: 11px; }
+.rvc-not { font-size: 12px; margin: 8px 10px; }
+@media print { body.rvc-print > *:not(.modal-bg) { display: none !important; } body.rvc-print .modal-bg { position: static; background: none; display: block; } body.rvc-print .rvc-mod { max-width: none; width: auto; max-height: none; overflow: visible; box-shadow: none; border: 0; padding: 0; } body.rvc-print .rvc-wrap { max-height: none; overflow: visible; border: 0; } body.rvc-print .mact, body.rvc-print .rvc-bar .ck, body.rvc-print .rvc-tg { display: none !important; } }
   .rev-list .rv-sep { height: 1px; background: var(--line); margin: 4px 2px; }
   .rev-ban { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 14px; margin: 8px 14px 0; border: 1px solid var(--accb); background: var(--accl); color: var(--tx); border-radius: var(--r); font-size: 13px; }
   .rev-ban[hidden] { display: none; }
@@ -10018,12 +10040,113 @@ async function revReia() {
   czSchimbat(true); revBanner(); dvTreeRender();
   toast('Lucrezi în ' + revNr(meta.nr) + ', pornind de la ' + revNr(din.nr) + '.', 4000);
 }
+/* ---------- comparația a două revizii: devizul general rând cu rând, obiectele cu rândurile lor F2 ---------- */
+async function revCiteste(n) {
+  const R = revInfo(), lucru = REV_V ? REV_V.lucru : CZ;
+  if (n === R.nr) return { nr: n, cz: lucru, vo: null, data: null, nota: 'în lucru' };
+  const pr = gasestePr(czPr); if (!pr) throw new Error('proiectul nu e deschis');
+  const s = JSON.parse(await (await (await pr.dir.getFileHandle(revFis(n))).getFile()).text());
+  return { nr: n, cz: czNormalizeaza(s.cz), vo: s.vo || {}, data: s.data, nota: s.nota || '' };
+}
+const revLinieIn = (l, w) => w === 'tot' || (w === 'tI' ? CZ_SI.includes(l.slot) : w === 'tII' ? l.slot === '4.2' : w.startsWith('ln:') ? l.id === w.slice(3) : l.slot === w);
+/* valorile unei revizii, calculate cu aceleași funcții ca devizul general */
+function revModel(V) {
+  const sC = CZ, sR = REV_V;
+  try {
+    CZ = V.cz; REV_V = V.vo ? { nr: V.nr, vo: V.vo, lucru: sR ? sR.lucru : sC } : null;
+    const M = dgModel(); const rate = dgTva(); const rows = new Map(), ord = []; let cap = 0;
+    const put = (key, o) => { if (rows.has(key)) return; o.key = key; o.cap = cap; rows.set(key, o); ord.push(key); };
+    for (const x of M.rows) {
+      if (x.tip === 'cap') { cap = x.n; put('C' + x.n, { tip: 'cap', t: x.t, d: x.tot.d, f: x.tot.f }); continue; }
+      if (x.tip === 'tot') continue;
+      if (x.tip === 'ob') put('ob:' + x.o.id + ':' + x.src.w, { tip: 'ob', t: (x.pref ? '' : x.nr ? x.nr + ' ' : '') + x.t, d: x.d, f: x.f, o: x.o.id, w: x.src.w, niv: 3 });
+      else put(x.k, { tip: 'row', t: (x.k ? x.k + ' ' : '') + x.t, d: x.d, f: x.f, niv: x.niv || 1, o: x.src ? x.o.id : null, w: x.src ? x.src.w : null, grup: !!(x.kids && x.kids.length && !x.src) });
+    }
+    const L = new Map();
+    for (const o of CZ.obiecte) { const r = M.R.get(o.id), ob = M.OB.get(o.id); for (const l of o.linii) { const v = r.V.get(l.id).v; L.set(l.id, { o: o.id, l, t: (l.lista ? l.lista.replace(/\.json$/i, '') : '') || String(l.den || '').trim() || 'valoare scrisă', slot: l.slot, d: v, f: r2(v + (ob.LT.get(l.id) || 0)) }); } }
+    return { rows, ord, L, tg: { d: M.tg.d, f: r2(M.tg.d + M.tg.e) }, cm: { d: M.cm.d, f: r2(M.cm.d + M.cm.e) }, rate };
+  } finally { CZ = sC; REV_V = sR; }
+}
+const revDf = (a, b) => r2((b || 0) - (a || 0));
+const revFmtD = (x) => (Math.abs(x) < 0.005 ? '' : (x > 0 ? '+' : '−') + f2(Math.abs(x)));
+const revPct = (a, b) => (Math.abs(revDf(a, b)) < 0.005 ? '' : a > 0.004 ? (b > a ? '+' : '−') + fNr(Math.abs((b - a) / a * 100), 1) + '%' : 'nou');
+function revHtmlCmp(A, B, MA, MB, cu, doar) {
+  const v = (x) => (x ? (cu ? x.f : x.d) : null);
+  /* ordinea: a revizieii mai noi; rândurile care există doar în cea veche vin la sfârșitul capitolului lor */
+  const keys = []; const vazut = new Set();
+  const capDin = (k) => (MB.rows.get(k) || MA.rows.get(k)).cap;
+  MB.ord.forEach((k, i) => {
+    keys.push(k); vazut.add(k);
+    const urm = MB.ord[i + 1]; const cap = MB.rows.get(k).cap;
+    if (!urm || MB.rows.get(urm).cap !== cap) MA.ord.forEach((ka) => { if (!vazut.has(ka) && MA.rows.get(ka).cap === cap) { keys.push(ka); vazut.add(ka); } });
+  });
+  MA.ord.forEach((k) => { if (!vazut.has(k)) keys.push(k); });
+  const td = (a, b) => { const d = revDf(a, b); const c = Math.abs(d) < 0.005 ? '' : d > 0 ? ' up' : ' dn'; return `<td class="n">${a == null ? '<span class="mut">—</span>' : f2(a)}</td><td class="n">${b == null ? '<span class="mut">—</span>' : f2(b)}</td><td class="n d${c}">${revFmtD(d)}</td><td class="n p${c}">${a == null ? (b ? 'nou' : '') : b == null ? 'scos' : revPct(a, b)}</td>`; };
+  let h = '', nSch = 0;
+  for (const k of keys) {
+    const a = MA.rows.get(k), b = MB.rows.get(k), x = b || a; const va = v(a), vb = v(b);
+    const sch = !a || !b || Math.abs(revDf(va, vb)) >= 0.005;
+    if (sch && x.tip !== 'cap' && !x.grup) nSch++;
+    if (doar && !sch && x.tip !== 'cap') continue;
+    const arePl = x.o && x.w;
+    let det = '';
+    if (arePl) {
+      const ids = new Set(); const LL = [];
+      for (const M of [MB, MA]) for (const [id, y] of M.L) if (y.o === x.o && revLinieIn(y.l, x.w) && !ids.has(id)) { ids.add(id); LL.push(id); }
+      const dl = LL.map((id) => { const la = MA.L.get(id), lb = MB.L.get(id), y = lb || la; const s = !la || !lb || Math.abs(revDf(v(la), v(lb))) >= 0.005; if (doar && !s) return ''; return `<tr class="rvc-l" data-rvo="${esc(k)}" hidden><td><span class="sl">${esc(y.slot)}</span>${esc(y.t)}</td>${td(la ? v(la) : null, lb ? v(lb) : null)}</tr>`; }).join('');
+      det = dl;
+    }
+    const cls = x.tip === 'cap' ? 'rvc-cap' : x.grup ? 'rvc-g' : x.tip === 'ob' ? 'rvc-ob' : 'rvc-r';
+    const tg = det ? `<button class="rvc-tg" data-rvt="${esc(k)}" title="Rândurile din F2 ale obiectului">▸</button>` : '';
+    h += `<tr class="${cls}${sch ? ' sch' : ''}" style="--niv:${x.tip === 'cap' ? 0 : x.niv || 1}"><td>${tg}${esc(x.t)}</td>${td(va, vb)}</tr>${det}`;
+  }
+  const T = (n, a, b) => `<tr class="rvc-t"><td>${n}</td>${td(a, b)}</tr>`;
+  h += T('Total general' + (cu ? ', cu TVA' : ', fără TVA'), cu ? MA.tg.f : MA.tg.d, cu ? MB.tg.f : MB.tg.d) + T('din care C+M', cu ? MA.cm.f : MA.cm.d, cu ? MB.cm.f : MB.cm.d);
+  return { h, nSch };
+}
+async function revCompara(na, nb) {
+  const R = revInfo();
+  const toate = [R.nr, ...R.lista.map((x) => x.nr)].sort((a, b) => b - a);
+  if (toate.length < 2) { alertModal('Compară revizii', '<p>Ai o singură revizie. Îngheață revizia de acum (din același meniu) ca să ai cu ce compara.</p>'); return; }
+  if (nb == null) nb = R.nr; if (na == null) na = toate.find((x) => x < nb) ?? toate[1];
+  const opt = (sel) => toate.map((n) => { const x = R.lista.find((y) => y.nr === n); return `<option value="${n}"${n === sel ? ' selected' : ''}>${revNr(n)} · ${n === R.nr ? 'în lucru' : 'înghețată ' + esc(fmtData(x && x.data))}${x && x.nota ? ' · ' + esc(x.nota) : ''}</option>`; }).join('');
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal rvc-mod"><h3>Compară revizii</h3>
+    <div class="rvc-bar"><label>De la <select data-rvc="a">${opt(na)}</select></label><span class="mut">→</span><label>la <select data-rvc="b">${opt(nb)}</select></label><span class="sp"></span>
+    <label class="ck"><input type="checkbox" data-rvc="doar" checked> doar ce s-a schimbat</label><label class="ck"><input type="checkbox" data-rvc="cu"> cu TVA</label></div>
+    <div class="rvc-rez"></div><div class="rvc-wrap"><p class="mut">Calculez…</p></div>
+    <div class="mact"><button class="ghost" data-rvc="tip">⎙ Tipărește</button><button class="primary" data-rvc="ok">Închide</button></div></div>`;
+  document.body.appendChild(bg);
+  const $q = (x) => bg.querySelector(x); const cache = new Map();
+  const ia = async (n) => { if (!cache.has(n)) cache.set(n, revModel(await revCiteste(n))); return cache.get(n); };
+  const deseneaza = async () => {
+    const a = +$q('[data-rvc=a]').value, b = +$q('[data-rvc=b]').value, cu = $q('[data-rvc=cu]').checked, doar = $q('[data-rvc=doar]').checked;
+    let MA, MB;
+    try { MA = await ia(a); MB = await ia(b); }
+    catch (e) { $q('.rvc-wrap').innerHTML = `<p>Nu pot citi revizia: ${esc(e.message)}</p>`; return; }
+    const { h, nSch } = revHtmlCmp(MA, MB, MA, MB, cu, doar);
+    const ta = cu ? MA.tg.f : MA.tg.d, tb = cu ? MB.tg.f : MB.tg.d, d = revDf(ta, tb);
+    $q('.rvc-rez').innerHTML = `<div class="rvc-sum${Math.abs(d) < 0.005 ? '' : d > 0 ? ' up' : ' dn'}"><span>Total general ${cu ? 'cu' : 'fără'} TVA</span><b>${f2(ta)} → ${f2(tb)} lei</b><span class="dd">${Math.abs(d) < 0.005 ? 'neschimbat' : revFmtD(d) + ' lei (' + revPct(ta, tb) + ')'}</span><span class="mut">${nSch ? nSch + (nSch === 1 ? ' rând s-a schimbat' : ' rânduri s-au schimbat') : 'niciun rând nu s-a schimbat'}${a > b ? ' · atenție: compari invers, de la cea nouă la cea veche' : ''}</span></div>`;
+    $q('.rvc-wrap').innerHTML = `<table class="rvc"><thead><tr><th>Devizul general</th><th>${revNr(a)}</th><th>${revNr(b)}</th><th>Diferență</th><th>%</th></tr></thead><tbody>${h}</tbody></table>
+      <p class="mut rvc-not">Valori în lei${cu ? ', cu TVA' : ', fără TVA'}. Revizia înghețată folosește valorile listelor F3 de la data înghețării; cea în lucru, valorile de acum. ▸ arată rândurile din F2 ale obiectului.</p>`;
+  };
+  bg.addEventListener('change', (ev) => { if (ev.target.closest('[data-rvc]')) deseneaza(); });
+  bg.addEventListener('click', (ev) => {
+    const t = ev.target.closest('[data-rvt]');
+    if (t) { const k = t.dataset.rvt; const on = t.textContent === '▸'; t.textContent = on ? '▾' : '▸'; bg.querySelectorAll('tr.rvc-l').forEach((r) => { if (r.dataset.rvo === k) r.hidden = !on; }); return; }
+    const b = ev.target.closest('button[data-rvc]'); if (!b) return;
+    if (b.dataset.rvc === 'ok') bg.remove();
+    else if (b.dataset.rvc === 'tip') { bg.querySelectorAll('tr.rvc-l').forEach((r) => { r.hidden = false; }); document.body.classList.add('rvc-print'); window.print(); document.body.classList.remove('rvc-print'); }
+  });
+  bg.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') bg.remove(); });
+  deseneaza();
+}
 function revMeniu(lista) {
   const R = revInfo(); const cur = revCur();
   const rand = (n, t, sub) => `<button role="menuitem" data-rv="${n}" class="${n === cur ? 'on' : ''}"><span class="rv-n">${revNr(n)}</span><span class="rv-t">${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`;
   lista.innerHTML = `<div class="rv-h">Reviziile devizelor și formularelor</div>${rand(R.nr, 'în lucru', '')}
     ${R.lista.slice().sort((a, b) => b.nr - a.nr).map((x) => rand(x.nr, 'înghețată ' + fmtData(x.data), x.nota)).join('')}
-    <div class="rv-sep"></div><button role="menuitem" data-rv="nou"${REV_V ? ' disabled' : ''}>＋ Îngheață ${revNr(R.nr)} și începe ${revNr(R.nr + 1)}…</button>`;
+    <div class="rv-sep"></div><button role="menuitem" data-rv="cmp"${R.lista.length ? '' : ' disabled title="Ai nevoie de cel puțin o revizie înghețată"'}>⇄ Compară revizii…</button><button role="menuitem" data-rv="nou"${REV_V ? ' disabled' : ''}>＋ Îngheață ${revNr(R.nr)} și începe ${revNr(R.nr + 1)}…</button>`;
 }
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('.rev-xm .xm-btn'); if (b) { const l = b.parentNode.querySelector('.xm-list'); if (l && l.hidden) revMeniu(l); }
@@ -10035,6 +10158,7 @@ document.addEventListener('click', (ev) => {
   if (v === 'nou') revInchide().catch(err);
   else if (v === 'inapoi') revIesi();
   else if (v === 'reia') revReia().catch(err);
+  else if (v === 'cmp') revCompara().catch(err);
   else revArata(+v).catch(err);
 });
 
