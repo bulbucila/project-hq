@@ -8936,7 +8936,7 @@ function feCheieSlot(t) {
   return null;
 }
 function feParseDevize(wb) {
-  const X = window.XLSX; const R = { antet: {}, ob: [], dg: new Map(), el: [], elp: new Map(), ach: [], ev: [], gr: {}, rap: [] };
+  const X = window.XLSX; const R = { antet: {}, ob: [], dg: new Map(), el: [], elp: new Map(), ach: [], ev: [], gr: {}, rap: [], est: [], total: null };
   const foaie = (ws) => { const rg = X.utils.decode_range(ws['!ref'] || 'A1:A1'); const V = (r, c) => { const x = ws[X.utils.encode_cell({ r, c })]; return x ? x.v : undefined; }; const S = (r, c) => { const v = V(r, c); return v == null ? '' : String(v).replace(/\s+/g, ' ').trim(); }; const N = (r, c) => { const v = V(r, c); return typeof v === 'number' ? v : (typeof v === 'string' && /^\s*-?[\d.,]+\s*$/.test(v) ? czNum(v.trim()) : null); }; return { rg, V, S, N }; };
   const parteOb = (rest, cap) => {   // „Obiect 1 - Amenajare” / „1. Desfacere construcții” / „Lucrări …”
     let m = /^(Obiect\s*\d+)\s*[-–]\s*(.+)$/i.exec(rest); if (m) return { cod: m[1].replace(/\s+/, ' '), den: m[2].trim() };
@@ -8964,7 +8964,8 @@ function feParseDevize(wb) {
         if (/^surse finan/i.test(K)) R.surse = R.surse || (R.sursaGata ? null : []); if (R.surse && /^«/.test(S(r, 12)) && N(r, 11) != null) { const n = S(r, 12).replace(/^«\s*/, ''); if (/^UAT/i.test(n)) R.sursaGata = true; else if (!R.sursaGata) R.surse.push({ n, t: Math.abs(N(r, 11) - (R.antet.buget || 0)) < 1 ? 'b' : 'e', v: r2(N(r, 11)) }); }
         for (let c = 1; c <= 6; c++) { const s = S(r, c); if (/^Beneficiar:/i.test(s)) R.antet.beneficiar = s.replace(/^Beneficiar:\s*/i, ''); if (/^Întocmit,?$/i.test(s)) R.antet.intocmit = S(r + 2, c) || S(r + 1, c); }
         let m = /CAPITOLUL\s*(\d)/i.exec(B); if (m) { capN = +m[1]; sec = String(capN); continue; }
-        if (/^total/i.test(B) || /^TOTAL GENERAL/i.test(B)) continue;
+        if (/^TOTAL GENERAL/i.test(B)) { const F = N(r, 5); if (D != null && F != null) R.total = { d: r2(D), f: r2(F) }; continue; }
+        if (/^total/i.test(B)) continue;
         let cod = /^\d+(\.\d+)+\.?$/.test(B) ? B.replace(/\.$/, '') : ((m = /^(\d+(?:\.\d+)+)\.?\s/.exec(C)) ? m[1] : '');
         const rec = { E: /^E$/i.test(G), key: /^(Bz|Cn|Ind)$/i.test(H) ? H.replace(/^./, (x) => x.toUpperCase()) : '' };
         if (cod) { if (capN === 4 || /^4\./.test(cod)) sec = cod.split('.').slice(0, 2).join('.'); if (/^1\.[234]$/.test(cod)) sec = cod; R.dg.set(cod, D || 0); R.el.push(Object.assign({ cod }, rec)); continue; }
@@ -9063,7 +9064,10 @@ async function feImportDevize() {
   if (!ok) return;
   const rap = feAplicaDevize(R, ok.gr);
   czSchimbat(false); dvAlege('ed');
-  alertModal('Import devize', `<p>Am importat ${CZ.obiecte.length} obiecte.</p>${rap.length ? '<ul class="fe-rap">' + rap.slice(0, 30).map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<p>Totalurile se potrivesc cu fișierul.</p>'}`);
+  const lista = (L) => '<ul class="fe-rap">' + L.slice(0, 30).map((x) => '<li>' + esc(x) + '</li>').join('') + (L.length > 30 ? '<li>… și încă ' + (L.length - 30) + '</li>' : '') + '</ul>';
+  const tg = dgModel().tg, d = r2(tg.d), cuT = r2(tg.d + tg.e), T = R.total, bun = T && Math.abs(d - T.d) < 0.005 && Math.abs(cuT - T.f) < 0.005;
+  const tot = `<p>Total general: <b>${esc(f2(d))}</b> lei fără TVA, <b>${esc(f2(cuT))}</b> lei cu TVA${bun ? ', la fel ca în fișier.' : T ? `. În fișier: ${esc(f2(T.d))} fără TVA, ${esc(f2(T.f))} cu TVA${Math.abs(d - T.d) < 0.005 && Math.abs(cuT - T.f) < 0.1 ? ' (diferența vine din rotunjirea TVA-ului pe rânduri)' : ''}.` : '.'}</p>`;
+  alertModal('Import devize', `<p>Am importat ${CZ.obiecte.length} obiecte.</p>${tot}${rap.length ? lista(rap) : ''}${R.est.length ? '<p class="note">Suma vine din devizul obiectului, nu din estimarea din foaia „Evaluari”, la:</p>' + lista(R.est) : ''}`);
 }
 function feAplicaDevize(R, grafic) {
   const rap = R.rap.slice(); const A = CZ.antet;
@@ -9084,15 +9088,17 @@ function feAplicaDevize(R, grafic) {
     const suf = norm(a.den).startsWith(norm(o.den)) ? a.den.slice(o.den.length).replace(/^\s*[-–]\s*/, '') : '';
     o.linii.push({ id: nid(), slot: a.slot, den: suf, lista: '', val: '', f4: true, art: a.art });
   }
-  /* evaluările → rânduri „Evaluare” */
+  /* evaluările → rânduri „Evaluare”, doar când însumează cât devizul obiectului; altfel rămâne suma finală din deviz */
   for (const e of R.ev) {
     const o = gasesteOb(e.cod, e.den, e.cap); if (!o) { rap.push('Evaluarea „' + e.den + '”: obiectul nu e în fișier'); continue; }
-    for (const l of e.linii) {
-      if (!l.art.length) continue;
-      const vechi = o.linii.find((x) => x.slot === l.slot && !x.f4); const i = vechi ? o.linii.indexOf(vechi) : -1;
-      const nl = { id: nid(), slot: l.slot, den: czCaz(l.den.replace(/,.*$/, '')), lista: '', val: '', f4: true, art: l.art };
-      if (i >= 0) o.linii[i] = nl; else o.linii.push(nl);
-      const v = r2(czEvRanduri(nl).reduce((s, x) => s + x.v, 0)), vd = vechi ? r2(czNum(vechi.val) || 0) : null; if (vd != null && Math.abs(v - vd) > 0.5) rap.push('În fișier, evaluarea ' + czTextOb(o) + ' › ' + l.den + ' însumează ' + f2(v) + ' lei, dar devizul obiectului are ' + f2(vd) + ' lei. Am păstrat evaluarea; verifică care e corectă.');
+    const pe = new Map(); for (const l of e.linii) if (l.art.length) pe.set(l.slot, (pe.get(l.slot) || []).concat(l));
+    for (const [slot, ls] of pe) {
+      const vechi = o.linii.find((x) => x.slot === slot && !x.f4), vd = vechi ? r2(czNum(vechi.val) || 0) : 0;
+      const noi = ls.map((l) => ({ id: nid(), slot, den: czCaz(l.den.replace(/,.*$/, '')), lista: '', val: '', f4: true, art: l.art }));
+      const v = r2(noi.reduce((s, l) => s + czEvRanduri(l).reduce((a, x) => a + x.v, 0), 0));
+      if (Math.abs(v - vd) < 0.005) { if (vechi) o.linii.splice(o.linii.indexOf(vechi), 1, ...noi); else o.linii.push(...noi); continue; }
+      if (vechi) { vechi.den = noi[0].den; vechi.f4M = true; vechi.art = noi.flatMap((l) => l.art); }
+      R.est.push(czTextOb(o) + ' › ' + noi[0].den + ': ' + f2(vd) + ' lei (în „Evaluari”: ' + f2(v) + ')');
     }
   }
   CZ.listeVazute = czListe().map((L) => L.nume);
