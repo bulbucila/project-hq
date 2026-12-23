@@ -711,6 +711,29 @@
   .czd.f4 .f4m tr.th td, .czd.f4 .f4m tr.tt td { border-top: 2px solid #000; border-bottom: 2px solid #000; background: #f2f2f2; }
   .czd.f4 .f4s { margin-top: 18px; }
   .czd.f4 .f4p { margin-top: auto; padding-top: 16px; line-height: 1.25; }
+  /* ---- F5: fișe tehnice ---- */
+  .czd.f5 .f5m { margin-top: 2px; width: 656px; border: 2px solid #000; }
+  .czd.f5 .f5m tr.th td { border-top: 2px solid #000; border-bottom: 2px solid #000; background: #f2f2f2; line-height: 1.1; padding: 3px; white-space: normal; }
+  .czd.f5 .f5m td { white-space: normal; } .czd.f5 .f5m tr.it { break-inside: avoid; } .czd.f5 .f5m tr.it td { padding: 2px 5px; }
+  .czd.f5 .f5li { position: relative; padding-left: 14px; overflow-wrap: anywhere; } .czd.f5 .f5li::before { content: '-'; position: absolute; left: 3px; }
+  .czd.f5 .f4s { break-inside: avoid; }
+  .f5e .f5g { padding: 10px 12px; } .f5e .f5t { padding: 2px 6px 8px; }
+  .f5e .f5r { border-top: 1px solid var(--line3); }
+  .f5e .f5h { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto 16px; gap: 8px; align-items: center; width: 100%; text-align: left; border: none; background: none; box-shadow: none; border-radius: 6px; padding: 8px 6px; color: var(--tx); font-size: 14px; }
+  .f5e .f5h:hover { background: var(--hover); } .f5e .f5n { color: var(--mut); text-align: right; } .f5e .f5c { color: var(--mut); }
+  .f5e .des .f5d { font-weight: 650; } .f5e .f5d { overflow-wrap: anywhere; }
+  .f5e .f5b { padding: 4px 30px 16px 44px; display: flex; flex-direction: column; gap: 12px; max-width: 860px; }
+  .f5e .f5s { display: flex; flex-direction: column; gap: 4px; color: var(--tx2); font-size: 13px; }
+  .f5e .f5s textarea { width: 100%; font-size: 14px; line-height: 1.45; padding: 7px 10px; resize: vertical; overflow: hidden; }
+  .f5e .f5a { display: flex; gap: 8px; flex-wrap: wrap; } .f5e .f5a .sp { flex: 1; } .f5e .f5gem { margin: 0; }
+  .modal.f5m-p { width: min(620px, 94vw); } .modal.f5m-i { width: min(860px, 94vw); max-width: none; }
+  .modal .f5l { max-height: 56vh; overflow-y: auto; margin: 10px 0; }
+  .f5m-p .f5l button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; width: 100%; text-align: left; border: none; border-radius: 6px; background: none; box-shadow: none; padding: 8px 10px; }
+  .f5m-p .f5l button:hover { background: var(--hover); } .f5m-p .f5l small { grid-column: 1 / -1; color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .f5m-p input[type=search] { width: 100%; } .f5m-i select { width: 100%; } .f5m-i .f5nep { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; }
+  .cz-art .f5go { padding: 0 4px; margin-left: 2px; } .cz-art td:has(> .f5go) { white-space: nowrap; }
+  .f5m-i .cz-art th:first-child { width: 38px; } .f5m-i .cz-art th:last-child { width: 50%; } .f5e .f5r { scroll-margin-top: 130px; }
+  @media (max-width: 700px) { .f5e .f5b { padding: 4px 4px 14px; } }
   /* ---- devize (deviz general și devize pe obiect) ---- */
   .paper.dgp { width: 210mm; padding: 0.39in 0.2in 0.39in 0.69in; }   /* marginea mai mare în stânga (legare) */
   .czd.dgd.rsd .rs-f { text-align: right; font-weight: 700; margin: -14px 0 6px; }
@@ -1943,7 +1966,7 @@ tr.rvc-t td { font-weight: 700; border-top: 2px solid var(--line); background: v
       <label class="vb-ctl" title="Debifat: valorile apar ca „x” (le completează ofertantul) și „-”"><input type="checkbox" id="czPret"> Cu prețuri</label>
       <span class="vb-sep"></span>
       <span class="hint fe-stare" id="czStare"></span>
-      <div class="xm"><button type="button" class="xm-btn" aria-haspopup="true" aria-expanded="false" title="Tipărește sau exportă (PDF, Excel)">⎙ Tipar și export <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button><div class="xm-list" role="menu" hidden><label class="xm-ce">Ce anume<select id="czCe" class="vb xm-sel" title="Ce tipăresc sau salvez ca PDF"><option value="sel">Formularul afișat</option><option value="tot">Toate formularele</option><option value="f1">Doar F1</option><option value="f2">Doar F2</option><option value="f4">Doar F4</option><option value="f6">Doar F6</option></select></label><label class="xm-ce" id="czElL" hidden>Cheltuieli<select id="czEl" class="vb xm-sel" title="După bifa „eligibil” din devize"><option value="">Toate</option><option value="el">Doar eligibile</option><option value="ne">Doar neeligibile</option></select></label><button id="czTip" role="menuitem">⎙ Tipărește</button><button id="czPdf" role="menuitem" title="Salvează ca PDF (F1, F2 și F4 portret, F6 vedere)">Export PDF</button><button id="czXls" role="menuitem" title="Un fișier Excel cu foile F1, F2 (câte una pe obiect), F4 (câte una pe listă) și F6">Export Excel</button><div class="xm-sep"></div><button class="xm-exp" role="menuitem" title="Alegi ce documente vrei (PDF și Excel); se salvează toate într-un folder cu data de azi">⇩ Export…</button><button class="xm-bak" role="menuitem" title="Copie a întregului proiect pe calculator, care se poate încărca înapoi">⛁ Backup / salvare…</button></div></div>
+      <div class="xm"><button type="button" class="xm-btn" aria-haspopup="true" aria-expanded="false" title="Tipărește sau exportă (PDF, Excel)">⎙ Tipar și export <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button><div class="xm-list" role="menu" hidden><label class="xm-ce">Ce anume<select id="czCe" class="vb xm-sel" title="Ce tipăresc sau salvez ca PDF"><option value="sel">Formularul afișat</option><option value="tot">Toate formularele</option><option value="f1">Doar F1</option><option value="f2">Doar F2</option><option value="f4">Doar F4</option><option value="f5">Doar F5 (fișe tehnice)</option><option value="f6">Doar F6</option></select></label><label class="xm-ce" id="czElL" hidden>Cheltuieli<select id="czEl" class="vb xm-sel" title="După bifa „eligibil” din devize"><option value="">Toate</option><option value="el">Doar eligibile</option><option value="ne">Doar neeligibile</option></select></label><button id="czTip" role="menuitem">⎙ Tipărește</button><button id="czPdf" role="menuitem" title="Salvează ca PDF (F1, F2, F4 și F5 portret, F6 vedere)">Export PDF</button><button id="czXls" role="menuitem" title="Un fișier Excel cu foile F1, F2 (câte una pe obiect), F4 (câte una pe listă) și F6">Export Excel</button><div class="xm-sep"></div><button class="xm-exp" role="menuitem" title="Alegi ce documente vrei (PDF și Excel); se salvează toate într-un folder cu data de azi">⇩ Export…</button><button class="xm-bak" role="menuitem" title="Copie a întregului proiect pe calculator, care se poate încărca înapoi">⛁ Backup / salvare…</button></div></div>
       
     </div>
     <div class="rev-ban" hidden></div>
@@ -6589,12 +6612,13 @@ function czRender() {
   if (!czMod) czStare(czNou ? 'Propunere din liste: se salvează la prima modificare' : (czMtime ? feSalvatTxt() : ''));
   const R = czVedere === 'str' ? czCalc() : czCalcCz();
   const oF = czVedere === 'f2' ? dvObFoc() : null, lF = czVedere === 'f4' ? dvLinieFoc() : {};
-  $('#czTitlu').textContent = { f1: 'F1 – Centralizatorul cheltuielilor pe obiectiv', f2: oF ? 'F2 – ' + (czTextOb(oF) || 'Obiect') : 'F2 – Centralizatoarele pe obiecte', f4: lF.l ? 'F4 – ' + (czTextOb(lF.o) || 'Obiect') + czSufix(lF.l) : 'F4 – Listele de utilaje, echipamente și dotări', f6: 'F6 – Graficul general de realizare a investiției' }[czVedere] || 'Structura proiectului (F2) și alte cheltuieli din F1';
+  $('#czTitlu').textContent = { f1: 'F1 – Centralizatorul cheltuielilor pe obiectiv', f2: oF ? 'F2 – ' + (czTextOb(oF) || 'Obiect') : 'F2 – Centralizatoarele pe obiecte', f4: lF.l ? 'F4 – ' + (czTextOb(lF.o) || 'Obiect') + czSufix(lF.l) : 'F4 – Listele de utilaje, echipamente și dotări', f5: 'F5 – Fișe tehnice', f6: 'F6 – Graficul general de realizare a investiției' }[czVedere] || 'Structura proiectului (F2) și alte cheltuieli din F1';
   bar.classList.toggle('fe-str', czVedere === 'str');
   if (czVedere === 'str') $('#czTitlu').textContent = dvObFoc() ? 'Structura proiectului › ' + (czTextOb(dvObFoc()) || 'Obiect') : 'Structura proiectului';
   if (czVedere === 'f1') v.innerHTML = `<div class="cz-ed dv-ed">${czDirtyHint()}${feHtmlF1Ed(R)}</div><div class="cz-papers"><div class="paper czp">${czHtmlF1(R)}</div></div>`;
   else if (czVedere === 'f2') v.innerHTML = (oF ? feSpreStructura(oF) : '') + `<div class="cz-papers">${(oF ? [oF] : czObiecteOrd()).map((o) => `<div class="paper czp">${czHtmlF2(o, R)}</div>`).join('') || '<div class="empty-doc">Nu ai încă obiecte. Le adaugi cu <b>+ Obiect</b> în arborele din stânga.</div>'}</div>`;
   else if (czVedere === 'f4') { const L = czListeF4().filter((F) => !lF.l || F.l.id === lF.l.id); v.innerHTML = (lF.l && lF.l.f4 ? dvHtmlF4Ed(lF.o, lF.l) : '') + `<div class="cz-papers">${L.map((F) => `<div class="paper czp4">${czHtmlF4(F)}</div>`).join('') || '<div class="empty-doc"><p>Nu ai încă liste F4.</p><p class="mut">La un obiect, pe un rând de la 4.3–4.6 (utilaje, dotări, active necorporale), alege ca sursă a valorii <b>Lista F4</b> și completează pozițiile.</p></div>'}</div>`; }
+  else if (czVedere === 'f5') v.innerHTML = feVz ? `<div class="cz-papers">${f5Fise().map((x) => `<div class="paper czp4">${czHtmlF5(x)}</div>`).join('') || '<div class="empty-doc">Nu ai încă fișe tehnice: vin din pozițiile F4 cu bifa „Fișă”.</div>'}</div>` : feHtmlF5();
   else if (czVedere === 'f6') v.innerHTML = czHtmlF6Ed();
   else v.innerHTML = czHtmlStructura(R);
 }
@@ -6794,11 +6818,11 @@ function feArtBara(l) {
 function czHtmlArtEd(l) {
   if (!CZ_SIII.includes(l.slot)) return feHtmlEvEd(l);
   const art = l.art || []; const f4 = CZ_SIII.includes(l.slot);
-  let h = `<tr class="cz-f4r" data-l="${l.id}"><td colspan="5"><table class="cz-art"><thead><tr><th style="width:54px"></th><th style="width:22px">Nr.</th><th>${f4 ? 'Denumirea (F4)' : 'Denumirea (evaluare)'}</th><th class="n" style="width:54px">Cant.</th><th style="width:40px">U.M.</th>${f4 ? '<th class="n" style="width:72px" title="Opțional: prețul din ofertă în euro; în lei = euro × cursul din Date proiect">Preț (euro)</th>' : ''}<th class="n" style="width:74px">Preț (lei)</th><th class="n" style="width:78px">Valoare</th>${f4 ? '<th style="width:30px" title="Fișa tehnică atașată (F5); numerotarea e continuă pe toate listele F4">Fișă</th><th style="width:64px" title="Observație scurtă, internă (nu se tipărește)">Obs.</th>' : ''}<th style="width:76px"></th></tr></thead><tbody>`;
+  let h = `<tr class="cz-f4r" data-l="${l.id}"><td colspan="5"><table class="cz-art"><thead><tr><th style="width:54px"></th><th style="width:22px">Nr.</th><th>${f4 ? 'Denumirea (F4)' : 'Denumirea (evaluare)'}</th><th class="n" style="width:54px">Cant.</th><th style="width:40px">U.M.</th>${f4 ? '<th class="n" style="width:72px" title="Opțional: prețul din ofertă în euro; în lei = euro × cursul din Date proiect">Preț (euro)</th>' : ''}<th class="n" style="width:74px">Preț (lei)</th><th class="n" style="width:78px">Valoare</th>${f4 ? '<th style="width:50px" title="Fișa tehnică atașată (F5); numerotarea e continuă pe toate listele F4">Fișă</th><th style="width:64px" title="Observație scurtă, internă (nu se tipărește)">Obs.</th>' : ''}<th style="width:76px"></th></tr></thead><tbody>`;
   art.forEach((a, i) => {
     h += `<tr data-a="${a.id}" class="${a.flag ? 'cz-amk' : ''}${feArtSel.has(a.id) ? ' cz-asel' : ''}"><td><span class="cz-agrip" title="Trage ca să muți rândul (sau toate rândurile bifate), și în altă listă">${GRIP.replace(/^<span class="grip"[^>]*>|<\/span>$/g, '')}</span><input type="checkbox" class="cz-ack" data-asel="${a.id}"${feArtSel.has(a.id) ? ' checked' : ''} title="Selectează rândul (pentru mutare / copiere în altă listă)"><button class="ghost cz-aflag${a.flag ? ' on' : ''}" data-c="a-flag" title="${a.flag ? 'Rând marcat. Click = scoate marcajul' : 'Marchează rândul'}">⚑</button></td><td class="mut">${i + 1}</td><td><input data-af="den" value="${esc(a.den)}" placeholder="ex. Bancă cu spătar"></td><td class="n"><input data-af="cant" value="${esc(czAfisVal(a.cant))}" placeholder="0"></td><td><input data-af="um" value="${esc(a.um || '')}" placeholder="buc"></td>
       ${f4 ? `<td class="n">${!czNum(a.eur) && czVal(a.pret) && czNum(CZ.antet.curs) ? `<input data-af="eur" value="${esc(f2(czVal(a.pret) / czNum(CZ.antet.curs)))}" disabled title="Calculat: ${esc(fmtG(czVal(a.pret)))} lei ÷ ${esc(fmtG(czNum(CZ.antet.curs)))} (curs). Ca să scrii prețul în euro, golește prețul în lei.">` : `<input data-af="eur" value="${esc(czAfisVal(a.eur))}" placeholder="—">`}</td>` : ''}<td class="n">${f4 && czNum(a.eur) && czNum(CZ.antet.curs) ? `<input data-af="pret" value="${esc(f2(czPretArt(a)))}" disabled title="Calculat: ${esc(fmtG(czNum(a.eur)))} euro × ${esc(fmtG(czNum(CZ.antet.curs)))} lei">` : `<input data-af="pret" ${czIn(a.pret)} placeholder="0,00">${czEuNota(a.pret)}`}</td><td class="n">${esc(f2(czValArt(a)))}</td>
-      ${f4 ? `<td><input type="checkbox" class="cz-ack" data-af="fisa"${a.fisa !== false ? ' checked' : ''} title="Are fișă tehnică (F5)"></td><td><input data-af="obs" class="cz-aobs" value="${esc(a.obs || '')}" maxlength="24" placeholder="—"></td>` : ''}
+      ${f4 ? `<td><input type="checkbox" class="cz-ack" data-af="fisa"${a.fisa !== false ? ' checked' : ''} title="Are fișă tehnică (F5)">${a.fisa !== false && String(a.den || '').trim() ? `<button class="ghost f5go" data-f5="sari" data-id="${a.id}" title="Deschide fișa tehnică (${f5Nr(a)} din 5 secțiuni scrise)" aria-label="Deschide fișa tehnică">↗</button>` : ''}</td><td><input data-af="obs" class="cz-aobs" value="${esc(a.obs || '')}" maxlength="24" placeholder="—"></td>` : ''}
       <td class="act"><button class="ghost" data-c="a-sus" title="Mai sus">↑</button><button class="ghost" data-c="a-jos" title="Mai jos">↓</button><button class="ghost" data-c="a-x" title="Șterge poziția">✕</button></td></tr>`;
   });
   if (!art.length) h += `<tr><td></td><td></td><td colspan="8" class="mut">${f4 ? 'Lista F4 e goală. Adaugă utilajele, echipamentele sau dotările cu „+ Poziție”.' : 'Evaluarea e goală. Adaugă lucrările cu cantitate și preț unitar (fără TVA) cu „+ Poziție”.'}</td></tr>`;
@@ -6995,11 +7019,12 @@ function czHtmlTipar(ce) {
     const oF = dvObFoc(), lF = dvLinieFoc();
     if (czVedere === 'f2') return (oF ? [oF] : czObiecteOrd()).map((o) => `<div class="czpg">${czHtmlF2(o, R)}</div>`).join('');
     if (czVedere === 'f4') return czListeF4().filter((F) => !lF.l || F.l.id === lF.l.id).map((F) => `<div class="czpg p4">${czHtmlF4(F)}</div>`).join('');
-    ce = czVedere === 'f6' ? 'f6' : 'f1';
+    ce = czVedere === 'f6' ? 'f6' : czVedere === 'f5' ? 'f5' : 'f1';
   }
   if (ce === 'tot' || ce === 'f1') h += `<div class="czpg">${czHtmlF1(R)}</div>`;
   if (ce === 'tot' || ce === 'f2') h += czObiecteOrd().map((o) => `<div class="czpg">${czHtmlF2(o, R)}</div>`).join('');
   if (ce === 'tot' || ce === 'f4') h += czListeF4().map((F) => `<div class="czpg p4">${czHtmlF4(F)}</div>`).join('');
+  if (ce === 'tot' || ce.startsWith('f5')) h += czTiparF5(ce);
   if (ce === 'tot' || ce === 'f6') h += `<div class="czpg l">${czHtmlF6(false)}</div>`;
   return h;
 }
@@ -7010,7 +7035,7 @@ function czTipareste(ce) {
 }
 function czExportPdf(ce) {
   const vechi = document.title;
-  document.title = numeSigur('Centralizatoare ' + ({ f1: 'F1', f2: 'F2', f4: 'F4', f6: 'F6' }[ce === 'sel' ? (czVedere === 'str' ? 'f1' : czVedere) : ce] || 'F1 F2 F4 F6') + ' - ' + czPr + revSufix() + czElSuf(czElSel()));
+  document.title = numeSigur('Centralizatoare ' + ({ f1: 'F1', f2: 'F2', f4: 'F4', f5: 'F5', f6: 'F6' }[ce === 'sel' ? (czVedere === 'str' ? 'f1' : czVedere) : ce] || 'F1-F6') + ' - ' + czPr + revSufix() + czElSuf(czElSel()));
   const revino = () => { document.title = vechi; window.removeEventListener('afterprint', revino); };
   window.addEventListener('afterprint', revino);
   if (!store.get('pdf-sfat', false)) { alertModal('Export PDF', '<p>Se deschide fereastra de tipărire a browserului. La <b>Destinație</b> alege <b>Salvează ca PDF</b> (o singură dată: browserul ține minte alegerea), apoi <b>Salvează</b>.</p>'); store.set('pdf-sfat', true); $('.modal button').addEventListener('click', () => czTipareste(ce)); return; }
@@ -8232,9 +8257,9 @@ let dvFoc = null;                         // obiectul sau rândul arătat singur
 const DV_VEDERI = {                       // nod → [tab, vederea din tab]
   ph: ['ph'], pd: ['proiect'], str: ['cz', 'str'], liste: ['liste'],
   dg: ['dg', 'ed'], dgv: ['dg', 'dg'], ed: ['dg', 'ed'], el: ['dg', 'el'], ne: ['dg', 'ne'], ob: ['dg', 'ob'], f4d: ['dg', 'f4'], gr: ['dg', 'gr'], vf: ['dg', 'vf'], ev: ['dg', 'ev'], rs: ['dg', 'rs'],
-  f1: ['cz', 'f1'], f2: ['cz', 'f2'], f4: ['cz', 'f4'], f6: ['cz', 'f6']
+  f1: ['cz', 'f1'], f2: ['cz', 'f2'], f4: ['cz', 'f4'], f5: ['cz', 'f5'], f6: ['cz', 'f6']
 };
-const DV_SECT = { dev: ['vf', 'dg', 'dgv', 'ed', 'el', 'ne', 'ob', 'f4d', 'ev', 'gr', 'rs'], pte: ['f1', 'f2', 'f4', 'f6'] };
+const DV_SECT = { dev: ['vf', 'dg', 'dgv', 'ed', 'el', 'ne', 'ob', 'f4d', 'ev', 'gr', 'rs'], pte: ['f1', 'f2', 'f4', 'f5', 'f6'] };
 let feCerut = false;
 let feVz = false;                         // vizualizare / tipărire: doar documentele, pe taburi                      // online: pagina s-a deschis din Proiecte HH pe un proiect
 /* datele proiectului din Proiecte HH (doar online): { cod, nume, loc, benef, faza } */
@@ -8343,6 +8368,7 @@ function dvHtmlTree() {
   for (const o of czObiecteOrd()) c3 += nod('f2:' + o.id, 2, null, czTextOb(o) || 'Obiect fără nume', Rcz.get(o.id).tot);
   c3 += nod('f4', 1, { t: 'F4', c: 'f4' }, 'F4 – Utilaje, echipamente, dotări', null, { title: 'F4 – Listele cu utilaje, echipamente tehnologice, dotări' });
   for (const F of czListeF4()) c3 += nod('f4:' + F.l.id, 2, null, (czTextOb(F.o) || 'Obiect') + czSufix(F.l), R.get(F.o.id).V.get(F.l.id).v, { k: F.l.slot });
+  c3 += nod('f5', 1, { t: 'F5', c: 'f4' }, 'F5 – Fișe tehnice', null, { title: 'F5 – Fișele tehnice ale pozițiilor din F4' });
   c3 += nod('f6', 1, { t: 'F6', c: 'gr' }, 'F6 – Graficul general de realizare', null);
   /* 4. tipărire / vizualizare */
   const c4 = `<div class="dv-n l1${vz && tab === 'dg' ? ' on' : ''}" data-dvn="pv:dg" title="Documentele devizelor, ca la tipar, pe taburi"><span class="dv-tag f1">⎙</span><span class="t">Devize</span></div><div class="dv-n l1${vz && tab === 'cz' ? ' on' : ''}" data-dvn="pv:cz" title="Formularele F1–F6, ca la tipar, pe taburi"><span class="dv-tag f1">⎙</span><span class="t">Centralizatoare</span></div>`;
@@ -9722,7 +9748,7 @@ czPeCorpuri('click', async (ev) => {
 /* ---------- taburile din mijloc și modul de vizualizare (tipărire) ---------- */
 /* editarea arată doar editoarele; formularele de tipar apar doar în Vizualizare */
 const FE_TAB_DG = () => [['dg', 'Deviz general'], ...czObiecteOrd().map((o) => ['ob:' + o.id, 'Deviz · ' + (o.cod || o.den || 'Obiect'), czTextOb(o)]), ['f4d', 'Liste de achiziții'], ['gr', 'Grafic'], ['ev', 'Evaluări']];
-const feTabsCz = () => [['f1', 'F1'], ...czObiecteOrd().map((o) => ['f2:' + o.id, 'F2 · ' + (o.cod || o.den || 'Obiect'), czTextOb(o)]), ['f4', 'F4'], ['f6', 'F6']];
+const feTabsCz = () => [['f1', 'F1'], ...czObiecteOrd().map((o) => ['f2:' + o.id, 'F2 · ' + (o.cod || o.den || 'Obiect'), czTextOb(o)]), ['f4', 'F4'], ['f5', 'F5'], ['f6', 'F6']];
 const feTabCur = (k) => (k === 'dg' ? (dgVedere === 'ob' && dvFoc ? 'ob:' + dvFoc : { ed: 'dg', dg: 'dg', ob: 'ob', f4: 'f4d', gr: 'gr', ev: 'ev' }[dgVedere]) : czVedere === 'f2' && dvFoc ? 'f2:' + dvFoc : czVedere);
 function feTabs(k) {
   if (document.body.dataset.mod !== 'proiect' || !CZ || libStare !== 'ok') return '';
@@ -9964,6 +9990,7 @@ document.addEventListener('change', (ev) => {
       v.innerHTML = feHtmlAch(czCalcCz(), dvLinieFoc());   // la fel ca Liste de achiziții din devize
     } else if (czVedere === 'f1') feFaraDocumente('#cz-body');
     v.insertAdjacentHTML('afterbegin', feTabs('cz'));
+    if (czVedere === 'f5') f5Inalt();
   };
 }
 /* după + Listă: rămâi în F2 / devizul pe obiect dacă lucrezi acolo, altfel arată obiectul desfăcut în F1 / DG */
@@ -10718,6 +10745,7 @@ function feVerifPred() {
     ...Object.values(CZ.alte || {}).map((a) => a && a.val), ...Object.values(DG().linii || {}).map((L) => L && L.val), ...Object.values(dgElig().p || {})].filter(czEuTxt);
   if (euV.length) eur = true;
   for (const v of new Set(euV)) if (czEuCalc(v, 1) == null) add('err', 'Suma „' + v + '” nu se poate calcula; scrie de ex. 120 eur', 'dg');
+  if (cen || A.faza === 'PT') { const n = f5Fise().filter((x) => f5Nr(x.a) < 5).length; if (n) add('warn', n === 1 ? 'O fișă tehnică F5 nu e completă' : n + ' fișe tehnice F5 nu sunt complete', 'f5'); }
   if (eur && !czNum(A.curs)) add('err', 'Sunt prețuri în euro, dar cursul euro nu e completat', 'pd');
   return P_;
 }
@@ -10773,6 +10801,243 @@ function feTotBar() {
 }
 document.addEventListener('click', (ev) => { if (ev.target.closest('#feTree, #tabs, .fe-tabs, [data-fe]')) setTimeout(feTotPlan, 0); }, true);
 $('#dgXls').addEventListener('click', () => dgExportExcel().catch((e) => { console.error(e); alertModal('Exportul Excel nu a reușit', '<p>' + esc(e.message) + '</p>'); }));
+
+/* =====================================================================
+   F5 – fișele tehnice: câte una pentru fiecare poziție din F4 cu bifa „Fișă”.
+   Textul stă pe poziție (a.f5 = 5 texte, câte un rând pe cerință), deci se mută și se copiază odată cu ea;
+   numărul fișei e cel din F4 (czListeF4). Import și export Word, ca modelul biroului.
+   ===================================================================== */
+const F5_S = ['Parametri tehnici și funcționali', 'Specificații de performanță și condiții privind siguranța în exploatare', 'Condiții privind conformitatea cu standardele relevante', 'Condiții de garanție și postgaranție', 'Alte condiții cu caracter tehnic'];
+const F5_EX = ['lățime: 1.060 mm;', 'materiale rezistente la intemperii și UV;', 'marcaj CE, declarație de conformitate;', 'garanție minim 24 de luni de la punerea în funcțiune;', 'montaj conform instrucțiunilor producătorului;'];
+const F5_PREC = ['Proiectantul completează și răspunde pentru datele și informațiile înscrise în coloana 1', 'Coloanele 2 și 3 se completează de către ofertant în cadrul derulării, în condițiile legii, a unei proceduri de achiziție publică.'];
+let f5Desc = null;   // fișa deschisă în editor
+const f5Linii = (t) => String(t || '').split(/\r?\n/).map((x) => x.replace(/^\s*[-–—•]\s*/, '').trim()).filter(Boolean);
+const f5Sect = (a) => F5_S.map((_, i) => ((a && a.f5) || [])[i] || '');
+const f5Nr = (a) => f5Sect(a).filter((t) => f5Linii(t).length).length;
+const f5Cheie = (t) => norm(t).replace(/[^a-z0-9]+/g, ' ').trim();
+/* fișele, în ordinea și cu numerele din F4: { nr, a, F } */
+const f5Fise = () => czListeF4().flatMap((F) => F.art.filter((a) => a.nrFisa).map((a) => ({ nr: a.nrFisa, a, F })));
+function f5Art(id) { for (const o of CZ.obiecte) for (const l of o.linii) { const a = (l.art || []).find((x) => x.id === id); if (a) return { o, l, a }; } return null; }
+
+/* ---------- editorul ---------- */
+const f5Stare = (n) => `<span class="fe-st ${n === 5 ? 'ok' : n ? 'w' : 'x'}" data-f5st>${n === 5 ? 'completă' : n ? n + ' din 5' : 'necompletată'}</span>`;
+const f5Rez = (L) => { const n = L.filter((x) => f5Nr(x.a) === 5).length; return `${n} din ${L.length} ${L.length === 1 ? 'fișă completă' : 'fișe complete'}`; };
+function feHtmlF5() {
+  const L = f5Fise();
+  if (!L.length) return feGol('<p>Nu ai încă fișe tehnice.</p><p class="mut">Fiecare poziție din <b>F4</b> cu bifa „Fișă” primește aici fișa ei, cu același număr.</p><div class="acts"><button class="primary" data-fetab="f4">Deschide F4</button></div>');
+  let h = `<div class="cz-ed dv-ed f5e"><div class="cz-card"><div class="cz-h"><h3>F5 – Fișe tehnice</h3><span class="mut" id="f5Rez">${f5Rez(L)}</span><span class="sp"></span><button data-f5="imp" title="Citește fișele dintr-un document Word făcut după modelul biroului și le pune la pozițiile cu aceeași denumire">Importă din Word…</button><button data-f5="word" title="Toate fișele într-un document Word, ca modelul biroului">Exportă în Word</button></div>
+  <p class="hint cz-intro fe-expl">Fișele vin din pozițiile F4 cu bifa „Fișă” și au același număr. Scrie câte o cerință pe rând; liniuța din față se pune singură. Coloanele 2 și 3 rămân goale, pentru ofertant.</p></div>`;
+  let F0 = null;
+  for (const x of L) {
+    if (x.F !== F0) { if (F0) h += '</div>'; F0 = x.F; h += `<div class="cz-card f5g"><div class="f5t"><b>${esc(x.F.k)} ${esc(FE_ACH_T[x.F.k] || '')}</b> <span class="mut">${esc(x.F.titlu2)}</span></div>`; }
+    const des = f5Desc === x.a.id, n = f5Nr(x.a);
+    h += `<div class="f5r${des ? ' des' : ''}" data-f5id="${x.a.id}"><button class="f5h" data-f5="des" aria-expanded="${des}"><span class="f5n">${x.nr}</span><span class="f5d">${esc(x.a.den) || '<span class="mut">fără denumire</span>'}</span>${f5Stare(n)}<span class="f5c" aria-hidden="true">${des ? '▾' : '▸'}</span></button>`;
+    if (des) {
+      const gem = n ? null : L.find((y) => y.a.id !== x.a.id && f5Nr(y.a) && f5Cheie(y.a.den) === f5Cheie(x.a.den));
+      h += `<div class="f5b">${gem ? `<div class="banner f5gem">Fișa nr. ${gem.nr} are aceeași denumire și e scrisă. <button class="sm" data-f5="gem" data-de="${gem.a.id}">Copiază textul</button></div>` : ''}
+        ${F5_S.map((t, i) => { const v = f5Sect(x.a)[i]; return `<label class="f5s"><span>${i + 1}. ${esc(t)}</span><textarea data-f5s="${i}" rows="${Math.max(2, v.split('\n').length)}" placeholder="ex. ${esc(F5_EX[i])}">${esc(v)}</textarea></label>`; }).join('')}
+        <div class="f5a"><button data-f5="preia">Preia dintr-o fișă existentă…</button><button data-f5="tip">⎙ Tipărește fișa</button><button class="ghost" data-f5="f4">Vezi în F4</button><span class="sp"></span>${n ? '<button class="ghost" data-f5="gol">Golește fișa</button>' : ''}</div></div>`;
+    }
+    h += '</div>';
+  }
+  return h + '</div></div>';
+}
+const f5Inalt = () => { for (const t of $$('.f5e textarea')) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; } };
+function f5Deschide(id) { f5Desc = id; czRedeseneaza(); const r = id && $(`[data-f5id="${id}"]`); if (r) r.scrollIntoView({ block: 'nearest' }); }
+function f5Pune(id, S) { const g = f5Art(id); if (!g) return; g.a.f5 = F5_S.map((_, i) => f5Linii(S[i]).join('\n')); }
+document.addEventListener('input', (ev) => {
+  const t = ev.target; if (!CZ || !t.dataset || t.dataset.f5s == null) return;
+  const r = t.closest('[data-f5id]'), g = f5Art(r.dataset.f5id); if (!g) return;
+  const S = f5Sect(g.a); S[+t.dataset.f5s] = t.value; g.a.f5 = S;
+  t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px';
+  $('[data-f5st]', r).outerHTML = f5Stare(f5Nr(g.a)); $('#f5Rez').textContent = f5Rez(f5Fise());
+  czSchimbat(false);
+});
+document.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-f5]'); if (!b || !CZ) return;
+  const c = b.dataset.f5, r = b.closest('[data-f5id]'), id = r && r.dataset.f5id;
+  if (c === 'des') f5Deschide(f5Desc === id ? null : id);
+  else if (c === 'sari') { f5Desc = b.dataset.id; dvAlege('f5'); setTimeout(() => { const x = $(`[data-f5id="${f5Desc}"]`); if (x) x.scrollIntoView({ block: 'start' }); }, 60); }
+  else if (c === 'gem') { const g = f5Art(b.dataset.de); if (g) { f5Pune(id, f5Sect(g.a)); czSchimbat(true); } }
+  else if (c === 'gol') { if (await confirma('Golesc fișa?', '<p>Textul celor 5 secțiuni se șterge. Poziția rămâne în F4.</p>', 'Golește', true)) { const g = f5Art(id); if (g) { delete g.a.f5; czSchimbat(true); } } }
+  else if (c === 'tip') czTipareste('f5:' + id);
+  else if (c === 'f4') { const g = f5Art(id); if (g) { feAchK = g.l.slot; dvAlege('f4'); setTimeout(() => { const x = $(`tr[data-a="${id}"]`); if (x) { x.scrollIntoView({ block: 'center' }); x.classList.add('dv-flash'); } }, 60); } }
+  else if (c === 'preia') f5Preia(id).catch((e) => alertModal('Nu pot citi fișele', '<p>' + esc(e.message) + '</p>'));
+  else if (c === 'word') { const L = f5Fise(); f5Descarca(f5Docx(L), numeSigur('F5 - Fise tehnice - ' + czPr + revSufix()) + '.docx'); }
+  else if (c === 'imp') { const i = document.createElement('input'); i.type = 'file'; i.accept = '.docx'; i.onchange = () => { if (i.files[0]) f5Importa(i.files[0]).catch((e) => { console.error(e); alertModal('Documentul nu s-a putut citi', '<p>' + esc(e.message) + '</p>'); }); }; i.click(); }
+});
+function f5Descarca(blob, nume) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nume; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+
+/* ---------- „Preia dintr-o fișă existentă”: fișele scrise în toate proiectele ---------- */
+async function f5Preia(id) {
+  const g = f5Art(id); if (!g) return;
+  const out = [], vazut = new Set();
+  const din = (C, pr) => { for (const o of C.obiecte || []) for (const l of o.linii || []) for (const a of l.art || []) { if (a.id === id && pr === czPr || !f5Nr(a)) continue; const k = f5Cheie(a.den) + '|' + JSON.stringify(f5Sect(a)); if (vazut.has(k)) continue; vazut.add(k); out.push({ den: a.den, pr, S: f5Sect(a) }); } };
+  din(CZ, czPr);
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal f5m-p"><h3>Preia o fișă pentru „${esc(g.a.den)}”</h3><input type="search" placeholder="Caută după denumire sau proiect" aria-label="Caută o fișă"><div class="f5l"><p class="mut">Citesc fișele din proiecte…</p></div><div class="mact"><button class="ghost" data-x>Renunță</button></div></div>`;
+  document.body.appendChild(bg); const q = bg.querySelector('input'), lst = bg.querySelector('.f5l'); q.focus();
+  const cuv = (t) => new Set(f5Cheie(t).split(' ').filter((w) => w.length > 2)), W0 = cuv(g.a.den);
+  const scor = (x) => { let n = 0; for (const w of cuv(x.den)) if (W0.has(w)) n++; return n; };
+  const arata = () => {
+    const s = f5Cheie(q.value).split(' ').filter(Boolean);
+    const L = out.map((x, i) => ({ x, i, s: scor(x) })).filter(({ x }) => { const t = f5Cheie(x.den + ' ' + x.pr); return s.every((w) => t.includes(w)); }).sort((a, b) => b.s - a.s || a.x.den.localeCompare(b.x.den, 'ro'));
+    lst.innerHTML = L.length ? L.map(({ x, i }) => `<button data-i="${i}"><b>${esc(x.den)}</b><span class="mut">${esc(x.pr)}</span><small>${esc(f5Linii(x.S[0]).slice(0, 3).join(' '))}</small></button>`).join('') : `<p class="mut">${out.length ? 'Nicio fișă nu se potrivește căutării.' : 'Nu e scrisă nicio fișă în proiecte. Le poți aduce din Word, cu „Importă din Word…”.'}</p>`;
+  };
+  q.addEventListener('input', arata);
+  bg.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') bg.remove(); });
+  bg.addEventListener('click', async (ev) => {
+    if (ev.target.closest('[data-x]')) { bg.remove(); return; }
+    const b = ev.target.closest('[data-i]'); if (!b) return;
+    const x = out[+b.dataset.i]; bg.remove();
+    if (f5Nr(g.a) && !(await confirma('Înlocuiesc textul fișei?', `<p>Fișa are deja text. Îl înlocuiesc cu cel de la <b>${esc(x.den)}</b>?</p>`, 'Înlocuiește', true))) return;
+    f5Pune(id, x.S); czSchimbat(true); toast('Am preluat fișa. Verifică dimensiunile și cerințele.', 4000);
+  });
+  await Promise.all(libProiecte.filter((p) => p.nume !== czPr).map(async (p) => { try { din(JSON.parse(await (await (await p.dir.getFileHandle(CZ_FIS)).getFile()).text()), p.nume); } catch (e) {} }));
+  if (bg.isConnected) arata();
+}
+
+/* ---------- formularul de tipar ---------- */
+function czHtmlF5(x) {
+  const A = CZ.antet, S = f5Sect(x.a);
+  return `<div class="czd f4 f5"><div class="f4pg">
+  <div class="b s12">Formularul F5</div>
+  <table class="f4h"><colgroup><col style="width:430px"><col style="width:226px"></colgroup><tbody>
+  <tr><td class="c s12">Obiectiv:</td><td class="c s12">Proiectant:</td></tr>
+  <tr><td class="c vt w"><span class="b s12">${esc(A.obiectiv)}</span>${A.adresa ? '<br>' + esc(A.adresa) : ''}</td><td class="c vt w"><b class="s12">${esc(A.proiectantScurt || A.proiectant)}</b>${A.inregistrare ? '<br>' + esc(A.inregistrare) : ''}</td></tr></tbody></table>
+  <div class="f4t">Fișa tehnică nr. ${x.nr}</div>
+  <div class="s12">Utilajul, echipamentul tehnologic, dotare: ${esc(x.a.den)}</div>
+  <table class="f5m"><colgroup><col style="width:37px"><col style="width:354px"><col style="width:170px"><col style="width:95px"></colgroup>
+  <thead><tr class="th"><td class="bx c b">Nr. crt.</td><td class="bx c b">Specificații tehnice impuse prin<br>Caietul de sarcini</td><td class="bx c b">Corespondența propunerii tehnice cu specificațiile tehnice impuse prin caietul de sarcini</td><td class="bx c b">Furnizor</td></tr></thead>
+  <tbody><tr>${[0, 1, 2, 3].map((i) => `<td class="bx c s8">${i}</td>`).join('')}</tr>
+  ${F5_S.map((t, i) => `<tr class="it"><td class="bx c s12">${i + 1}</td><td class="bx"><div class="b s12">${esc(t)}:</div>${f5Linii(S[i]).map((r) => `<div class="f5li">${esc(r)}</div>`).join('') || '<div>&nbsp;</div>'}</td><td class="bx"></td><td class="bx"></td></tr>`).join('')}</tbody></table>
+  <table class="f4s"><colgroup><col style="width:400px"><col style="width:256px"></colgroup><tbody><tr><td></td><td class="c s12">Proiectant,</td></tr><tr><td></td><td class="c s12 b">${esc(A.semnatura)}</td></tr></tbody></table>
+  <div class="f4p s10"><b>PRECIZARE:</b><br>${F5_PREC.map(esc).join('<br>')}</div>
+  </div></div>`;
+}
+/* ce: 'f5' = toate fișele, 'f5:<id>' = una, 'tot' = cele scrise (când se tipăresc toate formularele) */
+const czTiparF5 = (ce) => f5Fise().filter((x) => (ce === 'f5' ? true : ce === 'tot' ? f5Nr(x.a) : ce === 'f5:' + x.a.id)).map((x) => `<div class="czpg p4">${czHtmlF5(x)}</div>`).join('');
+
+/* ---------- Word: arhivă zip minimă (scriere fără compresie, citire cu DecompressionStream) ---------- */
+const F5_CRC = (() => { const T = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0; } return (b) => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }; })();
+function f5Zip(fis, tip) {
+  const enc = new TextEncoder(), buc = [], cen = []; let poz = 0;
+  for (const [nume, text] of fis) {
+    const n = enc.encode(nume), d = enc.encode(text), crc = F5_CRC(d);
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, n.length, true);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, n.length, true); c.setUint32(42, poz, true);
+    buc.push(h.buffer, n, d); cen.push(c.buffer, n); poz += 30 + n.length + d.length;
+  }
+  const lc = cen.reduce((a, x) => a + x.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, fis.length, true); e.setUint16(10, fis.length, true); e.setUint32(12, lc, true); e.setUint32(16, poz, true);
+  return new Blob([...buc, ...cen, e.buffer], { type: tip });
+}
+async function f5DinZip(file, nume) {
+  const b = new Uint8Array(await file.arrayBuffer()), v = new DataView(b.buffer); let e = b.length - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('Fișierul nu e un document Word .docx. Dacă e .doc, salvează-l din Word ca .docx.');
+  let p = v.getUint32(e + 16, true);
+  for (let k = v.getUint16(e + 10, true); k > 0; k--) {
+    const ln = v.getUint16(p + 28, true), n = new TextDecoder().decode(b.subarray(p + 46, p + 46 + ln));
+    if (n === nume) {
+      const met = v.getUint16(p + 10, true), lg = v.getUint32(p + 20, true), o = v.getUint32(p + 42, true), s = o + 30 + v.getUint16(o + 26, true) + v.getUint16(o + 28, true), d = b.subarray(s, s + lg);
+      return met ? new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : new TextDecoder().decode(d);
+    }
+    p += 46 + ln + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  throw new Error('Fișierul nu e un document Word .docx.');
+}
+/* fișele dintr-un document făcut după model: „Fișa tehnică nr. N”, „…dotare: <denumire>”, apoi tabelul cu 4 coloane */
+function f5DinXml(xml) {
+  const D = new DOMParser().parseFromString(xml, 'application/xml'), W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const cop = (e, t) => [...e.children].filter((x) => x.localName === t);
+  const txt = (p) => { let s = ''; for (const e of p.getElementsByTagNameNS(W, '*')) { if (e.localName === 't') s += e.textContent; else if (e.localName === 'br' && !e.getAttributeNS(W, 'type')) s += '\n'; else if (e.localName === 'tab' && e.parentNode.localName === 'r') s += ' '; } return s; };
+  const out = []; let nr = '', den = '';
+  const paragraf = (s) => { let m = /fi[sșş]a\s+tehnic[aăâ]\s+nr\.?\s*(\d+)/i.exec(s); if (m) { nr = m[1]; den = ''; } m = /(?:dotar\S*|echipament\S*|utilaj\S*)\s*:\s*(\S[\s\S]*)$/i.exec(s); if (m) den = m[1].trim(); };
+  for (const e of [...D.getElementsByTagNameNS(W, 'body')[0].getElementsByTagNameNS(W, '*')]) {
+    if (e.localName === 'p') { let q = e.parentNode, inT = false; while (q && q.localName !== 'body') { if (q.localName === 'tbl') inT = true; q = q.parentNode; } if (!inT) paragraf(txt(e)); continue; }
+    if (e.localName !== 'tbl' || !den) continue;
+    const S = ['', '', '', '', '']; let ok = false;
+    for (const r of cop(e, 'tr')) {
+      const c = cop(r, 'tc'); if (c.length < 2) continue;
+      const m = /^\s*([1-5])\s*\.?\s*$/.exec(cop(c[0], 'p').map(txt).join('')); if (!m) continue;
+      const ps = [...c[1].getElementsByTagNameNS(W, 'p')].flatMap((p) => txt(p).split('\n')).map((x) => x.trim()).filter(Boolean);
+      if (ps.length < 1 || /^\d$/.test(ps.join(''))) continue;   // rândul cu numerele coloanelor
+      const i = +m[1] - 1, cap = f5Cheie(ps[0]), std = f5Cheie(F5_S[i]);
+      if (cap === std) ps.shift(); else if (/:\s*$/.test(ps[0]) && ps.length > 1) ps.shift();
+      S[i] = f5Linii(ps.join('\n')).join('\n'); ok = true;
+    }
+    if (ok) { out.push({ nr, den, S }); nr = ''; den = ''; }
+  }
+  return out;
+}
+async function f5Importa(file) {
+  const L = f5DinXml(await f5DinZip(file, 'word/document.xml'));
+  if (!L.length) { alertModal('Nu am găsit fișe în document', '<p>Caut titlul „Fișa tehnică nr. …”, rândul „…dotare: denumirea” și tabelul cu specificații, ca în modelul biroului.</p>'); return; }
+  const T = f5Fise(), luat = new Set(); const cuv = (t) => f5Cheie(t).split(' ').filter((w) => w.length > 1);
+  const liber = (x) => !luat.has(x.a.id);
+  for (const f of L) { f.t = T.find((x) => liber(x) && f5Cheie(x.a.den) === f5Cheie(f.den)) || null; if (f.t) luat.add(f.t.a.id); }
+  for (const f of L) if (!f.t) {   // denumiri asemănătoare: cel puțin 60% cuvinte comune, propuse pentru verificare
+    const A = new Set(cuv(f.den)); let best = 0.6;
+    for (const x of T) { if (!liber(x)) continue; const B = new Set(cuv(x.a.den)); const c = [...A].filter((w) => B.has(w)).length, s = c / (A.size + B.size - c || 1); if (s >= best) { best = s; f.t = x; f.apr = true; } }
+    if (f.t) luat.add(f.t.a.id);
+  }
+  const liste = czListeF4();
+  const optNoi = liste.map((F) => `<option value="n:${F.l.id}">Poziție nouă în ${esc(F.k)} · ${esc(F.titlu2)}</option>`).join('');
+  const rand = (f, i) => `<tr><td class="n">${esc(f.nr)}</td><td>${esc(f.den)}${f.apr ? ' <span class="fe-st w">de verificat</span>' : ''}</td><td><select data-i="${i}" aria-label="Unde pun fișa ${esc(f.den)}"><option value="">Nu se importă</option>${T.map((x) => `<option value="a:${x.a.id}"${f.t === x && !f5Nr(x.a) ? ' selected' : ''}>${x.nr}. ${esc(x.a.den)}${f5Nr(x.a) ? ' (înlocuiește textul)' : ''}</option>`).join('')}${optNoi}</select></td></tr>`;
+  const nep = L.filter((f) => !f.t).length;
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal f5m-i"><h3>${L.length === 1 ? 'O fișă' : L.length + ' fișe'} în document</h3><p class="hint">Fișele se pun la pozițiile din F4 cu aceeași denumire. Cele scrise deja nu se înlocuiesc decât dacă alegi tu poziția.</p>
+    ${nep && liste.length ? `<label class="f5nep">Fișele fără pereche în F4 (${nep})<select data-nep><option value="">Nu se importă</option>${optNoi}</select></label>` : ''}
+    <div class="f5l"><table class="cz-art"><thead><tr><th class="n">Nr.</th><th>Fișa din document</th><th>Poziția din F4</th></tr></thead><tbody>${L.map(rand).join('')}</tbody></table></div>
+    <div class="mact"><button class="ghost" data-a="0">Renunță</button><button class="primary" data-a="1">Importă</button></div></div>`;
+  document.body.appendChild(bg);
+  bg.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') bg.remove(); });
+  bg.addEventListener('change', (ev) => { if (ev.target.dataset.nep != null) for (const s of bg.querySelectorAll('select[data-i]')) if (!L[+s.dataset.i].t) s.value = ev.target.value; });
+  bg.addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-a]'); if (!b) return;
+    if (b.dataset.a === '0') { bg.remove(); return; }
+    let puse = 0, noi = 0; const folosit = new Set();
+    for (const s of bg.querySelectorAll('select[data-i]')) {
+      const f = L[+s.dataset.i], [tip, id] = s.value.split(':'); if (!tip) continue;
+      if (tip === 'n') { const l = CZ.obiecte.flatMap((o) => o.linii).find((x) => x.id === id); if (!l) continue; const a = { id: nid(), den: f.den, cant: '', um: 'buc', pret: '', fisa: true }; l.art = (l.art || []).filter((x) => String(x.den || '').trim() || czNum(x.cant) || czVal(x.pret) || f5Nr(x)); l.art.push(a); f5Pune(a.id, f.S); noi++; puse++; continue; }
+      if (folosit.has(id)) continue; folosit.add(id); f5Pune(id, f.S); puse++;
+      for (const x of T) if (!folosit.has(x.a.id) && f5Cheie(x.a.den) === f5Cheie(f.den) && !f5Nr(f5Art(x.a.id).a)) { folosit.add(x.a.id); f5Pune(x.a.id, f.S); puse++; }   // aceeași dotare la mai multe obiecte
+    }
+    bg.remove(); if (!puse) { toast('Nu am importat nicio fișă.'); return; }
+    czSchimbat(true); toast(`Am completat ${puse === 1 ? 'o fișă' : puse + ' fișe'}${noi ? '; ' + (noi === 1 ? 'o poziție nouă' : noi + ' poziții noi') + ' în F4, fără cantitate și preț' : ''}.`, 6000);
+  });
+}
+
+/* documentul Word: antet F5 și precizarea pe fiecare pagină, câte o fișă pe pagină (dimensiunile din modelul biroului) */
+function f5Docx(L) {
+  const A = CZ.antet, X = (s) => esc(String(s == null ? '' : s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, ''));
+  const R = (t, sz, b) => `<w:r><w:rPr>${b ? '<w:b/>' : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>${String(t || '').split('\n').map((x) => `<w:t xml:space="preserve">${X(x)}</w:t>`).join('<w:br/>')}</w:r>`;
+  const Pp = (r, o) => `<w:p><w:pPr>${(o && o.pp) || ''}${o && o.c ? '<w:jc w:val="center"/>' : ''}</w:pPr>${r}</w:p>`;
+  const bd = (k, sz) => `<w:${k} w:val="${sz ? 'single' : 'none'}" w:sz="${sz}" w:space="0" w:color="auto"/>`;
+  const tbl = (w, sz, rows, sp) => `<w:tbl><w:tblPr><w:tblW w:w="${w.reduce((a, b) => a + b, 0)}" w:type="dxa"/>${sp || ''}<w:tblBorders>${['top', 'left', 'bottom', 'right'].map((k) => bd(k, sz ? 12 : 0)).join('')}${bd('insideH', sz)}${bd('insideV', sz)}</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${w.map((x) => `<w:gridCol w:w="${x}"/>`).join('')}</w:tblGrid>${rows}</w:tbl>`;
+  const tc = (w, p, va) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:vAlign w:val="${va || 'center'}"/></w:tcPr>${p}</w:tc>`;
+  const W = [558, 5290, 2540, 1405], C = { c: 1 }, gol = Pp('');
+  const cap = `<w:tr><w:trPr><w:tblHeader/></w:trPr>${tc(W[0], Pp(R('Nr. crt.', 22, 1), C))}${tc(W[1], Pp(R('Specificații tehnice impuse prin\nCaietul de sarcini', 22, 1), C))}${tc(W[2], Pp(R('Corespondența propunerii tehnice cu specificațiile tehnice impuse prin caietul de sarcini', 22, 1), C))}${tc(W[3], Pp(R('Furnizor', 22, 1), C))}</w:tr><w:tr>${W.map((w, i) => tc(w, Pp(R(i, 16), C))).join('')}</w:tr>`;
+  const nou = '<w:keepNext/>';
+  const corp = L.map((x, k) => { const S = f5Sect(x.a);
+    return Pp(R('Fișa tehnică nr. ' + x.nr, 28, 1), { c: 1, pp: nou + (k ? '<w:pageBreakBefore/>' : '') }) + Pp(R('Utilajul, echipamentul tehnologic, dotare: ' + x.a.den, 24), { pp: nou })
+      + tbl(W, 4, cap + F5_S.map((t, i) => `<w:tr><w:trPr><w:cantSplit/></w:trPr>${tc(W[0], Pp(R(i + 1, 24), C))}${tc(W[1], Pp(R(t + ':', 24, 1)) + (f5Linii(S[i]).map((r) => Pp(R('-', 22) + '<w:r><w:tab/></w:r>' + R(r, 22), { pp: '<w:tabs><w:tab w:val="left" w:pos="284"/></w:tabs><w:ind w:left="284" w:hanging="284"/>' })).join('') || gol))}${tc(W[2], gol)}${tc(W[3], gol)}</w:tr>`).join(''))
+      + Pp('', { pp: nou }) + Pp(R('Proiectant,', 24), { pp: nou + '<w:ind w:left="5353"/>', c: 1 }) + Pp(R(A.semnatura, 24, 1), { pp: '<w:ind w:left="5353"/>', c: 1 }); }).join('');
+  const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"', H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const antet = Pp(R('Formularul F5', 24, 1)) + tbl([6382, 3411], 0, `<w:tr>${tc(6382, Pp(R('Obiectiv:', 24), C) + Pp(R(A.obiectiv, 24, 1), C) + (A.adresa ? Pp(R(A.adresa, 22), C) : ''), 'top')}${tc(3411, Pp(R('Proiectant:', 24), C) + Pp(R(A.proiectantScurt || A.proiectant, 24, 1), C) + (A.inregistrare ? Pp(R(A.inregistrare, 24), C) : ''), 'top')}</w:tr>`) + gol;
+  const subsol = Pp(R('PRECIZARE:', 20, 1)) + F5_PREC.map((t) => Pp(R(t, 20))).join('');
+  const T0 = 'application/vnd.openxmlformats-officedocument.wordprocessingml.', RL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  return f5Zip([
+    ['[Content_Types].xml', H + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${T0}document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${T0}styles+xml"/><Override PartName="/word/header1.xml" ContentType="${T0}header+xml"/><Override PartName="/word/footer1.xml" ContentType="${T0}footer+xml"/></Types>`],
+    ['_rels/.rels', H + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RL}/officeDocument" Target="word/document.xml"/></Relationships>`],
+    ['word/_rels/document.xml.rels', H + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RL}/styles" Target="styles.xml"/><Relationship Id="rId2" Type="${RL}/header" Target="header1.xml"/><Relationship Id="rId3" Type="${RL}/footer" Target="footer1.xml"/></Relationships>`],
+    ['word/styles.xml', H + `<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial Narrow" w:hAnsi="Arial Narrow" w:cs="Arial Narrow" w:eastAsia="Arial Narrow"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="ro-RO"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`],
+    ['word/header1.xml', H + `<w:hdr ${NS}>${antet}</w:hdr>`],
+    ['word/footer1.xml', H + `<w:ftr ${NS}>${subsol}</w:ftr>`],
+    ['word/document.xml', H + `<w:document ${NS}><w:body>${corp}<w:sectPr><w:headerReference w:type="default" r:id="rId2"/><w:footerReference w:type="default" r:id="rId3"/><w:pgSz w:w="11907" w:h="16840"/><w:pgMar w:top="851" w:right="1134" w:bottom="851" w:left="1418" w:header="426" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`]
+  ], T0 + 'document');
+}
 
 /* =====================================================================
    Pornire
@@ -11253,6 +11518,7 @@ const EXP_ART = [
   ['pdf', 'F', 'f3', 'F3 – câte un fișier pe listă'],
   ['pdf', 'F', 'ant', 'Antemăsurători – câte un fișier pe listă'],
   ['pdf', 'F', 'f4', 'F4 – listele de utilaje și dotări'],
+  ['pdf', 'F', 'f5', 'F5 – fișele tehnice'],
   ['pdf', 'F', 'f6', 'F6 – graficul general'],
   ['pdf', 'D', 'dg', 'Devizul general'],
   ['pdf', 'D', 'ob', 'Devizele pe obiect'],
@@ -11262,6 +11528,7 @@ const EXP_ART = [
   ['pdf', 'D', 'gr', 'Eșalonarea costurilor (grafic)'],
   ['xls', 'F', 'fx', 'F1, F2, F4, F6 – un fișier'],
   ['xls', 'F', 'f3x', 'F3 + antemăsurătoare – câte un fișier pe listă'],
+  ['xls', 'F', 'f5w', 'F5 – fișele tehnice (Word)'],
   ['xls', 'D', 'dgx', 'Devizul general și devizele pe obiect – un fișier']
 ];
 const EXP_IMPLICIT = ['pdf:f1', 'pdf:f2', 'pdf:f3', 'pdf:f4', 'pdf:f6', 'xls:fx', 'xls:f3x'];
@@ -11286,14 +11553,14 @@ async function exportDialog() {
   catch (e) { console.error(e); alertModal('Export', '<p>' + esc(e.message) + '</p>'); return; }
   const el = dgElig().on; const bife = new Set(store.get('exp-bife', EXP_IMPLICIT)); const vel = new Set(store.get('exp-el', ['tot'])); const vval = new Set(store.get('exp-val', ['cu', 'fara']));
   const nL = czListe().length, nF4 = czListeF4().length, nEv = feEvaluari().length;
-  const indisp = { f3: !nL ? 'nicio listă' : REV_V ? 'listele nu sunt înghețate în revizii' : '', ant: !nL ? 'nicio listă' : REV_V ? 'listele nu sunt înghețate în revizii' : '', f3x: !nL ? 'nicio listă' : REV_V ? 'listele nu sunt înghețate în revizii' : '', f4: !nF4 ? 'nicio listă F4' : '', ach: !nF4 ? 'nicio listă de achiziții' : '', ev: !nEv ? 'nicio evaluare' : '', el: !el ? 'eligibilitatea nu e pornită în devize' : '' };
+  const indisp = { f3: !nL ? 'nicio listă' : REV_V ? 'listele nu sunt înghețate în revizii' : '', ant: !nL ? 'nicio listă' : REV_V ? 'listele nu sunt înghețate în revizii' : '', f3x: !nL ? 'nicio listă' : REV_V ? 'listele nu sunt înghețate în revizii' : '', f4: !nF4 ? 'nicio listă F4' : '', ach: !nF4 ? 'nicio listă de achiziții' : '', f5: !f5Fise().length ? 'nicio fișă' : '', f5w: !f5Fise().length ? 'nicio fișă' : '', ev: !nEv ? 'nicio evaluare' : '', el: !el ? 'eligibilitatea nu e pornită în devize' : '' };
   const rand = ([f, , k, t]) => { const id = f + ':' + k, no = indisp[k]; return `<label class="exp-r${no ? ' off' : ''}"><input type="checkbox" data-k="${id}"${bife.has(id) && !no ? ' checked' : ''}${no ? ' disabled' : ''}> <span>${esc(t)}${no ? ` <small>(${esc(no)})</small>` : ''}</span></label>`; };
   const col = (f, titlu) => `<div class="exp-col"><div class="exp-ch"><b>${titlu}</b><span class="sp"></span><a href="#" data-tot="${f}">toate</a> · <a href="#" data-nimic="${f}">niciunul</a></div>
     <div class="exp-g">Formulare F1–F6</div>${EXP_ART.filter((a) => a[0] === f && a[1] === 'F').map(rand).join('')}
     <div class="exp-g">Devize</div>${EXP_ART.filter((a) => a[0] === f && a[1] === 'D').map(rand).join('')}</div>`;
   const bg = document.createElement('div'); bg.className = 'modal-bg';
   bg.innerHTML = `<div class="modal exp-m"><h3>Export${CZ && czPr ? ' – ' + esc(czPr) : ''}${revAre() ? ' · ' + revNr(revCur()) : ''}</h3>
-    <div class="exp-cols">${col('pdf', 'PDF')}${col('xls', 'Excel')}</div>
+    <div class="exp-cols">${col('pdf', 'PDF')}${col('xls', 'Excel și Word')}</div>
     <div class="exp-el"><b>Formulare</b> <span class="mut">(fiecare variantă în folderul ei)</span><div>
       <label><input type="checkbox" data-val="cu"${vval.has('cu') ? ' checked' : ''}> cu valori</label>
       <label><input type="checkbox" data-val="fara"${vval.has('fara') ? ' checked' : ''}> fără valori (cu „x”, pentru ofertanți)</label></div></div>
@@ -11337,6 +11604,8 @@ function expPlan(k, vari, vals) {
     if (K.has('pdf:f1')) pdfCz('f1', 'F1');
     if (K.has('pdf:f2')) pdfCz('f2', 'F2');
     if (K.has('pdf:f4')) pdfCz('f4', 'F4');
+    if (antAici && K.has('pdf:f5')) add('F5 - Fise tehnice' + rs + czElSuf(t) + '.pdf', async () => { const D = czCuElig(t, () => expPagini(czHtmlTipar('f5'), 'cz')); return D.length ? expPdf(D, expStop) : null; });
+    if (antAici && K.has('xls:f5w')) add('F5 - Fise tehnice' + rs + czElSuf(t) + '.docx', async () => czCuElig(t, () => { const L = f5Fise(); return L.length ? f5Docx(L) : null; }));
     if (K.has('pdf:f6')) pdfCz('f6', 'F6');
     if (K.has('xls:fx')) add('F1 F2 F4 F6' + suf + '.xlsx', async () => { await exExcelJS(); EXP_CAPT = []; try { await czCuPret(cu, () => czCuElig(t, () => czExportExcel())); return EXP_CAPT[0] && EXP_CAPT[0].blob; } finally { EXP_CAPT = null; } });
     if (!REV_V && (K.has('pdf:f3') || K.has('pdf:ant') || K.has('xls:f3x'))) {
