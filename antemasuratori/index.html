@@ -5935,7 +5935,7 @@ const czIn = (v, f) => {
 };
 const czEuNota = (v) => {
   if (!czEuTxt(v)) return '';
-  if (czVal(v) != null) return `<span class="cz-mut cz-eu">${esc(v)} · curs ${esc(fmtG(czCurs()))}</span>`;
+  if (czVal(v) != null) return `<span class="cz-mut cz-eu">${esc(v)}</span>`;
   return `<span class="cz-warn">${czEuCalc(v, 1) == null ? 'nu înțeleg suma; scrie de ex. 120 eur' : 'completează „Curs euro” în setări'}</span>`;
 };
 document.addEventListener('focusin', (ev) => { const t = ev.target; if (t.dataset && t.dataset.eu && !t.disabled) { t.dataset.lei = t.value; t.value = t.dataset.eu; t.select(); } });
