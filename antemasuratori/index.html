@@ -1696,6 +1696,49 @@ tr.rvc-t td { font-weight: 700; border-top: 2px solid var(--line); background: v
   #bListe { display: none; }
   @media (max-width: 900px) { #bListe:not([hidden]) { display: inline-flex; } }
 
+  /* ---- laptop: meniul Proiecte HH doar cu iconițe în paginile proiectului (se deschide la hover), arborele mai îngust ---- */
+  @media (min-width: 901px) and (max-width: 1599px) {
+    body.hq-nav[data-mod=proiect] { padding-left: 64px; }
+    body.hq-nav[data-mod=proiect] .hqnav { width: 64px; transition: width .14s ease; }
+    body.hq-nav[data-mod=proiect] .hqnav:is(:hover, :has(:focus-visible)) { width: 232px; box-shadow: var(--sh2, 0 12px 32px rgba(0,0,0,.28)); }
+    body.hq-nav[data-mod=proiect] .hqnav :is(.brand, .nb) { white-space: nowrap; overflow: hidden; }
+    body.hq-nav[data-mod=proiect] .hqnav .hqin { overflow-x: hidden; }
+    body.hq-nav[data-mod=proiect] .hqnav:not(:hover):not(:has(:focus-visible)) .brand { padding-left: 0; } body.hq-nav[data-mod=proiect] .hqnav:not(:hover):not(:has(:focus-visible)) .logo { width: 39px; }
+    body.hq-nav[data-mod=proiect] .hqnav:not(:hover):not(:has(:focus-visible)) .hqin { scrollbar-width: none; }
+    body.hq-nav[data-mod=proiect] .hqnav:not(:hover):not(:has(:focus-visible)) :is(.brand > div:last-child, .nb > span, .ls-box, .hqfoot) { visibility: hidden; }
+    body.hq-nav[data-mod=proiect] .hqnav:not(:hover):not(:has(:focus-visible)) :is(.ls-box, .hqfoot) { height: 0; margin: 0; padding: 0; overflow: hidden; }
+  }
+  @media (prefers-reduced-motion: reduce) { body.hq-nav[data-mod=proiect] .hqnav { transition: none; } }
+  @media (min-width: 901px) and (max-width: 1399px) { body[data-mod=proiect]:not(.fe-farb) .fe-lay { grid-template-columns: 330px minmax(0, 1fr); }
+    #feTree .fe-tcb > .dv-n.l2 { padding-left: 40px; } #feTree .fe-tcb > .dv-n.l3, #feTree .fe-tcb > .dv-cap.l2 { padding-left: 46px; }
+    #feTree .dv-n.l2 > .fe-car { left: 20px; }
+    #feTree .fe-tc > .fe-sec { white-space: nowrap; } #feTree .fe-tc > .fe-sec .mut { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  }
+  /* sub 1340 px coloana Euro apare la cerere (butonul € din capul coloanei Cheie) */
+  .dg-eubtn { display: none; }
+  .dg-capc::before { right: calc(var(--af, 104px) - var(--eu, 0px) - 4px); }
+  .dg-capc .dg-capt { margin-right: calc(var(--af, 108px) - var(--eu, 0px)); }
+  @media (min-width: 901px) and (max-width: 1339px) {
+    .dg-capc .dg-r th.dg-kw .dg-eubtn { display: inline-flex; margin-left: 5px; padding: 0 5px; min-height: 0; font-size: 12px; line-height: 18px; border: 1px solid var(--line); border-radius: 5px; color: var(--tx2); }
+    .dg-capc .dg-r th.dg-kw .dg-eubtn[aria-pressed=true] { color: var(--acct); border-color: var(--accb); }
+    body:not(.dg-cueur) .dg-capc:has(.dg-eubtn) { --eu: 104px; }
+    body:not(.dg-cueur) .dg-capc:has(.dg-eubtn) .dg-r th.dg-eur { width: 0 !important; }
+    body:not(.dg-cueur) .dg-capc:has(.dg-eubtn) .dg-r :is(th, td).dg-eur { visibility: hidden; overflow: hidden; padding: 0; white-space: nowrap; }
+  }
+  /* Date proiect nu mai iese din pagină pe laptop */
+  @media (max-width: 1599px) { body[data-mod=proiect] #pd-body .cz-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  #pd-body .cz-grid :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { min-width: 0; max-width: 100%; }
+  /* ---- reguli legale (Date proiect) ---- */
+  .rg-q { margin: 0 0 8px; color: var(--tx2); font-size: 13.5px; }
+  .rg-l { display: grid; gap: 2px; margin: 0 0 12px; }
+  .rg-l label { display: flex; gap: 9px; align-items: baseline; padding: 5px 8px; border-radius: 7px; font-size: 13.5px; color: var(--tx2); cursor: pointer; }
+  .rg-l label:hover { background: var(--hover); }
+  .rg-l label:has(input:checked) { color: var(--tx); background: var(--accs); }
+  .rg-l input { accent-color: var(--acc); flex: none; transform: translateY(2px); }
+  .rg-r { border-top: 1px solid var(--line); padding-top: 12px; font-size: 13.5px; color: var(--tx2); line-height: 1.5; }
+  .rg-r b { color: var(--tx); font-weight: 600; }
+  .rg-r label { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; color: var(--mut); max-width: 420px; margin: 8px 0; }
+  .rg-m { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 </style>
 <style>
 /* ---------- Tema închisă, ca în Proiecte HH (dec. 2026): fundal carbon, meniu negru, panouri transparente, butoane pastilă, butonul principal alb ----------
@@ -1935,6 +1978,7 @@ tr.rvc-t td { font-weight: 700; border-top: 2px solid var(--line); background: v
       <button id="bPretF3" title="Completează prețurile unitare din WinDoc (materiale, manoperă, utilaj, transport)">Prețuri WinDoc…</button>
       <span class="vb-sep"></span>
       <label class="vb-ctl" title="Debifat: F3 se vede, se tipărește și se exportă fără prețuri (prețurile rămân salvate)"><input type="checkbox" id="cbPreturi"> Cu prețuri</label>
+      <label class="vb-ctl" title="Fiecare valoare se rotunjește la ban, iar totalul adună valorile rotunjite, ca pe hârtie. La o listă existentă totalul se poate schimba cu câțiva bani."><input type="checkbox" id="cbRotund"> Rotunjire la ban</label>
       <label class="vb-ctl" title="Toate prețurile unitare din F3 se înmulțesc cu acest coeficient (1 = fără ajustare)">Coeficient prețuri <input id="inCoef" class="coef" placeholder="1,00"></label>
       <span class="hint" id="hintF3">A4 vedere, ca în Excel. Prețurile unitare (portocaliu) și procentele se completează direct în formular; zerourile nu se tipăresc.</span>
     </div>
@@ -2115,7 +2159,7 @@ function materialNou(o) {
 }
 const capitolNou = (titlu) => ({ id: nid(), tip: 'capitol', titlu: titlu || '' });
 
-let P = proiectNou();
+let P = proiectNou(); P.setari.rotund = true;
 let IDX = new Map();   // id -> { el, nr, parent }
 let NR = new Map();    // '3' / '3.1' -> id
 let CALC = new Map();  // id -> rezultat calcul
@@ -4136,6 +4180,10 @@ const F3W = [5.3046875, 15.15234375, 45.15234375, 5.3046875, 9, 10, 10, 10, 10, 
 /* prețurile din formular = prețurile de bază × coeficientul global de ajustare (din proiect) */
 const coefPreturi = () => { const v = num(P.setari && P.setari.coefPreturi); return v != null && v > 0 ? v : 1; };
 const pEf = (v) => r2((+v || 0) * coefPreturi());
+/* setari.rotund: fiecare valoare din F3 se rotunjește la ban, iar totalurile adună valorile rotunjite (ca pe hârtie) */
+const rotF3 = () => !!(P.setari && P.setari.rotund);
+const rb = (x) => (rotF3() ? r2(x) : x);
+const listaNoua = () => { const p = proiectNou(); p.setari.rotund = true; return p; };
 const faraPreturi = () => !!(P.setari && P.setari.f3FaraPreturi);
 /* capitolele care rămân goale în F3 pentru că toate articolele lor sunt excluse */
 function capitoleFaraF3() {
@@ -4149,14 +4197,15 @@ function totaluriF3() {
   for (const e of P.elemente) {
     if (e.tip !== 'articol' || e.faraF3) continue;
     const q = (CALC.get(e.id) || {}).cant || 0; const p = e.preturi || {};
-    t.M += q * pEf(p.a); t.m += q * pEf(p.b); t.U += q * pEf(p.c); t.t += q * pEf(p.d);
-    for (const s of e.sub || []) t.M += ((CALC.get(s.id) || {}).cant || 0) * pEf(s.pret);
+    t.M += rb(q * pEf(p.a)); t.m += rb(q * pEf(p.b)); t.U += rb(q * pEf(p.c)); t.t += rb(q * pEf(p.d));
+    for (const s of e.sub || []) t.M += rb(((CALC.get(s.id) || {}).cant || 0) * pEf(s.pret));
   }
+  ['M', 'm', 'U', 't'].forEach((k) => { t[k] = rb(t[k]); });
   t.T = t.M + t.m + t.U + t.t;
   const pc = P.procente || {};
-  t.cas = t.m * (+pc.cas || 0) / 100; t.somaj = t.m * (+pc.somaj || 0) / 100; t.risc = t.m * (+pc.risc || 0) / 100; t.alte = t.m * (+pc.alte || 0) / 100;
+  t.cas = rb(t.m * (+pc.cas || 0) / 100); t.somaj = rb(t.m * (+pc.somaj || 0) / 100); t.risc = rb(t.m * (+pc.risc || 0) / 100); t.alte = rb(t.m * (+pc.alte || 0) / 100);
   t.Mo = t.M; t.mo = t.m + t.cas + t.somaj + t.risc + t.alte; t.Uo = t.U; t.to = t.t; t.To = t.Mo + t.mo + t.Uo + t.to;
-  t.Io = t.To * (+pc.indirecte || 0) / 100; t.Po = (t.To + t.Io) * (+pc.profit || 0) / 100; t.Vo = t.To + t.Io + t.Po;
+  t.To = rb(t.To); t.Io = rb(t.To * (+pc.indirecte || 0) / 100); t.Po = rb((t.To + t.Io) * (+pc.profit || 0) / 100); t.Vo = rb(t.To + t.Io + t.Po);
   return t;
 }
 function renderF3(ed) { return cuIdxTipar(() => renderF3_(ed)); }
@@ -4217,7 +4266,7 @@ function renderF3_(ed) {
       <td class="s11 c vc bx">${esc(f2(q))}</td>
       <td class="fs"><div class="st"><div style="height:12.75pt">${pin(e.id + ':a', a)}</div><div style="height:13.5pt">${pin(e.id + ':b', b)}</div><div style="height:13.5pt">${pin(e.id + ':c', c)}</div><div class="d2" style="height:13.5pt">${pin(e.id + ':d', d)}</div><div class="last">${esc(fz(a + b + c + d))}</div></div></td>
       <td class="c vc bx">${esc(fz(q * a))}</td><td class="c vc bx">${esc(fz(q * b))}</td><td class="c vc bx">${esc(fz(q * c))}</td><td class="c vc bx">${esc(fz(q * d))}</td>
-      <td class="b c vc bx br2">${esc(fz(q * (a + b + c + d)))}</td></tr></tbody><tbody>`;
+      <td class="b c vc bx br2">${esc(fz(rotF3() ? rb(q * a) + rb(q * b) + rb(q * c) + rb(q * d) : q * (a + b + c + d)))}</td></tr></tbody><tbody>`;
     (e.sub || []).forEach((s, k) => {
       const qs = (CALC.get(s.id) || {}).cant || 0; const ps = pEf(s.pret);
       h += `<tr class="mat" style="height:27pt">
@@ -4277,7 +4326,7 @@ $('#view-f3').addEventListener('keydown', (ev) => {
 });
 function renderVedereF3() {
   $('#view-f3').innerHTML = renderF3(true);
-  const cb = $('#cbPreturi'); cb.checked = !faraPreturi();
+  const cb = $('#cbPreturi'); cb.checked = !faraPreturi(); $('#cbRotund').checked = rotF3();
   const ic = $('#inCoef'); if (document.activeElement !== ic) ic.value = (P.setari && P.setari.coefPreturi) ? String(P.setari.coefPreturi).replace('.', ',') : '';
   ic.disabled = faraPreturi(); ic.classList.toggle('activ', coefPreturi() !== 1);
   $('#hintF3').textContent = faraPreturi() ? 'Fără prețuri: formularul se tipărește și se exportă cu coloanele financiare goale. Prețurile rămân salvate.'
@@ -4285,6 +4334,7 @@ function renderVedereF3() {
     : 'A4 vedere, ca în Excel. Prețurile unitare (portocaliu) și procentele se completează direct în formular; zerourile nu se tipăresc.';
 }
 $('#cbPreturi').addEventListener('change', (ev) => { pushUndo(); P.setari.f3FaraPreturi = !ev.target.checked; if (!P.setari.f3FaraPreturi) delete P.setari.f3FaraPreturi; setDirty(true); autosave(); renderVedereF3(); });
+$('#cbRotund').addEventListener('change', (ev) => { const v = totaluriF3().Vo; pushUndo(); if (ev.target.checked) P.setari.rotund = true; else delete P.setari.rotund; setDirty(true); autosave(); renderVedereF3(); const d = r2(totaluriF3().Vo) - r2(v); toast(Math.abs(d) < 0.005 ? 'Totalul a rămas același.' : 'Totalul s-a schimbat cu ' + (d > 0 ? '+' : '') + f2(d) + ' lei.'); });
 $('#inCoef').addEventListener('change', (ev) => {
   const v = num(ev.target.value);
   if (ev.target.value.trim() && !(v > 0)) { toast('Coeficientul trebuie să fie un număr pozitiv, de ex. 1,10.'); renderVedereF3(); return; }
@@ -4308,7 +4358,7 @@ function renderAnt_() {
   const obiect = (A.obiect || '').replace(/^\s*obiectul\s*:?\s*/i, '').trim();
   const azi = new Date(); const data = String(azi.getDate()).padStart(2, '0') + '.' + String(azi.getMonth() + 1).padStart(2, '0') + '.' + azi.getFullYear();
   const pr = libCur ? libCur.proiect : '';
-  const dr = [pr ? `Proiect <b>${esc(pr)}</b>` : '', A.faza ? `Faza <b>${esc(feFazaScurt(A.faza))}</b>` : ''].filter(Boolean).join(' · ');
+  const dr = [pr ? `Proiect <b>${esc(pr)}</b>` : '', A.faza ? `Faza <b>${esc(feFazaScurt(A.faza, CZ && libCur && libCur.proiect === czPr ? CZ.antet.regim : ''))}</b>` : ''].filter(Boolean).join(' · ');
   const info = [['Obiectiv', A.obiectiv, true], ['Amplasament', A.adresa], ['Beneficiar', A.beneficiar]].filter((x) => (x[1] || '').trim());
   const cnt = [nArt ? nArt + (nArt === 1 ? ' articol' : ' articole') : '', nCap ? nCap + (nCap === 1 ? ' capitol' : ' capitole') : ''].filter(Boolean).join(' · ');
   let h = `<div class="ant2">
@@ -4688,10 +4738,11 @@ async function exportExcel() {
       put(f3, `D${r1}:D${r5}`, fx(sheetRef('N', p.head), el.um), Object.assign({ font: F({ size: 12 }), al: AL('center', 'middle', true) }, cel));
       put(f3, `E${r1}:E${r5}`, fx(sheetRef('M', p.head), q), Object.assign({ font: F({ size: 11 }), al: AL('center', 'middle'), nf: NF2 }, cel));
       ['a', 'b', 'c', 'd'].forEach((k, i) => put(f3, 'F' + (r1 + i), +pr[k] || 0, { font: F({ color: { argb: argb(OR) } }), nf: NF0, bd: { l: 'thin', r: 'thin', t: i === 0 ? 'thin' : ['thin', GR15], b: i === 3 ? ['double', GR15] : ['thin', GR15] } }));
+      const rF = (f) => (rotF3() ? `ROUND(${f},2)` : f), kv = ['a', 'b', 'c', 'd'].reduce((s, k) => s + rb(q * (+pr[k] || 0)), 0);
       const sumP = (+pr.a || 0) + (+pr.b || 0) + (+pr.c || 0) + (+pr.d || 0);
       put(f3, 'F' + r5, fx(`SUM(F${r1}:F${r1 + 3})`, sumP), { font: F({ color: { argb: argb(OR) } }), nf: NF0, bd: { all: 'thin', t: ['double', GR15] } });
-      ['G', 'H', 'I', 'J'].forEach((col, i) => put(f3, `${col}${r1}:${col}${r5}`, fx(`E${r1}*F${r1 + i}`, q * (+pr['abcd'[i]] || 0)), Object.assign({ font: F(), al: AL('center', 'middle'), nf: NF0 }, cel)));
-      put(f3, `K${r1}:K${r5}`, fx(`SUM(G${r1}:J${r1})`, q * sumP), { font: F({ bold: true }), al: AL('center', 'middle'), nf: NF0, bd: { all: 'thin', r: 'medium' } });
+      ['G', 'H', 'I', 'J'].forEach((col, i) => put(f3, `${col}${r1}:${col}${r5}`, fx(rF(`E${r1}*F${r1 + i}`), rb(q * (+pr['abcd'[i]] || 0))), Object.assign({ font: F(), al: AL('center', 'middle'), nf: NF0 }, cel)));
+      put(f3, `K${r1}:K${r5}`, fx(`SUM(G${r1}:J${r1})`, rotF3() ? kv : q * sumP), { font: F({ bold: true }), al: AL('center', 'middle'), nf: NF0, bd: { all: 'thin', r: 'medium' } });
       randuriF3.push({ start: capF3 || r1, end: r5 }); capF3 = null;
       fr += 5;
     } else {
@@ -4706,9 +4757,9 @@ async function exportExcel() {
       put(f3, `E${r1}:E${r2}`, fx(sheetRef('M', p.head), q), Object.assign({ font: F(), al: AL('center', 'middle'), nf: NF2 }, cel));
       put(f3, 'F' + r1, ps, { font: F({ color: { argb: argb(OR) } }), nf: NF0, bd: { l: 'thin', r: 'thin', t: 'thin', b: ['double', GR15] } });
       put(f3, 'F' + r2, fx('F' + r1, ps), { font: F({ color: { argb: argb(OR) } }), nf: NF0, bd: { all: 'thin', t: ['double', GR15] } });
-      put(f3, `G${r1}:G${r2}`, fx(`E${r1}*F${r1}`, q * ps), Object.assign({ font: F(), al: AL(null, 'middle'), nf: NF0 }, cel));
+      put(f3, `G${r1}:G${r2}`, fx(rotF3() ? `ROUND(E${r1}*F${r1},2)` : `E${r1}*F${r1}`, rb(q * ps)), Object.assign({ font: F(), al: AL(null, 'middle'), nf: NF0 }, cel));
       ['H', 'I', 'J'].forEach((col) => put(f3, `${col}${r1}:${col}${r2}`, null, cel));
-      put(f3, `K${r1}:K${r2}`, fx(`SUM(G${r1}:J${r1})`, q * ps), { font: F(), al: AL(null, 'middle'), nf: NF0, bd: { all: 'thin', r: 'medium' } });
+      put(f3, `K${r1}:K${r2}`, fx(`SUM(G${r1}:J${r1})`, rb(q * ps)), { font: F(), al: AL(null, 'middle'), nf: NF0, bd: { all: 'thin', r: 'medium' } });
       randuriF3.push({ start: capF3 || r1, end: r2 }); capF3 = null;
       fr += 2;
     }
@@ -4740,7 +4791,7 @@ async function exportExcel() {
     put(f3, 'G' + rr, null, g({ bd: { l: 'thin', r: 'thin' } }));
     put(f3, 'H' + rr, faraPreturi() ? 0 : (+pc[k] || 0) / 100, g({ font: F({ size: 11 }), al: AL('left'), nf: '0.00%;-0.00%;;@', bd: { l: 'thin', r: 'thin' } }));
     ['I', 'J'].forEach((c) => put(f3, c + rr, null, g({ bd: { l: 'thin', r: 'thin' } })));
-    put(f3, 'K' + rr, fx(`F${rr}*H${rr}`, v), g({ font: F({ size: 11 }), nf: NF0, bd: { l: 'thin', r: 'medium' } }));
+    put(f3, 'K' + rr, fx(rotF3() ? `ROUND(F${rr}*H${rr},2)` : `F${rr}*H${rr}`, v), g({ font: F({ size: 11 }), nf: NF0, bd: { l: 'thin', r: 'medium' } }));
   });
   const TD = R + 5; f3.getRow(TD).height = 18;
   put(f3, `A${TD}:F${TD}`, 'Total cheltuieli directe:', g({ font: F({ size: 12, bold: true }), al: AL('center', 'middle'), bd: { l: 'medium', t: 'thin', b: 'thin', r: 'thin' } }));
@@ -4755,8 +4806,8 @@ async function exportExcel() {
     put(f3, 'I' + rr, null, g({ bd: { t: 'thin', b: 'thin' } })); put(f3, 'J' + rr, null, g({ bd: { t: 'thin', b: 'thin', l: 'thin', r: 'thin' } }));
     put(f3, 'K' + rr, fx(f, v), g({ font: F({ size: 11 }), al: AL('center'), nf: fmtEt(et), bd: { l: 'thin', r: 'medium', b: 'thin' } }));
   };
-  rnd2(TD + 1, 'Cheltuieli indirecte = To x%', 'indirecte', `K${TD}*H${TD + 1}`, t.Io, 'Io');
-  rnd2(TD + 2, 'Profit = (To + Io) x%', 'profit', `(K${TD}+K${TD + 1})*H${TD + 2}`, t.Po, 'Po');
+  rnd2(TD + 1, 'Cheltuieli indirecte = To x%', 'indirecte', rotF3() ? `ROUND(K${TD}*H${TD + 1},2)` : `K${TD}*H${TD + 1}`, t.Io, 'Io');
+  rnd2(TD + 2, 'Profit = (To + Io) x%', 'profit', rotF3() ? `ROUND((K${TD}+K${TD + 1})*H${TD + 2},2)` : `(K${TD}+K${TD + 1})*H${TD + 2}`, t.Po, 'Po');
   const TG = TD + 3; f3.getRow(TG).height = 33.75;
   put(f3, `A${TG}:E${TG}`, ' TOTAL GENERAL:', g({ font: F({ size: 12, bold: true }), al: AL('left', 'middle', true), bd: { l: 'medium', t: 'thin', b: 'medium' } }));
   put(f3, `F${TG}:J${TG}`, null, g({ font: F({ size: 12, bold: true }), al: AL('center', 'middle'), bd: { t: 'thin', b: 'medium', r: 'thin' } }));
@@ -4890,7 +4941,7 @@ $('#fOpen').addEventListener('change', async (ev) => {
   try { incarcaProiect(JSON.parse(await f.text()), f.name, null); toast('Am deschis ' + f.name); } catch (e) { toast('Nu pot deschide fișierul: ' + e.message, 4000); }
 });
 $('#bNou').addEventListener('click', () => {
-  incarcaProiect(proiectNou(), '', null); store.del('antem-autosave');
+  incarcaProiect(listaNoua(), '', null); store.del('antem-autosave');
   $('#tabs button[data-tab=datel]').click();
 });
 $('#bDeschide').addEventListener('click', deschide);
@@ -5159,7 +5210,7 @@ async function libListaNoua(prNume) {
   const pr = gasestePr(prNume); if (!pr) return;
   const nume = await cereText('Listă nouă în ' + prNume, 'Categoria de lucrări (de ex. Arhitectură, Structură, Instalații sanitare)', '', 'Creează lista'); if (!nume) return;
   const fis = await numeLiber(pr.dir, nume, '.json');
-  const p = proiectNou(); const sursa = await antetProiect(pr);
+  const p = listaNoua(); const sursa = await antetProiect(pr);
   if (sursa) {
     const a = sursa.antet || {};
     ['obiectiv', 'adresa', 'obiect', 'proiectant', 'inregistrare', 'semnatura', 'proiectantAntem'].forEach((k) => { if (a[k] != null) p.antet[k] = a[k]; });
@@ -7781,7 +7832,7 @@ function dgTitluOb(o, OB) {
 
 /* ---------- formularele pe ecran și la tipar ---------- */
 const dgF = (x) => (Math.abs(x || 0) < 0.005 ? '-' : f2(x));
-const dgFaza = () => (DG_FAZE.find((f) => f[0] === CZ.antet.faza) || DG_FAZE[2]);
+const dgFaza = () => { const f = DG_FAZE.find((x) => x[0] === CZ.antet.faza) || DG_FAZE[2]; return f[0] === 'PAC' && rgCod() ? ['PAC', feFazaNume('PAC', 'cod'), 'proiectului pentru autorizarea construirii (PAC)'] : f; };
 function dgNoteHtml(sup) {
   const D = DG(); const curs = czNum(CZ.antet.curs);
   return `<div class="dgn">${sup ? '¹) Devizul general este parte componentă a ' + esc(dgFaza()[2]) + '<br>²) ' : '¹) '}În prețuri la data${sup ? ':' : ' de'} ${esc(CZ.antet.preturiLa || '…')}${curs ? '; 1 euro = ' + esc(fmtG(curs)) + ' lei' : ''}.</div>`;
@@ -7856,7 +7907,7 @@ function dgHtmlEd() {
   <div class="cz-card dg-caph"><div class="cz-h"><h3>Capitolele devizului general</h3><span class="sp"></span><span class="dg-sum">Total general <b>${esc(f2(M.tg.d))}</b> lei fără TVA · <b>${esc(f2(M.tg.d + M.tg.e))}</b> lei cu TVA${czNum(CZ.antet.curs) ? ' · ' + esc(f2((M.tg.d + M.tg.e) / czNum(CZ.antet.curs))) + ' euro' : ''} · C+M <b>${esc(f2(M.cm.d))}</b> lei</span></div>
   <p class="hint cz-intro fe-expl">Aici definești structura proiectului. La 1.2–1.4, 2, 4 și 5.1.1 adaugi obiecte cu <b>+ Obiect</b>; un clic pe obiect (<b>↗</b>) îi deschide devizul pe obiect, unde îi completezi rândurile și listele. Construcțiile și instalațiile lui vin la 4.1, montajul la 4.2, iar procurările la 4.3–4.6. Aceleași obiecte apar în F1–F6. Cotele și procentele se calculează singure; le poți trece pe valoare scrisă.</p>
 </div>`;
-  const TH = `<table class="dg-ed dg-r"><thead><tr><th style="width:40px">Nr.</th><th>Denumire</th><th class="n" style="width:122px">Valoare fără TVA</th><th class="n" style="width:118px">TVA</th><th class="n" style="width:130px">Cu TVA</th>${EL ? '<th class="dg-af" style="width:62px" title="Cheltuială eligibilă. Cu ½ scrii suma eligibilă, dacă rândul e eligibil doar parțial">Elig.</th>' : ''}<th class="dg-kw" style="width:${EL ? 72 : 90}px" title="Cheie pe rând (nu se tipărește): scrii una nouă sau alegi una deja scrisă${EL ? '; Bz / Cn / Ind încadrează rândul eligibil pentru indici' : ''}">Cheie</th><th class="n dg-eur" style="width:104px" title="Valoarea fără TVA în euro, la cursul din Date proiect (nu se tipărește)">Euro</th></tr></thead><tbody>`;
+  const TH = `<table class="dg-ed dg-r"><thead><tr><th style="width:40px">Nr.</th><th>Denumire</th><th class="n" style="width:122px">Valoare fără TVA</th><th class="n" style="width:118px">TVA</th><th class="n" style="width:130px">Cu TVA</th>${EL ? '<th class="dg-af" style="width:62px" title="Cheltuială eligibilă. Cu ½ scrii suma eligibilă, dacă rândul e eligibil doar parțial">Elig.</th>' : ''}<th class="dg-kw" style="width:${EL ? 72 : 90}px" title="Cheie pe rând (nu se tipărește): scrii una nouă sau alegi una deja scrisă${EL ? '; Bz / Cn / Ind încadrează rândul eligibil pentru indici' : ''}">Cheie${dgEuBtn()}</th><th class="n dg-eur" style="width:104px" title="Valoarea fără TVA în euro, la cursul din Date proiect (nu se tipărește)">Euro</th></tr></thead><tbody>`;
   const FL = D.flag || {};
   const flBtn = (k) => `<button class="ghost dg-flag${FL[k] ? ' on' : ''}" data-c="dg-flag" data-fk="${esc(k)}" title="${FL[k] ? 'Rând marcat. Click = scoate marcajul' : 'Marchează rândul'}">⚑</button>`;
   const cuFlag = (html, k) => html.replace('<tr class="', '<tr class="' + (FL[k] ? 'dg-mk ' : ''));
@@ -7891,7 +7942,7 @@ function dgHtmlEd() {
     const tvaCell = x.man || x.calc ? (def.ft ? '<span class="mut">fără TVA</span>' : `<input data-dgt="${def.k}" class="czn" value="${esc(f2(x.e))}" title="Scrie 0 dacă rândul nu are TVA. Golește căsuța ca TVA-ul să se calculeze din nou.">`) : esc(f2(x.e));
     const b = x.niv <= 1;
     const edit = x.man || x.calc;
-    h += `<tr class="v${Math.min(x.niv || 1, 4)}${x.kids && x.kids.length ? ' g' : ''}${b ? ' b' : ''}${x.niv >= 3 ? ' n3' : ''}${edit && FL[def.k] ? ' dg-mk' : ''}${x.niv > 1 && (x.man || (x.calc && dgMod(def) === 'v')) ? ' dg-cp' : ''}"${def.lege ? ` title="${esc(def.lege)}"` : ''}><td>${x.plus ? addBtn(x.plus) : ''}${esc(x.k)}</td><td>${esc(x.t)}${def.lege ? `<span class="cz-mut">${esc(def.lege)}</span>` : ''}${calc ? `<span class="dg-calc">${calc}</span>` : ''}${dgElParteHtml(x)}</td><td class="n">${valc}</td><td class="n">${tvaCell}</td><td class="n">${esc(f2(x.f))}</td>${ext(x.d, edit ? def.k : '', x)}</tr>`;
+    h += `<tr class="v${Math.min(x.niv || 1, 4)}${x.kids && x.kids.length ? ' g' : ''}${b ? ' b' : ''}${x.niv >= 3 ? ' n3' : ''}${edit && FL[def.k] ? ' dg-mk' : ''}${x.niv > 1 && (x.man || (x.calc && dgMod(def) === 'v')) ? ' dg-cp' : ''}"${def.lege ? ` title="${esc(dgLege(def))}"` : ''}><td>${x.plus ? addBtn(x.plus) : ''}${esc(x.k)}</td><td>${esc(x.t)}${def.lege ? `<span class="cz-mut">${esc(dgLege(def))}</span>` : ''}${calc ? `<span class="dg-calc">${calc}</span>` : ''}${dgElParteHtml(x)}</td><td class="n">${valc}</td><td class="n">${tvaCell}</td><td class="n">${esc(f2(x.f))}</td>${ext(x.d, edit ? def.k : '', x)}</tr>`;
   }
   h += `<div class="cz-card dg-capc dg-tg" style="--af:${EL ? 238 : 194}px">${TH.replace('<thead>', '<thead class="dg-th0">')}<tr class="t"><td></td><td>TOTAL GENERAL</td><td class="n">${esc(f2(M.tg.d))}</td><td class="n">${esc(f2(M.tg.e))}</td><td class="n">${esc(f2(M.tg.d + M.tg.e))}</td>${EL ? '<td class="dg-af"></td>' : ''}<td class="dg-kw"></td>${eur(M.tg.d)}</tr>
   <tr class="t"><td></td><td>din care C+M (1.2 + 1.3 + 1.4 + 2 + 4.1 + 4.2 + 5.1.1)</td><td class="n">${esc(f2(M.cm.d))}</td><td class="n">${esc(f2(M.cm.e))}</td><td class="n">${esc(f2(M.cm.d + M.cm.e))}</td>${EL ? '<td class="dg-af"></td>' : ''}<td class="dg-kw"></td>${eur(M.cm.d)}</tr></tbody></table></div>
@@ -7927,7 +7978,7 @@ function dgHtmlRandOb(x, cap) {
 /* ---------- Date proiect: completate o dată, preluate de liste, devize și centralizatoare ---------- */
 function pdHtml() {
   const A = CZ.antet; const pr = gasestePr(czPr);
-  const optFaza = DG_FAZE.map((f) => `<option value="${f[0]}"${f[0] === A.faza ? ' selected' : ''}>${esc(f[1])}</option>`).join('');
+  const optFaza = DG_FAZE.map((f) => `<option value="${f[0]}"${f[0] === A.faza ? ' selected' : ''}>${esc(feFazaNume(f[0], A.regim))}</option>`).join('');
   const n = pr ? czListe().length : 0;
   return `<div class="cz-ed">${czDirtyHint()}
   <div class="cz-card"><div class="cz-h"><h3>Date proiect — ${esc(czPr)}</h3><span class="sp"></span><span class="hint" id="pdStare"></span></div>
@@ -7939,6 +7990,7 @@ function pdHtml() {
     <label class="w2">Beneficiar<input data-cz="beneficiar" value="${esc(A.beneficiar)}" placeholder="ex. Municipiul Câmpulung Moldovenesc"></label>
     <label class="w2">Faza de proiectare<select data-cz="faza">${optFaza}</select></label>
   </div></div>
+  ${rgHtml()}
   <div class="cz-card"><h3>Proiectant</h3><div class="cz-grid">
     <label class="w2">Proiectant — în F3 și în devize<input data-cz="proiectant" value="${esc(A.proiectant)}"></label>
     <label class="w2">Proiectant — în F1–F6 și la finalul antemăsurătorii<input data-cz="proiectantScurt" value="${esc(A.proiectantScurt)}"></label>
@@ -8264,8 +8316,8 @@ let feCerut = false;
 let feVz = false;                         // vizualizare / tipărire: doar documentele, pe taburi                      // online: pagina s-a deschis din Proiecte HH pe un proiect
 /* datele proiectului din Proiecte HH (doar online): { cod, nume, loc, benef, faza } */
 const dvPHQ = () => (window.ONLINE && window.ONLINE.proiect && czPr ? window.ONLINE.proiect(czPr) : null);
-const feFazaNume = (f) => (DG_FAZE.find((x) => x[0] === f) || [null, f || ''])[1];
-const feFazaScurt = (f) => ({ SF: 'SF', DALI: 'DALI', PT: 'PTE', PAC: 'D.T.A.C.' }[f] || f || '');
+const feFazaNume = (f, rg) => f === 'PAC' && rg === 'cod' ? 'Proiect pentru autorizarea construirii (PAC)' : (DG_FAZE.find((x) => x[0] === f) || [null, f || ''])[1];
+const feFazaScurt = (f, rg) => f === 'PAC' && rg === 'cod' ? 'PAC' : ({ SF: 'SF', DALI: 'DALI', PT: 'PTE', PAC: 'D.T.A.C.' }[f] || f || '');
 /* secțiunile restrânse ale arborelui, pe proiect; implicit se restrânge cea care nu ține de faza proiectului */
 function feSecInchise() {
   const v = store.get('fe-sec:' + czPr, null); if (Array.isArray(v)) return v;
@@ -8342,7 +8394,7 @@ function dvHtmlTree() {
   const vz = feVz;
   /* 1. proiectul */
   let c1 = `<div class="fe-prn${dvSel === 'ph' ? ' on' : ''}" data-dvn="ph" title="Pagina proiectului"><span class="fe-home">⌂</span><span class="t">${esc(czPr)}</span></div>`;
-  if (A.faza || A.obiectiv) c1 += `<div class="fe-prs">${A.faza ? '<b>' + esc(feFazaScurt(A.faza)) + '</b>' : ''}${A.faza && A.obiectiv ? ' · ' : ''}${esc(String(A.obiectiv || '').slice(0, 90))}</div>`;
+  if (A.faza || A.obiectiv) c1 += `<div class="fe-prs">${A.faza ? '<b>' + esc(feFazaScurt(A.faza, A.regim)) + '</b>' : ''}${A.faza && A.obiectiv ? ' · ' : ''}${esc(String(A.obiectiv || '').slice(0, 90))}</div>`;
   c1 += nod('pd', 1, { t: 'D' }, 'Date și setări proiect', null, { title: 'Obiectivul, adresa, beneficiarul, faza, proiectantul, procentele F3' + (dvPHQ() ? ' (parțial din Proiecte HH)' : '') });
   if (nei) c1 += nod('nei', 1, { t: '!' }, 'Liste neîncadrate (' + nei + ')', null, { cls: 'warn', title: 'Liste din proiect care nu sunt încă pe niciun obiect' });
   c1 += nod('liste', 1, { t: 'L' }, 'Toate listele (' + nL + ')', null, { title: 'Toate listele din proiect: deschide, duplică, redenumește, șterge' });
@@ -8648,7 +8700,7 @@ async function feInchideLista() {
     if (r === '0') return;
     if (r === 's') { await salveaza(false); if (dirty) return; }
   }
-  lsFara = true; incarcaProiect(proiectNou(), '', null); store.del('antem-autosave'); lsTine();
+  lsFara = true; incarcaProiect(listaNoua(), '', null); store.del('antem-autosave'); lsTine();
   if (pr && pr !== prCur) await setPrCur(pr, true);
   dvAlege(pr ? 'ph' : 'ph'); if (!pr) $('#tabs button[data-tab=lib]').click();
 }
@@ -8661,7 +8713,7 @@ function feBar() {
   if (m === 'lista') {
     const pr = libCur ? libCur.proiect : '', A = CZ && czPr === pr ? CZ.antet : null;
     if (pr) {
-      h += `<span class="fe-sum" title="${esc((A && A.obiectiv) || pr)}"><b>${esc(pr)}</b>${A && A.faza ? `<span class="fe-faza">${esc(feFazaScurt(A.faza))}</span>` : ''}${A && A.obiectiv ? `<span class="fe-sob">${esc(A.obiectiv)}</span>` : ''}${A && A.beneficiar ? `<span class="fe-sob mut">${esc(A.beneficiar)}</span>` : ''}</span>`;
+      h += `<span class="fe-sum" title="${esc((A && A.obiectiv) || pr)}"><b>${esc(pr)}</b>${A && A.faza ? `<span class="fe-faza">${esc(feFazaScurt(A.faza, A.regim))}</span>` : ''}${A && A.obiectiv ? `<span class="fe-sob">${esc(A.obiectiv)}</span>` : ''}${A && A.beneficiar ? `<span class="fe-sob mut">${esc(A.beneficiar)}</span>` : ''}</span>`;
       h += `<span class="fe-nav"><button class="sm" data-fe="pr" title="Pagina proiectului">⌂ Home</button><button class="sm" data-fe="dev" title="Devizul general editabil (SF / DALI / PAC)">Devize</button><button class="sm" data-fe="pte" title="F1 editabil: obiectele, rândurile F2 și listele lor (F1–F6)">Centralizatoare</button></span>`;
     }
     const lg = feLegatura();
@@ -8705,7 +8757,7 @@ async function feRezumateHome() {
     try { f = await (await pr.dir.getFileHandle(CZ_FIS)).getFile(); }
     catch (e) { if (!feRez.has(pr.nume)) { feRez.set(pr.nume, { m: 0, r: null }); sch = true; } continue; }
     const c = feRez.get(pr.nume); if (c && c.m === f.lastModified) continue;
-    try { const o = JSON.parse(await f.text()); feRez.set(pr.nume, { m: f.lastModified, r: o.rezumat || null, faza: (o.antet || {}).faza || '', obiectiv: (o.antet || {}).obiectiv || '' }); }
+    try { const o = JSON.parse(await f.text()); feRez.set(pr.nume, { m: f.lastModified, r: o.rezumat || null, faza: (o.antet || {}).faza || '', regim: (o.antet || {}).regim || '', obiectiv: (o.antet || {}).obiectiv || '' }); }
     catch (e) { feRez.set(pr.nume, { m: f.lastModified, r: null }); }
     sch = true;
   }
@@ -8723,7 +8775,7 @@ function feInfo(pr) {
   const c = feRez.get(pr.nume) || {}; const phq = window.ONLINE && window.ONLINE.proiect ? window.ONLINE.proiect(pr.nume) : null;
   let r = c.r || null;
   if (CZ && czPr === pr.nume && czListe().every((L) => L.rez)) { try { r = feRezumat(); } catch (e) {} }   // proiectul încărcat: totalurile de acum
-  return { r, phq, faza: (r && r.faza) || c.faza || (phq && phq.faza) || '', obiectiv: (r && r.obiectiv) || c.obiectiv || (phq && phq.nume) || '', mt: Math.max(pr.mtime || 0, c.m || 0) };
+  return { r, phq, regim: CZ && czPr === pr.nume ? CZ.antet.regim : c.regim, faza: (r && r.faza) || c.faza || (phq && phq.faza) || '', obiectiv: (r && r.obiectiv) || c.obiectiv || (phq && phq.nume) || '', mt: Math.max(pr.mtime || 0, c.m || 0) };
 }
 function feHomeHtml() {
   const q = norm(feFiltru.trim());
@@ -8752,7 +8804,7 @@ function feHomeHtml() {
       if (r && r.nFara) w.push(r.nFara + (r.nFara === 1 ? ' listă fără prețuri' : ' liste fără prețuri'));
       const nF3 = r ? r.nF3 : pr.liste.length;
       h += `<div class="fe-card${pr.nume === prCur ? ' cur' : ''}" data-fe="proiect" data-p="${esc(pr.nume)}" title="Deschide pagina proiectului">
-        <div class="fe-ch"><span class="fe-nume">${esc(pr.nume)}</span>${i.faza ? `<span class="fe-faza" title="${esc(feFazaNume(i.faza))}">${esc(feFazaScurt(i.faza))}</span>` : ''}</div>
+        <div class="fe-ch"><span class="fe-nume">${esc(pr.nume)}</span>${i.faza ? `<span class="fe-faza" title="${esc(feFazaNume(i.faza, i.regim))}">${esc(feFazaScurt(i.faza, i.regim))}</span>` : ''}</div>
         ${i.obiectiv ? `<div class="fe-ob">${esc(i.obiectiv)}</div>` : ''}
         <div class="fe-tot">${r ? esc(f2(r.dg)) + ' lei' : '<span class="mut">—</span>'}<span>${r ? 'deviz general, fără TVA' : 'totalurile apar după prima deschidere'}</span></div>
         <div class="fe-meta">${r ? `${r.nOb} ${r.nOb === 1 ? 'obiect' : 'obiecte'} · ` : ''}${nF3} ${nF3 === 1 ? 'listă F3' : 'liste F3'}${r && r.nF4 ? ' · ' + r.nF4 + ' F4' : ''}${i.mt ? ' · ' + esc(fmtData(i.mt)) : ''}</div>
@@ -8814,8 +8866,8 @@ function phRender() {
   if (fara) w.push(`${fara} ${fara === 1 ? 'listă fără prețuri' : 'liste fără prețuri'}`);
   const chip = (t, v) => (v ? `<span><span class="mut">${esc(t)}</span> ${esc(v)}</span>` : '');
   let h = `<div class="cz-ed fe-ph">${czDirtyHint()}
-  <div class="cz-card fe-phh"><div class="cz-h"><div class="fe-tit"><h2>${esc(czPr)}</h2>${A.obiectiv ? `<div class="fe-ob">${esc(A.obiectiv)}</div>` : ''}</div><span class="sp"></span>${A.faza ? `<span class="fe-faza" title="${esc(feFazaNume(A.faza))}">${esc(feFazaScurt(A.faza))}</span>` : ''}</div>
-    <div class="fe-chips">${chip('Beneficiar', A.beneficiar)}${chip('Adresa', A.adresa)}${chip('Faza', feFazaNume(A.faza))}${phq ? chip('Proiecte HH', [phq.cod, phq.nume].filter(Boolean).join(' ')) : ''}${chip('Prețuri la', A.preturiLa)}</div>
+  <div class="cz-card fe-phh"><div class="cz-h"><div class="fe-tit"><h2>${esc(czPr)}</h2>${A.obiectiv ? `<div class="fe-ob">${esc(A.obiectiv)}</div>` : ''}</div><span class="sp"></span>${A.faza ? `<span class="fe-faza" title="${esc(feFazaNume(A.faza, A.regim))}">${esc(feFazaScurt(A.faza, A.regim))}</span>` : ''}</div>
+    <div class="fe-chips">${chip('Beneficiar', A.beneficiar)}${chip('Adresa', A.adresa)}${chip('Faza', feFazaNume(A.faza, A.regim))}${phq ? chip('Proiecte HH', [phq.cod, phq.nume].filter(Boolean).join(' ')) : ''}${chip('Prețuri la', A.preturiLa)}</div>
     <div class="fe-acts"><button data-fe="nav" data-n="pd">Date proiect</button>${!A.obiectiv ? '<span class="hint">Completează întâi datele proiectului: le preiau toate listele, devizele și formularele.</span>' : ''}</div></div>
   <div class="fe-sec3">
     <div class="cz-card"><h3>Obiecte și liste</h3>
@@ -8869,7 +8921,7 @@ function czAntetCategorie(A, cat, vechi) {
   A.categorie = M(cat);
 }
 function czListaGoala(o, cat) {
-  const p = proiectNou(); const A = CZ.antet;
+  const p = listaNoua(); const A = CZ.antet;
   for (const [k, kl] of Object.entries(PR_LISTA)) if (A[k]) p.antet[kl] = A[k];
   p.antet.obiect = 'Obiectul: ' + (czTextOb(o) || '');
   czAntetCategorie(p.antet, cat);
@@ -9811,7 +9863,7 @@ function feHtmlObStr(o, R, M) {
     return h;
   };
   const slot = (k) => `<tr class="v1 b dvo-sl"><td>${czSlotPlus(k)}${esc(k)}</td><td>${esc(czSlot(k).t)}</td>${val3(r.S[k], V.T[k])}${ext(r.S[k])}</tr>` + czLiniiOrd(o).filter((l) => l.slot === k).map(rand).join('');
-  const TH = (cls) => `<table class="dg-ed dg-r"><thead${cls || ''}><tr><th style="width:46px">Nr.</th><th>Denumire</th><th class="n" style="width:122px">Valoare fără TVA</th><th class="n" style="width:118px">TVA</th><th class="n" style="width:130px">Cu TVA</th>${EL ? '<th class="dg-af" style="width:62px" title="Cheltuială eligibilă, aceeași bifă ca în devizul general. Cu ½ scrii suma eligibilă, dacă rândul e eligibil doar parțial">Elig.</th>' : ''}<th class="dg-kw" style="width:${EL ? 72 : 90}px" title="Cheie pe rând (nu se tipărește)">Cheie</th><th class="n dg-eur" style="width:104px" title="Valoarea fără TVA în euro, la cursul din Date proiect (nu se tipărește)">Euro</th></tr></thead><tbody>`;
+  const TH = (cls) => `<table class="dg-ed dg-r"><thead${cls || ''}><tr><th style="width:46px">Nr.</th><th>Denumire</th><th class="n" style="width:122px">Valoare fără TVA</th><th class="n" style="width:118px">TVA</th><th class="n" style="width:130px">Cu TVA</th>${EL ? '<th class="dg-af" style="width:62px" title="Cheltuială eligibilă, aceeași bifă ca în devizul general. Cu ½ scrii suma eligibilă, dacă rândul e eligibil doar parțial">Elig.</th>' : ''}<th class="dg-kw" style="width:${EL ? 72 : 90}px" title="Cheie pe rând (nu se tipărește)">Cheie${dgEuBtn()}</th><th class="n dg-eur" style="width:104px" title="Valoarea fără TVA în euro, la cursul din Date proiect (nu se tipărește)">Euro</th></tr></thead><tbody>`;
   const card = (cls) => `<div class="cz-card dg-capc${cls || ''}" style="--af:${EL ? 238 : 194}px">`;
   const kO = 'o:' + o.id;
   const tot = (t, d, e, x) => `<tr class="t${x && FL[kO] ? ' dg-mk' : ''}"><td></td><td>${esc(t)}${x ? dgElParteHtml(x) : ''}</td>${val3(d, e)}${ext(d, x ? kO : '', x)}</tr>`;
@@ -10040,7 +10092,7 @@ async function feStergeLista(pr, fis, faraConfirm) {
     if (CZ.listeVazute) CZ.listeVazute = CZ.listeVazute.filter((x) => x !== fis);
     if (n) { czMod = true; czNou = false; await czSalveaza(); }
   }
-  if (eDeschisa) { lsFara = true; incarcaProiect(proiectNou(), '', null); store.del('antem-autosave'); setDirty(false); dvAlege('ph'); }
+  if (eDeschisa) { lsFara = true; incarcaProiect(listaNoua(), '', null); store.del('antem-autosave'); setDirty(false); dvAlege('ph'); }
   else if (document.body.dataset.mod === 'proiect') czRedeseneaza();
   return true;
 }
@@ -10746,6 +10798,15 @@ function feVerifPred() {
   if (euV.length) eur = true;
   for (const v of new Set(euV)) if (czEuCalc(v, 1) == null) add('err', 'Suma „' + v + '” nu se poate calcula; scrie de ex. 120 eur', 'dg');
   if (cen || A.faza === 'PT') { const n = f5Fise().filter((x) => f5Nr(x.a) < 5).length; if (n) add('warn', n === 1 ? 'O fișă tehnică F5 nu e completă' : n + ' fișe tehnice F5 nu sunt complete', 'f5'); }
+  if (!cen) {
+    if (!A.regim) add('info', 'Nu ai ales ce reguli legale se aplică proiectului', 'pd', 'Date proiect, cardul „Reguli legale”.');
+    else if (A.regim === 'cod') {
+      const m = rgMarja(), p = rg71();
+      if (!RG_MARJE[A.lucr]) add('warn', 'Nu ai ales tipul lucrărilor, deci marja din anexa 8 nu se poate verifica', 'pd');
+      else if (p != null && m != null && p !== m) add('warn', `Marja de la 7.1 este ${fmtG(p)}%, iar anexa 8 dă orientativ ${m}%`, 'pd');
+      if (dgPeElig(dgDef.get('7.1'))) add('info', 'Marja de la 7.1 se calculează doar din cheltuielile eligibile', 'dg');
+    }
+  }
   if (eur && !czNum(A.curs)) add('err', 'Sunt prețuri în euro, dar cursul euro nu e completat', 'pd');
   return P_;
 }
@@ -11038,6 +11099,70 @@ function f5Docx(L) {
     ['word/document.xml', H + `<w:document ${NS}><w:body>${corp}<w:sectPr><w:headerReference w:type="default" r:id="rId2"/><w:footerReference w:type="default" r:id="rId3"/><w:pgSz w:w="11907" w:h="16840"/><w:pgMar w:top="851" w:right="1134" w:bottom="851" w:left="1418" w:header="426" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`]
   ], T0 + 'document');
 }
+
+/* =====================================================================
+   Regulile legale ale proiectului: HG 907/2016 sau Legea 169/2026 (art. 577 alin. (1) spune care proiecte rămân pe HG 907)
+   antet.regimM = răspunsul ales (a–d = situația din art. 577, '0' = niciuna); antet.regim = 'vechi' | 'cod'; antet.lucr = tipul din anexa 8
+   ===================================================================== */
+const RG_INTREB = [
+  ['a', 'Lucrările erau în execuție'],
+  ['b', 'Achiziția pentru SF, DALI sau PT era pornită, ori documentația era recepționată sau depusă la avizare ori aprobare'],
+  ['c', 'Finanțarea era aprobată'],
+  ['d', 'SF, DALI sau PT era elaborat și recepționat, iar acum doar se actualizează'],
+  ['0', 'Niciuna dintre ele']
+];
+/* anexa 8 (lucrări publice): SF, concept, PAC, PT + DDE, execuție */
+const RG_MARJE = {
+  peisaj: ['Amenajări peisagistice', 15, 12, 8, 5, 2],
+  cladiri: ['Clădiri', 25, 20, 10, 6, 3],
+  drumuri: ['Poduri, baraje, drumuri, căi ferate, tuneluri, viaducte', 30, 25, 15, 9, 5],
+  hidro: ['Îmbunătățiri funciare, hidrotehnice, stabilizări de maluri', 35, 30, 20, 10, 7],
+  interv: ['Intervenții la construcții existente', 35, 30, 25, 15, 10],
+  monument: ['Intervenții la monumente istorice', 45, 40, 30, 20, 15]
+};
+const RG_COL = { SF: 1, DALI: 1, PAC: 3, PT: 4 };
+const rgCod = () => !!(CZ && CZ.antet.regim === 'cod');
+const rgMarja = () => { const t = rgCod() && RG_MARJE[CZ.antet.lucr], c = RG_COL[CZ.antet.faza]; return t && c ? t[c] : null; };
+const rgFazaTxt = () => ({ SF: 'studiu de fezabilitate', DALI: 'studiu de fezabilitate / DALI', PAC: 'proiect pentru autorizare', PT: 'proiect tehnic și detalii de execuție' }[CZ.antet.faza] || '');
+/* explicația legală a unui rând din devizul general, după regulile proiectului */
+function dgLege(def) {
+  if (!rgCod() || (def.k !== '5.3' && def.k !== '7.1')) return def.lege || '';
+  if (def.k === '5.3') return 'Legea nr. 169/2026, art. 475 alin. (4) și art. 477: legea nu fixează procentul. Aici se aplică la 1.2+1.3+1.4+2+3.5+3.8+4, ca în HG nr. 907/2016.';
+  const m = rgMarja();
+  return 'Legea nr. 169/2026, art. 476 și anexa 8: ' + (m == null ? 'marja orientativă depinde de tipul lucrărilor (îl alegi în Date proiect).' : `marjă orientativă ${m}% (${RG_MARJE[CZ.antet.lucr][0].toLowerCase()}, ${rgFazaTxt()}).`) + ' Aici se aplică la aceleași rânduri ca în HG nr. 907/2016.';
+}
+const rg71 = () => { const d = dgDef.get('7.1'); return dgMod(d) === 'p' ? dgP(d) || 0 : null; };
+function rgHtml() {
+  const A = CZ.antet, m = rgMarja(), p = rg71();
+  let r = '';
+  if (A.regim === 'vechi') r = '<b>Se aplică regulile de dinainte: HG nr. 907/2016.</b> Procentele rămân cele din deviz.';
+  else if (A.regim === 'cod') {
+    r = `<b>Se aplică Legea nr. 169/2026.</b> Faza de autorizare se numește PAC în documente.
+      <label>Tipul lucrărilor (anexa 8)<select data-rg="lucr"><option value="">alege…</option>${Object.entries(RG_MARJE).map(([k, t]) => `<option value="${k}"${A.lucr === k ? ' selected' : ''}>${esc(t[0])}</option>`).join('')}</select></label>`;
+    if (m != null) r += `<div class="rg-m"><span>Marja de buget orientativă la această fază: <b>${m}%</b>. În rândul 7.1 ai acum ${p == null ? 'o valoare scrisă de mână' : '<b>' + esc(fmtG(p)) + '%</b>'}.</span>${p === m ? '' : `<button class="sm" data-rgm="${m}" title="Scrie ${m}% la 7.1 în devizul general">Pune ${m}% la 7.1</button>`}</div>`;
+  } else r = 'Alege o variantă ca aplicația să știe ce reguli se aplică. Până atunci nu se schimbă nimic.';
+  return `<div class="cz-card" id="rgCard"><h3>Reguli legale</h3>
+    <p class="rg-q" id="rgQ">În ce situație era proiectul la 25.08.2026, când a intrat în vigoare Legea nr. 169/2026?</p>
+    <div class="rg-l" role="radiogroup" aria-labelledby="rgQ">${RG_INTREB.map(([k, t]) => `<label><input type="radio" name="rgm" data-rg="regimM" value="${k}"${A.regimM === k ? ' checked' : ''}> ${esc(t)}</label>`).join('')}</div>
+    <div class="rg-r">${r}</div></div>`;
+}
+document.addEventListener('change', (ev) => {
+  const t = ev.target; if (!CZ) return;
+  if (t.dataset && t.dataset.rg) {
+    const A = CZ.antet; A[t.dataset.rg] = t.value;
+    if (t.dataset.rg === 'regimM') A.regim = t.value === '0' ? 'cod' : 'vechi';
+  } else if (!(t.dataset && t.dataset.cz === 'faza' && $('#rgCard'))) return;
+  const f = t.dataset.rg === 'regimM' ? t.value : null;
+  czSchimbat(false); pdRender(); dvTreeRender();
+  if (f != null) { const r = $(`#rgCard input[value="${f}"]`); if (r) r.focus(); }
+});
+document.addEventListener('click', (ev) => {
+  const e = ev.target.closest('.dg-eubtn');
+  if (e) { const on = !document.body.classList.contains('dg-cueur'); document.body.classList.toggle('dg-cueur', on); $$('.dg-eubtn').forEach((b) => b.setAttribute('aria-pressed', on)); return; }
+  const b = ev.target.closest('[data-rgm]'); if (!b || !CZ) return;
+  const L = dgL('7.1'); L.p = +b.dataset.rgm; L.mod = 'p'; delete DG().fara7; czSchimbat(false); pdRender(); toast('Marja de la 7.1 este acum ' + b.dataset.rgm + '%.');
+});
+const dgEuBtn = () => `<button type="button" class="ghost dg-eubtn" aria-pressed="${document.body.classList.contains('dg-cueur')}" title="Arată sau ascunde coloana Euro">€</button>`;
 
 /* =====================================================================
    Pornire
