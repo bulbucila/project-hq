@@ -148,12 +148,13 @@
     let idx = null, idxLa = 0;                          // indexul listelor; recitit dacă e mai vechi de 3 s (ca să se vadă salvările colegilor)
     const d = {
       kind: 'directory', name: a.dir, pid: a.pid,
-      async _index(proaspat) { if (!idx || proaspat || Date.now() - idxLa > 3000) { const x = await ref().get(); idx = (x.exists && x.data().fisiere) || {}; idxLa = Date.now(); } return idx; },
+      async _index(proaspat) { const l = viu && viu.idx.get(a.pid); if (l) { await l.prima; if (l.f) { idx = l.f; idxLa = Date.now(); return idx; } } if (!idx || proaspat || Date.now() - idxLa > 3000) { const x = await ref().get(); idx = (x.exists && x.data().fisiere) || {}; idxLa = Date.now(); } return idx; },
       async _meta(nume) { const i = await d._index(); return i[idFis(nume)] || null; },
       async _citeste(nume, f) { const x = await ref().collection('liste').doc(idFis(nume)).get(); if (!x.exists) throw negasit(nume); const o = x.data(); if (f && o.mtime) { f.lastModified = o.mtime; f.de = numeDe(o.de); } return textDin(o); },
       /* opt.asteptat: versiunea (mtime) peste care scriu; dacă un coleg a salvat între timp, nu scriu nimic și arunc SchimbatError.
          opt.conflict: am înlocuit o valoare a colegului, deci versiunea lui se păstrează în copii */
       async _scrie(nume, t, mtime, opt) {
+        if (viu) viu.idx.delete(a.pid);                 // de aici indexul îl țin eu, din tranzacție
         const id = idFis(nume), de = (user && user.email) || '', c = await continut(t), lista = ref().collection('liste').doc(id), o = opt || {};
         const copie = ref().collection('copii').doc();
         const r = await db.runTransaction(async (tx) => {
@@ -179,6 +180,7 @@
       async getFileHandle(nume, o) { if (!(o && o.create) && !(await d._meta(nume))) throw negasit(nume); return fisierV(d, nume); },
       async getDirectoryHandle(nume) { throw negasit(nume); },
       async removeEntry(nume) {
+        if (viu) viu.idx.delete(a.pid);
         const id = idFis(nume), b = db.batch();
         b.delete(ref().collection('liste').doc(id));
         b.set(ref(), { fisiere: { [id]: fv().delete() } }, { merge: true });
@@ -237,10 +239,30 @@
   const propuse = new Set();
 
   let proiecteAcces = [];
+  const proiecteleMele = () => (esteAdmin() ? db.collection('acces') : db.collection('acces').where('uids', 'array-contains', user.uid));
+  /* de la conectare până la 4 secunde după deschidere, proiectele și indexul listelor lor se urmăresc live: se citesc cât se încarcă baza de articole
+     (sau cât pagina pregătită din timp așteaptă), iar la deschidere sunt deja aici, la zi. La o eroare rămâne citirea obișnuită. */
+  let viu = null;
+  function urmareste() {
+    const v = viu = { docs: null, idx: new Map(), stop: new Map() };
+    v.prima = new Promise((gataPrima) => {
+      v.stop.set('', proiecteleMele().onSnapshot((q) => {
+        v.docs = q.docs;
+        const pid = new Set(q.docs.map((s) => s.id));
+        for (const [p, stop] of v.stop) if (p && !pid.has(p)) { stop(); v.stop.delete(p); v.idx.delete(p); }
+        for (const p of pid) if (!v.stop.has(p)) {
+          const l = { f: null }; v.idx.set(p, l);
+          l.prima = new Promise((r) => { v.stop.set(p, db.doc('antem/' + p).onSnapshot((x) => { l.f = (x.exists && x.data().fisiere) || {}; r(); }, () => { l.f = null; r(); })); });
+        }
+        gataPrima();
+      }, (e) => { console.warn('acces', e.code || e); v.docs = null; gataPrima(); }));
+    });
+  }
+  function nuMaiUrmari() { const v = viu; viu = null; if (v) for (const stop of v.stop.values()) stop(); }
   async function citesteProiecte() {
-    const q = esteAdmin() ? db.collection('acces') : db.collection('acces').where('uids', 'array-contains', user.uid);
-    const x = await q.get();
-    const L = x.docs.map((s) => Object.assign({ pid: s.id }, s.data())).filter((a) => a.nume || a.cod);
+    if (viu) await viu.prima;
+    const docs = (viu && viu.docs) || (await proiecteleMele().get()).docs;
+    const L = docs.map((s) => Object.assign({ pid: s.id }, s.data())).filter((a) => a.nume || a.cod);
     const vazute = new Map();
     for (const a of L) { a.dir = numeDir(a); const k = a.dir.toLowerCase(); if (vazute.has(k)) a.dir += ' (' + a.pid.slice(-4) + ')'; vazute.set(a.dir.toLowerCase(), a); }
     proiecteAcces = L;
@@ -269,9 +291,9 @@
     async resolve(h) { return h && h._dir && h._dir.pid ? [h._dir.name, h.name] : null; },
     async queryPermission() { return 'granted'; }, async requestPermission() { return 'granted'; }
   };
-  /* proiectul cerut din Proiecte HH (…/antemasuratori/?p=<pid>) */
-  const pidCerut = new URLSearchParams(location.search).get('p');
+  /* proiectul cerut din Proiecte HH */
   function proiectCerut() {
+    const pidCerut = window.ANTEM_CERUT;                         // citit la deschiderea paginii (build-online.py)
     const a = pidCerut && proiecteAcces.find((x) => x.pid === pidCerut);
     if (pidCerut && !a) {
       const e = document.createElement('div'); e.id = 'on-fara'; e.className = 'on-anunt';
@@ -474,11 +496,11 @@
 
   /* butoanele din bara aplicației: contul (cu ieșire) și, pentru Dorin, încărcarea bazei */
   function bara() {
-    const loc = document.querySelector('.bar-row .temasel') || document.querySelector('.bar-row');
+    const loc = document.querySelector('#hqFoot') || document.querySelector('.bar-row');   // în meniul din stânga; pe ecran îngust pagina îl mută în bara de sus
     if (!loc || document.querySelector('#on-cont')) return;
     const w = document.createElement('span'); w.className = 'on-bara';
-    w.innerHTML = `<span id="on-bara-stare" class="on-mut"></span>${esteAdmin() ? '<input type="file" id="on-baza-f" accept=".js" multiple hidden>' : ''}<button id="on-cont" class="ghost" title="Contul tău: ieșire, copie pe disc${esteAdmin() ? ', baza WinDoc, import librărie' : ''}">${esc(numeCont())}</button>`;
-    loc.parentNode.insertBefore(w, loc);
+    w.innerHTML = `<span id="on-bara-stare" class="on-mut"></span>${esteAdmin() ? '<input type="file" id="on-baza-f" accept=".js" multiple hidden>' : ''}<button id="on-cont" class="ghost stat ok" data-act="cont" title="Contul tău: ieșire, copie pe disc${esteAdmin() ? ', baza WinDoc, import librărie' : ''}"><i></i><span>${esc(numeCont())}<small>${esc((user && user.email) || '')}</small></span></button>`;
+    loc.appendChild(w);
     w.querySelector('#on-cont').addEventListener('click', meniuCont);
     const fi = w.querySelector('#on-baza-f');
     if (fi) {
@@ -493,6 +515,10 @@
   const numeDe = (e) => (e && (NUME[String(e).toLowerCase()] || e)) || '';
   const numeCont = () => (user && (NUME[(user.email || '').toLowerCase()] || user.email)) || '';
 
+  /* pagina pregătită din timp de Proiecte HH (prerender) se conectează și încarcă baza de articole, apoi așteaptă să fie deschisă:
+     cât așteaptă, proiectele se urmăresc live (urmareste), deci la deschidere sunt cele de acum */
+  const deschisaPagina = () => (document.prerendering ? new Promise((r) => document.addEventListener('prerenderingchange', r, { once: true })) : Promise.resolve());
+
   function porneste() {
     if (!CFG || typeof firebase === 'undefined') { arataEcran('<div class="on-err">Nu am putut încărca Firebase. Verifică conexiunea la internet și reîncarcă pagina.</div>'); return; }
     firebase.initializeApp(CFG);
@@ -501,15 +527,18 @@
     let pornit = false;
     auth.onAuthStateChanged(async (u) => {
       user = u;
-      if (!u) { if (pornit) location.reload(); else ecranConectare(); return; }
+      if (!u) { HQ.tineMeniul(null); nuMaiUrmari(); if (pornit) location.reload(); else ecranConectare(); return; }
       if (pornit) return;
       if (ecran) ecran.hidden = true;
       paginaInc('Se încarcă baza de articole…');
       try {
+        if (document.querySelector('#hqNav')) urmareste();             // nu și în căutarea de articole
         await incarcaFisier('date-articole.js');
+        await deschisaPagina(); if (pornit || !user || user.uid !== u.uid) return;   // cât a așteptat, contul s-a schimbat în Proiecte HH
+        setTimeout(nuMaiUrmari, 4000);
         pornit = true; bara(); gataRes({ user: u });
       } catch (e) {
-        console.error(e);
+        console.error(e); nuMaiUrmari();
         ecranEroare(e.code === 'permission-denied' ? 'Contul ' + (u.email || '') + ' nu are acces la antemăsurători.' : e.message, esteAdmin() && /nu e încă încărcată/.test(e.message));
       }
     });

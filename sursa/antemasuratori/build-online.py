@@ -5,9 +5,11 @@
 Scrie dist/index.html + scripturile de care are nevoie. Baza WinDoc (date-*.js) NU intră în dist:
 stă în Firebase și o încarcă Dorin din aplicație. --test: SDK-ul Firebase din fișiere locale și emulatorul.
 """
-import base64, hashlib, json, pathlib, shutil, sys
+import hashlib, json, pathlib, shutil, sys
 
 AICI = pathlib.Path(__file__).parent
+sys.path.insert(0, str(next(p for p in (AICI / 'comun', AICI.parent / 'comun') if p.exists())))
+import comun   # fonturile, temele, meniul și butonul principal, aceleași ca în Proiecte HH
 SURSA = AICI.parent / 'WinDoc-copie'
 DIST = AICI / ('dist-test' if '--test' in sys.argv else 'dist')
 SDK = '12.16.0'   # aceeași versiune ca Proiecte HH
@@ -80,19 +82,19 @@ rep("  if (a === 'import') { $('#fImport').click(); return; }\n",
     "  if (a === 'import') { $('#fImport').click(); return; }\n  if (a === 'art-imp') { artDinAltaLista().catch((e) => { console.error(e); alertModal('Importul nu a reușit', '<p>' + esc(e.message) + '</p>'); }); return; }\n")
 rep('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"')
 
-# tema închisă ca în Proiecte HH (fundal carbon, panouri transparente, butoane pastilă); fontul Geist Mono (OFL) e în pagină
-def font64(n):
-    return 'data:font/woff2;base64,' + base64.b64encode((AICI / 'fonts' / n).read_bytes()).decode()
-TEMA = (AICI / 'tema-carbon.css').read_text(encoding='utf-8').replace('__MONO_LATIN__', font64('geist-mono-latin.woff2')).replace('__MONO_RO__', font64('geist-mono-ro.woff2'))
+# tema închisă: suprafețele proprii antemăsurătorilor, peste culorile comune
+TEMA = (AICI / 'tema-carbon.css').read_text(encoding='utf-8')
 rep('</head>', '<style>\n' + TEMA + '</style>\n</head>')
 
 # animația de încărcare: prima din pagină, ca să se vadă cât timp se descarcă restul
 INC = (AICI / 'incarcare.html').read_text(encoding='utf-8')
 def cu_incarcare(text):
     return INC + f"<script>window.incPagina = incarcare({json.dumps(text, ensure_ascii=False)}, {{ plin: true, acum: true }});</script>\n"
-rep('<body data-mod="home" class="hq-nav">\n', '<body data-mod="home" class="hq-nav">\n' + cu_incarcare('Deschid antemăsurătorile…'))
+CERUT = (AICI / 'proiect-cerut.html').read_text(encoding='utf-8')   # ce proiect a cerut Proiecte HH
+rep('<body data-mod="home" class="hq-nav">\n', '<body data-mod="home" class="hq-nav">\n' + CERUT + cu_incarcare('Deschid antemăsurătorile…'))
 
 DIST.mkdir(exist_ok=True)
+html = comun.pune(html)
 (DIST / 'index.html').write_text(html, encoding='utf-8')
 
 # căutarea de articole (fereastra „Căutare articole ↗”): tot cu baza din Firebase
@@ -106,6 +108,7 @@ rep("      retPromise = new Promise((resolve, reject) => {", "      retPromise =
 rep("      }).then(async () => {", "      })).then(async () => {")
 rep('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"')
 rep('</head>', '<style>\n' + TEMA + '</style>\n</head>')
+html = comun.pune(html)
 (DIST / 'cautare-articole.html').write_text(html, encoding='utf-8')
 for f in ('ai-cautare.js', 'import-360.js', 'sql-wasm-inline.js', 'exceljs.min.js', 'xlsx.full.min.js', 'jspdf.umd.min.js', 'pdf-fonturi.js', 'html-to-image.js'):
     shutil.copy2(SURSA / f, DIST / f)

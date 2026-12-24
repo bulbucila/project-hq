@@ -61,25 +61,17 @@ const CL_PRIO = {'Urgent':'p-urg','Ridicată':'p-rid','Medie':'p-med','Scăzută
 const COL_STARE = {'Neînceput':'#818181','În lucru':'#ff9900','În așteptare':'#fbbf24','Finalizat':'#4ade80'};
 
 const ICON = {
+  ...HQ.ICON,   // pictogramele meniului: comun/comun.js
   gata:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.6l3.1 3.1 6.5-7.2"/></svg>',
   edit:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.1 2.4l2.5 2.5-8.1 8.1-3.1.6.6-3.1z"/><path d="M9.6 3.9l2.5 2.5"/></svg>',
   mesaj:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.75 2.25h8.5a1.5 1.5 0 0 1 1.5 1.5v5.5a1.5 1.5 0 0 1-1.5 1.5H7.3L4.25 13.4v-2.65h-.5a1.5 1.5 0 0 1-1.5-1.5v-5.5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M5.25 5.5h5.5M5.25 7.75h3.5"/></svg>',
   clopotel:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.25V7a4 4 0 0 1 8 0v4.25l1.25 1.25H2.75z"/><path d="M6.5 14.25a1.6 1.6 0 0 0 3 0"/></svg>',
   pin:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M9.6 1.8l4.6 4.6-1.4.6-2.7 2.7.2 2.8-1.1 1.1-6.9-6.9 1.1-1.1 2.8.2 2.7-2.7z"/><path d="M5.6 10.4l-3.6 3.6"/></svg>',
-  panou:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.75" y="1.75" width="5.5" height="5.5" rx="1.2"/><rect x="8.75" y="1.75" width="5.5" height="3.5" rx="1.2"/><rect x="8.75" y="6.75" width="5.5" height="7.5" rx="1.2"/><rect x="1.75" y="8.75" width="5.5" height="5.5" rx="1.2"/></svg>',
-  proiecte:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M1.75 3.75h4.5l1.5 1.5h6.5v7.5a1 1 0 0 1-1 1h-10.5a.5.5 0 0 1-.5-.5z"/></svg>',
-  sarcini:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1.75" y="1.75" width="12.5" height="12.5" rx="2.5"/><path d="M5 8.2l2 2 4-4.2"/></svg>',
-  program:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 3.5h7M5 8h9M3.5 12.5h5"/></svg>',
-  raport:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3.25 1.75h6.5l3 3v9.5h-9.5z"/><path d="M9.5 1.75v3.25h3.25M5.75 8.5h4.5M5.75 11h4.5"/></svg>',
   wa:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 1.9a6.1 6.1 0 0 0-5.3 9.1L1.9 14.1l3.2-.8A6.1 6.1 0 1 0 8 1.9z"/><path d="M5.9 5.4c.2-.4.6-.4.8 0l.5 1.1c.1.2 0 .4-.1.6l-.4.4c.3.7.9 1.3 1.6 1.6l.4-.4c.2-.1.4-.2.6-.1l1.1.5c.4.2.4.6 0 .8-.5.4-1.2.6-1.9.3A5.2 5.2 0 0 1 5.6 7.3c-.3-.7-.1-1.4.3-1.9z" fill="currentColor" stroke="none"/></svg>',
-  registre:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 2.5h8.5a1.5 1.5 0 0 1 1.5 1.5v9.5H4.5A1.5 1.5 0 0 1 3 12z"/><path d="M3 12a1.5 1.5 0 0 1 1.5-1.5H13M6 5.5h4M6 7.5h4"/></svg>',
-  antem:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.75" y="1.75" width="10.5" height="12.5" rx="1.5"/><path d="M5.25 4.75h5.5M5.25 8h1M7.5 8h1M9.75 8h1M5.25 10.75h1M7.5 10.75h1M9.75 10.75h1"/></svg>',
-  liste:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/><circle class="kn" cx="5" cy="4" r="1.6"/><circle class="kn" cx="10.5" cy="8" r="1.6"/><circle class="kn" cx="6.5" cy="12" r="1.6"/></svg>',
   cal:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg>',
   cos:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.2c0 .7.6 1.3 1.3 1.3h4c.7 0 1.3-.6 1.3-1.3L12 4M6.8 6.8v4.7M9.2 6.8v4.7"/></svg>',
   filtru:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4h11M4.5 8h7M6.5 12h3"/></svg>',
-  plus:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>',
-  cauta:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3.5 3.5"/></svg>'
+  plus:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>'
 };
 
 /* ---------------- utilitare ---------------- */
@@ -521,6 +513,7 @@ function banner() {
 /* =====================================================================
    RANDARE
    ===================================================================== */
+let cautaCerut = location.hash === '#cauta';                    // „Caută” apăsat în antemăsurători
 function render() {
   if (!S) return;
   if (MOD === 'anon') ui.view = 'login'; else if (MOD === 'colab') { if (ui.view !== 'antem' || !proiecteAntem().length) ui.view = 'colab'; } else if (ui.view === 'login' || ui.view === 'colab') ui.view = 'panou';
@@ -531,6 +524,7 @@ function render() {
   const act = document.activeElement, idA = act && act.id, selA = act && act.selectionStart, selB = act && act.selectionEnd;
   const sy = m.scrollTop, gw = $('.gw'), gx = gw ? gw.scrollLeft : null, gy = gw ? gw.scrollTop : null;
   renderNav();
+  if (cautaCerut && poateCauta()) { cautaCerut = false; history.replaceState(history.state, '', location.pathname); setTimeout(cautareRapida, 0); }
   // fișa proiectului / sarcinii: fereastră plutitoare peste pagina din care a fost deschisă
   const fe = $('#fisa'), fy = fe.hidden ? 0 : fe.scrollTop;
   let fisaHtml = '';
@@ -550,28 +544,16 @@ function render() {
 }
 function renderNav() {
   const k = kpi();
-  const it = MOD === 'anon' ? [] : MOD === 'colab' ? [['colab', 'Sarcinile mele', colab.sarcini.filter(t => t.stare !== 'Finalizat').length], ...(proiecteAntem().length ? [['antem', 'Antemăsurători']] : [])] : [['panou','Panou'],['proiecte','Proiecte',S.proiecte.length],['sarcini','Sarcini',k.desch, k.intarz],['program','Program'],['registre','Registru proiecte'],['raport','Raport PDF'],...(ONLINE ? [['antem','Antemăsurători']] : []),['liste','Liste și setări']];
-  $('#navl').innerHTML = (poateCauta() ? `<button class="nb ck-nb" data-act="cautare" title="Caută în proiecte, sarcini și registre (Ctrl+K)">${ICON.cauta}<span>Caută</span><kbd>Ctrl K</kbd></button>` : '') + it.filter(([v]) => !(RO && v === 'liste')).map(([v, t, n, r]) => `<button class="nb ${ui.view === v || ((ui.view === 'fisaP' || ui.view === 'fisaT') && v === ((ui.fisaDin || {}).v || (ui.view === 'fisaT' ? 'sarcini' : 'proiecte'))) ? 'on' : ''}" data-act="go" data-v="${v}">${ICON[v] || ICON.sarcini}<span>${t}</span>${r ? `<span class="bd rd" title="întârziate">${r}</span>` : n != null ? `<span class="bd">${n}</span>` : ''}</button>`).join('');
-  temaUI();
+  const nr = { proiecte: [S.proiecte.length], sarcini: [k.desch, k.intarz] };
+  const it = MOD === 'anon' ? [] : MOD === 'colab' ? [['colab', 'Sarcinile mele', colab.sarcini.filter(t => t.stare !== 'Finalizat').length], ...(proiecteAntem().length ? [['antem', 'Antemăsurători']] : [])]
+    : HQ.MENIU.filter(([v]) => ONLINE || v !== 'antem').map(([v, t]) => [v, t, ...(nr[v] || [])]);
+  const m = { cauta: poateCauta(), it }, eFisa = ui.view === 'fisaP' || ui.view === 'fisaT';
+  $('#navl').innerHTML = HQ.meniu(m, eFisa ? (ui.fisaDin || {}).v || (ui.view === 'fisaT' ? 'sarcini' : 'proiecte') : ui.view);
+  if (ONLINE) HQ.tineMeniul(MOD === 'anon' ? null : m);          // același meniu în antemăsurători
+  HQ.temaUI();
   $('#brand-sub').textContent = MOD === 'anon' || MOD === 'colab' ? 'HH Architects' : S.setari.firma || 'proiecte și sarcini';
   stare();
 }
-/* tema: închisă (implicit), luminoasă sau clasică (paleta de dinainte); alegerea se ține minte pe fiecare dispozitiv */
-const LS_TEMA = 'projecthq.tema', TEME = { inchis: '#0A0B0D', luminos: '#F8FAFC', clasic: '#1B1B1B' };   // tema → culoarea barei browserului
-const temaCurenta = () => document.documentElement.dataset.tema in TEME ? document.documentElement.dataset.tema : 'inchis';
-function temaUI() {
-  const t = temaCurenta(), m = $('meta[name="theme-color"]');
-  if (m) m.content = TEME[t];
-  $$('.temasel button').forEach(b => { const on = b.dataset.v === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-}
-function alegeTema(t) {
-  if (!(t in TEME) || t === temaCurenta()) return;
-  const h = document.documentElement;
-  h.classList.add('tema-anim'); h.dataset.tema = t;
-  try { localStorage.setItem(LS_TEMA, t); } catch (_) {}
-  temaUI(); setTimeout(() => h.classList.remove('tema-anim'), 320);
-}
-temaUI();
 const VIEWS = {};
 
 /* ---------- elemente comune ---------- */
@@ -2894,7 +2876,6 @@ const ACT = {
   fsReset: () => { ui.fs.q = ''; ui.fs.proiect = ''; ui.fs.stare = 'deschise'; render(); },
   fpReset: () => { ui.fp.q = ''; ui.fp.f = 'active'; render(); },
   panouResp: () => { ui.pResp = ''; render(); },
-  tema: el => alegeTema(el.dataset.v),
   pExt: el => { ui.pext = ui.pext || {}; const k = el.dataset.k; if (ui.pext[k]) delete ui.pext[k]; else ui.pext[k] = true; render(); },
   pDesf: el => { ui.pdesf = ui.pdesf || {}; const id = el.dataset.id; if (ui.pdesf[id]) delete ui.pdesf[id]; else ui.pdesf[id] = true; render(); },
   pDesfTot: el => { ui.pdesf = {}; if (el.dataset.v === '1') for (const r of $$('#main tr[data-act="openP"]')) ui.pdesf[r.dataset.id] = true; render(); },
@@ -2983,7 +2964,7 @@ document.addEventListener('click', e => {
   if (RO) { a = ({ openT: 'fisaT', openP: 'fisaP' })[a] || a; if (!ACT_VIZUALIZARE.includes(a)) return; }
   const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); f(el); }
 });
-const ACT_VIZUALIZARE = ['exportIcs', 'cautare', 'copiazaCale', 'antemP', 'antemTot', 'go', 'panouResp', 'tema', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
+const ACT_VIZUALIZARE = ['exportIcs', 'cautare', 'copiazaCale', 'antemP', 'antemTot', 'go', 'panouResp', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
   'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'progZoom', 'progDesf', 'progDesfTot', 'progFd', 'progMod', 'cont', 'reincearca', 'noutati', 'nvPermisiune', 'mesaje', 'msgRaspunde', 'msgCitit', 'msgRetrage', 'msgPermisiune'];
 document.addEventListener('mousedown', e => {
   if (cal && !e.target.closest('#cal') && e.target !== cal.inp && !e.target.closest('.db')) inchideCal();

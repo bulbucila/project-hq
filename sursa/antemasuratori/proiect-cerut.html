@@ -1,0 +1,15 @@
+<script>
+/* proiectul cerut din Proiecte HH: notat în localStorage (pagina pregătită din timp e una singură, pentru orice proiect) sau în adresă, ?p=<pid> */
+(function () {
+  function citeste() {
+    var p = new URLSearchParams(location.search).get('p');
+    try {
+      var c = JSON.parse(localStorage.getItem('projecthq.antem')); localStorage.removeItem('projecthq.antem');
+      if (!p && c && c.p && Date.now() - c.la < 60000) { p = c.p; history.replaceState(history.state, '', '?p=' + encodeURIComponent(p)); }   // reîncărcarea paginii rămâne la proiect
+    } catch (e) {}
+    window.ANTEM_CERUT = p || null;
+    document.body.classList.toggle('cerut-pr', !!p);   // meniul îngust al paginii de proiect, de la primul desen
+  }
+  if (document.prerendering) document.addEventListener('prerenderingchange', citeste, { once: true }); else citeste();
+})();
+</script>
