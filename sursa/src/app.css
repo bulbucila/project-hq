@@ -1267,10 +1267,10 @@ body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage
 
 /* ---------- Tema Sticlă: ce are în plus față de tema închisă (culorile, fundalul și colțurile tăiate sunt în comun.css) ---------- */
 @media screen{
-:root[data-tema="sticla"] :is(.card,.kpi,.tw,.gant,.vcard,.lg-c){backdrop-filter:blur(16px) saturate(1.5) brightness(1.12)}
+:root[data-tema="sticla"] :is(.card,.kpi,.tw,.gant,.vcard,.lg-c){backdrop-filter:blur(11px) brightness(1.18)}
 :root[data-tema="sticla"] .lg-c{background:var(--pan);border-color:var(--panl);box-shadow:var(--pansh)}
 :root[data-tema="sticla"] .kpi .k-in{border-radius:12px}
-:root[data-tema="sticla"] .ch-i{color:#fff;border-color:rgba(190,228,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 18px rgba(77,184,255,.28)}
+:root[data-tema="sticla"] .ch-i{color:#fff;border-color:rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 12px rgba(0,0,0,.35)}
 :root[data-tema="sticla"] :is(#scrim,#fisa,#modal){backdrop-filter:blur(12px)}
 :root[data-tema="sticla"] body.cu-fisa #scrim{backdrop-filter:none}
 :root[data-tema="sticla"] #drawer{backdrop-filter:blur(24px)}

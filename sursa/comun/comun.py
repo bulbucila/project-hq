@@ -8,6 +8,8 @@ AICI = pathlib.Path(__file__).parent
 citeste = lambda n: (AICI / n).read_text(encoding='utf-8')
 font = lambda n: 'data:font/woff2;base64,' + base64.b64encode((AICI / 'fonts' / n).read_bytes()).decode()   # în pagină, fără cereri externe
 
+imagine = lambda n: 'data:image/webp;base64,' + base64.b64encode((AICI / (n + '.webp')).read_bytes()).decode()
+
 
 def css():
     t = citeste('comun.css')
@@ -15,7 +17,7 @@ def css():
         assert t.count(loc) == 1, loc
         t = t.replace(loc, font(f + '.woff2'))
     assert t.count('__STICLA__') == 1
-    t = t.replace('__STICLA__', 'data:image/webp;base64,' + base64.b64encode((AICI / 'fundal-sticla.webp').read_bytes()).decode())   # fundalul temei Sticlă
+    t = t.replace('__STICLA__', imagine('fundal-sticla'))   # fundalul temei Sticlă
     return t
 
 
