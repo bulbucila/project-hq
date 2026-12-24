@@ -11,7 +11,7 @@
 :root[data-tema="sticla"]{
   --rp:9px; --voal:linear-gradient(180deg,rgba(5,6,8,.34),rgba(5,6,8,.46));   /* aici textul stă și direct pe fundal */
   --bg2:rgba(255,255,255,.12); --panel2:rgba(8,10,12,.30); --hover:rgba(255,255,255,.09); --hover2:linear-gradient(180deg,#4A5159,#343A40 50%,#2D3237 51%,#373D43); --btn:linear-gradient(180deg,#3A4047,#292E33 50%,#23272B 51%,#2C3136);
-  --line:rgba(255,255,255,.17); --line2:rgba(255,255,255,.32); --line3:rgba(255,255,255,.10);
+  --line:rgba(255,255,255,.095); --line2:rgba(255,255,255,.20); --line3:rgba(255,255,255,.06);
   /* sticla fără backdrop-filter (pagina derulează liste lungi): panoul arată direct varianta estompată a fundalului, fixată în același loc */
   --estomp:url(__STICLA_ESTOMPAT__) 50% 0/cover no-repeat fixed; --pan:var(--luciu),linear-gradient(rgba(14,16,19,.30),rgba(14,16,19,.30)),var(--estomp); --panab:var(--luciu),linear-gradient(rgba(60,72,82,.42),rgba(60,72,82,.42)),var(--estomp);
 }
