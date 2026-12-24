@@ -125,15 +125,16 @@
       kind: 'file', name: nume, _dir: dir,
       async getFile() {
         const m = await dir._meta(nume); if (!m) throw negasit(nume);
-        let text = null; const citeste = async () => (text = text != null ? text : await dir._citeste(nume));
-        return { name: nume, lastModified: m.mtime || 0, size: m.size || 0, type: 'application/json', text: citeste,
+        let text = null; const citeste = async () => { if (text == null) { text = await dir._citeste(nume, r); } return text; };
+        const r = { name: nume, lastModified: m.mtime || 0, de: numeDe(m.de), size: m.size || 0, type: 'application/json', text: citeste,
           arrayBuffer: async () => new TextEncoder().encode(await citeste()).buffer };
+        return r;   // după citire, lastModified și „de” sunt ale versiunii citite (indexul poate fi cu câteva secunde în urmă)
       },
-      async createWritable() {
+      async createWritable(o) {
         const parti = [];
         return {
           async write(d) { if (d && d.type === 'write') d = d.data; parti.push(typeof d === 'string' ? d : d instanceof Blob ? await d.text() : new TextDecoder().decode(d)); },
-          async close() { await dir._scrie(nume, parti.join('')); },
+          async close() { this.mtime = await dir._scrie(nume, parti.join(''), 0, o); },
           async abort() {}
         };
       },
@@ -149,19 +150,28 @@
       kind: 'directory', name: a.dir, pid: a.pid,
       async _index(proaspat) { if (!idx || proaspat || Date.now() - idxLa > 3000) { const x = await ref().get(); idx = (x.exists && x.data().fisiere) || {}; idxLa = Date.now(); } return idx; },
       async _meta(nume) { const i = await d._index(); return i[idFis(nume)] || null; },
-      async _citeste(nume) { const x = await ref().collection('liste').doc(idFis(nume)).get(); if (!x.exists) throw negasit(nume); return textDin(x.data()); },
-      async _scrie(nume, t, mtime) {
-        const id = idFis(nume), acum = mtime || Date.now(), de = (user && user.email) || '', c = await continut(t);
-        const vechi = (await d._index(true))[id];
-        const b = db.batch();
-        if (vechi && (acum - (vechi.copie || 0) > COPIE_LA || vechi.de !== de)) {   // și când suprascrii salvarea unui coleg          // păstrez versiunea de dinainte
-          try { const x = await ref().collection('liste').doc(id).get(); if (x.exists) { const o = x.data(); b.set(ref().collection('copii').doc(), Object.assign(o.z != null ? { z: o.z } : { t: o.t || '' }, { nume, mtime: vechi.mtime || 0, de: vechi.de || '', motiv: 'versiune' })); } } catch (e) { console.warn(e); }
-        }
-        b.set(ref().collection('liste').doc(id), Object.assign({ nume, mtime: acum, de }, c));
-        const m = { nume, mtime: acum, size: t.length, de, copie: vechi && acum - (vechi.copie || 0) <= COPIE_LA && vechi.de === de ? vechi.copie : acum };
-        b.set(ref(), { fisiere: { [id]: m }, cod: a.cod || '', nume: a.nume || '' }, { merge: true });
-        await b.commit();
-        idx = Object.assign({}, idx || {}, { [id]: m });
+      async _citeste(nume, f) { const x = await ref().collection('liste').doc(idFis(nume)).get(); if (!x.exists) throw negasit(nume); const o = x.data(); if (f && o.mtime) { f.lastModified = o.mtime; f.de = numeDe(o.de); } return textDin(o); },
+      /* opt.asteptat: versiunea (mtime) peste care scriu; dacă un coleg a salvat între timp, nu scriu nimic și arunc SchimbatError.
+         opt.conflict: am înlocuit o valoare a colegului, deci versiunea lui se păstrează în copii */
+      async _scrie(nume, t, mtime, opt) {
+        const id = idFis(nume), de = (user && user.email) || '', c = await continut(t), lista = ref().collection('liste').doc(id), o = opt || {};
+        const copie = ref().collection('copii').doc();
+        const r = await db.runTransaction(async (tx) => {
+          const x = await tx.get(ref()), fis = (x.exists && x.data().fisiere) || {}, vechi = fis[id];
+          if (o.asteptat != null && ((vechi && vechi.mtime) || 0) !== o.asteptat) return { schimbat: true, fis };
+          const acum = mtime || Math.max(Date.now(), ((vechi && vechi.mtime) || 0) + 1);
+          const pastrez = !!vechi && (acum - (vechi.copie || 0) > COPIE_LA || (vechi.de !== de && (o.asteptat == null || !!o.conflict)));   // versiunea de dinainte: o dată pe oră și când înlocuiesc ce a salvat un coleg
+          const y = pastrez ? await tx.get(lista) : null;
+          if (y && y.exists) { const v = y.data(); tx.set(copie, Object.assign(v.z != null ? { z: v.z } : { t: v.t || '' }, { nume, mtime: vechi.mtime || 0, de: vechi.de || '', motiv: 'versiune' })); }
+          tx.set(lista, Object.assign({ nume, mtime: acum, de }, c));
+          const m = { nume, mtime: acum, size: t.length, de, copie: vechi && !pastrez ? vechi.copie || acum : acum };
+          tx.set(ref(), { fisiere: { [id]: m }, cod: a.cod || '', nume: a.nume || '' }, { merge: true });
+          return { m, fis };
+        });
+        idxLa = Date.now();
+        if (r.schimbat) { idx = r.fis; const e = new Error('Un coleg a salvat între timp: ' + nume); e.name = 'SchimbatError'; throw e; }
+        idx = Object.assign({}, r.fis, { [id]: r.m });
+        return r.m.mtime;
       },
       async *entries() { const i = await d._index(true); for (const m of Object.values(i)) yield [m.nume, fisierV(d, m.nume)]; },
       async *values() { for await (const [, h] of d.entries()) yield h; },
@@ -272,7 +282,7 @@
   }
 
   /* cine mai lucrează la lista deschisă: antem/<pid>/blocari/<lista> {u: {<uid>: {cine, la}}}, reîmprospătat la 2 minute.
-     Nu blochează nimic: arată doar un avertisment, iar la salvare aplicația oprește suprascrierea unei versiuni mai noi. */
+     Nu blochează nimic: arată doar un avertisment, iar la salvare modificările se îmbină. */
   const ACTIV = 5 * 60 * 1000;
   let bloc = null;
   function elibereaza() {
@@ -285,7 +295,7 @@
     if (!alti.length) { if (e) e.remove(); return; }
     if (!e) { e = document.createElement('div'); e.id = 'on-alti'; document.body.appendChild(e); }
     const ora = (t) => new Date(t).toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' });
-    e.innerHTML = `⚠ Lista e deschisă acum și de <b>${alti.map((o) => esc(o.cine) + ' (activ la ' + ora(o.la) + ')').join(', ')}</b>. Lucrați pe rând: dacă salvați amândoi, aplicația o oprește pe a doua salvare, iar versiunea anterioară rămâne în copii.`;
+    e.innerHTML = `⚠ Lista e deschisă acum și de <b>${alti.map((o) => esc(o.cine) + ' (activ la ' + ora(o.la) + ')').join(', ')}</b>. Puteți lucra amândoi: la salvare, modificările se îmbină, iar dacă ați schimbat aceeași valoare, alegi ce rămâne.`;
   }
   async function deschisa(pid, fisier) {
     if (bloc && bloc.pid === pid && bloc.fisier === fisier) return;
@@ -480,6 +490,7 @@
     }
   }
   const NUME = { 'dragoi.dorin@gmail.com': 'Dorin', 'ciprian@hison.ro': 'Ciprian', 'elena@hison.ro': 'Elena', 'marianrodu@gmail.com': 'Marian', 'popoviciandreiarh@gmail.com': 'Andrei' };
+  const numeDe = (e) => (e && (NUME[String(e).toLowerCase()] || e)) || '';
   const numeCont = () => (user && (NUME[(user.email || '').toLowerCase()] || user.email)) || '';
 
   function porneste() {
