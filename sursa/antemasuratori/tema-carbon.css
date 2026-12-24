@@ -1,47 +1,64 @@
-/* ---------- Tema închisă, ca în Proiecte HH (dec. 2026): panouri transparente, butoane pastilă ----------
-   Culorile, fundalul carbon, meniul și butonul principal vin din comun.css; aici sunt suprafețele și detaliile proprii.
-   Doar pe ecran și doar în tema „Închisă”; hârtiile (.paper) și tipărirea nu se schimbă. */
+/* ---------- Temele închisă și Sticlă, ca în Proiecte HH (dec. 2026): panouri transparente, butoane pastilă ----------
+   Culorile, fundalul, meniul și butonul principal vin din comun.css; aici sunt suprafețele și detaliile proprii.
+   Doar pe ecran și doar în aceste două teme; hârtiile (.paper) și tipărirea nu se schimbă. */
 @media screen{
 :root[data-tema="inchis"]{
+  --rp:999px;   /* butoane pastilă */
   --bg:#0E1013; --bg2:rgba(255,255,255,.07); --panel:#1D2126; --panel2:rgba(0,0,0,.20); --field:#111417;
   --hover:rgba(255,255,255,.055); --hover2:linear-gradient(180deg,#353B42,#20242A); --btn:linear-gradient(180deg,#2B3036,#191C20);
   --line:rgba(255,255,255,.085); --line2:rgba(255,255,255,.18); --line3:rgba(255,255,255,.06);
 }
+:root[data-tema="sticla"]{
+  --rp:9px; --voal:linear-gradient(180deg,rgba(5,6,8,.34),rgba(5,6,8,.46));   /* aici textul stă și direct pe fundal */
+  --bg2:rgba(255,255,255,.12); --panel2:rgba(8,10,12,.30); --hover:rgba(255,255,255,.09); --hover2:linear-gradient(180deg,#4A5159,#343A40 50%,#2D3237 51%,#373D43); --btn:linear-gradient(180deg,#3A4047,#292E33 50%,#23272B 51%,#2C3136);
+  --line:rgba(255,255,255,.095); --line2:rgba(255,255,255,.20); --line3:rgba(255,255,255,.06);
+  /* sticla fără backdrop-filter (pagina derulează liste lungi): panoul arată direct varianta estompată a fundalului, fixată în același loc */
+  --estomp:url(__STICLA_ESTOMPAT__) 50% 0/cover no-repeat fixed; --pan:var(--luciu),linear-gradient(rgba(14,16,19,.30),rgba(14,16,19,.30)),var(--estomp); --panab:var(--luciu),linear-gradient(rgba(60,72,82,.42),rgba(60,72,82,.42)),var(--estomp);
+}
 /* fundalul stă pe loc când pagina derulează; barele lipite sus au același model, ca să acopere conținutul fără să se vadă ca o bandă */
-:root[data-tema="inchis"] :is(body,#inc.plin){background:var(--carbon);background-attachment:fixed}
-:root[data-tema="inchis"] :is(.bar,body.hq-nav[data-mod=lista] .bar){background:var(--carbon);background-attachment:fixed;backdrop-filter:none}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(body,#inc.plin){background:var(--fund);background-attachment:fixed}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.bar,body.hq-nav[data-mod=lista] .bar){background:var(--fund);background-attachment:fixed;backdrop-filter:none}
 /* panourile */
-:root[data-tema="inchis"] :is(#feTree .fe-tc,.cz-card:not(.dg-capc,.dg-caph),.fe-card,.proj,.form,.panel,.edbar,.fe-kpi>div,.layout>.card){background:var(--pan);border-color:rgba(255,255,255,.075);border-radius:18px;box-shadow:var(--pansh)}
-:root[data-tema="inchis"] .dg-capc::before{background:var(--pan);border-color:rgba(255,255,255,.075);border-radius:18px;box-shadow:var(--pansh)}
-:root[data-tema="inchis"] .fe-rec a{background:var(--pan);border-color:rgba(255,255,255,.075);border-radius:14px;box-shadow:var(--pansh)}
-:root[data-tema="inchis"] :is(.fe-card,.fe-rec a):hover{border-color:rgba(255,255,255,.18)}
-:root[data-tema="inchis"] :is(.fe-totbar,.lq){background:linear-gradient(180deg,rgba(38,42,48,.94),rgba(22,25,29,.94));border-color:rgba(255,255,255,.085);border-radius:18px;box-shadow:var(--pansh)}   /* lipite sus: aproape opace */
-:root[data-tema="inchis"] #feTree .fe-tc{padding:8px 10px 12px} :root[data-tema="inchis"] #feTree .dv-n{border-radius:10px}
-:root[data-tema="inchis"] :is(.lib-head h2,.cz-card h3,.form h2,.dg-capc .dg-capt){color:var(--tx)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(#feTree .fe-tc,.cz-card:not(.dg-capc,.dg-caph),.fe-card,.proj,.form,.panel,.edbar,.fe-kpi>div,.layout>.card){background:var(--pan);border-color:var(--panl);border-radius:18px;box-shadow:var(--pansh)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .dg-capc::before{background:var(--pan);border-color:var(--panl);border-radius:18px;box-shadow:var(--pansh)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .fe-rec a{background:var(--pan);border-color:var(--panl);border-radius:14px;box-shadow:var(--pansh)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.fe-card,.fe-rec a):hover{border-color:rgba(255,255,255,.18)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.fe-totbar,.lq){background:var(--lip);border-color:rgba(255,255,255,.085);border-radius:18px;box-shadow:var(--pansh)}   /* lipite sus: aproape opace */
+:root:is([data-tema="inchis"],[data-tema="sticla"]) #feTree .fe-tc{padding:8px 10px 12px} :root:is([data-tema="inchis"],[data-tema="sticla"]) #feTree .dv-n{border-radius:10px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.lib-head h2,.cz-card h3,.form h2,.dg-capc .dg-capt){color:var(--tx)}
 /* graficul din Devize: opac, fiindcă prima coloană și capul de tabel stau pe loc peste grilă */
-:root[data-tema="inchis"] .grp{--panel:#16191D;--panel2:#1B1F23;border-color:rgba(255,255,255,.075);border-radius:18px;box-shadow:var(--pansh)}
+:root[data-tema="inchis"] .grp{--panel:#16191D;--panel2:#1B1F23} :root[data-tema="sticla"] .grp{--panel:#181B1F;--panel2:#22262B}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .grp{border-color:var(--panl);border-radius:18px;box-shadow:var(--pansh)}
 /* lista de articole */
-@media (min-width:1100px){ :root[data-tema="inchis"] .doc-list>.card.art::before{background:var(--pan);border-color:rgba(255,255,255,.075);border-radius:18px;box-shadow:var(--mrc,0 0 0 0 transparent),var(--pansh)} }
-@media (max-width:1099px){ :root[data-tema="inchis"] .doc-list>.card.art{background:var(--pan);border-color:rgba(255,255,255,.075);border-radius:18px;box-shadow:var(--mrc,0 0 0 0 transparent),var(--pansh)} }
-:root[data-tema="inchis"] .doc-list>.card.art.marcat{--mrc:inset 4px 0 0 var(--am)} :root[data-tema="inchis"] .doc-list>.card.art.lq-gasit{--mrc:0 0 0 2px var(--amtx)}
-:root[data-tema="inchis"] .doc-list>.card.art.abif{--mrc:inset 4px 0 0 var(--acc);--pan:linear-gradient(var(--accs),var(--accs)),linear-gradient(180deg,rgba(38,42,48,.66),rgba(15,17,20,.62))}   /* bifat */
-:root[data-tema="inchis"] .doc-list>.card.cap{border-radius:14px}
-:root[data-tema="inchis"] table.lin th.la button{background:none;border-color:transparent;box-shadow:none} :root[data-tema="inchis"] table.lin th.la button:hover{background:var(--hover)}
+@media (min-width:1100px){ :root:is([data-tema="inchis"],[data-tema="sticla"]) .doc-list>.card.art::before{background:var(--pan);border-color:var(--panl);border-radius:18px;box-shadow:var(--mrc,0 0 0 0 transparent),var(--pansh)} }
+@media (max-width:1099px){ :root:is([data-tema="inchis"],[data-tema="sticla"]) .doc-list>.card.art{background:var(--pan);border-color:var(--panl);border-radius:18px;box-shadow:var(--mrc,0 0 0 0 transparent),var(--pansh)} }
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .doc-list>.card.art.marcat{--mrc:inset 4px 0 0 var(--am)} :root:is([data-tema="inchis"],[data-tema="sticla"]) .doc-list>.card.art.lq-gasit{--mrc:0 0 0 2px var(--amtx)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .doc-list>.card.art.abif{--mrc:inset 4px 0 0 var(--acc);--pan:linear-gradient(var(--accs),var(--accs)),var(--panab)}   /* bifat */
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .doc-list>.card.cap{border-radius:14px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) table.lin th.la button{background:none;border-color:transparent;box-shadow:none} :root:is([data-tema="inchis"],[data-tema="sticla"]) table.lin th.la button:hover{background:var(--hover)}
 /* butoane */
-:where(:root[data-tema="inchis"]) button{border-radius:999px}
-:root[data-tema="inchis"] button:not(.primary,.ghost):is(.sm,.xm-btn,.lupa,.vb,.ai){border-color:rgba(255,255,255,.10)}
-:root[data-tema="inchis"] .lha button{border-radius:999px} :root[data-tema="inchis"] .lha :is(#bUndo,#bRedo,#bMeniuL,#lhImp,#bInchideL,#bAI){background:var(--btn)} :root[data-tema="inchis"] .lha :is(#bUndo,#bRedo,#bMeniuL,#lhImp,#bInchideL,#bAI):hover{background:var(--hover2)}
-:root[data-tema="inchis"] :is(.lhq,.lhseg,.lhseg button,.lh2 .nx,.lh2 .q,.seg,.seg button){border-radius:999px} :root[data-tema="inchis"] :is(.lhq,.lhseg){background:rgba(17,20,23,.72)}
-:root[data-tema="inchis"] .lhseg button.on,:root[data-tema="inchis"] .seg button.on{background:rgba(255,255,255,.10)}
-:root[data-tema="inchis"] .fe-subtabs button.on{background:linear-gradient(180deg,#fff,#C9CDD2);border-color:#E6E8EA;color:#14171A}
-:root[data-tema="inchis"] .doc-list .foot>button{border-radius:999px;background:var(--btn)}
-:root[data-tema="inchis"] .doc-list .foot>button:hover{background:var(--hover2)}
+:where(:root:is([data-tema="inchis"],[data-tema="sticla"])) button{border-radius:var(--rp)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) button:not(.primary,.ghost):is(.sm,.xm-btn,.lupa,.vb,.ai){border-color:rgba(255,255,255,.10)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .lha button{border-radius:var(--rp)} :root:is([data-tema="inchis"],[data-tema="sticla"]) .lha :is(#bUndo,#bRedo,#bMeniuL,#lhImp,#bInchideL,#bAI){background:var(--btn)} :root:is([data-tema="inchis"],[data-tema="sticla"]) .lha :is(#bUndo,#bRedo,#bMeniuL,#lhImp,#bInchideL,#bAI):hover{background:var(--hover2)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.lhq,.lhseg,.lhseg button,.lh2 .nx,.lh2 .q,.seg,.seg button){border-radius:var(--rp)} :root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.lhq,.lhseg){background:rgba(17,20,23,.72)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .lhseg button.on,:root:is([data-tema="inchis"],[data-tema="sticla"]) .seg button.on{background:rgba(255,255,255,.10)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .fe-subtabs button.on{background:var(--pri);border-color:var(--pril);color:var(--prit)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .doc-list .foot>button{border-radius:var(--rp);background:var(--btn)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .doc-list .foot>button:hover{background:var(--hover2)}
 /* ferestre, meniuri, notificări: opace, fiindcă stau peste pagină */
-:root[data-tema="inchis"] :is(.modal,.xm-list,.fe-meniu){background:var(--fer);border-color:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 30px 80px rgba(0,0,0,.65)}
-:root[data-tema="inchis"] .modal{border-radius:22px;padding:22px 24px} :root[data-tema="inchis"] :is(.xm-list,.fe-meniu){border-radius:16px}
-:root[data-tema="inchis"] :is(.xm-list,.fe-meniu)>button{border-radius:10px}
-:root[data-tema="inchis"] :is(.mpm,.art-imp) th{background:#181B1F}
-:root[data-tema="inchis"] .toast{border-radius:999px;padding:10px 18px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.modal,.xm-list,.fe-meniu){background:var(--fer);border-color:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 30px 80px rgba(0,0,0,.65)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .modal{border-radius:22px;padding:22px 24px} :root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.xm-list,.fe-meniu){border-radius:16px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.xm-list,.fe-meniu)>button{border-radius:10px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.mpm,.art-imp) th{background:var(--thf,#181B1F)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .toast{border-radius:var(--rp);padding:10px 18px}
 /* cifre și date secundare: monospațiat, ca în Proiecte HH */
-:root[data-tema="inchis"] :is(#feTree .dv-n .v,.fe-rec a small,.lists td.dt){font-family:var(--mono);font-size:12px;letter-spacing:-.02em}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(#feTree .dv-n .v,.fe-rec a small,.lists td.dt){font-family:var(--mono);font-size:12px;letter-spacing:-.02em}
+/* Sticlă: ce are în plus */
+:root[data-tema="sticla"]{--thf:#23272C}
+/* articolele și capitolele: blur pe ::before (nu schimbă straturile din card); la derulare merge de două ori mai repede decât fundalul fixat */
+:root[data-tema="sticla"] :is(.doc-list>.card.art,.dg-capc)::before{--estomp:linear-gradient(transparent,transparent);backdrop-filter:blur(11px)}
+:root[data-tema="sticla"] :is(.doc-list>.card.art:not(.abif),.dg-capc)::before{background:var(--luciu),rgba(14,16,19,.24)}
+:root[data-tema="sticla"] .doc-list>.card.art.abif::before{background:var(--luciu),rgba(48,70,88,.56)}
+:root[data-tema="sticla"] .modal-bg{backdrop-filter:blur(12px)}
+:root[data-tema="sticla"] :is(.xm-list,.fe-meniu){background:#1E2226}
 }
