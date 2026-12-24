@@ -446,6 +446,20 @@
   .imb .imb-in { grid-column: 1 / -1; margin: 0; color: var(--mut); font-size: 12.5px; }
   .imb .mact { align-items: center; } .imb .imb-n { margin-right: auto; color: var(--mut); font-size: 12.5px; }
   @media (max-width: 600px) { .imb fieldset { grid-template-columns: 1fr; } }
+  /* ---------- sursa prețurilor în F3 (doar pe ecran) ---------- */
+  .pv { display: inline-block; padding: 0 6px; border-radius: 8px; font: 600 11px/15px Inter, "Segoe UI", Arial, sans-serif; white-space: nowrap; background: #e8eaed; color: #3c424b; }
+  .pv[hidden] { display: none; }
+  .pv-gasit { background: #d9f2e3; color: #11603a; } .pv-partial { background: #e6f0c8; color: #465a08; } .pv-indexat { background: #ffe7bd; color: #7a4600; }
+  .pv-neverif { background: #f3dcc8; color: #743a10; } .pv-wd { background: #dde8f7; color: #234a7d; } .pv-vechi { background: #fbd9d9; color: #8d1f1f; } .pv-mana { background: #e4dcf8; color: #4b2f94; }
+  .pv-manop { background: #e8eaed; color: #3c424b; }
+  .pv-gol { background: #fff; color: #8d1f1f; box-shadow: inset 0 0 0 1px #d99; }
+  #view-f3 button.pv { border: 0; min-height: 0; height: auto; margin: 2px 0 0; cursor: pointer; box-shadow: none; } #view-f3 button.pv.pv-gol { box-shadow: inset 0 0 0 1px #d99; }
+  #view-f3 button.pv:hover { filter: brightness(.95); } #view-f3 button.pv:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
+  #view-f3 tr.pv-aici > td { background: #fff6cf; }
+  .pv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 18px 10px; font-size: 13px; color: var(--tx2); }
+  .pv-bar[hidden] { display: none; } .pv-bar .sp { flex: 1; } .pv-bar p { flex-basis: 100%; margin: 0; }
+  .pv-bar .pv-c { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 3px 10px; } .pv-bar .pv-c i { width: 10px; height: 10px; padding: 0; border-radius: 50%; } .pv-bar .pv-c span { color: var(--mut); }
+  .modal.pv-m { width: min(860px, 94vw); max-width: none; } .pv-tw { overflow: auto; max-height: 50vh; margin: 8px 0; } .pv-tw a { color: var(--acc); }
   .banner { margin: 12px 18px 0; padding: 10px 14px; border-radius: var(--rb); background: var(--ambg); color: var(--bannertx); border: 1px solid var(--aml); font-size: 13.5px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .modal-bg { position: fixed; inset: 0; background: var(--scrim2); z-index: 60; display: flex; align-items: center; justify-content: center; }
   .modal { background: var(--panel); color: var(--tx); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 22px; max-width: 640px; width: calc(100% - 40px); max-height: 80vh; overflow: auto; box-shadow: var(--sh4); }
@@ -1994,6 +2008,7 @@ tr.rvc-t td { font-weight: 700; border-top: 2px solid var(--line); background: v
       <label class="vb-ctl" title="Toate prețurile unitare din F3 se înmulțesc cu acest coeficient (1 = fără ajustare)">Coeficient prețuri <input id="inCoef" class="coef" placeholder="1,00"></label>
       <span class="hint" id="hintF3">A4 vedere, ca în Excel. Prețurile unitare (portocaliu) și procentele se completează direct în formular; zerourile nu se tipăresc.</span>
     </div>
+    <div class="pv-bar" id="pvBar" hidden></div>
     <div class="paper-wrap"><div class="paper land" id="view-f3"></div></div>
   </section>
   <section id="tab-dg">
@@ -2797,7 +2812,7 @@ function alegeResurseWD(randuri, titlu) {
       o.sort((p1, p2) => p1.d.localeCompare(p2.d, 'ro', { numeric: true }));
       const n = o.length; o = o.slice(0, 300);
       if (ales && !o.some((x) => x.t === ales.t && cheieCod(x.c) === cheieCod(ales.c))) { const j = toate.map(resursaInfo).find((x) => x.t === ales.t && cheieCod(x.c) === cheieCod(ales.c)); if (j) o.unshift(j); }
-      return `<option value="">— necompletat (fără acest material) —</option>` + o.map((x) => `<option value="${x.t}:${esc(x.c)}"${ales && ales.t === x.t && cheieCod(ales.c) === cheieCod(x.c) ? ' selected' : ''}>${esc(x.d)} · ${esc(x.u)} · ${fmtP(x.p)}</option>`).join('') + (n > 300 ? `<option disabled>… încă ${n - 300} — scrie în căutare ca să le restrângi</option>` : '');
+      return `<option value="">— necompletat (fără acest material) —</option>` + o.map((x) => `<option value="${x.t}:${esc(x.c)}"${ales && ales.t === x.t && cheieCod(ales.c) === cheieCod(x.c) ? ' selected' : ''}>${esc(x.d)} · ${esc(x.u)} · ${fmtP(x.p)}${x.p && pvDin(x.t, x.i) === 1 ? ' (indexat)' : ''}</option>`).join('') + (n > 300 ? `<option disabled>… încă ${n - 300} — scrie în căutare ca să le restrângi</option>` : '');
     };
     const rows = randuri.map((r, k) => `<div class="rg" data-k="${k}">
         <div class="rt"><span class="nr">${esc(r.nr)}</span> <b>${esc(r.simbol)}</b> ${esc(String(r.den || '').slice(0, 90))}${String(r.den || '').length > 90 ? '…' : ''}</div>
@@ -4274,7 +4289,7 @@ function renderF3_(ed) {
     h += `</tbody><tbody class="keep">${capPend}`; capPend = '';
     h += `<tr class="art" style="height:66.75pt">
       <td class="s12 b c vc bx bl2">${esc(nr)}</td>
-      <td class="s11 b c vc w bx">${esc(e.simbol)}</td>
+      <td class="s11 b c vc w bx">${esc(e.simbol)}${ed && !fp ? `<br><button type="button" class="pv" tabindex="-1" data-pv="${e.id}" hidden></button>` : ''}</td>
       <td class="s11 j vc w bx">${esc(e.denumire)}</td>
       <td class="s12 c vc w bx">${esc(e.um)}</td>
       <td class="s11 c vc bx">${esc(f2(q))}</td>
@@ -4284,7 +4299,7 @@ function renderF3_(ed) {
     (e.sub || []).forEach((s, k) => {
       const qs = (CALC.get(s.id) || {}).cant || 0; const ps = pEf(s.pret);
       h += `<tr class="mat" style="height:27pt">
-        <td class="vc bx bl2">${esc(nr + '.' + (k + 1))}</td><td class="vc bx">${esc(s.simbol)}</td><td class="j vc w bx">${esc(s.denumire)}</td>
+        <td class="vc bx bl2">${esc(nr + '.' + (k + 1))}</td><td class="vc bx">${esc(s.simbol)}${ed && !fp ? `<br><button type="button" class="pv" tabindex="-1" data-pv="${s.id}" hidden></button>` : ''}</td><td class="j vc w bx">${esc(s.denumire)}</td>
         <td class="vc bx">${esc(s.um)}</td><td class="c vc bx">${esc(f2(qs))}</td>
         <td class="fs"><div class="st"><div class="d2" style="height:13.5pt">${pin(s.id + ':p', ps)}</div><div class="last">${esc(fz(ps))}</div></div></td>
         <td class="r vc bx">${esc(fz(qs * ps))}</td><td class="bx"></td><td class="bx"></td><td class="bx"></td><td class="r vc bx br2">${esc(fz(qs * ps))}</td></tr>`;
@@ -4339,13 +4354,135 @@ $('#view-f3').addEventListener('keydown', (ev) => {
   if (n) n.focus(); else ev.target.blur();
 });
 function renderVedereF3() {
-  $('#view-f3').innerHTML = renderF3(true);
+  $('#view-f3').innerHTML = renderF3(true); pvAplica();
   const cb = $('#cbPreturi'); cb.checked = !faraPreturi(); $('#cbRotund').checked = rotF3();
   const ic = $('#inCoef'); if (document.activeElement !== ic) ic.value = (P.setari && P.setari.coefPreturi) ? String(P.setari.coefPreturi).replace('.', ',') : '';
   ic.disabled = faraPreturi(); ic.classList.toggle('activ', coefPreturi() !== 1);
   $('#hintF3').textContent = faraPreturi() ? 'Fără prețuri: formularul se tipărește și se exportă cu coloanele financiare goale. Prețurile rămân salvate.'
     : coefPreturi() !== 1 ? 'Prețurile din formular sunt înmulțite cu ' + fmtG(coefPreturi()) + '. Ce scrii într-o căsuță e prețul final, cu tot cu coeficient.'
     : 'A4 vedere, ca în Excel. Prețurile unitare (portocaliu) și procentele se completează direct în formular; zerourile nu se tipăresc.';
+}
+/* ---------------------------------------------------------------------
+   Sursa prețurilor în F3: găsit / indexat / scris de mână…
+   Nu se salvează nimic în listă: starea se calculează din baza de prețuri (W.pret.prov) și e valabilă
+   doar dacă prețul din listă e chiar cel din bază; altfel „de actualizat”.
+   prov: { s: [[sursa, link]], M: [cod], U: [cod] }, cod 0 fără preț, 1 indexat, 2 neschimbat, 3+2k același produs din sursa k, 4+2k produs asemănător.
+   --------------------------------------------------------------------- */
+const PV = {
+  gasit: { t: 'găsit', e: 'Găsite', d: 'Materialele și utilajele au preț găsit pe piață' },
+  partial: { t: 'parțial', e: 'Parțial găsite', d: 'O parte din materiale și utilaje au preț doar indexat sau neactualizat' },
+  indexat: { t: 'indexat', e: 'Indexate', d: 'Preț vechi din WinDoc, actualizat doar cu inflația' },
+  neverif: { t: 'neactualizat', e: 'Neactualizate', d: 'Preț rămas cel din baza veche WinDoc' },
+  manop: { t: 'doar manoperă', e: 'Doar manoperă', d: 'Prețul e numai manoperă, fără materiale și utilaje' },
+  wd: { t: 'WinDoc', e: 'Din WinDoc', d: 'Preț din WinDoc; baza încărcată nu spune dacă e găsit sau indexat' },
+  vechi: { t: 'de actualizat', e: 'De actualizat', d: 'Preț din WinDoc, diferit de cel din baza de acum' },
+  mana: { t: 'de mână', e: 'Scrise de mână', d: 'Preț scris de mână' },
+  import: { t: 'fără sursă', e: 'Fără sursă', d: 'Preț venit dintr-un import sau dintr-o listă mai veche; nu se știe de unde e' },
+  gol: { t: 'fără preț', e: 'Fără preț', d: 'Poziția nu are preț' }
+};
+const pvDin = (t, i) => { const p = W.pret.prov; if (!p) return -1; if (t === 'T') return 2; const c = (p[t] || [])[i]; return c == null ? -1 : c; };
+const pvFel = (c) => (c > 2 ? 'gasit' : c === 1 ? 'indexat' : c === -1 ? 'wd' : 'neverif');
+const pvFelR = (y) => (y.v ? pvFel(y.c) : 'gol');
+/* resursele care fac prețul a) + c) + d) al articolului, pe unitatea lui de măsură */
+function pvResurse(el) {
+  const i = idxArticolWD(el.simbol); if (i < 0) return [];
+  const r = retetaWD(i), res = el.resurse || {}, pr = W.pret, out = [];
+  const pune = (t, j, q) => { const v = q * (pr[t][j] || 0); if (!q || (!v && t === 'M' && W.mat.um[j].trim() === '%')) return;   // „material mărunt %” nu are preț propriu
+    out.push({ t, j, q, v, c: pvDin(t, j), d: t === 'M' ? W.mat.den[j] : ((t === 'U' ? W.metaU : W.metaT)[j] || [])[1] || (t === 'U' ? 'utilaj' : 'transport') }); };
+  for (const t of ['M', 'U', 'T']) for (const x of r[t]) pune(t, x.i, x.q);
+  r.L.forEach((x, k) => { const al = res[k], j = resursaWD(al); if (j < 0 || (al.t !== 'U' && materialDinLista(el, al))) return; pune(al.t === 'U' ? 'U' : 'M', j, x.q); });
+  return out.sort((a, b) => b.v - a.v);
+}
+const pvGata = () => !!(W.art && W.mat && W.pret && W.ret);
+/* { k: starea, p: partea fără preț găsit (0–1), r: resursele, acum: prețul de acum din WinDoc } */
+function pvStare(el) {
+  if (areGol(el)) return { k: 'gol' };
+  if (areManual(el)) return { k: el.pretSursa === 'manual' ? 'mana' : 'import' };
+  if (!pvGata()) return null;
+  const apr = (a, b) => Math.abs((+a || 0) - (+b || 0)) < 0.011;
+  if (el.tip === 'material') {
+    const i = mpCod(el.simbol), acum = pretMaterialWD(el);
+    if (acum == null || !apr(acum, el.pret)) return { k: 'vechi', acum };
+    if (i >= W.mat.n) return { k: 'mana', propriu: true };
+    const c = pvDin('M', i); return { k: pvFel(c), r: [{ t: 'M', j: i, q: 1, v: acum, c, d: W.mat.den[i] }] };
+  }
+  const p = pretArticolWD(el), x = el.preturi || {};
+  if (!p || !['a', 'b', 'c', 'd'].every((k) => apr(p[k], x[k]))) return { k: 'vechi', acum: p };
+  const r = pvResurse(el), tot = r.reduce((s, y) => s + y.v, 0);
+  const neales = p.lipsa.length;   // materiale din liste (beton, mortar…) încă nealese
+  if (!tot) return { k: 'manop', r, neales };
+  if (!W.pret.prov) return { k: 'wd', r, neales };
+  const s = { gasit: 0, indexat: 0, neverif: 0, wd: 0 }; for (const y of r) if (y.v) s[pvFel(y.c)] += y.v;
+  const rest = tot ? (tot - s.gasit) / tot : 0;
+  const k = rest <= 0.05 ? 'gasit' : rest < 0.95 ? 'partial' : s.indexat >= s.neverif ? 'indexat' : 'neverif';
+  return { k, p: rest, r, neales };
+}
+const pvText = (s) => (s.propriu ? 'propriu' : s.k === 'partial' ? 'găsit ' + Math.round((1 - s.p) * 100) + '%' : PV[s.k].t);
+const pvPozitii = () => { const out = []; for (const e of P.elemente) if (e.tip === 'articol' && !e.faraF3) { out.push(e); for (const s of e.sub || []) out.push(s); } return out; };
+/* valoarea poziției fără manoperă, ca în F3 */
+const pvVal = (el) => { const q = (CALC.get(el.id) || {}).cant || 0, p = el.preturi || {}; return q * (el.tip === 'material' ? pEf(el.pret) : pEf(p.a) + pEf(p.c) + pEf(p.d)); };
+let pvCer = null, pvEroare = '';
+async function pvIncarca() {
+  for (let i = 0; !W.art && i < 80; i++) await new Promise((r) => setTimeout(r, 250));   // articolele se încarcă la pornire
+  if (!W.art) throw new Error('Baza WinDoc nu e încărcată.');
+  await incarcaPreturi();
+}
+const pvArata = () => store.get('pv-arata', true) !== false;
+/* pune etichetele în F3-ul de pe ecran (nu și la tipar sau export) și rândul de sus */
+function pvAplica() {
+  const bara = $('#pvBar'); if (!bara) return;
+  const poz = faraPreturi() ? [] : pvPozitii();
+  if (!poz.length) { bara.hidden = true; return; }
+  bara.hidden = false;
+  const buton = `<button type="button" class="ghost sm" data-pvx="arata" aria-pressed="${pvArata()}">${pvArata() ? 'Ascunde' : 'Arată sursa prețurilor'}</button>`;
+  if (!pvArata()) { $$('#view-f3 [data-pv]').forEach((x) => { x.hidden = true; }); bara.innerHTML = buton; return; }
+  if (!pvGata() && !pvEroare && poz.some((e) => !areGol(e) && !areManual(e))) {
+    if (!pvCer) pvCer = pvIncarca().catch((e) => { console.warn(e); pvEroare = e.message || String(e); }).then(() => { pvCer = null; if (tab === 'f3') pvAplica(); });
+  }
+  const G = {}; let tot = 0, astept = 0;
+  const loc = new Map($$('#view-f3 [data-pv]').map((x) => [x.dataset.pv, x]));
+  for (const e of poz) {
+    const s = pvStare(e), v = pvVal(e), x = loc.get(e.id); tot += v;
+    if (x) { x.hidden = !s; if (s) { x.className = 'pv pv-' + s.k; x.textContent = pvText(s); x.dataset.k = s.k; x.title = PV[s.k].d + '. Clic pentru detalii.'; } }
+    if (!s) { astept++; continue; }
+    const g = G[s.k] = G[s.k] || { n: 0, v: 0 }; g.n++; g.v += v;
+  }
+  let h = '<b>Sursa prețurilor</b>';
+  for (const k in PV) if (G[k]) h += `<button type="button" class="pv-c" data-pvx="${k}" title="${esc(PV[k].d)}. Clic: mergi la următoarea poziție."><i class="pv pv-${k}"></i>${PV[k].e} <b>${G[k].n}</b>${tot > 0 && G[k].v > 0 ? `<span>${G[k].v / tot < 0.01 ? 'sub 1' : Math.round(G[k].v / tot * 100)}% din valoare</span>` : ''}</button>`;
+  if (astept) h += `<span class="hint">${pvEroare ? 'Nu pot citi baza de prețuri: ' + esc(pvEroare) : 'Citesc baza de prețuri…'}</span>`;
+  h += `<span class="sp"></span>${buton}`;
+  if (G.wd) h += `<p class="hint">Baza de prețuri încărcată nu spune încă ce e găsit și ce e indexat. După ce se încarcă fișierul nou date-preturi.js (meniul contului lui Dorin), apare la fiecare poziție.</p>`;
+  h += '<p class="hint fe-expl">„Găsit” înseamnă că cel puțin 95% din valoarea materialelor, utilajelor și transportului are preț găsit pe piață, iar „indexat” că cel mult 5%. Procentele sunt din valoarea materialelor, utilajelor și transportului, fără manoperă. Etichetele nu apar la tipar și în Excel. Clic pe o etichetă din listă arată din ce resurse vine prețul și sursa lui.</p>';
+  bara.innerHTML = h;
+}
+const pvUlt = {};
+$('#pvBar').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-pvx]'); if (!b) return; const k = b.dataset.pvx;
+  if (k === 'arata') { store.set('pv-arata', !pvArata()); renderVedereF3(); const n = $('#pvBar [data-pvx="arata"]'); if (n) n.focus(); return; }
+  const L = $$(`#view-f3 [data-pv][data-k="${k}"]`); if (!L.length) return;
+  const x = L[pvUlt[k] = ((pvUlt[k] == null ? -1 : pvUlt[k]) + 1) % L.length], tr = x.closest('tr');
+  x.focus({ preventScroll: true }); tr.scrollIntoView({ block: 'center' }); $$('#view-f3 tr.pv-aici').forEach((y) => y.classList.remove('pv-aici')); tr.classList.add('pv-aici');
+});
+$('#view-f3').addEventListener('click', (ev) => { const x = ev.target.closest('[data-pv]'); if (x) pvDetalii(x.dataset.pv); });
+function pvDetalii(id) {
+  const g = gaseste(id); if (!g) return; const el = g.el, s = pvStare(el); if (!s) return;
+  const lei = (x) => esc(f2(x)) + ' lei', mat = el.tip === 'material', p = el.preturi || {};
+  const pret = mat ? +el.pret || 0 : ['a', 'b', 'c', 'd'].reduce((t, k) => t + (+p[k] || 0), 0);
+  let h = `<p><b>${esc(el.simbol || '')}</b> ${esc(String(el.denumire || '').split('\n')[0])}</p><p>Preț unitar ${lei(pret)}${el.um ? ' / ' + esc(el.um) : ''}${coefPreturi() !== 1 ? ', înainte de coeficientul listei' : ''}. ${esc(s.propriu ? 'Preț din lista „Materiale proprii”' : PV[s.k].d)}.</p>`;
+  const total = (x) => (x == null ? null : mat ? x : x.a + x.b + x.c + x.d);
+  if (s.k === 'vechi') h += s.acum == null ? '<p>Simbolul nu mai are corespondent în WinDoc.</p>' : `<p>În baza de acum prețul e <b>${lei(total(s.acum))}</b>. Îl actualizezi din „Prețuri WinDoc…”, cu „Recalculează tot, dar păstrează prețurile scrise de mână”.</p>`;
+  if ((s.k === 'mana' || s.k === 'import') && !s.propriu && pvGata()) { const a = total(mat ? pretMaterialWD(el) : pretArticolWD(el)); if (a) h += `<p>Pentru comparație, în WinDoc prețul e ${lei(a)}.</p>`; }
+  if (s.r && s.r.length) {
+    const sursa = (y) => {
+      if (!y.v) return 'Nu are preț în baza WinDoc, deci lipsește din prețul articolului';
+      if (y.c > 2) { const S = W.pret.prov.s[(y.c - 3) >> 1] || ['', '']; const n = esc(S[0]); return (y.c % 2 ? '' : 'Produs asemănător. ') + (/^https:\/\//.test(S[1]) ? `<a href="${esc(S[1])}" target="_blank" rel="noopener noreferrer">${n}</a>` : n); }
+      return y.t === 'T' && y.c === 2 ? 'Tarif din baza veche' : y.c === 1 ? 'Preț vechi actualizat cu inflația' : y.c === -1 ? '' : 'Preț din baza veche';
+    };
+    h += `<div class="pv-tw"><table class="cz-lin"><thead><tr><th>Resursa</th><th class="n">lei / ${esc(el.um || 'u.m.')}</th><th>Preț</th><th>Sursa</th></tr></thead><tbody>${s.r.map((y) => `<tr><td>${esc(y.d)}</td><td class="n">${esc(f2(y.v))}</td><td><span class="pv pv-${pvFelR(y)}">${PV[pvFelR(y)].t}</span></td><td class="mut">${sursa(y)}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  if (s.neales) h += '<p>Articolul are și un material de ales din listă (de ex. clasa betonului), care nu e ales aici. Prețul lui nu e inclus, dacă nu l-ai pus separat ca material.</p>';
+  if (!mat && s.r && +p.b) h += `<p class="hint">Manopera: ${lei(+p.b)}, cu ${tarifProiect() ? 'tariful scris în listă, ' + lei(tarifProiect()) + '/oră' : 'tariful din baza de prețuri'}. Nu intră în etichetă.</p>`;
+  alertModal('Sursa prețului, poz. ' + (IDX.get(id) || {}).nr, h).firstElementChild.classList.add('pv-m');
 }
 $('#cbPreturi').addEventListener('change', (ev) => { pushUndo(); P.setari.f3FaraPreturi = !ev.target.checked; if (!P.setari.f3FaraPreturi) delete P.setari.f3FaraPreturi; setDirty(true); autosave(); renderVedereF3(); });
 $('#cbRotund').addEventListener('change', (ev) => { const v = totaluriF3().Vo; pushUndo(); if (ev.target.checked) P.setari.rotund = true; else delete P.setari.rotund; setDirty(true); autosave(); renderVedereF3(); const d = r2(totaluriF3().Vo) - r2(v); toast(Math.abs(d) < 0.005 ? 'Totalul a rămas același.' : 'Totalul s-a schimbat cu ' + (d > 0 ? '+' : '') + f2(d) + ' lei.'); });
