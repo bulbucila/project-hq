@@ -50,9 +50,9 @@
 :root[data-tema="inchis"] .doc-list .foot>button{border-radius:999px;background:var(--btn)}
 :root[data-tema="inchis"] .doc-list .foot>button:hover{background:var(--hover2)}
 /* ferestre, meniuri, notificări: opace, fiindcă stau peste pagină */
-:root[data-tema="inchis"] :is(.modal,.xm-list,.fe-meniu,.tema-meniu){background:var(--fer);border-color:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 30px 80px rgba(0,0,0,.65)}
-:root[data-tema="inchis"] .modal{border-radius:22px;padding:22px 24px} :root[data-tema="inchis"] :is(.xm-list,.fe-meniu,.tema-meniu){border-radius:16px}
-:root[data-tema="inchis"] :is(.xm-list,.fe-meniu,.tema-meniu)>button{border-radius:10px}
+:root[data-tema="inchis"] :is(.modal,.xm-list,.fe-meniu){background:var(--fer);border-color:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 30px 80px rgba(0,0,0,.65)}
+:root[data-tema="inchis"] .modal{border-radius:22px;padding:22px 24px} :root[data-tema="inchis"] :is(.xm-list,.fe-meniu){border-radius:16px}
+:root[data-tema="inchis"] :is(.xm-list,.fe-meniu)>button{border-radius:10px}
 :root[data-tema="inchis"] :is(.mpm,.art-imp) th{background:#181B1F}
 :root[data-tema="inchis"] .toast{border-radius:999px;padding:10px 18px}
 /* cifre și date secundare: monospațiat, ca în Proiecte HH */
