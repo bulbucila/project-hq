@@ -726,6 +726,7 @@
   .cz-art input[type=checkbox] { width: 14px; height: 14px; accent-color: var(--acc); }
   .cz-artf { display: flex; gap: 10px; align-items: center; padding: 6px 0 0; font-size: 12.5px; } .cz-artf .mut { color: var(--mut); }
   /* ---- F1–F6 la tipar: aspectul „Verde HH” (forma cadru din anexa 10, HG 907/2016). Coloana de text începe la 48 px, pentru îndosariere ---- */
+  .xv-fb::before, .xv-fa::after { content: none !important; }
   .vh { font: 12px/1.35 "IBM Plex Sans", Arial, "Liberation Sans", sans-serif; color: #1d1f21; background: #fff; width: 656px; margin-left: 48px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .vh.lat { width: auto; margin-left: 0; }
   .vh table { border-collapse: collapse; table-layout: fixed; width: 100%; } .vh td { vertical-align: middle; overflow-wrap: break-word; }
@@ -7633,14 +7634,6 @@ function vhReguliPagina(nume, fel, st, mij) {
   const w = (x) => (lat ? '33.34%' : x + 'px');
   return `@page ${nume} { size: A4 ${lat && fel !== 'dg' ? 'landscape' : 'portrait'}; margin: ${G.m.map((x) => x + 'in').join(' ')}; @bottom-left { content: ${s(st)}; ${com} text-align: left; width: ${w(227)}; ${lat ? '' : 'margin-left: 48px;'} } @bottom-center { content: ${s(mij)}; ${com} text-align: center; width: ${w(180)}; } @bottom-right { content: "Pagina " counter(page) " din " counter(pages); ${com} text-align: right; width: ${w(249)}; ${lat ? '' : 'margin-right: 25px;'} } }`;
 }
-/* subsolul desenat în PDF-ul exportat */
-function vhSubsolImg(wpx, st, mij, dr) {
-  const R = 3, c = document.createElement('canvas'); c.width = Math.round(wpx * R); c.height = 24 * R;
-  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#45b97c'; x.fillRect(0, 0, c.width, 2 * R);
-  x.fillStyle = '#565b5f'; x.font = `${10.67 * R}px "IBM Plex Sans", Arial, sans-serif`; x.textBaseline = 'top';
-  [['left', st, 0], ['center', mij, c.width / 2], ['right', dr, c.width]].forEach(([a, t, p]) => { x.textAlign = a; x.fillText(t, p, 7 * R); });
-  return c;
-}
 /* Excel: aceleași culori, cu fonturile obișnuite; sigla sus în dreapta, subsolul în setarea paginii */
 function vhXlsPagina(wb, ws, st, mij, ultCol, rand) {
   if (vhAreSigla(CZ ? CZ.antet : P.antet) || vhAreSigla(P.antet)) {
@@ -12182,35 +12175,185 @@ const EXP_PAG = {     // ca regulile @page de la tipar: vedere, margini [sus, dr
 };
 async function expLibPdf() {
   if (!window.jspdf) await loadScript('jspdf.umd.min.js');
-  if (!window.htmlToImage) await loadScript('html-to-image.js');
+  if (!window.PDF_FONTURI) await loadScript('pdf-fonturi.js');
 }
 /* paginile czpg ale unui HTML de tipar, fiecare cu foaia ei (portret / vedere) */
 function expPagini(html, ctx) {
   const t = document.createElement('template'); t.innerHTML = html;
   return [...t.content.children].filter((el) => el.textContent.trim()).map((el) => ({ html: el.outerHTML, pag: el.classList.contains('l') ? (ctx === 'dg' ? 'czdgl' : 'czl') : (ctx === 'dg' ? 'czdg' : 'czp'), gr: ctx === 'dg' && el.classList.contains('l'), ss: el.dataset.ss || '', mij: el.dataset.ss ? vhSubsolInfo(true) : '' }));
 }
-function expTextImg(t, Wpx, dreapta) {
-  const R = 3, c = document.createElement('canvas'); c.width = Math.round(Wpx * R); c.height = Math.round(14 * R);
-  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-  x.fillStyle = '#5b616b'; x.font = `${Math.round(10.67 * R)}px Inter, "Segoe UI", Arial, sans-serif`; x.textBaseline = 'top';
-  x.textAlign = dreapta ? 'right' : 'left'; x.fillText(t, dreapta ? c.width : 0, 1 * R);
-  return c;
+/* ---------- desenarea vectorială: textul, liniile și fundalurile unei pagini, citite din pagina așezată de browser ---------- */
+const XV_FAM = (f) => (/^\s*["']?IBM Plex/i.test(f) ? 'Plex' : 'Inter');
+const XV_G = { Inter: [400, 500, 600, 700], Plex: [400, 600, 700] };
+const XV_ASC = { Inter: [1984 / 2048, 494 / 2048], Plex: [1.025, 0.275] };
+function xvStare(pdf) {
+  return { pdf, puse: new Set(), sem: new Map(), lat: new Map(), img: new Map(), acum: '' };
+}
+/* fontul din pagină → fontul din PDF; intră în fișier doar cele folosite */
+function xvFont(S, fam, g, it) {
+  const G = XV_G[fam]; let w = G[0]; for (const x of G) if (Math.abs(x - g) < Math.abs(w - g)) w = x;
+  const k = fam + '-' + w + (it && window.PDF_FONTURI[fam + '-' + w + 'i'] ? 'i' : '');
+  if (!S.puse.has(k)) { S.pdf.addFileToVFS(k + '.ttf', window.PDF_FONTURI[k]); S.pdf.addFont(k + '.ttf', k, 'normal', undefined, 'Identity-H'); S.puse.add(k); }
+  if (S.acum !== k) { S.pdf.setFont(k, 'normal'); S.acum = k; S.sem.set(k, S.sem.get(k) || S.pdf.getFont().metadata); }
+  return k;
+}
+function xvLat(S, k, t) {   // lățimea textului la corp 1
+  const M = S.sem.get(k); let w = 0;
+  for (const c of t) { const id = k + c; let v = S.lat.get(id); if (v === undefined) { const cod = c.codePointAt(0), g = cod > 0xffff ? 0 : M.characterToGlyph(cod); v = g ? M.widthOfGlyph(g) / 1000 : -1; S.lat.set(id, v); } if (v < 0) return -1; w += v; }
+  return w;
+}
+const XV_CUL = new Map();
+function xvCul(c) {   // orice culoare CSS → [r, g, b, opacitate]
+  let v = XV_CUL.get(c); if (v) return v;
+  const m = /^rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)$/.exec(c);
+  if (m) v = [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]];
+  else { const x = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; v = [d[0], d[1], d[2], d[3] / 255]; }
+  XV_CUL.set(c, v); return v;
+}
+function xvOpac(S, a, fn) { if (a >= 0.999) return fn(); S.pdf.saveGraphicsState(); S.pdf.setGState(new S.pdf.GState({ opacity: a, 'stroke-opacity': a })); fn(); S.pdf.restoreGraphicsState(); S.acum = ''; }
+/* un text pe o linie, cu lățimea măsurată de browser (diferența, de ordinul sutimilor, se împarte între litere) */
+function xvText(S, t, x, baza, w, fs, F, cul, sp) {
+  const k = xvFont(S, F.fam, F.g, F.it), n = [...t].length, l = xvLat(S, k, t), pdf = S.pdf;
+  if (l < 0) {   // un semn care nu e în font (de ex. un emoji): doar cuvântul acesta rămâne imagine
+    const R = 4, c = document.createElement('canvas'); c.width = Math.ceil((w + 4) / 0.75 * R); c.height = Math.ceil(fs * 1.6 / 0.75 * R); const q = c.getContext('2d');
+    q.font = `${F.it ? 'italic ' : ''}${F.g} ${fs / 0.75 * R}px ${F.css}`; q.fillStyle = `rgb(${cul.slice(0, 3)})`; q.textBaseline = 'alphabetic'; q.fillText(t, 0, c.height * 0.72);
+    pdf.addImage(c.toDataURL('image/png'), 'PNG', x, baza - c.height * 0.72 / R * 0.75, c.width / R * 0.75, c.height / R * 0.75); return;
+  }
+  pdf.setFontSize(fs); pdf.setTextColor(cul[0], cul[1], cul[2]);
+  const cs = w == null ? 0 : (w - l * fs) / n;
+  xvOpac(S, cul[3], () => { if (cul[3] < 0.999) { xvFont(S, F.fam, F.g, F.it); pdf.setFontSize(fs); pdf.setTextColor(cul[0], cul[1], cul[2]); } pdf.text(sp ? t + ' ' : t, x, baza, { charSpace: Math.abs(cs) < 0.0005 ? 0 : cs, baseline: 'alphabetic' }); });
+}
+/* bucățile unui nod de text, cuvânt cu cuvânt, fiecare cu locul ei pe pagină; Inter scrie singur 10 x 15 ca 10 × 15 */
+function xvCuvinte(nod, inter, fn) {
+  const s = inter ? nod.data.replace(/(\d\s?)x(?=\s?\d)/g, '$1×') : nod.data, r = document.createRange(), re = /\S+/g; let m;
+  const pune = (a, b, sp) => { r.setStart(nod, a); r.setEnd(nod, b); const L = r.getClientRects(); const Q = [...L].filter((q) => q.width > 0 || q.height > 0);
+    if (Q.length > 1 && b - a > 1) {   // cuvânt rupt pe două rânduri: îl împart unde se schimbă rândul
+      let st = a, top = null; for (let i = a; i < b;) { const e = i + (s.codePointAt(i) > 0xffff ? 2 : 1); r.setStart(nod, i); r.setEnd(nod, e); const q = r.getBoundingClientRect(); if (top !== null && Math.abs(q.top - top) > 2 && q.width) { pune(st, i, false); st = i; } if (q.width) top = q.top; i = e; }
+      if (st > a) { pune(st, b, sp); return; }
+    }
+    if (Q.length) fn(s.slice(a, b), r.getBoundingClientRect(), sp, a, b); };
+  while ((m = re.exec(s))) { const b = m.index + m[0].length; pune(m.index, b, b < s.length && /[ \t\n\u00a0]/.test(s[b])); }
+}
+/* pseudo-elementele (pătratul capitolelor, liniuțele listelor) devin elemente obișnuite, ca să poată fi citite */
+function xvPseudo(wr) {
+  for (const el of [...wr.querySelectorAll('*')]) for (const q of ['::before', '::after']) {
+    const s = getComputedStyle(el, q); if (!s.content || s.content === 'none' || s.content === 'normal' || s.display === 'none') continue;
+    const e = document.createElement('span'); let css = ''; for (const p of s) if (p !== 'content') css += p + ':' + s.getPropertyValue(p) + ';';
+    const m = /^"((?:[^"\\]|\\.)*)"/.exec(s.content); e.textContent = m ? m[1].replace(/\\(.)/g, '$1') : ''; e.dataset.xv = q[2] === 'b' ? 'b' : 'a'; e.style.cssText = css;
+    if (q === '::before') el.prepend(e); else el.append(e);
+  }
+  for (const e of wr.querySelectorAll('[data-xv]')) e.parentNode.classList.add(e.dataset.xv === 'b' ? 'xv-fb' : 'xv-fa');
+}
+/* chenarele tabelelor cu border-collapse: pe fiecare segment câștigă linia cea mai groasă, apoi celula, rândul, grupul, tabelul */
+function xvChenare(tab, X, Y, linie) {
+  const seg = new Map(), cs = getComputedStyle(tab), zf = tab.currentCSSZoom || 1;
+  const xs = new Set(), ys = new Set(), rot = (v) => Math.round(v * 4) / 4; const B = [];
+  const ia = (el, pr) => { const r = el.getBoundingClientRect(); if (!r.width && !r.height) return; const s = el === tab ? cs : getComputedStyle(el); const o = { x0: rot(X(r.left)), x1: rot(X(r.right)), y0: rot(Y(r.top)), y1: rot(Y(r.bottom)), pr, L: ['Top', 'Right', 'Bottom', 'Left'].map((p) => ({ w: /none|hidden/.test(s['border' + p + 'Style']) ? 0 : parseFloat(s['border' + p + 'Width']) * zf, st: s['border' + p + 'Style'], c: s['border' + p + 'Color'] })) }; B.push(o); if (pr === 4) { xs.add(o.x0); xs.add(o.x1); ys.add(o.y0); ys.add(o.y1); } };
+  ia(tab, 1); for (const g of tab.tHead ? [tab.tHead, ...tab.tBodies] : tab.tBodies) ia(g, 2); if (tab.tFoot) ia(tab.tFoot, 2);
+  for (const tr of tab.rows) { ia(tr, 3); for (const td of tr.cells) ia(td, 4); }
+  const XS = [...xs].sort((a, b) => a - b), YS = [...ys].sort((a, b) => a - b);
+  const aprop = (V, v) => { let l = 0, h = V.length - 1; while (l < h) { const m = (l + h) >> 1; if (V[m] < v) l = m + 1; else h = m; } return l > 0 && Math.abs(V[l - 1] - v) < Math.abs(V[l] - v) ? l - 1 : l; };
+  if (XS.length < 2 || YS.length < 2) return;
+  for (const o of B) {
+    if (!o.L.some((l) => l.w > 0)) continue;
+    const a = aprop(XS, o.x0), b = aprop(XS, o.x1), c = aprop(YS, o.y0), d = aprop(YS, o.y1);
+    const pune = (k, l) => { if (!l.w) return; const v = seg.get(k); if (!v || l.w > v.w + 0.01 || (Math.abs(l.w - v.w) <= 0.01 && o.pr > v.pr)) seg.set(k, { w: l.w, c: l.c, st: l.st, pr: o.pr }); };
+    for (let i = a; i < b; i++) { pune('h' + c + ',' + i, o.L[0]); pune('h' + d + ',' + i, o.L[2]); }
+    for (let j = c; j < d; j++) { pune('v' + a + ',' + j, o.L[3]); pune('v' + b + ',' + j, o.L[1]); }
+  }
+  /* segmentele vecine identice se trag dintr-o singură linie */
+  const T = [], lat = (k) => { const v = seg.get(k); return v ? v.w : 0; }, cap = (t, i, j) => { const o = t === 'h' ? 'v' : 'h'; return Math.max(lat(o + j + ',' + (i - 1)), lat(o + j + ',' + i)) / 2; };   // linia se oprește la marginea celei pe care o întâlnește
+  const trage = (t, N, M, P, Q) => { for (let i = 0; i < N; i++) { let st = -1, v = null; for (let j = 0; j <= M; j++) { const u = j < M ? seg.get(t + i + ',' + j) : null; if (v && (!u || u.w !== v.w || u.c !== v.c || u.st !== v.st)) { const h = v.w / 2, A = Q[st] - cap(t, i, st), Z = Q[j] + cap(t, i, j); T.push([t === 'h' ? [A, P[i] - h, Z, P[i] + h] : [P[i] - h, A, P[i] + h, Z], v, t]); v = null; } if (u && !v) { v = u; st = j; } } } };
+  trage('h', YS.length, XS.length - 1, YS, XS); trage('v', XS.length, YS.length - 1, XS, YS);
+  T.sort((a, b) => a[1].w - b[1].w || a[1].pr - b[1].pr); for (const x of T) linie(...x);   // cele groase deasupra
+}
+/* desenează elementul `cl` (o pagină așezată) în PDF; (ox, oy) în pt = colțul zonei de scris, `sus` = câți px se sar de sus, `lim` = înălțimea vizibilă */
+function xvPagina(S, cl, ox, oy, sus, lim, decup) {
+  const pdf = S.pdf, PT = 0.75, r0 = cl.getBoundingClientRect(), X = (v) => v - r0.left, Y = (v) => v - r0.top - sus;
+  const E = [cl, ...cl.querySelectorAll('*')], st = new Map(), cs = (e) => { let s = st.get(e); if (!s) st.set(e, s = getComputedStyle(e)); return s; };
+  if (decup) { pdf.saveGraphicsState(); pdf.rect(ox - 8, oy + decup[0] * PT, r0.width * PT + 16, (decup[1] - decup[0]) * PT, null); pdf.clip(); pdf.discardPath(); S.acum = ''; }
+  const [v0, v1] = decup || [-1, lim]; const vad = (r) => Y(r.bottom) > v0 - 1 && Y(r.top) < v1 + 1;
+  /* fundalurile alăturate de aceeași culoare se unesc, ca să nu se vadă rosturi între ele */
+  let U = null; const goleste = () => { if (!U) return; const u = U; U = null; xvOpac(S, u.c[3], () => { pdf.setFillColor(u.c[0], u.c[1], u.c[2]); if (u.r) pdf.roundedRect(ox + u.x * PT, oy + u.y * PT, u.w * PT, u.h * PT, u.r * PT, u.r * PT, 'F'); else pdf.rect(ox + u.x * PT, oy + u.y * PT, u.w * PT, u.h * PT, 'F'); }); };
+  const umple = (x, y, w, h, c, r) => { if (!(w > 0 && h > 0) || !c[3]) return; if (U && !U.r && !r && String(U.c) === String(c) && Math.abs(U.y - y) < 0.1 && Math.abs(U.h - h) < 0.1 && x - (U.x + U.w) < 0.6 && x >= U.x) { U.w = Math.max(U.w, x + w - U.x); return; } goleste(); U = { x, y, w, h, c, r }; };
+  const linie = (b, v, t) => {
+    const c = xvCul(v.c); if (!c[3]) return;
+    if (/dashed|dotted/.test(v.st)) { goleste(); pdf.setDrawColor(c[0], c[1], c[2]); pdf.setLineWidth(v.w * PT); const d = v.w * PT * (v.st === 'dotted' ? 1 : 3); pdf.setLineDashPattern([d, d], 0); const mx = (b[0] + b[2]) / 2, my = (b[1] + b[3]) / 2; if (t === 'h') pdf.line(ox + b[0] * PT, oy + my * PT, ox + b[2] * PT, oy + my * PT); else pdf.line(ox + mx * PT, oy + b[1] * PT, ox + mx * PT, oy + b[3] * PT); pdf.setLineDashPattern([], 0); }
+    else { umple(b[0], b[1], b[2] - b[0], b[3] - b[1], c, 0); goleste(); }
+  };
+  const fond = (el) => {
+    const s = cs(el); if (s.visibility === 'hidden' || s.display === 'none' || s.display === 'contents') return; const zf = el.currentCSSZoom || 1;
+    const areB = s.borderCollapse !== 'collapse' || !/^(TABLE|THEAD|TBODY|TFOOT|TR|TD|TH)$/.test(el.tagName);
+    const c = xvCul(s.backgroundColor), W = areB ? ['Top', 'Right', 'Bottom', 'Left'].map((p) => (s['border' + p + 'Style'] === 'none' ? 0 : parseFloat(s['border' + p + 'Width']) * zf)) : [0, 0, 0, 0];
+    if (!c[3] && !W.some(Boolean)) return;
+    for (const r of s.display === 'inline' ? el.getClientRects() : [el.getBoundingClientRect()]) {
+      if (!vad(r)) continue; const x = X(r.left), y = Y(r.top);
+      umple(x, y, r.width, r.height, c, Math.min(parseFloat(s.borderTopLeftRadius) * zf || 0, r.width / 2, r.height / 2));
+      const L = (p, b, t) => { const i = ['Top', 'Right', 'Bottom', 'Left'].indexOf(p); if (W[i]) linie(b, { w: W[i], st: s['border' + p + 'Style'], c: s['border' + p + 'Color'] }, t); };
+      L('Top', [x, y, x + r.width, y + W[0]], 'h'); L('Bottom', [x, y + r.height - W[2], x + r.width, y + r.height], 'h');
+      L('Left', [x, y, x + W[3], y + r.height], 'v'); L('Right', [x + r.width - W[1], y, x + r.width, y + r.height], 'v');
+    }
+  };
+  /* ordinea: fundalurile tabelelor și ce le cuprinde, chenarele, apoi conținutul celulelor */
+  const jos = (e) => /^(TABLE|THEAD|TBODY|TFOOT|TR|TD|TH)$/.test(e.tagName) || !!e.querySelector('table');
+  const J = new Set(E.filter(jos)); for (const e of E) if (J.has(e)) fond(e); goleste();
+  for (const t of E) if (t.tagName === 'TABLE' && cs(t).borderCollapse === 'collapse') xvChenare(t, X, Y, linie); goleste();
+  for (const e of E) if (!J.has(e)) fond(e); goleste();
+  for (const el of E) {
+    const s = cs(el); if (s.visibility === 'hidden' || s.display === 'none') continue; const zf = el.currentCSSZoom || 1;
+    if (el.tagName === 'IMG' && el.naturalWidth) {
+      const r = el.getBoundingClientRect(); if (!vad(r)) continue; const cheie = el.src; let d = S.img.get(cheie);
+      if (!d) { if (/^data:image\/(png|jpeg)/.test(cheie)) d = cheie; else { const c = document.createElement('canvas'); c.width = el.naturalWidth; c.height = el.naturalHeight; c.getContext('2d').drawImage(el, 0, 0); d = c.toDataURL('image/png'); } S.img.set(cheie, d); }
+      let w = r.width, h = r.height; if (s.objectFit === 'contain') { const f = Math.min(w / el.naturalWidth, h / el.naturalHeight); w = el.naturalWidth * f; h = el.naturalHeight * f; }
+      pdf.addImage(d, /^data:image\/jpeg/.test(d) ? 'JPEG' : 'PNG', ox + (X(r.left) + (r.width - w) / 2) * PT, oy + (Y(r.top) + (r.height - h) / 2) * PT, w * PT, h * PT, 'img' + [...S.img.keys()].indexOf(cheie), 'FAST'); continue;
+    }
+    let F = null, clip;
+    for (const nod of el.childNodes) {
+      if (nod.nodeType !== 3 || !nod.data.trim()) continue;
+      if (!F) {
+        F = { fam: XV_FAM(s.fontFamily), g: +s.fontWeight || 400, it: s.fontStyle !== 'normal', css: s.fontFamily, cul: xvCul(s.color), fs: parseFloat(s.fontSize) * zf, tt: s.textTransform, ln: s.textDecorationLine };
+        clip = null; for (let p = el; p && p !== cl; p = p.parentElement) if (cs(p).overflowX !== 'visible' && !/inline/.test(cs(p).display)) { clip = p.getBoundingClientRect(); break; }
+      }
+      const urc = Math.round(XV_ASC[F.fam][0] * F.fs), cob = Math.round(XV_ASC[F.fam][1] * F.fs);
+      xvCuvinte(nod, F.fam === 'Inter', (t, r, sp) => {
+        const mij = Y((r.top + r.bottom) / 2); if (mij < v0 || mij > v1) return;
+        if (clip && (r.left >= clip.right || r.top >= clip.bottom)) return;
+        const taie = clip && (r.right > clip.right + 1 || r.bottom > clip.bottom + 3);
+        if (taie) { pdf.saveGraphicsState(); pdf.rect(ox + X(clip.left) * PT, oy + Y(clip.top) * PT, clip.width * PT, clip.height * PT, null); pdf.clip(); pdf.discardPath(); S.acum = ''; }
+        if (F.tt === 'uppercase') t = t.toLocaleUpperCase('ro'); else if (F.tt === 'lowercase') t = t.toLocaleLowerCase('ro');
+        /* mijlocul casetei: ține și dacă browserul rotunjește altfel înălțimea literei */
+        const baza = (r.top + r.bottom) / 2 - r0.top - sus + (urc - cob) / 2, w = r.width * PT, fs = F.fs * PT, x = ox + X(r.left) * PT;
+        xvText(S, t, x, oy + baza * PT, w, fs, F, F.cul, sp);
+        if (/underline|line-through/.test(F.ln)) { pdf.setFillColor(F.cul[0], F.cul[1], F.cul[2]); pdf.rect(x, oy + (baza + (/under/.test(F.ln) ? 0.1 : -0.3) * F.fs) * PT, w, fs * 0.06, 'F'); }
+        if (taie) { pdf.restoreGraphicsState(); S.acum = ''; }
+      });
+    }
+  }
+  if (decup) { pdf.restoreGraphicsState(); S.acum = ''; }
+}
+/* tăietura forțată (rând mai înalt decât pagina) nu trece prin litere */
+function expIntreRanduri(wr, r0, y, lim) {
+  const L = [], r = document.createRange(), w = document.createTreeWalker(wr, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) { if (!n.data.trim()) continue; r.selectNodeContents(n); const q = r.getBoundingClientRect(); if (q.bottom - r0 < y || q.top - r0 > lim) continue; for (const c of r.getClientRects()) if (c.width) L.push([c.top - r0, c.bottom - r0]); }
+  let c = lim; for (let k = 0; k < 20; k++) { const m = Math.min(c, ...L.filter(([a, b]) => a < c - 0.5 && b > c + 0.5).map(([a]) => a)); if (m === c) break; c = m; }
+  return c - y > (lim - y) * 0.25 ? c : lim;
 }
 /* docs: [{ html, pag, subsol?, gr? }] → Blob PDF; ținta(pas) arată progresul */
 async function expPdf(docs, stop) {
   await expLibPdf(); await vhFonturi(); if (document.fonts && document.fonts.ready) await document.fonts.ready;
-  const H2I = window.htmlToImage, { jsPDF } = window.jspdf;
-  const root = $('#print-root'); const RAP = 2, PT = 0.75;   // rezoluție dublă; 1 px = 0,75 pt
-  let pdf = null;
+  const { jsPDF } = window.jspdf;
+  const root = $('#print-root'); const PT = 0.75;   // 1 px = 0,75 pt
+  let pdf = null, S0 = null;
   try {
     for (const d of docs) {
       if (stop && stop()) throw new Error('oprit');
       const S = EXP_PAG[d.pag] || EXP_PAG.czp; const pw = S.l ? 11.6929 : 8.2677, ph = S.l ? 8.2677 : 11.6929;
       const W = Math.floor((pw - S.m[1] - S.m[3]) * EXP_IN), H = Math.floor((ph - S.m[0] - S.m[2]) * EXP_IN);
-      root.setAttribute('style', `display:block;position:absolute;left:-40000px;top:0;width:${W}px;background:#fff;color:#000`);
+      root.setAttribute('style', `display:block;position:absolute;left:-40000px;top:0;width:${W}px;background:#fff;color:#000;text-rendering:geometricPrecision`);
       root.innerHTML = `<div class="exp-doc" style="width:${W}px;background:#fff;display:flow-root">${d.html}</div>`;
       const wr = root.firstElementChild;
       if (d.gr) { const n = dgGr().n; if (n > 24) $$('.czd.gr', wr).forEach((el) => { el.style.zoom = String(24 / n); }); }
+      xvPseudo(wr);
       const lat = wr.scrollWidth; if (lat > W + 2) { wr.innerHTML = `<div style="zoom:${W / lat}">${wr.innerHTML}</div>`; }
       /* ca la tipar: fundalurile apar doar unde formularul cere „print-color-adjust: exact” */
       for (const el of wr.querySelectorAll('*')) {
@@ -12240,14 +12383,14 @@ async function expPdf(docs, stop) {
       cand.sort((a, b) => a - b);
       const ok = (y) => !evit.some(([a, b]) => y > a + 0.5 && y < b - 0.5);
       const capete = [...wr.querySelectorAll('thead')].map((th) => { const t = th.closest('table').getBoundingClientRect(), r = th.getBoundingClientRect(); return { t1: t.bottom - r0, h0: r.top - r0, h1: r.bottom - r0 }; }).filter((x) => x.h1 - x.h0 < H * 0.4);
-      const pagini = []; let y = 0;
+      const pagini = []; let y = 0, dinRupt = false;
       while (y < T - 1) {
         const th = capete.find((x) => y >= x.h1 - 0.5 && y < x.t1 - 1) || null;
         const loc = H - (th ? th.h1 - th.h0 : 0), lim = y + loc;
-        let cut;
+        let cut, rupt = false;
         if (T <= lim) cut = T;
-        else { cut = 0; for (const c of cand) { if (c > lim) break; if (c > y + 4 && ok(c)) cut = c; } if (!cut || cut - y < loc * 0.25) cut = lim; }
-        pagini.push({ a: y, b: cut, th }); y = cut;
+        else { cut = 0; for (const c of cand) { if (c > lim) break; if (c > y + 4 && ok(c)) cut = c; } if (!cut || cut - y < loc * 0.25) { cut = expIntreRanduri(wr, r0, y, lim); rupt = true; } }
+        pagini.push({ a: y, b: cut, th, din: dinRupt, rupt }); dinRupt = rupt; y = cut;
       }
       /* fiecare pagină se desenează dintr-o copie a documentului din care scot tot ce e în întregime pe alte pagini
          (capul de tabel rămâne, deci se repetă ca la tipar); așa nu se adună abateri pe documentele lungi */
@@ -12265,21 +12408,27 @@ async function expPdf(docs, stop) {
         root.appendChild(cl);
         let sus = 0;
         if (k > 0) { let m = Infinity; for (const el of incep) { if (!el.isConnected) continue; const r = el.getBoundingClientRect(); if (r.height) m = Math.min(m, r.top); } if (m < Infinity) sus = Math.max(0, m - cl.getBoundingClientRect().top - (p.th ? p.th.h1 - p.th.h0 : 0)); }
-        const hc = Math.min(Math.ceil(cl.getBoundingClientRect().height - sus), Math.ceil(H + 6));
-        const cv = await H2I.toCanvas(cl, { width: W, height: Math.max(1, hc), pixelRatio: RAP, backgroundColor: '#ffffff', style: { position: 'static', transform: `translateY(${-sus}px)`, transformOrigin: '0 0', margin: '0' } });
-        cl.remove();
-        if (!pdf) pdf = new jsPDF({ unit: 'pt', format: 'a4', orientation: S.l ? 'landscape' : 'portrait', compress: true });
+        if (!pdf) pdf = new jsPDF({ unit: 'pt', format: 'a4', orientation: S.l ? 'landscape' : 'portrait', compress: true, putOnlyUsedFonts: true });
         else pdf.addPage('a4', S.l ? 'landscape' : 'portrait');
-        const x = S.m[3] * 72, yy = S.m[0] * 72;
-        pdf.addImage(cv.toDataURL('image/jpeg', 0.8), 'JPEG', x, yy, W * PT, (cv.height / RAP) * PT);
+        const x = S.m[3] * 72, yy = S.m[0] * 72, hTh = p.th ? p.th.h1 - p.th.h0 : 0, cTop = cl.getBoundingClientRect().top;
+        if (!S0) S0 = xvStare(pdf); S0.acum = '';
+        if (p.din) {   // pagina continuă un rând mai înalt decât foaia: capul de tabel, apoi restul rândului
+          let el = null; for (const e of cl.querySelectorAll('[data-ei]')) { const [t, bt] = R[+e.dataset.ei]; if (!e.closest('thead') && t < p.a - 0.5 && bt > p.a + 0.5 && (!el || t >= R[+el.dataset.ei][0])) el = e; }
+          if (el) sus = el.getBoundingClientRect().top - cTop + p.a - R[+el.dataset.ei][0] - hTh;
+          const th = p.th && el && el.closest('table') && el.closest('table').tHead;
+          if (th) xvPagina(S0, cl, x, yy, th.getBoundingClientRect().top - cTop, H, [-2, hTh + 0.5]);
+        }
+        xvPagina(S0, cl, x, yy, sus, H + 6, p.din || p.rupt ? [p.din ? hTh : -2, hTh + p.b - p.a + 0.5] : null);
+        cl.remove();
+        const scrie = (t, fam, cul, bx, by, al) => { const F = { fam, g: 400, it: false, css: fam }, fs = 8, kf = xvFont(S0, fam, 400, false), l = Math.max(0, xvLat(S0, kf, t)) * fs; xvText(S0, t, al === 'r' ? bx - l : al === 'c' ? bx - l / 2 : bx, by, null, fs, F, cul); };
+        const pg = 'agina ' + (k + 1) + ' din ' + n;
         if (d.subsol) {
-          const fy = (ph - S.m[2]) * 72 + 7;
-          pdf.addImage(expTextImg(d.subsol, W * 0.7), 'PNG', x, fy, W * 0.7 * PT, 14 * PT);
-          pdf.addImage(expTextImg('pagina ' + (k + 1) + ' din ' + n, W * 0.3, true), 'PNG', x + W * 0.7 * PT, fy, W * 0.3 * PT, 14 * PT);
+          const fy = (ph - S.m[2]) * 72 + 7 + 7.6; scrie(d.subsol, 'Inter', [91, 97, 107, 1], x, fy); scrie('p' + pg, 'Inter', [91, 97, 107, 1], x + W * PT, fy, 'r');
         }
         if (d.ss) {   // formularele F1–F6: linia verde, formularul, faza cu revizia și pagina
-          const G = d.pag === 'czp' ? VH_PAG.p : d.pag === 'czdg' ? VH_PAG.dg : VH_PAG.l, lw = G.w || W;
-          pdf.addImage(vhSubsolImg(lw, d.ss, d.mij, 'Pagina ' + (k + 1) + ' din ' + n), 'PNG', x + G.st * PT, (ph - S.m[2]) * 72 + 6, lw * PT, 24 * PT);
+          const G = d.pag === 'czp' ? VH_PAG.p : d.pag === 'czdg' ? VH_PAG.dg : VH_PAG.l, lw = (G.w || W) * PT, fx = x + G.st * PT, fy = (ph - S.m[2]) * 72 + 6, cg = [86, 91, 95, 1];
+          pdf.setFillColor(69, 185, 124); pdf.rect(fx, fy, lw, 1.5, 'F');
+          scrie(d.ss, 'Plex', cg, fx, fy + 11.9); scrie(d.mij || '', 'Plex', cg, fx + lw / 2, fy + 11.9, 'c'); scrie('P' + pg, 'Plex', cg, fx + lw, fy + 11.9, 'r');
         }
         if (k % 4 === 3) await new Promise((r) => setTimeout(r, 0));
       }
