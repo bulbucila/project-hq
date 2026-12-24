@@ -1347,10 +1347,10 @@ tr:hover > td > input.cz-src, input.cz-src:focus { background-image: url("data:i
 .grp td.gm.man span { color: var(--amtx); font-weight: 700; } .grp td.gm.man i { background: var(--am); }
 .grp td.gm.on { cursor: pointer; } .grp td.gm.on:hover { background: var(--hover); }
 .grp tr[data-grf6] td.gm:not(.on) { cursor: not-allowed; }
-.grp td.gm.pnt { background: var(--accb); }
+.grp td.gm.pnt { background: var(--accb); } .grp td.gm.sc i { opacity: .25; } .grp td.gm.sc span { text-decoration: line-through; opacity: .6; }
 .grp tr.rd:hover td.gm { background-color: var(--hover2); } .grp tr.rd td.gm.pnt { background-color: var(--accb); }
 .grp .eg { display: inline; font-size: 11.5px; font-weight: 600; padding: 0 4px; height: auto; min-height: 0; border: 0; color: var(--acc2); } .grp .eg:hover { text-decoration: underline; }
-.gr-fer { position: fixed; z-index: 55; width: 348px; padding: 14px 16px 12px; border: 1px solid var(--line2); border-radius: 14px; background: var(--fer, var(--panel)); color: var(--tx); box-shadow: var(--sh4); font-size: 13px; }
+.gr-fer { position: fixed; z-index: 55; width: 410px; padding: 14px 16px 12px; border: 1px solid var(--line2); border-radius: 14px; background: var(--fer, var(--panel)); color: var(--tx); box-shadow: var(--sh4); font-size: 13px; }
 .gr-fer .h { display: flex; gap: 8px; align-items: baseline; margin-bottom: 10px; } .gr-fer .h b { flex: none; font-size: 15px; } .gr-fer .h span { color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gr-fer label { display: block; color: var(--tx2); font-size: 12.5px; } .gr-fer input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line2); border-radius: var(--rb); background: var(--field); color: var(--tx); font: inherit; font-size: 15px; text-align: right; font-variant-numeric: tabular-nums; } .gr-fer input:focus { outline: none; border-color: var(--acc3); box-shadow: var(--ring); }
 .gr-fer p { margin: 8px 0 10px; min-height: 2.6em; line-height: 1.3; color: var(--tx2); } .gr-fer p.err { color: var(--rdtx); }
@@ -11159,14 +11159,16 @@ function grSume(key, s) {
   for (const [k, v] of Object.entries(x.v)) if (!imbGol(v)) M.set(+k + dl, v);
   return M;
 }
+/* lunile unui rând, în ordine; pot fi și separate (iv, ca în F6) */
+const grLuni = (x) => [...f6Cel(f6Iv(x))].sort((a, b) => a - b);
 function grScrieSume(key, s, M) {
   const G = dgGr(); if (!G.sm) G.sm = {};
   if (M.size) G.sm[key] = { b: s, v: Object.fromEntries(M) }; else delete G.sm[key];
 }
 /* lunile fără sumă scrisă împart egal ce rămâne (ultima ia și rotunjirea). dif > 0: rest pe care nu-l ia nicio lună; dif < 0: s-a scris mai mult decât are rândul */
-function grImparte(f, s, d, M) {
+function grImparte(f, L, M) {
   const vals = {}, man = {}, auto = []; let scris = 0;
-  for (let k = s; k < s + d; k++) {
+  for (const k of L) {
     if (M.has(k)) { const v = r2(czVal(M.get(k)) || 0); vals[k] = v; man[k] = true; scris = r2(scris + v); } else auto.push(k);
   }
   const rest = r2(f - scris), peste = scris > 0 && rest < -0.004;
@@ -11182,12 +11184,12 @@ function dgModelGrafic(M) {
     const f = r2((x.d || 0) + (x.e || 0)); if (Math.abs(f) < 0.005) return;
     const key = 'g:' + (x.src ? 'ob:' + x.src.o.id + ':' + x.src.w : x.k);
     const pf = F6 ? dgGrPerioada(key, F6) : null;
-    const g = pf || G.rd[key] || {}; const s = +g.s || 0, d = +g.d || 0;
-    const I = s && d ? grImparte(f, s, d, grSume(key, s)) : { vals: {}, man: {}, dif: f };
+    const L = grLuni(pf || G.rd[key]), s = L[0] || 0, d = L.length;   // d = câte luni are, nu întinderea
+    const I = d ? grImparte(f, L, grSume(key, s)) : { vals: {}, man: {}, dif: f };
     for (const k in I.vals) if (k <= n) sum[k] = r2(sum[k] + I.vals[k]);
     if (I.dif > 0) nerep = r2(nerep + I.dif); else plus = r2(plus - I.dif);
     tot = r2(tot + f);
-    rows.push({ key, t, niv, f, s, d, vals: I.vals, man: I.man, dif: I.dif, peste: s && d && s + d - 1 > n, f6: !!pf });
+    rows.push({ key, t, niv, f, s, d, L, vals: I.vals, man: I.man, dif: I.dif, peste: d > 0 && L[d - 1] > n, f6: !!pf });
   };
   let cap = null;
   for (const x of M.rows) {
@@ -11223,7 +11225,7 @@ function grHtmlCalendar(Gm) {
     h += luni((k) => {
       const v = r.vals[k]; if (v == null) return `<td class="gm${an(k)}" data-k="${k}"></td>`;
       const m = r.man[k];
-      return `<td class="gm on${m ? ' man' : ''}${an(k)}" data-k="${k}" title="${m ? 'Sumă scrisă de mână' : 'Parte egală din rest'}: ${f2(v)} lei. Clic ca să o schimbi."><span>${vm(v)}</span><i class="${k === r.s ? 's' : ''}${k === r.s + r.d - 1 ? ' e' : ''}"></i></td>`;
+      return `<td class="gm on${m ? ' man' : ''}${an(k)}" data-k="${k}" title="${m ? 'Sumă scrisă de mână' : 'Parte egală din rest'}: ${f2(v)} lei. Clic ca să o schimbi, trage ca să scoți luni."><span>${vm(v)}</span><i class="${r.vals[k - 1] == null ? 's' : ''}${r.vals[k + 1] == null ? ' e' : ''}"></i></td>`;
     }) + '</tr>';
   }
   return h + '</tbody></table></div>';
@@ -11238,8 +11240,15 @@ function dgHtmlGraficEd() {
   else if (cuF6) bara = `<div class="gr-f6b"><label class="ck"><input type="checkbox" data-gr="f6"> Perioadele vin din F6</label><span>F6 are perioade pentru ${cuF6 === 1 ? 'un rând' : cuF6 + ' rânduri'} de aici. Acum graficul folosește barele desenate de mână; dacă bifezi, rândurile acelea iau perioada din F6 (barele tale rămân salvate și revin dacă debifezi).</span></div>`;
   return `<div class="gr-ed">${bara}<div class="cz-f6bar"><label>Durata (luni) <input data-gr="n" class="czn" value="${esc(G.n)}"></label>
     <button data-c="gr-auto" title="Rândurile fără bară primesc toată durata">Repartizează rândurile goale</button><button data-c="gr-clr" title="Șterge toate barele și sumele scrise de mână">Golește</button>
-    <span class="hint">Trage pe grilă de la prima la ultima lună a unui rând ca să-i desenezi bara. Clic pe o lună din bară ca să-i scrii suma; lunile fără sumă scrisă împart egal restul. Valorile sunt cu TVA.</span></div>
+    <span class="hint">Clic sau trage pe lunile goale ca să le adaugi, chiar dacă nu sunt consecutive; trage pe lunile pline ca să le scoți. Clic pe o lună plină ca să-i scrii suma; lunile fără sumă scrisă împart egal restul. Valorile sunt cu TVA.</span></div>
     ${grHtmlCalendar(Gm)}</div>`;
+}
+/* lunile noi ale unui rând; sumele scrise pe lunile care rămân se păstrează */
+function grPuneLuni(key, L) {
+  const G = dgGr(), v = grLuni(G.rd[key]), S = new Set(L);
+  if (!S.size) { delete G.rd[key]; if (G.sm) delete G.sm[key]; return; }
+  if (v.length) { const M = grSume(key, v[0]); for (const k of [...M.keys()]) if (!S.has(k)) M.delete(k); grScrieSume(key, Math.min(...S), M); }
+  const x = {}; f6Seteaza(x, S); G.rd[key] = x;
 }
 let grPnt = null;
 $('#dg-body').addEventListener('pointerdown', (ev) => {
@@ -11260,12 +11269,12 @@ document.addEventListener('pointerup', () => {
   if (!grPnt) return;
   const p = grPnt; grPnt = null; const G = dgGr();
   if (!p.mutat && p.on) { grDeschide(p.ref, p.a); return; }
-  const s = Math.min(p.a, p.b), d = Math.abs(p.b - p.a) + 1, v = G.rd[p.ref];
-  if (v) { const M = grSume(p.ref, +v.s); for (const k of [...M.keys()]) if (k < s || k >= s + d) M.delete(k); grScrieSume(p.ref, s, M); }   // sumele din lunile rămase în bară se păstrează
-  G.rd[p.ref] = { s, d };
+  const S = f6Cel(f6Iv(G.rd[p.ref]));
+  for (let k = Math.min(p.a, p.b); k <= Math.max(p.a, p.b); k++) { if (p.on) S.delete(k); else S.add(k); }
+  grPuneLuni(p.ref, [...S]);
   czSchimbat(true);
 });
-function grPntArata() { const a = Math.min(grPnt.a, grPnt.b), b = Math.max(grPnt.a, grPnt.b); $$('td.gm', grPnt.tr).forEach((td) => { const k = +td.dataset.k; td.classList.toggle('pnt', k >= a && k <= b); }); }
+function grPntArata() { const a = Math.min(grPnt.a, grPnt.b), b = Math.max(grPnt.a, grPnt.b); $$('td.gm', grPnt.tr).forEach((td) => { const k = +td.dataset.k; const p = k >= a && k <= b; td.classList.toggle('pnt', p && !grPnt.on); td.classList.toggle('sc', p && grPnt.on && grPnt.mutat); }); }
 
 /* clic pe o lună din bară: suma lunii, cu restul împărțit egal pe lunile fără sumă */
 let grFer = null;
@@ -11274,7 +11283,7 @@ const grRand = (key) => dgModelGrafic().rows.find((r) => r && !r.cap && r.key ==
 function grProba(r, k, t) {
   const M = grSume(r.key, r.s), gol = !String(t).trim(), v = gol ? null : czVal(t);
   if (gol) M.delete(k); else M.set(k, czScris(t));
-  const x = grImparte(r.f, r.s, r.d, M);
+  const x = grImparte(r.f, r.L, M);
   let err = '';
   if (!gol && v == null) err = czEuTxt(t) && !czCurs() ? 'Completează „Curs euro” în setări.' : 'Nu înțeleg suma. Scrie de ex. 25.000 sau 5.000 eur.';
   else if (v < 0) err = 'Suma nu poate fi negativă.';
@@ -11292,8 +11301,8 @@ function grDeschide(key, k) {
   el.innerHTML = `<div class="h"><b>Luna ${k}</b><span>${esc(r.t)}</span></div>
     <label>Suma lunii (lei cu TVA)<input type="text" inputmode="decimal" autocomplete="off" value="${esc(txt)}" placeholder="egal: ${esc(f2(grProba(r, k, '').x.vals[k]))}"></label>
     <p aria-live="polite"></p>
-    <div class="a">${r.f6 ? '' : '<button type="button" class="ghost sm" data-a="sterge">Șterge bara</button>'}${txt ? '<button type="button" class="ghost sm" data-a="egal">Parte egală</button>' : ''}<span></span><button type="button" class="primary sm" data-a="ok">Salvează</button></div>
-    <small>Enter salvează, Tab trece la luna următoare. Gol = parte egală.</small>`;
+    <div class="a">${r.f6 ? '' : (r.d > 1 ? '<button type="button" class="ghost sm" data-a="scoate" title="Luna iese din rând; suma ei se împarte pe celelalte">Scoate luna</button>' : '') + '<button type="button" class="ghost sm" data-a="sterge" title="Scoate toate lunile rândului">Șterge bara</button>'}${txt ? '<button type="button" class="ghost sm" data-a="egal">Parte egală</button>' : ''}<span></span><button type="button" class="primary sm" data-a="ok">Salvează</button></div>
+    <small>Enter salvează, Tab trece la luna următoare. Gol = parte egală.</small>`;
   document.body.appendChild(el);
   const i = el.querySelector('input'), p = el.querySelector('p'), ok = el.querySelector('[data-a=ok]');
   const arata = () => {
@@ -11312,13 +11321,13 @@ function grDeschide(key, k) {
     ev.stopPropagation();
     if (ev.key === 'Escape') { ev.preventDefault(); grInchide(); }
     else if (ev.key === 'Enter' && ev.target === i) { ev.preventDefault(); f.salveaza(); }
-    else if (ev.key === 'Tab' && ev.target === i) { const u = k + (ev.shiftKey ? -1 : 1); if (r.vals[u] == null || u > dgGr().n) return; ev.preventDefault(); if (f.salveaza()) grDeschide(key, u); }
+    else if (ev.key === 'Tab' && ev.target === i) { const u = r.L[r.L.indexOf(k) + (ev.shiftKey ? -1 : 1)]; if (!u || u > dgGr().n) return; ev.preventDefault(); if (f.salveaza()) grDeschide(key, u); }
   });
   el.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-a]'); if (!b) return;
     if (b.dataset.a === 'ok') f.salveaza();
     else if (b.dataset.a === 'egal') { i.value = ''; f.salveaza(); }
-    else { grInchide(); const G = dgGr(); delete G.rd[key]; if (G.sm) delete G.sm[key]; czSchimbat(true); }
+    else { grInchide(); grPuneLuni(key, b.dataset.a === 'scoate' ? r.L.filter((x) => x !== k) : []); czSchimbat(true); }
   });
   const c = td.getBoundingClientRect(), w = el.offsetWidth, hh = el.offsetHeight;
   el.style.left = Math.max(8, Math.min(innerWidth - w - 8, c.left + c.width / 2 - w / 2)) + 'px';
