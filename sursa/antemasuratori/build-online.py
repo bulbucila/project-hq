@@ -83,7 +83,7 @@ rep("  if (a === 'import') { $('#fImport').click(); return; }\n",
 rep('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"')
 
 # tema închisă: suprafețele proprii antemăsurătorilor, peste culorile comune
-TEMA = (AICI / 'tema-carbon.css').read_text(encoding='utf-8').replace('__STICLA_ESTOMPAT__', comun.imagine('fundal-sticla-estompat'))
+TEMA = (AICI / 'tema-carbon.css').read_text(encoding='utf-8').replace('__STICLA_ESTOMPAT__', comun.imagine('fundal-sticla-estompat')).replace('__LICHID_ESTOMPAT__', comun.imagine('fundal-lichid-estompat'))
 rep('</head>', '<style>\n' + TEMA + '</style>\n</head>')
 
 # animația de încărcare: prima din pagină, ca să se vadă cât timp se descarcă restul

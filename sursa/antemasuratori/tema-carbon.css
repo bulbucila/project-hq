@@ -15,50 +15,62 @@
   /* sticla fără backdrop-filter (pagina derulează liste lungi): panoul arată direct varianta estompată a fundalului, fixată în același loc */
   --estomp:url(__STICLA_ESTOMPAT__) 50% 0/cover no-repeat fixed; --pan:var(--luciu),linear-gradient(rgba(14,16,19,.30),rgba(14,16,19,.30)),var(--estomp); --panab:var(--luciu),linear-gradient(rgba(60,72,82,.42),rgba(60,72,82,.42)),var(--estomp);
 }
+:root[data-tema="lichid"]{
+  --rp:999px; --voal:linear-gradient(180deg,rgba(12,13,15,.40),rgba(12,13,15,.46));
+  --bg2:rgba(255,255,255,.17); --panel2:rgba(255,255,255,.07); --hover:rgba(255,255,255,.12); --hover2:#54585E; --btn:#43464B; --field:rgba(14,15,17,.40);
+  --line:rgba(255,255,255,.12); --line2:rgba(255,255,255,.24); --line3:rgba(255,255,255,.08); --thf:#3A3D41;
+  --estomp:url(__LICHID_ESTOMPAT__) 50% 50%/cover no-repeat fixed; --pan:var(--luciu),linear-gradient(rgba(30,31,34,.42),rgba(30,31,34,.42)),var(--estomp); --panab:var(--luciu),linear-gradient(rgba(84,92,44,.62),rgba(84,92,44,.62)),var(--estomp);
+}
 /* fundalul stă pe loc când pagina derulează; barele lipite sus au același model, ca să acopere conținutul fără să se vadă ca o bandă */
-:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(body,#inc.plin){background:var(--fund);background-attachment:fixed}
-:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.bar,body.hq-nav[data-mod=lista] .bar){background:var(--fund);background-attachment:fixed;backdrop-filter:none}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) :is(body,#inc.plin){background:var(--fund);background-attachment:fixed}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) :is(.bar,body.hq-nav[data-mod=lista] .bar){background:var(--fund);background-attachment:fixed;backdrop-filter:none}
 /* panourile */
-:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(#feTree .fe-tc,.cz-card:not(.dg-capc,.dg-caph),.fe-card,.proj,.form,.panel,.edbar,.fe-kpi>div,.layout>.card){background:var(--pan);border-color:var(--panl);border-radius:18px;box-shadow:var(--pansh)}
-:root:is([data-tema="inchis"],[data-tema="sticla"]) .dg-capc::before{background:var(--pan);border-color:var(--panl);border-radius:18px;box-shadow:var(--pansh)}
-:root:is([data-tema="inchis"],[data-tema="sticla"]) .fe-rec a{background:var(--pan);border-color:var(--panl);border-radius:14px;box-shadow:var(--pansh)}
-:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.fe-card,.fe-rec a):hover{border-color:rgba(255,255,255,.18)}
-:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.fe-totbar,.lq){background:var(--lip);border-color:rgba(255,255,255,.085);border-radius:18px;box-shadow:var(--pansh)}   /* lipite sus: aproape opace */
-:root:is([data-tema="inchis"],[data-tema="sticla"]) #feTree .fe-tc{padding:8px 10px 12px} :root:is([data-tema="inchis"],[data-tema="sticla"]) #feTree .dv-n{border-radius:10px}
-:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.lib-head h2,.cz-card h3,.form h2,.dg-capc .dg-capt){color:var(--tx)}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) :is(#feTree .fe-tc,.cz-card:not(.dg-capc,.dg-caph),.fe-card,.proj,.form,.panel,.edbar,.fe-kpi>div,.layout>.card){background:var(--pan);border-color:var(--panl);border-radius:18px;box-shadow:var(--pansh)}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) .dg-capc::before{background:var(--pan);border-color:var(--panl);border-radius:18px;box-shadow:var(--pansh)}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) .fe-rec a{background:var(--pan);border-color:var(--panl);border-radius:14px;box-shadow:var(--pansh)}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) :is(.fe-card,.fe-rec a):hover{border-color:rgba(255,255,255,.18)}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) :is(.fe-totbar,.lq){background:var(--lip);border-color:rgba(255,255,255,.085);border-radius:18px;box-shadow:var(--pansh)}   /* lipite sus: aproape opace */
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) #feTree .fe-tc{padding:8px 10px 12px} :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) #feTree .dv-n{border-radius:10px}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) :is(.lib-head h2,.cz-card h3,.form h2,.dg-capc .dg-capt){color:var(--tx)}
 /* graficul din Devize: opac, fiindcă prima coloană și capul de tabel stau pe loc peste grilă */
-:root[data-tema="inchis"] .grp{--panel:#16191D;--panel2:#1B1F23} :root[data-tema="sticla"] .grp{--panel:#181B1F;--panel2:#22262B}
-:root:is([data-tema="inchis"],[data-tema="sticla"]) .grp{border-color:var(--panl);border-radius:18px;box-shadow:var(--pansh)}
+:root[data-tema="inchis"] .grp{--panel:#16191D;--panel2:#1B1F23} :root[data-tema="sticla"] .grp{--panel:#181B1F;--panel2:#22262B} :root[data-tema="lichid"] .grp{--panel:#2B2D30;--panel2:#36393D}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) .grp{border-color:var(--panl);border-radius:18px;box-shadow:var(--pansh)}
 /* lista de articole */
-@media (min-width:1100px){ :root:is([data-tema="inchis"],[data-tema="sticla"]) .doc-list>.card.art::before{background:var(--pan);border-color:var(--panl);border-radius:18px;box-shadow:var(--mrc,0 0 0 0 transparent),var(--pansh)} }
-@media (max-width:1099px){ :root:is([data-tema="inchis"],[data-tema="sticla"]) .doc-list>.card.art{background:var(--pan);border-color:var(--panl);border-radius:18px;box-shadow:var(--mrc,0 0 0 0 transparent),var(--pansh)} }
-:root:is([data-tema="inchis"],[data-tema="sticla"]) .doc-list>.card.art.marcat{--mrc:inset 4px 0 0 var(--am)} :root:is([data-tema="inchis"],[data-tema="sticla"]) .doc-list>.card.art.lq-gasit{--mrc:0 0 0 2px var(--amtx)}
-:root:is([data-tema="inchis"],[data-tema="sticla"]) .doc-list>.card.art.abif{--mrc:inset 4px 0 0 var(--acc);--pan:linear-gradient(var(--accs),var(--accs)),var(--panab)}   /* bifat */
-:root:is([data-tema="inchis"],[data-tema="sticla"]) .doc-list>.card.cap{border-radius:14px}
-:root:is([data-tema="inchis"],[data-tema="sticla"]) table.lin th.la button{background:none;border-color:transparent;box-shadow:none} :root:is([data-tema="inchis"],[data-tema="sticla"]) table.lin th.la button:hover{background:var(--hover)}
+@media (min-width:1100px){ :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) .doc-list>.card.art::before{background:var(--pan);border-color:var(--panl);border-radius:18px;box-shadow:var(--mrc,0 0 0 0 transparent),var(--pansh)} }
+@media (max-width:1099px){ :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) .doc-list>.card.art{background:var(--pan);border-color:var(--panl);border-radius:18px;box-shadow:var(--mrc,0 0 0 0 transparent),var(--pansh)} }
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) .doc-list>.card.art.marcat{--mrc:inset 4px 0 0 var(--am)} :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) .doc-list>.card.art.lq-gasit{--mrc:0 0 0 2px var(--amtx)}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) .doc-list>.card.art.abif{--mrc:inset 4px 0 0 var(--acc);--pan:linear-gradient(var(--accs),var(--accs)),var(--panab)}   /* bifat */
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) .doc-list>.card.cap{border-radius:14px}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) table.lin th.la button{background:none;border-color:transparent;box-shadow:none} :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) table.lin th.la button:hover{background:var(--hover)}
 /* butoane */
-:where(:root:is([data-tema="inchis"],[data-tema="sticla"])) button{border-radius:var(--rp)}
-:root:is([data-tema="inchis"],[data-tema="sticla"]) button:not(.primary,.ghost):is(.sm,.xm-btn,.lupa,.vb,.ai){border-color:rgba(255,255,255,.10)}
-:root:is([data-tema="inchis"],[data-tema="sticla"]) .lha button{border-radius:var(--rp)} :root:is([data-tema="inchis"],[data-tema="sticla"]) .lha :is(#bUndo,#bRedo,#bMeniuL,#lhImp,#bInchideL,#bAI){background:var(--btn)} :root:is([data-tema="inchis"],[data-tema="sticla"]) .lha :is(#bUndo,#bRedo,#bMeniuL,#lhImp,#bInchideL,#bAI):hover{background:var(--hover2)}
-:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.lhq,.lhseg,.lhseg button,.lh2 .nx,.lh2 .q,.seg,.seg button){border-radius:var(--rp)} :root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.lhq,.lhseg){background:rgba(17,20,23,.72)}
-:root:is([data-tema="inchis"],[data-tema="sticla"]) .lhseg button.on,:root:is([data-tema="inchis"],[data-tema="sticla"]) .seg button.on{background:rgba(255,255,255,.10)}
-:root:is([data-tema="inchis"],[data-tema="sticla"]) .fe-subtabs button.on{background:var(--pri);border-color:var(--pril);color:var(--prit)}
-:root:is([data-tema="inchis"],[data-tema="sticla"]) .doc-list .foot>button{border-radius:var(--rp);background:var(--btn)}
-:root:is([data-tema="inchis"],[data-tema="sticla"]) .doc-list .foot>button:hover{background:var(--hover2)}
+:where(:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"])) button{border-radius:var(--rp)}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) button:not(.primary,.ghost):is(.sm,.xm-btn,.lupa,.vb,.ai){border-color:rgba(255,255,255,.10)}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) .lha button{border-radius:var(--rp)} :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) .lha :is(#bUndo,#bRedo,#bMeniuL,#lhImp,#bInchideL,#bAI){background:var(--btn)} :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) .lha :is(#bUndo,#bRedo,#bMeniuL,#lhImp,#bInchideL,#bAI):hover{background:var(--hover2)}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) :is(.lhq,.lhseg,.lhseg button,.lh2 .nx,.lh2 .q,.seg,.seg button){border-radius:var(--rp)} :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) :is(.lhq,.lhseg){background:rgba(17,20,23,.72)}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) .lhseg button.on,:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) .seg button.on{background:rgba(255,255,255,.10)}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) .fe-subtabs button.on{background:var(--pri);border-color:var(--pril);color:var(--prit)}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) .doc-list .foot>button{border-radius:var(--rp);background:var(--btn)}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) .doc-list .foot>button:hover{background:var(--hover2)}
 /* ferestre, meniuri, notificări: opace, fiindcă stau peste pagină */
-:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.modal,.xm-list,.fe-meniu){background:var(--fer);border-color:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 30px 80px rgba(0,0,0,.65)}
-:root:is([data-tema="inchis"],[data-tema="sticla"]) .modal{border-radius:22px;padding:22px 24px} :root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.xm-list,.fe-meniu){border-radius:16px}
-:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.xm-list,.fe-meniu)>button{border-radius:10px}
-:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.mpm,.art-imp) th{background:var(--thf,#181B1F)}
-:root:is([data-tema="inchis"],[data-tema="sticla"]) .toast{border-radius:var(--rp);padding:10px 18px}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) :is(.modal,.xm-list,.fe-meniu){background:var(--fer);border-color:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 30px 80px rgba(0,0,0,.65)}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) .modal{border-radius:22px;padding:22px 24px} :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) :is(.xm-list,.fe-meniu){border-radius:16px}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) :is(.xm-list,.fe-meniu)>button{border-radius:10px}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) :is(.mpm,.art-imp) th{background:var(--thf,#181B1F)}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) .toast{border-radius:var(--rp);padding:10px 18px}
 /* cifre și date secundare: monospațiat, ca în Proiecte HH */
-:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(#feTree .dv-n .v,.fe-rec a small,.lists td.dt){font-family:var(--mono);font-size:12px;letter-spacing:-.02em}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) :is(#feTree .dv-n .v,.fe-rec a small,.lists td.dt){font-family:var(--mono);font-size:12px;letter-spacing:-.02em}
 /* Sticlă: ce are în plus */
 :root[data-tema="sticla"]{--thf:#23272C}
 /* articolele și capitolele: blur pe ::before (nu schimbă straturile din card); la derulare merge de două ori mai repede decât fundalul fixat */
-:root[data-tema="sticla"] :is(.doc-list>.card.art,.dg-capc)::before{--estomp:linear-gradient(transparent,transparent);backdrop-filter:blur(11px)}
+:root:is([data-tema="sticla"],[data-tema="lichid"]) :is(.doc-list>.card.art,.dg-capc)::before{--estomp:linear-gradient(transparent,transparent);backdrop-filter:blur(11px)}
 :root[data-tema="sticla"] :is(.doc-list>.card.art:not(.abif),.dg-capc)::before{background:var(--luciu),rgba(14,16,19,.24)}
 :root[data-tema="sticla"] .doc-list>.card.art.abif::before{background:var(--luciu),rgba(48,70,88,.56)}
-:root[data-tema="sticla"] .modal-bg{backdrop-filter:blur(12px)}
+:root:is([data-tema="sticla"],[data-tema="lichid"]) .modal-bg{backdrop-filter:blur(12px)}
 :root[data-tema="sticla"] :is(.xm-list,.fe-meniu){background:#1E2226}
+/* Lichidă: ce are în plus */
+:root[data-tema="lichid"] :is(.doc-list>.card.art,.dg-capc)::before{backdrop-filter:blur(20px)}
+:root[data-tema="lichid"] :is(.doc-list>.card.art:not(.abif),.dg-capc)::before{background:var(--luciu),rgba(30,31,34,.40)}
+:root[data-tema="lichid"] .doc-list>.card.art.abif::before{background:var(--luciu),rgba(84,92,44,.60)}
+:root[data-tema="lichid"] :is(.xm-list,.fe-meniu){background:#3A3D41}
+:root[data-tema="lichid"] :is(.lhseg,.seg) button.on{background:#fff;color:#16171A} :root[data-tema="lichid"] :is(.lhseg,.seg) button.on em{color:#55595F}
 }

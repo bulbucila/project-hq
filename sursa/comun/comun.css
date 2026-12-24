@@ -1,5 +1,5 @@
 /* =====================================================================
-   COMUN — Proiecte HH și Antemăsurători: fonturile, cele 3 teme, meniul din stânga, comutatorul de teme, butonul principal
+   COMUN — Proiecte HH și Antemăsurători: fonturile, cele 4 teme, meniul din stânga, comutatorul de teme, butonul principal
    build.py (Proiecte HH) și antemasuratori/build-online.py pun același fișier în toate paginile (prin comun.py),
    deci o culoare sau un rând din meniu se schimbă doar aici.
    60% neutre (ardezie) · 30% turcoaz (stări active, grafice, butoane secundare) · 10% portocaliu (doar notificări)
@@ -55,7 +55,7 @@
   --prih:linear-gradient(180deg,#0D9488,#0F766E); --prihl:#115E59; --prihsh:0 6px 18px rgba(13,148,136,.28),0 1px 2px rgba(15,118,110,.25);
 }
 
-/* ---------- temele închisă și Sticlă: doar pe ecran; tipărirea rămâne pe fundal alb ---------- */
+/* ---------- temele închisă, Sticlă și Lichidă: doar pe ecran; tipărirea rămâne pe fundal alb ---------- */
 @media screen{
 :root[data-tema="inchis"]{
   color-scheme:dark;
@@ -133,6 +133,43 @@
   --prih:linear-gradient(180deg,#fff,#DFEDF6 50%,#C8DFEE 51%,#D8E9F4); --prihl:#fff; --prihsh:inset 0 1px 0 #fff,0 6px 24px rgba(200,225,240,.32);
   --voal:linear-gradient(180deg,rgba(5,6,8,0),rgba(5,6,8,.16)); --fund:var(--voal),url(__STICLA__) 50% 0/cover no-repeat,#07080A;
 }
+/* tema Lichidă: un interior seara în fundal, panouri de sticlă mată, deschise la culoare, meniu plutitor cu pastile, accent galben-verde */
+:root[data-tema="lichid"]{
+  color-scheme:dark;
+  --bg:#101113; --bg2:#34363A; --panel:#2B2D30; --panel2:#222427; --hover:#3A3D41; --hover2:#323539;
+  --line:#484B50; --line2:#63676D; --line3:#3A3D41; --line2h:#7C8188;
+  --tx:#FFFFFF; --tx2:#ECEEF0; --mut:#E2E5E8; --mut2:#C6CACF;
+  --acc:#DDF26B; --acc2:#E6F78F; --acc3:#C9E04A; --accs:rgba(221,242,107,.13); --accb:rgba(221,242,107,.24); --accl:rgba(221,242,107,.40); --acct:#EDF9AE;
+  --cta:#F97316; --cta2:#EA580C; --ctat:#FDBA74; --ctas:rgba(249,115,22,.14); --ctal:rgba(251,146,60,.42);
+  --gr:#34D399; --grbg:rgba(52,211,153,.18); --grtx:#A5F3D0; --grl:rgba(110,231,183,.28);
+  --am:#FFB454; --ambg:rgba(255,170,70,.18); --amtx:#FFD19A; --aml:rgba(255,190,110,.34);
+  --or:#DDF26B; --orbg:rgba(255,255,255,.14); --ortx:#FFFFFF; --orl:rgba(255,255,255,.22);
+  --rd:#FF7D7D; --rdbg:rgba(255,90,90,.20); --rdtx:#FFCFCF; --rdl:rgba(255,160,160,.34);
+  --gy:#ABAFB5; --gybg:rgba(255,255,255,.14); --gytx:#ECEEF0;
+  --bl:#60A5FA; --blbg:rgba(96,165,250,.14); --bltx:#9CC8FD; --bll:rgba(147,197,253,.32);
+  --tlbg:#DDF26B; --tltx:#16180A;
+  --vi:#C084FC; --vibg:rgba(192,132,252,.15); --vitx:#D8B4FE; --vil:rgba(216,180,254,.3);
+  --sh1:0 1px 2px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05);
+  --sh2:0 1px 2px rgba(0,0,0,.35),0 8px 22px rgba(0,0,0,.42);
+  --sh3:0 14px 36px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.35);
+  --sh4:0 24px 64px rgba(0,0,0,.65),0 4px 12px rgba(0,0,0,.4);
+  --ring:0 0 0 3px rgba(221,242,107,.32);
+  --btn:#3A3D41; --field:rgba(12,13,15,.42); --segon:rgba(255,255,255,.26); --segsh:0 1px 2px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);
+  --zebra:rgba(255,255,255,.02); --fixbg:rgba(190,220,240,.05); --dim:#A4A9AF; --amsoft:rgba(251,191,36,.22); --onacc:#16180A;
+  --toastbg:#34363A; --toasttx:#FFFFFF; --toastline:#63676D; --scrim:rgba(3,6,10,.55); --scrim2:rgba(3,6,10,.60);
+  --navglass:rgba(44,46,50,.88); --bannertx:#FCD34D; --thumb:#63676D; --thumbh:#7C8188;
+  --p-urg:#FFA3A3; --p-rid:#FFD166; --p-med:#C9CED6; --p-sca:#C6CACF; --p-sus:#C6CACF;
+  --shf:0 16px 40px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.3); --scrimf:rgba(3,6,10,.52);
+  --mono:"Geist Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --luciu:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.075) 45%,rgba(255,255,255,.09)); --pan:var(--luciu),rgba(30,31,34,.42); --pansh:inset 0 1px 0 rgba(255,255,255,.16),0 22px 50px rgba(0,0,0,.30);
+  --panab:linear-gradient(150deg,rgba(60,68,76,.8),rgba(24,27,31,.8)); --pant:var(--luciu),rgba(30,31,34,.42); --panl:rgba(255,255,255,.12);
+  --fis:rgba(255,255,255,.10); --fissh:inset 0 1px 0 rgba(255,255,255,.10); --fisl:rgba(255,255,255,.03);
+  --fer:linear-gradient(160deg,rgba(92,95,100,.80),rgba(58,60,64,.82)); --frb:rgba(82,85,90,.94); --but:rgba(255,255,255,.15); --buth:rgba(255,255,255,.25); --ico:rgba(255,255,255,.20);
+  --camp:#1B1C1F; --capt:rgba(255,255,255,.07); --lip:rgba(70,73,78,.96); --navf:var(--luciu),rgba(30,31,34,.34); --navl:rgba(255,255,255,.12);
+  --pri:#FFFFFF; --pril:#FFFFFF; --prit:#16171A; --prish:0 4px 16px rgba(0,0,0,.22);
+  --prih:#EDEFF1; --prihl:#EDEFF1; --prihsh:0 6px 22px rgba(0,0,0,.30);
+  --voal:linear-gradient(180deg,rgba(12,13,15,.10),rgba(12,13,15,.16)); --fund:var(--voal),url(__LICHID__) 50% 50%/cover no-repeat,#101113;
+}
 }
 
 /* ---------- meniul din stânga: .nav în Proiecte HH, .hqnav în antemăsurători (meniul îl scrie HQ.meniu din comun.js) ---------- */
@@ -165,12 +202,28 @@
 :is(.nav,.hqnav) .stat[data-act]:not([data-act=""]):hover{border-color:var(--line2);background:var(--panel)}
 :is(.nav,.hqnav) .stat small{display:block;line-height:1.5;color:var(--mut);font-size:11.5px;font-weight:400;overflow:hidden;text-overflow:ellipsis;max-width:170px;white-space:nowrap}
 @media screen{
-:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.nav,.hqnav){background:var(--navf);border-right-color:var(--navl)}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) :is(.nav,.hqnav){background:var(--navf);border-right-color:var(--navl)}
 :root[data-tema="inchis"] :is(.nav,.hqnav){--knock:#0F1114; --bg2:#282C34; --panel:#1E2228; --panel2:#1A1E24; --hover:#2B2F36; --line:#30333A; --line2:#41464F}   /* aceleași suprafețe în meniu, oricare ar fi pagina */
 :root:not([data-tema="luminos"]) :is(.nav,.hqnav) .logo{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 2px 8px rgba(0,0,0,.35)}
 :root[data-tema="sticla"] :is(.nav,.hqnav){backdrop-filter:blur(22px) saturate(1.25);
   --knock:#15181B; --bg2:rgba(255,255,255,.10); --panel:rgba(255,255,255,.08); --panel2:rgba(8,10,12,.34); --hover:rgba(255,255,255,.09); --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.20)}
 :root[data-tema="sticla"] :is(.nav,.hqnav) .nb.on{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.09) 50%,rgba(255,255,255,.05) 51%,rgba(255,255,255,.10));box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+/* Lichidă: meniul e un panou plutitor, rândurile sunt pastile cu pictograma în cerc */
+:root[data-tema="lichid"] :is(.nav,.hqnav){backdrop-filter:blur(26px) brightness(1.1);--knock:#6A6D72;--bg2:rgba(255,255,255,.16);--panel:rgba(255,255,255,.12);--panel2:rgba(255,255,255,.10);--hover:rgba(255,255,255,.17);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.22)}
+:root[data-tema="lichid"] .temasel button.on svg{color:#fff}
+@media (min-width:901px){
+:root[data-tema="lichid"] :is(.nav,.hqnav){border:1px solid var(--navl);border-radius:26px;box-shadow:var(--pansh)}
+:root[data-tema="lichid"] .nav{margin:12px 0 12px 12px} :root[data-tema="lichid"] .hqnav{left:12px;top:12px;bottom:12px;width:220px}
+:root[data-tema="lichid"] :is(.nav,.hqnav) nav{gap:5px}
+:root[data-tema="lichid"] :is(.nav,.hqnav) .nb{padding:4px 10px 4px 4px;border-radius:999px;background:rgba(255,255,255,.075);color:var(--tx)}
+:root[data-tema="lichid"] :is(.nav,.hqnav) .nb:hover{background:rgba(255,255,255,.17)}
+:root[data-tema="lichid"] :is(.nav,.hqnav) .nb svg{box-sizing:border-box;width:30px;height:30px;padding:7px;border-radius:50%;background:rgba(255,255,255,.17);color:#fff}
+:root[data-tema="lichid"] :is(.nav,.hqnav) .nb.on{background:rgba(255,255,255,.22);color:#fff;--knock:#DDF26B}
+:root[data-tema="lichid"] :is(.nav,.hqnav) .nb.on svg{background:var(--acc);color:var(--onacc)}
+:root[data-tema="lichid"] :is(.nav,.hqnav) .nb.on::before{display:none}
+:root[data-tema="lichid"] :is(.nav,.hqnav) .nb.on .bd{background:rgba(255,255,255,.18);color:#fff;box-shadow:none}
+:root[data-tema="lichid"] :is(.nav,.hqnav) :is(.stat,.temasel){border-radius:18px} :root[data-tema="lichid"] :is(.nav,.hqnav) .temasel button{border-radius:14px}
+}
 /* colțurile tăiate: stânga sus și dreapta jos; browserele fără corner-shape rămân cu colțuri rotunde */
 @supports (corner-shape:bevel){
 :root[data-tema="sticla"] :is(.lg-c,.kpi,.fe-card,.modal,.mb){--tai:26px;border-radius:var(--tai) 12px;corner-shape:bevel round}
@@ -179,14 +232,14 @@
 }
 
 /* ---------- comutatorul de teme (temasel.html); în bare înguste --ttx/--tic arată pictogramele în locul numelor ---------- */
-.temasel{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:3px;border-radius:10px;background:var(--bg2);border:1px solid var(--line)}
+.temasel{display:grid;grid-template-columns:repeat(var(--tco,2),1fr);gap:2px;padding:3px;border-radius:10px;background:var(--bg2);border:1px solid var(--line)}
 .temasel button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:0;border:0;background:none;box-shadow:none;transform:none;color:var(--mut);font-size:11.5px;font-weight:600;line-height:1.5;padding:5px var(--tpx,2px);border-radius:7px;white-space:nowrap;transition:color .15s,background .15s,box-shadow .15s}
 .temasel button:hover{color:var(--tx);background:none;box-shadow:none;transform:none}
 .temasel button.on{background:var(--segon);color:var(--tx);box-shadow:var(--segsh)}
 .temasel span{display:var(--ttx,inline)}
 .temasel svg{width:14px;height:14px;flex:none;display:var(--tic,none)}
 .temasel button.on svg{color:var(--acc)}
-@media (max-width:760px){ .temasel{--ttx:none;--tic:block;--tpx:7px;display:inline-grid;padding:2px} }
+@media (max-width:760px){ .temasel{--ttx:none;--tic:block;--tpx:7px;--tco:4;display:inline-grid;padding:2px} }
 
 /* ---------- butonul principal: .btn.pri în Proiecte HH, button.primary în antemăsurători; culorile vin din temă ---------- */
 :root .btn.pri,:root button.primary{background:var(--pri);border-color:var(--pril);color:var(--prit);font-weight:600;box-shadow:var(--prish)}
