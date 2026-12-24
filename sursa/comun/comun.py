@@ -18,6 +18,8 @@ def css():
         t = t.replace(loc, font(f + '.woff2'))
     assert t.count('__STICLA__') == 1
     t = t.replace('__STICLA__', imagine('fundal-sticla'))   # fundalul temei Sticlă
+    assert t.count('__LICHID__') == 1
+    t = t.replace('__LICHID__', imagine('fundal-lichid'))   # fundalul temei Lichidă
     return t
 
 
