@@ -608,9 +608,25 @@ async function deschideAntem(pid) {
     if (nor.pending && !nor.scrie) scrieCloud();
     await new Promise(r => setTimeout(r, 100));
   }
-  const gata = incarcare('Deschid antemăsurătorile…', { acum: true }); setTimeout(gata, 15000);   // rămâne până apare pagina nouă; dacă plecarea e anulată, dispare singură
-  location.href = 'antemasuratori/' + (pid ? '?p=' + encodeURIComponent(pid) : '');
+  const gata = incarcare('Deschid antemăsurătorile…'); setTimeout(gata, 15000);   // apare doar dacă pagina nouă întârzie; dacă plecarea e anulată, dispare singură
+  let q = '';                                            // proiectul ales se notează, nu se pune în adresă: pagina pregătită din timp e una singură, pentru orice proiect
+  try { localStorage.setItem('projecthq.antem', JSON.stringify({ p: pid || '', la: Date.now() })); } catch (e) { q = pid ? '?p=' + encodeURIComponent(pid) : ''; }
+  location.href = 'antemasuratori/' + q;
 }
+/* antemăsurătorile se încarcă din timp, ascunse (prerender), când deschizi secțiunea sau ajungi cu mouse-ul pe un buton care duce acolo:
+   pagina, conectarea, baza de articole și lista proiectelor (urmărită live, deci la deschidere e cea de acum).
+   Dacă nu le deschizi în 5 minute, se eliberează memoria. Browserele fără prerender descarcă doar pagina. */
+const antemPreg = { el: null, t: null };
+function pregatesteAntem() {
+  if (!ONLINE || !nor.user || !navigator.onLine) return;
+  clearTimeout(antemPreg.t); antemPreg.t = setTimeout(() => { if (antemPreg.el) antemPreg.el.remove(); antemPreg.el = null; }, 5 * 60000);
+  if (antemPreg.el) return;
+  const poate = !!(HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')), el = document.createElement(poate ? 'script' : 'link');
+  if (poate) { el.type = 'speculationrules'; el.textContent = JSON.stringify({ prerender: [{ urls: ['antemasuratori/'], eagerness: 'immediate' }] }); }
+  else { el.rel = 'prefetch'; el.href = 'antemasuratori/'; }
+  antemPreg.el = el; document.head.appendChild(el);
+}
+for (const ev of ['pointerover', 'focusin']) document.addEventListener(ev, e => { if (e.target.closest && e.target.closest('[data-act="antemP"],[data-act="antemTot"],.nb[data-v="antem"]')) pregatesteAntem(); });
 
 /* rezumatul antemăsurătorilor în fișa proiectului și a sarcinii de cantități: liste, ultima modificare, devizul general
    (din antem/<pid> și din _proiect.json, unde aplicația de antemăsurători ține rezumatul pentru Home) */
@@ -684,7 +700,7 @@ async function citesteAntemInfo() {                     // câte liste are fieca
 }
 function vAntem() {
   if (!ONLINE) return '<div class="empty">Antemăsurătorile sunt doar în varianta online.</div>';
-  citesteAntemInfo();
+  citesteAntemInfo(); pregatesteAntem();
   const L = proiecteAntem().sort((a, b) => ((antemInfo.date[b.pid] || {}).mtime || 0) - ((antemInfo.date[a.pid] || {}).mtime || 0) || String(a.cod).localeCompare(String(b.cod), 'ro', { numeric: true }));
   const admin = VALIDATORI.includes(nor.user.email), cuResp = MOD !== 'colab';
   const cand = t => t ? new Date(t).toLocaleString('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
@@ -692,7 +708,7 @@ function vAntem() {
     return `<tr><td class="b">${p.cod ? `<span class="cod">${esc(p.cod)}</span> ` : ''}${esc(p.nume)}</td>${cuResp ? `<td class="m">${esc(p.faza)}</td><td>${esc(p.resp.join(', ')) || '<span class="mut2">—</span>'}</td>` : ''}
       <td class="c">${i && i.n ? i.n : `<span class="mut2">${antemInfo.la ? 0 : '…'}</span>`}</td><td class="m">${i && i.mtime ? cand(i.mtime) : ''}</td>
       <td class="r"><button class="btn sm" data-act="antemP" data-id="${esc(p.pid)}">Deschide</button></td></tr>`; };
-  return `<header class="ph"><div><h1>Antemăsurători</h1><div class="sub">Listele de cantități, F3 și devizele proiectelor. Se deschid într-o fereastră separată.</div></div>
+  return `<header class="ph"><div><h1>Antemăsurători</h1><div class="sub">Listele de cantități, F3 și devizele proiectelor.</div></div>
     <button class="btn pri" data-act="antemTot">Deschide antemăsurătorile</button></header>
   <p class="hint">${admin ? 'Vezi proiectele cu sarcina „Liste de cantități de lucrări” sau din categoria „Cantități (F3) / Devize” și pe cele care au deja liste. Orice alt proiect îl deschizi din fișa lui.' : 'Vezi proiectele în care ai sarcina „Liste de cantități de lucrări” sau o sarcină din categoria „Cantități (F3) / Devize”.'}</p>
   <div class="tw"><table class="t tantem"><thead><tr><th>Proiect</th>${cuResp ? '<th>Fază</th><th>Responsabil cantități</th>' : ''}<th class="c">Liste</th><th>Modificat</th><th></th></tr></thead><tbody>

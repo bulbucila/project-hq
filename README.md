@@ -74,7 +74,15 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 
 `sursa/sigla-hh.png` e sigla originală; în pagină semnul HH e redesenat vectorial (SVG) după ea.
 
-`sursa/src/` conține codul (app.js, online.js, app.css, shell.html) și fontul Inter (`src/fonts/`, inclus în pagină la build). Aspectul (dec. 2026): trei teme, alese din josul meniului și ținute minte pe fiecare dispozitiv — **Închisă** (implicit; fundaluri gri închis, ușor reci) și **Luminoasă** (ardezie, turcoaz pentru stări active și grafice, portocaliu doar pentru butoanele principale și notificări) și **Clasică** (paleta de dinainte: gri închis și portocaliu). La tipărire se folosește mereu fundalul alb. `python3 sursa/build.py` produce `sursa/dist/web/index.html`, care se copiază ca `index.html` în rădăcina depozitului. Datele nu fac parte din depozit.
+`sursa/src/` conține codul (app.js, online.js, app.css, shell.html). Aspectul (dec. 2026): trei teme, alese din josul meniului și ținute minte pe fiecare dispozitiv — **Închisă** (implicit; fundaluri gri închis, ușor reci) și **Luminoasă** (ardezie, turcoaz pentru stări active și grafice, portocaliu doar pentru butoanele principale și notificări) și **Clasică** (paleta de dinainte: gri închis și portocaliu). La tipărire se folosește mereu fundalul alb. `python3 sursa/build.py` produce `sursa/dist/web/index.html`, care se copiază ca `index.html` în rădăcina depozitului. Datele nu fac parte din depozit.
+
+### Partea comună cu antemăsurătorile (`sursa/comun/`)
+
+Cele două pagini arată ca o singură aplicație. Fonturile, culorile celor trei teme, meniul din stânga, comutatorul de teme și butonul principal stau o singură dată, în `sursa/comun/` (`comun.css`, `comun.js`, `sigla.svg`, `temasel.html`, `fonts/`); `comun.py` le pune în fiecare pagină la build. După o modificare acolo se rulează ambele build-uri: `sursa/build.py` și `build-online.py`.
+
+- **Meniul.** Proiecte HH notează meniul contului (rânduri și numere) în `localStorage['projecthq.meniu']`, iar antemăsurătorile îl desenează la fel, de la primul moment. Se șterge la ieșirea din cont. „Caută” și Ctrl+K merg și din antemăsurători (`../#cauta`).
+- **Încărcarea din timp.** Când deschizi secțiunea Antemăsurători sau ajungi cu mouse-ul pe un buton care duce acolo, `pregatesteAntem()` (online.js) încarcă pagina ascunsă (prerender, Speculation Rules): conectarea, baza de articole și lista proiectelor, urmărită live până la deschidere. Browserele fără prerender descarcă doar pagina din timp. După 5 minute nefolosită, se eliberează.
+- **Proiectul cerut** se transmite prin `localStorage['projecthq.antem']` (`proiect-cerut.html`), pentru că pagina pregătită e aceeași pentru orice proiect; `?p=<pid>` merge în continuare.
 
 ## Antemăsurători (`antemasuratori/`)
 
