@@ -4338,11 +4338,12 @@ $('#view-f3').addEventListener('input', (ev) => {
   setDirty(true); autosave();
 });
 /* la ieșirea dintr-un câmp refac formularul (totalurile) și păstrez cursorul în câmpul următor */
+let f3Reface = false;   // refacerea formularului scoate căsuța cu cursorul; acel focusout nu mai cere încă o refacere
 $('#view-f3').addEventListener('focusout', (ev) => {
-  if (!ev.target.matches('input')) return;
+  if (f3Reface || !ev.target.matches('input')) return;
   const nxt = ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('#view-f3') ? (ev.relatedTarget.dataset.pr || ev.relatedTarget.dataset.pc) : null;
   requestAnimationFrame(() => {
-    renderVedereF3();
+    f3Reface = true; try { renderVedereF3(); } finally { f3Reface = false; }
     if (nxt) { const n = $(`[data-pr="${nxt}"],[data-pc="${nxt}"]`, $('#view-f3')); if (n) { n.focus(); n.select(); } }
   });
 });
