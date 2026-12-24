@@ -674,7 +674,6 @@
   .dv-main .cz-wrap { overflow-x: auto; }
   .paper.czp { width: 210mm; padding: 0.16in 0.24in 0.16in 0.44in; }
   .paper.czl { width: 297mm; padding: 0.4in 0.42in 0.51in 0.42in; }
-  .paper.czl.ed { width: max-content; }
   .czd { font-family: "Arial Narrow", "Liberation Sans Narrow", Arial, sans-serif; font-size: 11pt; color: #000; background: #fff; line-height: 1.15; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .czd table { border-collapse: collapse; table-layout: fixed; }
   .czd td { padding: 1px 3px; vertical-align: middle; overflow: hidden; }
@@ -686,25 +685,6 @@
   .czd td.hd { background: #f2f2f2; }
   .czd td.v { text-align: center; white-space: nowrap; }
   .czd tr.dr { height: 16.5pt; }
-  .czd.f6 tr.dr { height: 13.5pt; }
-  .czd.f6 td { padding: 0 2px; }
-  .czd.f6 td.nm { white-space: pre; text-overflow: ellipsis; }
-  .czd.f6 td.nm.niv3 { padding-left: 26px; }
-  .czd.f6 td.gc { cursor: crosshair; padding: 0; }
-  .czd.f6 td.gc.on { background: var(--cb); }
-  .czd.f6 td.gc.auto { background: color-mix(in srgb, var(--cb) 55%, #fff); }
-  .czd.f6 td.gc.pnt { background: #fbbf24 !important; }
-  .czd.f6 tr.asc td { color: #9aa3ad; }
-  .czd.f6 tr.asc td.gc { background: repeating-linear-gradient(135deg, #fff 0 3px, #eef0f3 3px 6px); }
-  .czd.f6 input { width: 100%; border: none; background: transparent; font: inherit; color: inherit; padding: 0; outline: none; }
-  .czd.f6 input:focus { background: #fff8e1; }
-  .czd.f6 .nmw { display: flex; gap: 4px; align-items: center; }
-  .czd.f6 td.c input { text-align: center; }
-  #print-root .czd.f6 td.nm { white-space: pre-wrap; text-overflow: clip; }
-  .czd.f6 .lit { flex: none; }
-  .czd.f6 td.ctl { border: none; padding-left: 8px; white-space: nowrap; font-family: Inter, "Segoe UI", system-ui, sans-serif; }
-  .czd.f6 td.ctl button { padding: 0 6px; font-size: 11.5px; line-height: 17px; }
-  .czd.f6 tr:not(:hover) td.ctl button { opacity: .35; }
   .cz-eu { white-space: nowrap; } .dg-elp .cz-eu, .cz-altdg .cz-eu { display: inline; }
   .cz-mut { display: block; color: var(--mut); font-size: 11.5px; }
   .cz-lin tr.cz-f4r > td { padding: 0 8px 10px 36px; border-top: none; }
@@ -1319,43 +1299,58 @@ tr:hover > td > input.cz-src, input.cz-src:focus { background-image: url("data:i
 .fe-vmod { max-width: 640px; } .fe-vlist { display: flex; flex-direction: column; gap: 2px; max-height: 60vh; overflow: auto; margin: 8px 0; }
 .fe-v { white-space: normal; width: 100%; height: auto; justify-content: initial; display: grid; grid-template-columns: 22px minmax(0, 1fr) 18px; gap: 8px; align-items: start; text-align: left; padding: 6px 8px; border: 0; background: none; border-radius: 8px; font-size: 13px; color: var(--tx); cursor: pointer; }
 .fe-v:hover { background: var(--hover); } .fe-v { font-weight: 500; } .fe-v .mut { font-weight: 400; color: var(--mut); } .fe-v .go { color: var(--mut); } .fe-v.v-err .ic { color: #e5484d; } .fe-v.v-warn .ic { color: var(--amtx, #c80); } .fe-v.v-info { color: var(--tx2); }
-.gr-f6b { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; max-width: 1240px; margin: 0 auto 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; color: var(--tx2); }
+.gr-f6b { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; max-width: 1240px; margin: 0 0 8px; padding: 5px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 12.5px; color: var(--tx2); }
 .gr-f6b.on { border-color: color-mix(in srgb, var(--acc) 45%, var(--line)); background: color-mix(in srgb, var(--acc) 7%, transparent); }
 .gr-f6b > span { flex: 1 1 380px; }
 .gr-f6t { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 6px; font-size: 10px; font-weight: 700; color: var(--acc2); border: 1px solid currentColor; vertical-align: 1px; }
 @media print { .gr-f6t { display: none; } }
 /* graficul din Devize, la editare: calendar cu bare, ca pagina Program */
-.grp { max-height: calc(100vh - var(--barh, 96px) - 150px); min-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); box-shadow: var(--sh1); }
-.dv-main .gr-ed { padding: 0 18px 24px; }
+.grp { max-height: calc(100vh - var(--barh, 96px) - 120px); min-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); box-shadow: var(--sh1); }
+.dv-main .gr-ed { padding: 0 18px 24px; } .gr-ed .cz-f6bar, .f6-ed .cz-f6bar { max-width: none; margin: 0 0 8px; gap: 10px; font-size: 13px; } :is(.gr-ed, .f6-ed) .cz-f6bar :is(input, select) { padding: 4px 8px; } :is(.gr-ed, .f6-ed) .cz-f6bar button { padding-top: 4px; padding-bottom: 4px; }
 .grp table { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; font-size: 13px; color: var(--tx); }
 .grp th, .grp td { padding: 0; border-bottom: 1px solid var(--line3); }
-.grp thead th { position: sticky; top: 0; z-index: 3; height: 28px; background: var(--panel2); background-image: linear-gradient(var(--panel), var(--panel)); font-weight: 600; color: var(--tx2); font-size: 12.5px; text-align: left; }
-.grp thead tr + tr th { top: 28px; height: 22px; border-bottom-color: var(--line); font-size: 11px; font-weight: 500; color: var(--mut); text-align: center; font-variant-numeric: tabular-nums; }
+.grp thead th { position: sticky; top: 0; z-index: 3; height: 23px; background: var(--panel2); background-image: linear-gradient(var(--panel), var(--panel)); font-weight: 600; color: var(--tx2); font-size: 12.5px; text-align: left; }
+.grp thead tr + tr th { top: 23px; height: 18px; border-bottom-color: var(--line); font-size: 11px; font-weight: 500; color: var(--mut); text-align: center; font-variant-numeric: tabular-nums; }
 .grp .ay span { position: sticky; left: 288px; padding: 0 8px; white-space: nowrap; } .grp .ay b { font-weight: 500; color: var(--mut); margin-left: 6px; font-size: 12px; }
 .grp .L { position: sticky; left: 0; z-index: 2; width: 280px; background: var(--panel); border-right: 1px solid var(--line); text-align: left; }
 .grp thead th.L { z-index: 4; padding: 0 14px; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--mut); border-bottom-color: var(--line); }
-.grp td.L { padding: 7px 12px 7px 14px; } .grp tr.n1 td.L { padding-left: 28px; }
+.grp td.L { padding: 3px 10px 3px 12px; } .grp tr.n1 td.L { padding-left: 22px; }
 .grp .an { border-left: 1px solid var(--line2); }
-.grp .tn { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 500; line-height: 1.3; } .grp .tot .tn { font-size: 15px; font-weight: 600; }
-.grp small { display: block; margin-top: 2px; color: var(--mut); font-size: 11.5px; font-variant-numeric: tabular-nums; } .grp .w { color: var(--amtx); } .grp .w.r { color: var(--rdtx); }
-.grp .cp td { height: 28px; font-weight: 600; font-size: 12px; color: var(--tx2); background: var(--panel2); background-image: linear-gradient(var(--bg2), var(--bg2)); } .grp .cp td.L { background-color: var(--panel); white-space: nowrap; border-right: 0; overflow: visible; }
-.grp .ct { height: 58px; vertical-align: bottom; text-align: center; background: var(--panel); border-bottom-color: var(--line); } .grp .ct span { display: block; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; margin-bottom: 3px; }
+.grp .tn { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 500; font-size: 12.5px; line-height: 1.2; } .grp .tot .tn { font-size: 13.5px; font-weight: 600; }
+.grp small { display: block; margin-top: 1px; color: var(--mut); font-size: 11px; line-height: 1.25; font-variant-numeric: tabular-nums; } .grp .w { color: var(--amtx); } .grp .w.r { color: var(--rdtx); }
+.grp .cp td { height: 22px; font-weight: 600; font-size: 12px; color: var(--tx2); background: var(--panel2); background-image: linear-gradient(var(--bg2), var(--bg2)); } .grp .cp td.L { background-color: var(--panel); white-space: nowrap; border-right: 0; overflow: visible; }
+.grp .ct { height: 38px; vertical-align: bottom; text-align: center; background: var(--panel); border-bottom-color: var(--line); } .grp .ct span { display: block; font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; margin-bottom: 2px; }
 .grp .ct i { display: block; margin: 0 3px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, var(--acc), var(--acc3)); opacity: .75; }
-.grp td.gm { height: 46px; text-align: center; vertical-align: middle; border-left: 1px solid var(--line3); cursor: crosshair; user-select: none; } .grp td.gm.an { border-left-color: var(--line2); }
-.grp td.gm span { display: block; font-size: 11px; color: var(--tx2); font-variant-numeric: tabular-nums; margin-bottom: 4px; }
-.grp td.gm i { display: block; height: 8px; margin: 0 0 0 -1px; background: linear-gradient(90deg, var(--acc3), var(--acc3)); } .grp td.gm i.s { border-radius: 999px 0 0 999px; margin-left: 3px; } .grp td.gm i.e { border-radius: 0 999px 999px 0; margin-right: 3px; } .grp td.gm i.s.e { border-radius: 999px; }
+.grp td.gm { height: 32px; text-align: center; vertical-align: middle; border-left: 1px solid var(--line3); cursor: crosshair; user-select: none; } .grp td.gm.an { border-left-color: var(--line2); }
+.grp td.gm span { display: block; font-size: 10.5px; line-height: 1.2; color: var(--tx2); font-variant-numeric: tabular-nums; margin-bottom: 2px; }
+.grp td.gm i { display: block; height: 6px; margin: 0 0 0 -1px; background: linear-gradient(90deg, var(--acc3), var(--acc3)); } .grp td.gm i.s { border-radius: 999px 0 0 999px; margin-left: 3px; } .grp td.gm i.e { border-radius: 0 999px 999px 0; margin-right: 3px; } .grp td.gm i.s.e { border-radius: 999px; }
 .grp td.gm.man span { color: var(--amtx); font-weight: 700; } .grp td.gm.man i { background: var(--am); }
 .grp td.gm.on { cursor: pointer; } .grp td.gm.on:hover { background: var(--hover); }
 .grp tr[data-grf6] td.gm:not(.on) { cursor: not-allowed; }
-.grp td.gm.pnt { background: var(--accb); }
+.grp td.gm.pnt { background: var(--accb); } .grp td.gm.sc i { opacity: .25; } .grp td.gm.sc span { text-decoration: line-through; opacity: .6; }
 .grp tr.rd:hover td.gm { background-color: var(--hover2); } .grp tr.rd td.gm.pnt { background-color: var(--accb); }
-.grp .eg { display: inline; font-size: 11.5px; font-weight: 600; padding: 0 4px; height: auto; min-height: 0; border: 0; color: var(--acc2); } .grp .eg:hover { text-decoration: underline; }
-.gr-fer { position: fixed; z-index: 55; width: 348px; padding: 14px 16px 12px; border: 1px solid var(--line2); border-radius: 14px; background: var(--fer, var(--panel)); color: var(--tx); box-shadow: var(--sh4); font-size: 13px; }
+.grp .eg { display: inline; font-size: 11px; line-height: 1.2; font-weight: 600; padding: 0 4px; height: auto; min-height: 0; border: 0; color: var(--acc2); } .grp .eg:hover { text-decoration: underline; }
+.gr-fer { position: fixed; z-index: 55; width: 410px; padding: 14px 16px 12px; border: 1px solid var(--line2); border-radius: 14px; background: var(--fer, var(--panel)); color: var(--tx); box-shadow: var(--sh4); font-size: 13px; }
 .gr-fer .h { display: flex; gap: 8px; align-items: baseline; margin-bottom: 10px; } .gr-fer .h b { flex: none; font-size: 15px; } .gr-fer .h span { color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gr-fer label { display: block; color: var(--tx2); font-size: 12.5px; } .gr-fer input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line2); border-radius: var(--rb); background: var(--field); color: var(--tx); font: inherit; font-size: 15px; text-align: right; font-variant-numeric: tabular-nums; } .gr-fer input:focus { outline: none; border-color: var(--acc3); box-shadow: var(--ring); }
 .gr-fer p { margin: 8px 0 10px; min-height: 2.6em; line-height: 1.3; color: var(--tx2); } .gr-fer p.err { color: var(--rdtx); }
 .gr-fer .a { display: flex; gap: 6px; align-items: center; } .gr-fer .a span { flex: 1; } .gr-fer small { display: block; margin-top: 8px; color: var(--mut); font-size: 11.5px; }
 @media print { .gr-fer { display: none; } }
+/* F6 la editare: același calendar, fără sume */
+.dv-main .f6-ed { padding: 0 18px 24px; }
+.f6g .L { width: 340px; } .f6g .ay span { left: 348px; }
+.f6g td.L { padding: 0 8px 0 10px; }
+.f6g .nm { display: flex; align-items: center; gap: 4px; height: 25px; position: relative; } .f6g .v1 .nm { padding-left: 30px; } .f6g .v2 .nm { padding-left: 42px; } .f6g .v3 .nm { padding-left: 54px; }
+.f6g .nm input { flex: 1; min-width: 0; height: 21px; padding: 0 4px; border: 1px solid transparent; border-radius: 5px; background: none; color: inherit; font: inherit; font-size: 12.5px; text-overflow: ellipsis; } .f6g .nm input:hover { border-color: var(--line2); } .f6g .nm input:focus { outline: none; border-color: var(--acc3); background: var(--field); }
+.f6g .nm input.nr:not(:hover, :focus) { border-color: transparent; background: none; box-shadow: none; } .f6g .nm input.nr { flex: 0 0 30px; color: var(--mut); padding: 0 2px; } .f6g .v0 .nm input:not(.nr), .f6g .b .nm input:not(.nr) { font-weight: 600; } .f6g .lit { color: var(--mut); font-size: 12px; }
+.f6g .nm small { flex: none; margin: 0; }
+.f6g .ctl { display: none; position: absolute; right: -4px; top: 2px; gap: 2px; padding-left: 10px; background: var(--panel); } .f6g tr:hover .ctl, .f6g .nm:focus-within .ctl { display: flex; } .f6g .ctl button { height: 21px; min-height: 0; padding: 0 6px; font-size: 11.5px; }
+.f6g td.gc { height: 25px; border-left: 1px solid var(--line3); cursor: crosshair; user-select: none; } .f6g td.gc.an { border-left-color: var(--line2); }
+.f6g td.gc i { display: block; height: 8px; margin: 0 0 0 -1px; background: var(--acc3); } .f6g td.gc i.s { border-radius: 999px 0 0 999px; margin-left: 2px; } .f6g td.gc i.e { border-radius: 0 999px 999px 0; margin-right: 2px; } .f6g td.gc i.s.e { border-radius: 999px; }
+.f6g .v0 td.gc i { height: 10px; } .f6g .v3 td.gc i { height: 6px; } .f6g td.gc.auto i { opacity: .4; }
+.f6g tr.rd:hover td.gc { background-color: var(--hover2); } .f6g tr.rd td.gc.pnt { background-color: var(--accb); } .f6g td.gc.sc i { opacity: .2; }
+.f6g tr.asc .nm input { color: var(--mut2); text-decoration: line-through; } .f6g tr.asc td.gc { background: repeating-linear-gradient(135deg, var(--line3) 0 3px, transparent 3px 7px); } .f6g tr.asc td.gc i { opacity: .25; }
+.gr-fer .a { gap: 2px; } .gr-fer .a button.ghost { padding-left: 8px; padding-right: 8px; } .gr-fer .a button.ghost:first-child { margin-left: -8px; }
 .dg-caph { background: none; border: 0; box-shadow: none; padding: 6px 4px 0; }
 .dg-ed .dg-flag { padding: 0 4px; margin-left: 6px; font-size: 12.5px; opacity: 0; vertical-align: middle; }
 .dg-ed tr:hover .dg-flag { opacity: .55; } .dg-ed .dg-flag:hover { opacity: 1; }
@@ -7041,7 +7036,7 @@ function czModelF6() {
   });
   return rows;
 }
-const czCuloare = (r) => r.ref === 'org' ? 'F8CBAD' : r.ref === 'pr' ? 'C6E0B4' : r.niv === 3 ? 'B4C7E7' : r.niv === 0 ? 'ADB9CA' : '8EA9DB';
+
 
 /* ---------- încărcare / salvare ---------- */
 async function czIncarca(prNume) {
@@ -7225,7 +7220,7 @@ function czRender() {
   else if (czVedere === 'f2') v.innerHTML = (oF ? feSpreStructura(oF) : '') + `<div class="cz-papers">${(oF ? [oF] : czObiecteOrd()).map((o) => `<div class="paper czp">${czHtmlF2(o, R)}</div>`).join('') || '<div class="empty-doc">Nu ai încă obiecte. Le adaugi cu <b>+ Obiect</b> în arborele din stânga.</div>'}</div>`;
   else if (czVedere === 'f4') { const L = czListeF4().filter((F) => !lF.l || F.l.id === lF.l.id); v.innerHTML = (lF.l && lF.l.f4 ? dvHtmlF4Ed(lF.o, lF.l) : '') + `<div class="cz-papers">${L.map((F) => `<div class="paper czp">${czHtmlF4(F)}</div>`).join('') || '<div class="empty-doc"><p>Nu ai încă liste F4.</p><p class="mut">La un obiect, pe un rând de la 4.3–4.6 (utilaje, dotări, active necorporale), alege ca sursă a valorii <b>Lista F4</b> și completează pozițiile.</p></div>'}</div>`; }
   else if (czVedere === 'f5') v.innerHTML = feVz ? `<div class="cz-papers">${f5Fise().map((x) => `<div class="paper czp">${czHtmlF5(x)}</div>`).join('') || '<div class="empty-doc">Nu ai încă fișe tehnice: vin din pozițiile F4 cu bifa „Fișă”.</div>'}</div>` : feHtmlF5();
-  else if (czVedere === 'f6') v.innerHTML = czHtmlF6Ed();
+  else if (czVedere === 'f6') grCuDerulare(v, czHtmlF6Ed);
   else v.innerHTML = czHtmlStructura(R);
 }
 const czDirtyHint = () => { const N = lsToateNesalvate().filter((e) => e.pr && e.pr === czPr).map((e) => '<b>' + esc(lsNume(e)) + '</b>'); return N.length ? `<div class="banner">${N.length === 1 ? 'Lista ' + N[0] + ' are' : 'Listele ' + N.join(', ') + ' au'} modificări nesalvate; centralizatoarele și devizele folosesc ce e salvat în fișiere.</div>` : ''; };
@@ -7449,40 +7444,22 @@ function czAsezareF6(n) {
   const cs = Math.max(1, Math.min(n, Math.round(n * 0.35))), rm = Math.min(n - cs, Math.round(n * 0.15));
   return { dr, k, sp: n - k - dr, cs, ps: n - cs - rm + 1 };
 }
-function czHtmlF6(ed) {   // grila de editare; la tipar: vhHtmlF6
-  if (!ed) return vhHtmlF6();
-  const A = CZ.antet; const rows = czModelF6().filter((r) => ed || !r.h); const L = czLatimiF6(); const n = L.n;
-  const unit = CZ_UNIT.includes(CZ.f6.unit) ? CZ.f6.unit : 'zile';
-  const Z = czAsezareF6(n);
-  const ctl = ed ? '<td class="ctl"></td>' : '';
-  const gol = (c) => c > 0 ? `<td colspan="${c}"></td>` : '';
-  let h = `<div class="czd f6"><table style="width:${L.tot + (ed ? 170 : 0)}px"><colgroup><col style="width:${L.B}px"><col style="width:${L.C}px">${('<col style="width:' + L.w + 'px">').repeat(n)}${ed ? '<col style="width:170px">' : ''}</colgroup><tbody>
-  <tr style="height:26.25pt"><td></td><td class="b">Formularul F6</td>${gol(n)}${ctl}</tr>
-  <tr style="height:12.75pt"><td></td><td class="c">Obiectiv:</td>${gol(Z.k + Z.sp)}<td colspan="${Z.dr}" class="c">Proiectant:</td>${ctl}</tr>
-  <tr style="height:32pt"><td></td><td colspan="${1 + Z.k}" class="c w vt"><span class="b s12">${esc(A.obiectiv)}</span>${A.adresa ? '<br>' + esc(A.adresa) : ''}</td>${gol(Z.sp)}<td colspan="${Z.dr}" class="c w vt"><span class="b s12">${esc(A.proiectantScurt || A.proiectant)}</span>${A.inregistrare ? '<br>' + esc(A.inregistrare) : ''}</td>${ctl}</tr>
-  <tr style="height:10pt"><td colspan="${n + 2}"></td>${ctl}</tr>
-  <tr style="height:18.75pt"><td></td><td colspan="${n + 1}" class="c b s14">GRAFICUL GENERAL</td>${ctl}</tr>
-  <tr style="height:15pt"><td></td><td colspan="${n + 1}" class="c b s14 vt">de realizare a investiției</td>${ctl}</tr>
-  <tr style="height:10pt"><td colspan="${n + 2}"></td>${ctl}</tr>
-  <tr class="th"><td rowspan="2" class="bx l2 t2 b2 c b s10 w hd">Nr. crt.</td><td rowspan="2" class="bx t2 b2 c b s10 hd">Activități</td><td colspan="${n}" class="bx t2 r2 c b s9 hd">Durata de execuție (${esc(unit)})</td>${ctl}</tr>
-  <tr class="th">${Array.from({ length: n }, (_, i) => `<td class="bx c b s9 hd b2${i === n - 1 ? ' r2' : ''}">${i + 1}</td>`).join('')}${ctl}</tr>`;
-  rows.forEach((r, i) => {
-    const ult = i === rows.length - 1;
-    const C = f6Cel(r.iv && r.iv.length ? r.iv : (r.aiv || [])), auto = !(r.iv && r.iv.length) && !!r.aiv;
-    const cul = czCuloare(r);
-    let tds = '';
-    for (let k = 1; k <= n; k++) {
-      const pe = C.has(k);
-      tds += `<td class="bx gc${k === n ? ' r2' : ''}${ult ? ' b2' : ''}${pe ? (auto ? ' auto' : ' on') : ''}" data-k="${k}"${pe ? ` style="--cb:#${cul}"` : ''}></td>`;
-    }
-    const cNr = ed && r.niv === 0 ? `<input data-f6nr="${esc(r.ref)}" value="${esc(r.nr || '')}">` : esc(r.nr || '');
-    const cDen = ed ? `<div class="nmw">${r.lit ? `<span class="lit">${esc(r.lit)}</span>` : ''}<input data-f6den="${esc(r.ref)}" value="${esc(r.den)}" placeholder="${esc(r.def || (r.niv === 3 ? 'subactivitate' : 'activitate'))}"></div>` : esc((r.lit ? r.lit + ' ' : '') + (r.den || ''));
-    h += `<tr class="dr f6r${r.h ? ' asc' : ''}" data-ref="${esc(r.ref)}"><td class="bx l2 c s9${r.niv === 0 ? ' b' : ''}${ult ? ' b2' : ''}">${cNr}</td><td class="bx s9 nm niv${r.niv}${r.b ? ' b' : ''}${ult ? ' b2' : ''}">${cDen}</td>${tds}${ed ? `<td class="ctl">${czCtlF6(r)}</td>` : ''}</tr>`;
-  });
-  const pre = 1 + Z.ps, post = n + 2 - pre - Z.cs;
-  const semn = (t, cls, ht) => `<tr style="height:${ht}pt"><td colspan="${pre}"></td><td colspan="${Z.cs}" class="c ${cls}">${t}</td>${gol(post)}${ctl}</tr>`;
-  h += `<tr style="height:19.5pt"><td colspan="${n + 2}"></td>${ctl}</tr>` + semn('Întocmit,', 'b s10', 19.5) + semn(esc(A.semnatura), 'b s10', 19.5) + semn('L.S.', 's10', 17.25) + `</tbody></table></div>`;
-  return h;
+const czHtmlF6 = () => vhHtmlF6();
+/* editarea F6: același calendar compact ca graficul din Devize (documentul tipărit e vhHtmlF6) */
+function f6HtmlCalendar() {
+  const f = CZ.f6, n = czLatimiF6().n, unit = CZ_UNIT.includes(f.unit) ? f.unit : 'zile', luni = unit === 'luni', ani = Math.ceil(n / 12);
+  const wM = n <= 36 ? 24 : n <= 60 ? 18 : 14, pas = n <= 60 ? 1 : 5, an = (k) => (luni && k % 12 === 1 && k > 1 ? ' an' : '');
+  const pr = (x) => (luni ? (x === 1 ? 'o lună' : x + ' luni') : unit === 'zile' ? (x === 1 ? 'o zi' : x + (x % 100 > 19 || x % 100 === 0 ? ' de' : '') + ' zile') : (x === 1 ? 'o săptămână' : x + (x % 100 > 19 || x % 100 === 0 ? ' de' : '') + ' săptămâni'));
+  let h = `<div class="grp f6g"><table style="min-width:${340 + n * wM}px"><colgroup><col style="width:340px">${`<col style="min-width:${wM}px">`.repeat(n)}</colgroup><thead>
+  <tr><th rowspan="2" class="L">Activitate</th>${luni ? Array.from({ length: ani }, (_, a) => `<th colspan="${Math.min(12, n - a * 12)}" class="ay${a ? ' an' : ''}"><span>Anul ${a + 1}</span></th>`).join('') : `<th colspan="${n}" class="ay"><span>Durata de execuție (${esc(unit)})</span></th>`}</tr>
+  <tr>${Array.from({ length: n }, (_, i) => `<th class="lu${an(i + 1)}">${pas === 1 || (i + 1) % pas === 0 ? i + 1 : ''}</th>`).join('')}</tr></thead><tbody>`;
+  for (const r of czModelF6()) {
+    const auto = !r.iv.length && !!r.aiv, C = f6Cel(r.iv.length ? r.iv : (r.aiv || []));
+    h += `<tr class="rd f6r v${r.niv}${r.b ? ' b' : ''}${r.h ? ' asc' : ''}" data-ref="${esc(r.ref)}"><td class="L"><div class="nm">${r.niv === 0 ? `<input class="nr" data-f6nr="${esc(r.ref)}" value="${esc(r.nr || '')}" aria-label="Numărul">` : ''}${r.lit ? `<span class="lit">${esc(r.lit)}</span>` : ''}<input data-f6den="${esc(r.ref)}" value="${esc(String(r.den || '').trim())}" title="${esc(String(r.den || '').trim())}" placeholder="${esc(String(r.def || '').trim() || (r.niv === 3 ? 'subactivitate' : 'activitate'))}" aria-label="Denumirea"><small>${C.size ? pr(C.size) : ''}</small><span class="ctl">${czCtlF6(r)}</span></div></td>`;
+    for (let k = 1; k <= n; k++) h += `<td class="gc${an(k)}${C.has(k) ? (auto ? ' auto' : ' on') : ''}" data-k="${k}">${C.has(k) ? `<i class="${C.has(k - 1) ? '' : 's'}${C.has(k + 1) ? '' : ' e'}"></i>` : ''}</td>`;
+    h += '</tr>';
+  }
+  return h + '</tbody></table></div>';
 }
 function czCtlF6(r) {
   let b = '';
@@ -7494,11 +7471,13 @@ function czCtlF6(r) {
 }
 function czHtmlF6Ed() {
   const f = CZ.f6;
-  return `<div class="cz-f6bar"><label>Unitatea de timp <select data-f6="unit">${CZ_UNIT.map((u) => `<option${u === f.unit ? ' selected' : ''}>${u}</option>`).join('')}</select></label>
+  const nG = Object.keys(dgGr().rd).length;
+  return `<div class="f6-ed"><div class="cz-f6bar"><label>Unitatea de timp <select data-f6="unit">${CZ_UNIT.map((u) => `<option${u === f.unit ? ' selected' : ''}>${u}</option>`).join('')}</select></label>
     <label>Număr de coloane <input data-f6="n" class="czn" value="${esc(f.n)}"></label>
     <button data-c="f6-end">+ Activitate</button>
-    <span class="hint">Trage pe grilă ca să colorezi perioadele; un rând poate avea mai multe (de ex. la început și la sfârșit). Dacă pornești de pe o celulă colorată, ștergi celulele peste care treci; ⌫ golește rândul. Rândurile vin din obiecte și din rândurile F2; numele le poți schimba aici.</span></div>
-    <div class="cz-papers"><div class="paper czl ed">${czHtmlF6(true)}</div></div>`;
+    <button data-c="f6-gr"${nG ? ' title="Lunile desenate în graficul din Devize (eșalonarea costurilor) devin perioade în F6"' : ' disabled title="Graficul din Devize nu are încă bare desenate"'}>Preia din graficul de la Devize</button>
+    <span class="hint">Trage pe perioade goale ca să le adaugi și pe perioade pline ca să le scoți. <span class="fe-expl">Un rând poate avea mai multe perioade, și separate; ⌫ îl golește. Rândurile vin din obiecte și din rândurile F2; numele le poți schimba aici.</span></span></div>
+    ${f6HtmlCalendar()}</div>`;
 }
 
 /* --- F4: lista cu utilaje, echipamente tehnologice, dotări și active necorporale ---
@@ -7680,7 +7659,7 @@ function czHtmlTipar(ce) {
   if (ce === 'tot' || ce === 'f2') h += czObiecteOrd().map((o) => `<div class="czpg" data-ss="${esc('Formularul F2, ' + vhScurt(czTextOb(o), 26))}">${czHtmlF2(o, R)}</div>`).join('');
   if (ce === 'tot' || ce === 'f4') h += czListeF4().map((F) => `<div class="czpg" data-ss="${esc('Formularul F4, ' + vhScurt(F.titlu2, 26))}">${czHtmlF4(F)}</div>`).join('');
   if (ce === 'tot' || ce.startsWith('f5')) h += czTiparF5(ce);
-  if (ce === 'tot' || ce === 'f6') h += `<div class="czpg l" data-ss="Formularul F6">${czHtmlF6(false)}</div>`;
+  if (ce === 'tot' || ce === 'f6') h += `<div class="czpg l" data-ss="Formularul F6">${czHtmlF6()}</div>`;
   return h;
 }
 function czTipareste(ce) {
@@ -8163,6 +8142,7 @@ czPeCorpuri('click', async (ev) => {
   else if (c === 'l-desch') { await czSalveaza(); await libDeschideLista(czPr, czListaRand(l)); }
   else if (c.startsWith('f6-')) {
     const tr = b.closest('[data-ref]'); const ref = tr && tr.dataset.ref;
+    if (c === 'f6-gr') { await f6PreiaGrafic(); return; }
     if (c === 'f6-end') { (CZ.f6.sub.end = CZ.f6.sub.end || []).push({ id: nid(), den: '' }); czSchimbat(true); return; }
     const r = czF6Rand(ref); if (!r) return;
     if (c === 'f6-clr') { delete r.x.s; delete r.x.d; delete r.x.iv; }
@@ -8198,7 +8178,7 @@ document.addEventListener('pointerup', () => {
 });
 function czPntArata() {
   const a = Math.min(czPnt.a, czPnt.b), b = Math.max(czPnt.a, czPnt.b);
-  $$('td.gc', czPnt.tr).forEach((td) => { const k = +td.dataset.k; td.classList.toggle('pnt', k >= a && k <= b); });
+  $$('td.gc', czPnt.tr).forEach((td) => { const k = +td.dataset.k, p = k >= a && k <= b; td.classList.toggle('pnt', p && !czPnt.on); td.classList.toggle('sc', p && czPnt.on); });
 }
 $('#czSub').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-v]'); if (!b) return; czVedere = b.dataset.v; store.set('cz-vedere', czVedere); czRender(); window.scrollTo(0, 0); });
 $('#czPret').addEventListener('change', (ev) => { if (!CZ) return; CZ.cuPreturi = ev.target.checked; czSchimbat(true); });
@@ -8777,7 +8757,7 @@ function dgRender() {
   if (dgVedere === 'dg') v.innerHTML = `<div class="cz-papers"><div class="paper dgp">${dgHtmlDG()}</div></div>`;
   else if (dgVedere === 'ob') { const R = czCalc(), OB = dgObiecte(R); v.innerHTML = (oF ? feSpreStructura(oF) : '') + `<div class="cz-papers">${(oF ? [oF] : czObiecteOrd()).map((o) => `<div class="paper dgp">${dgHtmlOb(o, OB)}</div>`).join('') || '<div class="empty-doc">Nu ai încă obiecte. Le adaugi cu <b>+ Obiect</b> în arborele din stânga.</div>'}</div>`; }
   else if (dgVedere === 'f4') { const L = czListeF4().filter((F) => !lF.l || F.l.id === lF.l.id); v.innerHTML = (lF.l && lF.l.f4 ? dvHtmlF4Ed(lF.o, lF.l) : '') + `<div class="cz-papers">${L.map((F) => `<div class="paper dgp">${dgHtmlAchizitii(F)}</div>`).join('') || '<div class="empty-doc"><p>Nu ai încă liste de achiziții.</p><p class="mut">La un obiect, pe un rând de la 4.3–4.6 (utilaje, dotări, active necorporale), alege ca sursă a valorii <b>Lista F4</b> și completează pozițiile.</p></div>'}</div>`; }
-  else if (dgVedere === 'gr') { const g0 = $('.grp', v), y = g0 && [g0.scrollLeft, g0.scrollTop]; v.innerHTML = dgHtmlGraficEd(); if (y) { const g1 = $('.grp', v); g1.scrollLeft = y[0]; g1.scrollTop = y[1]; } }
+  else if (dgVedere === 'gr') grCuDerulare(v, dgHtmlGraficEd);
   else if (dgVedere === 'rs') v.innerHTML = rsHtmlEd();
   else if (dgVedere === 'vf') v.innerHTML = feHtmlVerif();
   else if (dgVedere === 'ev') { const L = feEvaluari().filter((x) => !lF.l || x.l.id === lF.l.id); v.innerHTML = (lF.l && lF.l.f4 ? dvHtmlF4Ed(lF.o, lF.l) : '') + `<div class="cz-papers"><div class="paper dgp">${dgHtmlEval(L)}</div></div>`; }
@@ -10737,7 +10717,7 @@ document.addEventListener('change', (ev) => {
     czR0();
     const v = $('#cz-body'); if (!v || !CZ || libStare !== 'ok' || !czPr) return;
     if (feVz) {
-      if (czVedere === 'f6') v.innerHTML = `<div class="cz-papers"><div class="paper czl">${czHtmlF6(false)}</div></div>`;
+      if (czVedere === 'f6') v.innerHTML = `<div class="cz-papers"><div class="paper czl">${czHtmlF6()}</div></div>`;
       feDoarDocumente('#cz-body');
     } else if (czVedere === 'f2') {
       const oF = dvObFoc();
@@ -11123,10 +11103,12 @@ function dgGr() { const D = DG(); if (!D.gr || typeof D.gr !== 'object') D.gr = 
    barele desenate de mână rămân salvate în G.rd și revin dacă debifezi „din F6”. */
 /* luna în care cade perioada k din F6 (începutul ei, sau sfârșitul ei cu sf) */
 function grLuna(k, unit, sf) { if (unit === 'luni') return k; const z = unit === 'săptămâni' ? 7 : 1; const zi = sf ? k * z : (k - 1) * z + 1; return Math.floor((zi - 1) / 30.4375) + 1; }
+/* lunile atinse de perioadele din F6; pauzele rămân pauze */
+function grLuniIv(iv, unit) { const S = new Set(); for (const [s, d] of iv) for (let m = grLuna(s, unit); m <= grLuna(s + (d || 1) - 1, unit, true); m++) S.add(m); return S; }
 function dgGrDinF6() {
   const f = CZ.f6 || {}; const unit = CZ_UNIT.includes(f.unit) ? f.unit : 'zile'; const rd = f.rd || {}, sub = f.sub || {};
   const iv = (ref) => [...f6Iv(rd[ref]), ...(sub[ref] || []).flatMap((x) => (x.h ? [] : f6Iv(x)))];
-  const env = (L) => { let a = Infinity, b = -Infinity; for (const [s0, d0] of L) { a = Math.min(a, s0); b = Math.max(b, s0 + (d0 || 1) - 1); } if (a === Infinity) return null; const s1 = grLuna(a, unit), e1 = grLuna(b, unit, true); return { s: s1, d: e1 - s1 + 1 }; };
+  const env = (L) => { if (!L.length) return null; const x = {}; f6Seteaza(x, grLuniIv(L, unit)); return x; };
   const M = new Map();
   for (const o of CZ.obiecte) {
     const ls = o.linii; const lv = (fil) => ls.filter(fil).flatMap((l) => iv('ln:' + l.id));
@@ -11159,14 +11141,16 @@ function grSume(key, s) {
   for (const [k, v] of Object.entries(x.v)) if (!imbGol(v)) M.set(+k + dl, v);
   return M;
 }
+/* lunile unui rând, în ordine; pot fi și separate (iv, ca în F6) */
+const grLuni = (x) => [...f6Cel(f6Iv(x))].sort((a, b) => a - b);
 function grScrieSume(key, s, M) {
   const G = dgGr(); if (!G.sm) G.sm = {};
   if (M.size) G.sm[key] = { b: s, v: Object.fromEntries(M) }; else delete G.sm[key];
 }
 /* lunile fără sumă scrisă împart egal ce rămâne (ultima ia și rotunjirea). dif > 0: rest pe care nu-l ia nicio lună; dif < 0: s-a scris mai mult decât are rândul */
-function grImparte(f, s, d, M) {
+function grImparte(f, L, M) {
   const vals = {}, man = {}, auto = []; let scris = 0;
-  for (let k = s; k < s + d; k++) {
+  for (const k of L) {
     if (M.has(k)) { const v = r2(czVal(M.get(k)) || 0); vals[k] = v; man[k] = true; scris = r2(scris + v); } else auto.push(k);
   }
   const rest = r2(f - scris), peste = scris > 0 && rest < -0.004;
@@ -11182,12 +11166,12 @@ function dgModelGrafic(M) {
     const f = r2((x.d || 0) + (x.e || 0)); if (Math.abs(f) < 0.005) return;
     const key = 'g:' + (x.src ? 'ob:' + x.src.o.id + ':' + x.src.w : x.k);
     const pf = F6 ? dgGrPerioada(key, F6) : null;
-    const g = pf || G.rd[key] || {}; const s = +g.s || 0, d = +g.d || 0;
-    const I = s && d ? grImparte(f, s, d, grSume(key, s)) : { vals: {}, man: {}, dif: f };
+    const L = grLuni(pf || G.rd[key]), s = L[0] || 0, d = L.length;   // d = câte luni are, nu întinderea
+    const I = d ? grImparte(f, L, grSume(key, s)) : { vals: {}, man: {}, dif: f };
     for (const k in I.vals) if (k <= n) sum[k] = r2(sum[k] + I.vals[k]);
     if (I.dif > 0) nerep = r2(nerep + I.dif); else plus = r2(plus - I.dif);
     tot = r2(tot + f);
-    rows.push({ key, t, niv, f, s, d, vals: I.vals, man: I.man, dif: I.dif, peste: s && d && s + d - 1 > n, f6: !!pf });
+    rows.push({ key, t, niv, f, s, d, L, vals: I.vals, man: I.man, dif: I.dif, peste: d > 0 && L[d - 1] > n, f6: !!pf });
   };
   let cap = null;
   for (const x of M.rows) {
@@ -11204,17 +11188,19 @@ function dgModelGrafic(M) {
   return { rows, sum, tot, nerep, plus, n, F6 };
 }
 const dgHtmlGrafic = (M) => vhHtmlGrafic(M);
+/* redesenează calendarul fără să-i piardă derularea */
+function grCuDerulare(v, f) { const g0 = $('.grp', v), y = g0 && [g0.scrollLeft, g0.scrollTop]; v.innerHTML = f(); const g1 = $('.grp', v); if (y && g1) { g1.scrollLeft = y[0]; g1.scrollTop = y[1]; } }
 /* editarea graficului: calendar cu bare, ca pagina Program din Proiecte HH (documentul tipărit rămâne vhHtmlGrafic) */
 function grHtmlCalendar(Gm) {
   const n = Gm.n, ani = Math.ceil(n / 12), R = Gm.rows.filter((r) => r && !r.cap), vm = (v) => esc(fmtG(Math.round(v)));
   const lung = Math.max(4, ...Gm.sum.map((v) => vm(v || 0).length), ...R.flatMap((r) => Object.values(r.vals).map((v) => vm(v).length)));
-  const wM = Math.max(38, Math.ceil(lung * 6.6 + 12)), max = Math.max(1, ...Gm.sum), an = (k) => (k % 12 === 1 && k > 1 ? ' an' : '');
+  const wM = Math.max(34, Math.ceil(lung * 5.9 + 8)), max = Math.max(1, ...Gm.sum), an = (k) => (k % 12 === 1 && k > 1 ? ' an' : '');
   const peAn = (a) => r2(Gm.sum.slice(a * 12 + 1, Math.min(n, a * 12 + 12) + 1).reduce((x, y) => x + y, 0));
   const luni = (f) => Array.from({ length: n }, (_, i) => f(i + 1)).join('');
   let h = `<div class="grp"><table style="min-width:${280 + n * wM}px"><colgroup><col style="width:280px">${`<col style="min-width:${wM}px">`.repeat(n)}</colgroup><thead>
   <tr><th rowspan="2" class="L">Capitol / lucrare</th>${Array.from({ length: ani }, (_, a) => `<th colspan="${Math.min(12, n - a * 12)}" class="ay${a ? ' an' : ''}"><span>Anul ${a + 1}${Math.min(12, n - a * 12) > 2 && peAn(a) ? ` <b>${dgF(peAn(a))} lei</b>` : ''}</span></th>`).join('')}</tr>
   <tr>${luni((k) => `<th class="lu${an(k)}">${k}</th>`)}</tr></thead><tbody>
-  <tr class="tot"><td class="L"><b class="tn">Total general</b><small>${dgF(Gm.tot)} lei cu TVA${Gm.nerep ? ` · <span class="w">${dgF(Gm.nerep)} nerepartizat</span>` : ''}${Gm.plus ? ` · <span class="w r">${dgF(Gm.plus)} în plus</span>` : ''}</small></td>${luni((k) => `<td class="ct${an(k)}">${Gm.sum[k] ? `<span>${vm(Gm.sum[k])}</span><i style="height:${Math.max(2, Math.round(Gm.sum[k] / max * 26))}px"></i>` : ''}</td>`)}</tr>`;
+  <tr class="tot"><td class="L"><b class="tn">Total general</b><small>${dgF(Gm.tot)} lei cu TVA${Gm.nerep ? ` · <span class="w">${dgF(Gm.nerep)} nerepartizat</span>` : ''}${Gm.plus ? ` · <span class="w r">${dgF(Gm.plus)} în plus</span>` : ''}</small></td>${luni((k) => `<td class="ct${an(k)}">${Gm.sum[k] ? `<span>${vm(Gm.sum[k])}</span><i style="height:${Math.max(2, Math.round(Gm.sum[k] / max * 16))}px"></i>` : ''}</td>`)}</tr>`;
   for (const r of Gm.rows) {
     if (!r) continue;
     if (r.cap) { h += `<tr class="cp"><td class="L">${esc(r.t)}</td><td colspan="${n}"></td></tr>`; continue; }
@@ -11223,7 +11209,7 @@ function grHtmlCalendar(Gm) {
     h += luni((k) => {
       const v = r.vals[k]; if (v == null) return `<td class="gm${an(k)}" data-k="${k}"></td>`;
       const m = r.man[k];
-      return `<td class="gm on${m ? ' man' : ''}${an(k)}" data-k="${k}" title="${m ? 'Sumă scrisă de mână' : 'Parte egală din rest'}: ${f2(v)} lei. Clic ca să o schimbi."><span>${vm(v)}</span><i class="${k === r.s ? 's' : ''}${k === r.s + r.d - 1 ? ' e' : ''}"></i></td>`;
+      return `<td class="gm on${m ? ' man' : ''}${an(k)}" data-k="${k}" title="${m ? 'Sumă scrisă de mână' : 'Parte egală din rest'}: ${f2(v)} lei. Clic ca să o schimbi, trage ca să scoți luni."><span>${vm(v)}</span><i class="${r.vals[k - 1] == null ? 's' : ''}${r.vals[k + 1] == null ? ' e' : ''}"></i></td>`;
     }) + '</tr>';
   }
   return h + '</tbody></table></div>';
@@ -11234,12 +11220,19 @@ function dgHtmlGraficEd() {
   let bara = '';
   const cuF6 = Gm.rows.filter((r) => r && !r.cap && dgGrPerioada(r.key, F)).length;
   const desenate = Object.keys(G.rd).length;
-  if (on) bara = `<div class="gr-f6b on"><label class="ck"><input type="checkbox" data-gr="f6" checked> Perioadele vin din F6</label><span>${nF6 ? `${nF6 === 1 ? 'Un rând își ia' : nF6 + ' rânduri își iau'} luna de început și durata din graficul general (F6, în ${esc(F.unit)}). Celelalte se desenează aici.` : 'F6 nu are încă perioade pentru obiecte, organizare sau proiectare: completează-l și barele apar aici singure.'}${desenate ? ` Barele desenate de mână (${desenate}) rămân salvate și revin dacă debifezi.` : ''}</span>${F.luni > G.n ? `<button class="sm" data-c="gr-nf6" data-n="${F.luni}">F6 durează ${F.luni} luni: durata = ${F.luni}</button>` : ''}<button class="ghost sm" data-vnod="f6">Deschide F6 ↗</button></div>`;
-  else if (cuF6) bara = `<div class="gr-f6b"><label class="ck"><input type="checkbox" data-gr="f6"> Perioadele vin din F6</label><span>F6 are perioade pentru ${cuF6 === 1 ? 'un rând' : cuF6 + ' rânduri'} de aici. Acum graficul folosește barele desenate de mână; dacă bifezi, rândurile acelea iau perioada din F6 (barele tale rămân salvate și revin dacă debifezi).</span></div>`;
+  if (on) bara = `<div class="gr-f6b on"><label class="ck"><input type="checkbox" data-gr="f6" checked> Perioadele vin din F6</label><span>${nF6 ? `${nF6 === 1 ? 'Un rând își ia' : nF6 + ' rânduri își iau'} lunile din F6; celelalte se desenează aici.` : 'F6 nu are încă perioade pentru rândurile de aici.'}${desenate ? ' Barele desenate de mână revin dacă debifezi.' : ''}</span>${F.luni > G.n ? `<button class="sm" data-c="gr-nf6" data-n="${F.luni}">F6 durează ${F.luni} luni: durata = ${F.luni}</button>` : ''}<button class="ghost sm" data-vnod="f6">Deschide F6 ↗</button></div>`;
+  else if (cuF6) bara = `<div class="gr-f6b"><label class="ck"><input type="checkbox" data-gr="f6"> Perioadele vin din F6</label><span>F6 are perioade pentru ${cuF6 === 1 ? 'un rând' : cuF6 + ' rânduri'} de aici. Dacă bifezi, le iau de acolo; barele tale rămân salvate.</span></div>`;
   return `<div class="gr-ed">${bara}<div class="cz-f6bar"><label>Durata (luni) <input data-gr="n" class="czn" value="${esc(G.n)}"></label>
     <button data-c="gr-auto" title="Rândurile fără bară primesc toată durata">Repartizează rândurile goale</button><button data-c="gr-clr" title="Șterge toate barele și sumele scrise de mână">Golește</button>
-    <span class="hint">Trage pe grilă de la prima la ultima lună a unui rând ca să-i desenezi bara. Clic pe o lună din bară ca să-i scrii suma; lunile fără sumă scrisă împart egal restul. Valorile sunt cu TVA.</span></div>
+    <span class="hint">Trage pe luni goale ca să le adaugi și pe luni pline ca să le scoți; clic pe o lună plină ca să-i scrii suma. <span class="fe-expl">Lunile pot fi și separate. Cele fără sumă scrisă împart egal restul; valorile sunt cu TVA.</span></span></div>
     ${grHtmlCalendar(Gm)}</div>`;
+}
+/* lunile noi ale unui rând; sumele scrise pe lunile care rămân se păstrează */
+function grPuneLuni(key, L) {
+  const G = dgGr(), v = grLuni(G.rd[key]), S = new Set(L);
+  if (!S.size) { delete G.rd[key]; if (G.sm) delete G.sm[key]; return; }
+  if (v.length) { const M = grSume(key, v[0]); for (const k of [...M.keys()]) if (!S.has(k)) M.delete(k); grScrieSume(key, Math.min(...S), M); }
+  const x = {}; f6Seteaza(x, S); G.rd[key] = x;
 }
 let grPnt = null;
 $('#dg-body').addEventListener('pointerdown', (ev) => {
@@ -11260,12 +11253,65 @@ document.addEventListener('pointerup', () => {
   if (!grPnt) return;
   const p = grPnt; grPnt = null; const G = dgGr();
   if (!p.mutat && p.on) { grDeschide(p.ref, p.a); return; }
-  const s = Math.min(p.a, p.b), d = Math.abs(p.b - p.a) + 1, v = G.rd[p.ref];
-  if (v) { const M = grSume(p.ref, +v.s); for (const k of [...M.keys()]) if (k < s || k >= s + d) M.delete(k); grScrieSume(p.ref, s, M); }   // sumele din lunile rămase în bară se păstrează
-  G.rd[p.ref] = { s, d };
+  const S = f6Cel(f6Iv(G.rd[p.ref]));
+  for (let k = Math.min(p.a, p.b); k <= Math.max(p.a, p.b); k++) { if (p.on) S.delete(k); else S.add(k); }
+  grPuneLuni(p.ref, [...S]);
   czSchimbat(true);
 });
-function grPntArata() { const a = Math.min(grPnt.a, grPnt.b), b = Math.max(grPnt.a, grPnt.b); $$('td.gm', grPnt.tr).forEach((td) => { const k = +td.dataset.k; td.classList.toggle('pnt', k >= a && k <= b); }); }
+function grPntArata() { const a = Math.min(grPnt.a, grPnt.b), b = Math.max(grPnt.a, grPnt.b); $$('td.gm', grPnt.tr).forEach((td) => { const k = +td.dataset.k; const p = k >= a && k <= b; td.classList.toggle('pnt', p && !grPnt.on); td.classList.toggle('sc', p && grPnt.on && grPnt.mutat); }); }
+
+/* ---------- F6 ← graficul din Devize: lunile desenate acolo devin perioade în F6 ----------
+   obiectul ia toate lunile rândurilor lui, iar rândurile F2 pe cele ale subcapitolului lor; 3.5 → Proiectare, 5.1 → Organizare de șantier */
+function f6DinGrafic() {
+  const G = dgGr(), rows = czModelF6(), vaz = new Map(rows.map((r) => [r.ref, r])), P = new Map(); let fara = 0;
+  const pune = (ref, L) => { if (!vaz.has(ref)) return; const S = P.get(ref) || new Set(); L.forEach((k) => S.add(k)); P.set(ref, S); };
+  for (const r of dgModelGrafic().rows) {
+    if (!r || r.cap) continue;
+    const L = grLuni(G.rd[r.key]), k = r.key.slice(2); if (!L.length) continue;
+    const m = /^ob:([^:]+):(.+)$/.exec(k), o = m && CZ.obiecte.find((x) => x.id === m[1]);
+    if (o) {
+      const w = m[2]; pune('ob:' + o.id, L);
+      o.linii.filter((l) => (w === 'tI' ? CZ_SI.includes(l.slot) : w === 'tII' ? l.slot === '4.2' : w === l.slot || w === 'ln:' + l.id)).forEach((l) => pune('ln:' + l.id, L));
+    } else if (/^5\.1(\.|$)/.test(k)) pune('org', L);
+    else if (/^3\.5(\.|$)/.test(k)) pune('pr', L);
+    else fara++;
+  }
+  return { P, vaz, fara, gol: rows.every((r) => !r.iv.length) };
+}
+/* perioadele din F6 (zile, săptămâni) care cad întregi în lunile date; la întoarcere ies aceleași luni */
+function f6DinLuni(S, unit) {
+  if (unit === 'luni') return new Set(S);
+  const z = unit === 'săptămâni' ? 7 : 1, r = new Set(), max = Math.ceil(Math.max(...S) * 30.4375 / z) + 1;
+  for (let k = 1; k <= max; k++) if (S.has(grLuna(k, unit)) && S.has(grLuna(k, unit, true))) r.add(k);
+  return r;
+}
+/* tot F6 trece pe luni, cu perioadele lui cu tot */
+function f6PeLuni() {
+  const f = CZ.f6, u = f.unit; if (u === 'luni') return;
+  for (const x of [...Object.values(f.rd), ...Object.values(f.sub).flat()]) { const iv = f6Iv(x); if (iv.length) f6Seteaza(x, grLuniIv(iv, u)); }
+  f.n = Math.min(120, grLuna(f.n || 30, u, true)); f.unit = 'luni';
+}
+async function f6PreiaGrafic() {
+  const D = f6DinGrafic(), f = CZ.f6; if (!D.P.size) { toast('Graficul din Devize nu are încă bare de preluat.', 3000); return; }
+  const unit = CZ_UNIT.includes(f.unit) ? f.unit : 'zile';
+  const max = Math.max(...[...D.P.values()].flatMap((S) => [...S])), peLuni = unit !== 'luni' && (D.gol || Math.max(...f6DinLuni(new Set([max]), unit)) > 120), u = peLuni ? 'luni' : unit;
+  const egal = (r, S) => f6DinCel(f6DinLuni(S, unit)).join('|') === f6DinCel(f6Cel(r.iv)).join('|');
+  const noi = [], alt = [];
+  for (const [ref, S] of D.P) { const r = D.vaz.get(ref), are = r.iv.length || r.aiv; if (are && r.iv.length && egal(r, S)) continue; (are ? alt : noi).push([ref, S]); }
+  if (!noi.length && !alt.length) { toast('F6 are deja aceleași perioade ca graficul.', 3000); return; }
+  const nr = (x) => (x === 1 ? 'un rând' : x + (x % 100 > 19 || x % 100 === 0 ? ' de' : '') + ' rânduri'), Nr = (x) => nr(x).replace(/^u/, 'U');
+  const p = confirma('Preiau perioadele din graficul de la Devize?', `<p>${noi.length ? `${Nr(noi.length)} din F6 fără perioade ${noi.length === 1 ? 'primește' : 'primesc'} lunile din grafic.` : 'Toate rândurile corespunzătoare din F6 au deja perioade.'}</p>
+    ${alt.length ? `<p><label class="ck"><input type="checkbox" data-gi="1"${noi.length ? '' : ' checked'}> Înlocuiește și perioadele care diferă, pe ${nr(alt.length)}</label></p>` : ''}
+    ${peLuni ? `<p>F6 trece din ${esc(unit)} în luni${D.gol ? '' : ', cu perioadele pe care le are acum rotunjite la luni întregi'}.</p>` : unit !== 'luni' ? `<p>Lunile se transformă în ${esc(unit)}.</p>` : ''}
+    ${D.fara ? `<p class="mut">${D.fara === 1 ? 'Un rând din grafic nu are' : Nr(D.fara) + ' din grafic nu au'} corespondent în F6 și ${D.fara === 1 ? 'rămâne' : 'rămân'} doar în grafic.</p>` : ''}`, 'Preia');
+  const ck = $('.modal-bg input[data-gi]'); let inl = !!(ck && ck.checked); if (ck) ck.addEventListener('change', () => { inl = ck.checked; });
+  if (!(await p)) return;
+  if (peLuni) f6PeLuni();
+  let m = 0;
+  for (const [ref, S] of inl ? [...noi, ...alt] : noi) { const X = f6DinLuni(S, u); f6Seteaza(f.rd[ref] || (f.rd[ref] = {}), X); m = Math.max(m, ...X); }
+  f.n = Math.max(+f.n || 0, m, u === 'luni' && D.gol ? dgGr().n : 0);
+  czSchimbat(true); toast('Am preluat perioadele din grafic.', 2500);
+}
 
 /* clic pe o lună din bară: suma lunii, cu restul împărțit egal pe lunile fără sumă */
 let grFer = null;
@@ -11274,7 +11320,7 @@ const grRand = (key) => dgModelGrafic().rows.find((r) => r && !r.cap && r.key ==
 function grProba(r, k, t) {
   const M = grSume(r.key, r.s), gol = !String(t).trim(), v = gol ? null : czVal(t);
   if (gol) M.delete(k); else M.set(k, czScris(t));
-  const x = grImparte(r.f, r.s, r.d, M);
+  const x = grImparte(r.f, r.L, M);
   let err = '';
   if (!gol && v == null) err = czEuTxt(t) && !czCurs() ? 'Completează „Curs euro” în setări.' : 'Nu înțeleg suma. Scrie de ex. 25.000 sau 5.000 eur.';
   else if (v < 0) err = 'Suma nu poate fi negativă.';
@@ -11292,8 +11338,8 @@ function grDeschide(key, k) {
   el.innerHTML = `<div class="h"><b>Luna ${k}</b><span>${esc(r.t)}</span></div>
     <label>Suma lunii (lei cu TVA)<input type="text" inputmode="decimal" autocomplete="off" value="${esc(txt)}" placeholder="egal: ${esc(f2(grProba(r, k, '').x.vals[k]))}"></label>
     <p aria-live="polite"></p>
-    <div class="a">${r.f6 ? '' : '<button type="button" class="ghost sm" data-a="sterge">Șterge bara</button>'}${txt ? '<button type="button" class="ghost sm" data-a="egal">Parte egală</button>' : ''}<span></span><button type="button" class="primary sm" data-a="ok">Salvează</button></div>
-    <small>Enter salvează, Tab trece la luna următoare. Gol = parte egală.</small>`;
+    <div class="a">${r.f6 ? '' : (r.d > 1 ? '<button type="button" class="ghost sm" data-a="scoate" title="Luna iese din rând; suma ei se împarte pe celelalte">Scoate luna</button>' : '') + '<button type="button" class="ghost sm" data-a="sterge" title="Scoate toate lunile rândului">Șterge bara</button>'}${txt ? '<button type="button" class="ghost sm" data-a="egal">Parte egală</button>' : ''}<span></span><button type="button" class="primary sm" data-a="ok">Salvează</button></div>
+    <small>Enter salvează, Tab trece la luna următoare. Gol = parte egală.</small>`;
   document.body.appendChild(el);
   const i = el.querySelector('input'), p = el.querySelector('p'), ok = el.querySelector('[data-a=ok]');
   const arata = () => {
@@ -11312,13 +11358,13 @@ function grDeschide(key, k) {
     ev.stopPropagation();
     if (ev.key === 'Escape') { ev.preventDefault(); grInchide(); }
     else if (ev.key === 'Enter' && ev.target === i) { ev.preventDefault(); f.salveaza(); }
-    else if (ev.key === 'Tab' && ev.target === i) { const u = k + (ev.shiftKey ? -1 : 1); if (r.vals[u] == null || u > dgGr().n) return; ev.preventDefault(); if (f.salveaza()) grDeschide(key, u); }
+    else if (ev.key === 'Tab' && ev.target === i) { const u = r.L[r.L.indexOf(k) + (ev.shiftKey ? -1 : 1)]; if (!u || u > dgGr().n) return; ev.preventDefault(); if (f.salveaza()) grDeschide(key, u); }
   });
   el.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-a]'); if (!b) return;
     if (b.dataset.a === 'ok') f.salveaza();
     else if (b.dataset.a === 'egal') { i.value = ''; f.salveaza(); }
-    else { grInchide(); const G = dgGr(); delete G.rd[key]; if (G.sm) delete G.sm[key]; czSchimbat(true); }
+    else { grInchide(); grPuneLuni(key, b.dataset.a === 'scoate' ? r.L.filter((x) => x !== k) : []); czSchimbat(true); }
   });
   const c = td.getBoundingClientRect(), w = el.offsetWidth, hh = el.offsetHeight;
   el.style.left = Math.max(8, Math.min(innerWidth - w - 8, c.left + c.width / 2 - w / 2)) + 'px';
