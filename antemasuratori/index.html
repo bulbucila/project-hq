@@ -4591,9 +4591,9 @@ function antSubsol(cuTotal) {
 function tipareste(ce) {
   const root = $('#print-root');
   const ps = $('#page-style');
-  const f3S = 'Formularul F3, ' + vhScurt(P.antet.categorie, 60), f3M = vhSubsolInfo(!!(CZ && libCur && libCur.proiect === czPr));
-  if (ce === 'f3') { root.innerHTML = renderF3(false); ps.textContent = vhReguliPagina('', 'f3', f3S, f3M); }
-  else if (ce === 'amb') { root.innerHTML = `<div class="tp-ant">${renderAnt()}</div><div class="tp-f3">${renderF3(false)}</div>`; ps.textContent = '@page { size: A4 portrait; margin: 0.59in 0.315in 0.51in 0.433in; ' + antSubsol(false) + ' } ' + vhReguliPagina('f3l', 'f3', f3S, f3M) + ' #print-root .tp-f3 { page: f3l; break-before: page; }'; }
+  const f3S = 'Formularul F3, ' + vhScurt(P.antet.categorie, 60);
+  if (ce === 'f3') { root.innerHTML = renderF3(false); ps.textContent = vhReguliPagina('', 'f3', f3S); }
+  else if (ce === 'amb') { root.innerHTML = `<div class="tp-ant">${renderAnt()}</div><div class="tp-f3">${renderF3(false)}</div>`; ps.textContent = '@page { size: A4 portrait; margin: 0.59in 0.315in 0.51in 0.433in; ' + antSubsol(false) + ' } ' + vhReguliPagina('f3l', 'f3', f3S) + ' #print-root .tp-f3 { page: f3l; break-before: page; }'; }
   else { root.innerHTML = renderAnt(); ps.textContent = '@page { size: A4 portrait; margin: 0.59in 0.315in 0.51in 0.433in; ' + antSubsol(true) + ' }'; }
   vhFonturi().then(() => setTimeout(() => window.print(), 50));
 }
@@ -4861,7 +4861,7 @@ async function exportExcel() {
   const G2 = VH.gri, GR15 = VH.linie, OR = '1D1F21', ALB2 = { argb: 'FFFFFFFF' };
   [[1, 35], [2, 13.5], [3, 15], [4, 33], [5, 15], [6, 15], [7, 15], [8, 6], [9, 14.15], [10, 14.15], [11, 12.75], [12, 27], [13, 12], [14, 12], [15, 12], [16, 12], [17, 22.5], [18, 15.75], [19, 11.25]].forEach(([n, h]) => { f3.getRow(n).height = h; });
   put(f3, 'A1:B1', 'Formularul F3', { font: F({ size: 12, bold: true, color: { argb: argb(VH.text) } }), fill: VH.verde, al: AL('center', 'middle') });
-  vhXlsPagina(wb, f3, 'Formularul F3, ' + vhScurt(A.categorie, 60), vhSubsolInfo(!!(EXP_CAPT || (CZ && libCur && libCur.proiect === czPr))), 11, 1);
+  vhXlsPagina(wb, f3, 'Formularul F3, ' + vhScurt(A.categorie, 60), 11, 1);
   put(f3, 'A2:C2', 'OBIECTIV', { font: F({ size: 11 }), al: AL('center') });
   put(f3, 'E2:K2', 'Proiectant,', { font: F({ size: 11 }), al: AL('center') });
   put(f3, 'A3:C4', A.obiectiv, { font: F({ size: 11, bold: true }), al: AL('center', 'top', true) });
@@ -7514,12 +7514,6 @@ const VH_PREC = {
 const vhAreSigla = (A) => /\bHH\b/i.test((A.proiectant || '') + ' ' + (A.proiectantScurt || ''));
 /* fonturile trebuie încărcate înainte de măsurare și de tipărire */
 const vhFonturi = () => (document.fonts && document.fonts.load ? Promise.all(['400', '600', '700'].map((g) => document.fonts.load(g + ' 12px "IBM Plex Sans"', 'aăș'))).catch(() => {}) : Promise.resolve());
-const VH_LUNI = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
-/* mijlocul subsolului: faza (la proiect tehnic), revizia și luna; fără proiect deschis rămâne doar luna */
-function vhSubsolInfo(cuProiect) {
-  const d = new Date((cuProiect && REV_V && REV_V.data) || Date.now()); const luna = isNaN(d) ? '' : VH_LUNI[d.getMonth()] + ' ' + d.getFullYear();
-  return [cuProiect && CZ && CZ.antet.faza === 'PT' ? 'Faza PT' : '', cuProiect && CZ ? revNr(revCur()) : '', luna].filter(Boolean).join(', ');
-}
 const vhScurt = (t, n) => { const s = String(t || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).trim() + '…' : s; };
 const vhAntet = (nr, A, sus) => `<div class="ct"><div class="no"><small>${sus || 'Formularul'}</small>${nr}</div><div><small>Obiectiv:</small><b>${esc(A.obiectiv)}</b>${esc(A.adresa)}</div><div class="pp"><div><small>Proiectant:</small><b>${esc(A.proiectantScurt || A.proiectant)}</b>${esc(A.inregistrare)}</div>${vhAreSigla(A) ? `<img src="${VH_SIGLA}" alt="HH architects">` : ''}</div></div>`;
 const vhTitlu = (t1, t2, t3) => `<div class="ti"><div class="t1">${t1}</div>${t2 ? `<div class="t2">${t2}</div>` : ''}${t3 ? `<div class="t3">${t3}</div>` : ''}</div>`;
@@ -7627,22 +7621,22 @@ function vhHtmlF3() {
 }
 /* regulile @page ale formularelor: marginile biroului, jos loc pentru subsol; fiecare formular își are numele în subsol */
 const VH_PAG = { dg: { m: [0.39, 0.2, 0.5, 0.69], st: 0 }, p: { m: [0.16, 0.24, 0.5, 0.44], st: 48, w: 656 }, l: { m: [0.4, 0.42, 0.51, 0.42], st: 0 }, f3: { m: [0.98, 0.46, 0.5, 0.46], st: 0 } };
-function vhReguliPagina(nume, fel, st, mij) {
+function vhReguliPagina(nume, fel, st) {
   const G = VH_PAG[fel], s = (x) => '"' + String(x).replace(/["\\\n]/g, ' ') + '"', lat = fel !== 'p';
   const com = 'font: 8pt "IBM Plex Sans", Arial, sans-serif; color: #565b5f; vertical-align: top; padding-top: 6px; border-top: 2px solid #45b97c; margin-top: 8px;';
-  /* pe portret, textul ocupă pixelii 48–704 din cei 729 ai paginii; caseta din mijloc e centrată pe pagină */
+  /* pe portret, textul ocupă pixelii 48–704 din cei 729 ai paginii; caseta din mijloc e goală, ține doar linia verde */
   const w = (x) => (lat ? '33.34%' : x + 'px');
-  return `@page ${nume} { size: A4 ${lat && fel !== 'dg' ? 'landscape' : 'portrait'}; margin: ${G.m.map((x) => x + 'in').join(' ')}; @bottom-left { content: ${s(st)}; ${com} text-align: left; width: ${w(227)}; ${lat ? '' : 'margin-left: 48px;'} } @bottom-center { content: ${s(mij)}; ${com} text-align: center; width: ${w(180)}; } @bottom-right { content: "Pagina " counter(page) " din " counter(pages); ${com} text-align: right; width: ${w(249)}; ${lat ? '' : 'margin-right: 25px;'} } }`;
+  return `@page ${nume} { size: A4 ${lat && fel !== 'dg' ? 'landscape' : 'portrait'}; margin: ${G.m.map((x) => x + 'in').join(' ')}; @bottom-left { content: ${s(st)}; ${com} text-align: left; width: ${w(227)}; ${lat ? '' : 'margin-left: 48px;'} } @bottom-center { content: ""; ${com} width: ${w(180)}; } @bottom-right { content: "Pagina " counter(page) " din " counter(pages); ${com} text-align: right; width: ${w(249)}; ${lat ? '' : 'margin-right: 25px;'} } }`;
 }
 /* Excel: aceleași culori, cu fonturile obișnuite; sigla sus în dreapta, subsolul în setarea paginii */
-function vhXlsPagina(wb, ws, st, mij, ultCol, rand) {
+function vhXlsPagina(wb, ws, st, ultCol, rand) {
   if (vhAreSigla(CZ ? CZ.antet : P.antet) || vhAreSigla(P.antet)) {
     const id = wb.vhSigla != null ? wb.vhSigla : (wb.vhSigla = wb.addImage({ base64: VH_SIGLA, extension: 'png' }));
     /* lipită de marginea dreaptă a ultimei coloane, oricât de înguste ar fi coloanele */
     const px = (c) => (ws.getColumn(c).width || 9) * 7 + 5; let c = ultCol, rest = 51; while (c > 1 && px(c) < rest) rest -= px(c--);
     ws.addImage(id, { tl: { nativeCol: c - 1, nativeColOff: Math.max(0, Math.round((px(c) - rest) * 9525)), nativeRow: rand - 1, nativeRowOff: 19050 }, ext: { width: 50, height: 41 }, editAs: 'oneCell' });
   }
-  const s = (t) => String(t).replace(/&/g, '&&'); ws.headerFooter.oddFooter = `&L&8${s(st)}&C&8${s(mij)}&R&8Pagina &P din &N`;
+  const s = (t) => String(t).replace(/&/g, '&&'); ws.headerFooter.oddFooter = `&L&8${s(st)}&R&8Pagina &P din &N`;
   Object.assign(ws.pageSetup.margins, { bottom: Math.max(0.5, ws.pageSetup.margins.bottom), footer: 0.25 });
 }
 
@@ -7665,8 +7659,7 @@ function czHtmlTipar(ce) {
 function czTipareste(ce) {
   $('#print-root').innerHTML = czCuElig(czElSel(), () => czHtmlTipar(ce || 'tot'));
   /* fiecare formular are regula lui de pagină, cu numele lui în subsol */
-  const mij = vhSubsolInfo(true);
-  $('#page-style').textContent = $$('#print-root .czpg').map((el, i) => { el.style.page = 'vh' + i; return vhReguliPagina('vh' + i, el.classList.contains('l') ? 'l' : 'p', el.dataset.ss || '', mij); }).join('\n');
+  $('#page-style').textContent = $$('#print-root .czpg').map((el, i) => { el.style.page = 'vh' + i; return vhReguliPagina('vh' + i, el.classList.contains('l') ? 'l' : 'p', el.dataset.ss || ''); }).join('\n');
   vhFonturi().then(() => setTimeout(() => window.print(), 50));
 }
 function czExportPdf(ce) {
@@ -7722,7 +7715,6 @@ async function czExportExcel() {
   /* valoarea unei celule: cu prețuri, număr sau formulă; fără prețuri, „x” sau „-” */
   const vcell = (x, f) => !cuP ? (x && x.h ? 'x' : '-') : (f ? fx(f, x.v) : x.v);
 
-  const mij = vhSubsolInfo(true);
   /* ---- foile F2 întâi (F1 face trimitere la ele) ---- */
   const foi = new Map(); const numeFoi = new Set(['F1', 'F6']);
   const obs = czObiecteOrd();
@@ -7750,7 +7742,7 @@ async function czExportExcel() {
   const antet = (ws, f1, ultCol, titlu2, obiect) => {
     const dr = f1 ? 'D' : 'D', drE = ultCol;
     put(ws, 'B2', 'Formularul\n' + (f1 ? 'F1' : 'F2'), { font: N({ bold: true, color: { argb: argb(VH.text) } }), fill: VH.verde, al: AL('center', 'middle', true) }); ws.getRow(2).height = 35;
-    vhXlsPagina(wb, ws, f1 ? 'Formularul F1' : 'Formularul F2, ' + vhScurt(obiect.replace(/^Obiectul: /, ''), 40), mij, f1 ? 5 : 4, 2);
+    vhXlsPagina(wb, ws, f1 ? 'Formularul F1' : 'Formularul F2, ' + vhScurt(obiect.replace(/^Obiectul: /, ''), 40), f1 ? 5 : 4, 2);
     put(ws, 'B3:C3', 'Obiectiv:', { font: N(), al: AL('center') }); put(ws, dr + '3:' + drE + '3', 'Proiectant:', { font: N(), al: AL('center') }); ws.getRow(3).height = 16.5;
     put(ws, 'B4:C4', f1 ? A.obiectiv : fx("'F1'!B4", A.obiectiv), { font: N({ bold: true, size: 12 }), al: AL('center', 'top', true) });
     put(ws, dr + '4:' + drE + '4', f1 ? (A.proiectantScurt || A.proiectant) : fx("'F1'!D4", A.proiectantScurt || A.proiectant), { font: N({ bold: true }), al: AL('center', 'top', true) });
@@ -7778,7 +7770,7 @@ async function czExportExcel() {
     ws.columns = [{ width: 4.43 }, { width: 32.86 }, { width: 7.86 }, { width: 9.71 }, { width: 15.43 }, { width: 17.14 }];
     const bdA = { l: 'thin', r: 'thin', t: 'thin', b: 'thin' };
     put(ws, 'A1:B1', 'Formularul F4', { font: N({ bold: true, size: 12, color: { argb: argb(VH.text) } }), fill: VH.verde, al: AL('center') }); ws.getRow(1).height = 35;
-    vhXlsPagina(wb, ws, 'Formularul F4, ' + vhScurt(F.titlu2, 40), mij, 6, 1);
+    vhXlsPagina(wb, ws, 'Formularul F4, ' + vhScurt(F.titlu2, 40), 6, 1);
     put(ws, 'A2:B2', 'Obiectiv:', { font: N({ size: 12 }), al: AL('center') }); put(ws, 'D2:F2', 'Proiectant:', { font: N({ size: 12 }), al: AL('center') });
     put(ws, 'A3:B3', fx("'F1'!B4", A.obiectiv), { font: N({ bold: true, size: 12 }), al: AL('center', 'top', true) });
     put(ws, 'D3:F3', fx("'F1'!D4", A.proiectantScurt || A.proiectant), { font: N({ bold: true, size: 12 }), al: AL('center', 'top', true) });
@@ -7949,7 +7941,7 @@ async function czExportExcel() {
     const ult = col(n);
     const Z = czAsezareF6(n); const c0 = col(n - Z.dr + 1); const lob = Z.k ? col(Z.k) : 'C';
     put(ws, 'B2:C2', 'Formularul F6', { font: N({ bold: true, size: 12, color: { argb: argb(VH.text) } }), fill: VH.verde, al: AL('center') }); ws.getRow(2).height = 35;
-    vhXlsPagina(wb, ws, 'Formularul F6', mij, 3 + n, 2);
+    vhXlsPagina(wb, ws, 'Formularul F6', 3 + n, 2);
     put(ws, 'C3', 'Obiectiv:', { font: N(), al: AL('center') }); put(ws, c0 + '3:' + ult + '3', 'Proiectant:', { font: N(), al: AL('center') }); ws.getRow(3).height = 12.75;
     put(ws, 'C4:' + lob + '4', fx("'F1'!B4", A.obiectiv), { font: N({ bold: true, size: 12 }), al: AL('center', 'top', true) });
     put(ws, c0 + '4:' + ult + '4', fx("'F1'!D4", A.proiectantScurt || A.proiectant), { font: N({ bold: true, size: 12 }), al: AL('center', 'top', true) });
@@ -8480,7 +8472,7 @@ function dgHtmlOb(o, OB) {
   return h + `${vhDgSemn(dgNoteHtml(false))}</tbody></table></div>`;
 }
 /* foaia Excel a unui deviz, gata scrisă, trecută în culorile Verde HH (formulele și valorile rămân neatinse) */
-function vhXlsDeviz(wb, ws, cod, st, mij) {
+function vhXlsDeviz(wb, ws, cod, st) {
   const argb = (h) => 'FF' + h, lin = { style: 'thin', color: { argb: argb(VH.linie) } }, GRI = 'FFD9D9D9';
   const plin = (c, f) => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: argb(f) } }; };
   const scris = (c, o) => { c.font = Object.assign({}, c.font, o); };
@@ -8509,7 +8501,7 @@ function vhXlsDeviz(wb, ws, cod, st, mij) {
   ws.getColumn(2).width = Math.max(7, ws.getColumn(2).width);
   const p = ws.getCell('B1'); p.value = cod; p.font = { name: 'Arial', size: 14, bold: true, color: { argb: argb(VH.text) } }; p.alignment = { horizontal: 'center', vertical: 'middle' }; plin(p, VH.verde); ws.getRow(1).height = 35;
   ws.pageSetup.margins = Object.assign({}, ws.pageSetup.margins);
-  vhXlsPagina(wb, ws, st, mij, 6, 1); ws.pageSetup.printTitlesRow = cap + ':' + (capJ + (ws.getCell(capJ + 1, 2).value === 1 ? 1 : 0));
+  vhXlsPagina(wb, ws, st, 6, 1); ws.pageSetup.printTitlesRow = cap + ':' + (capJ + (ws.getCell(capJ + 1, 2).value === 1 ? 1 : 0));
 }
 
 /* listele de achiziții, evaluările și eșalonarea costurilor, în același aspect „Verde HH” */
@@ -8577,7 +8569,7 @@ function vhHtmlGrafic(M) {
   return h;
 }
 /* foile Excel ale listelor, evaluărilor și graficului, trecute în culorile Verde HH după ce sunt scrise */
-function vhXlsLista(wb, ws, ult, cod, st, mij) {
+function vhXlsLista(wb, ws, ult, cod, st) {
   const argb = (h) => 'FF' + h, lin = { style: 'thin', color: { argb: argb(VH.linie) } }, GRI = 'FFD9D9D9', LUNA = 'FFDDEBF7';
   const t = (r) => { const v = ws.getCell(r, 2).value; return typeof v === 'string' ? v : ''; };
   const plin = (c, f) => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: argb(f) } }; };
@@ -8605,7 +8597,7 @@ function vhXlsLista(wb, ws, ult, cod, st, mij) {
   }
   const p = ws.getCell('B1'); p.value = cod; p.font = { name: 'Arial', size: 14, bold: true, color: { argb: argb(VH.text) } }; p.alignment = { horizontal: 'center', vertical: 'middle' }; plin(p, VH.verde); ws.getRow(1).height = 35;
   ws.getColumn(2).width = Math.max(7, ws.getColumn(2).width);
-  ws.pageSetup.margins = Object.assign({}, ws.pageSetup.margins); vhXlsPagina(wb, ws, st, mij, ult, 1); ws.pageSetup.printTitlesRow = cap + ':' + capJ;
+  ws.pageSetup.margins = Object.assign({}, ws.pageSetup.margins); vhXlsPagina(wb, ws, st, ult, 1); ws.pageSetup.printTitlesRow = cap + ':' + capJ;
 }
 
 /* ---------- pagina de completare ---------- */
@@ -8788,7 +8780,7 @@ function dgHtmlTipar(ce) {
 function dgTipareste(ce) {
   $('#print-root').innerHTML = dgHtmlTipar(ce || 'tot');
   const n = dgGr().n; if (n > 24) $$('#print-root .czd.gr').forEach((el) => { el.style.zoom = String(24 / n); });
-  $('#page-style').textContent = '@page { size: A4 portrait; margin: 0.39in 0.2in 0.39in 0.69in; } @page czdg { size: A4 portrait; margin: 0.39in 0.2in 0.39in 0.69in; } @page czl { size: A4 landscape; margin: 0.5in 0.35in 0.3in 0.35in; }' + $$('#print-root .czpg[data-ss]').map((el, i) => { el.style.page = 'vh' + i; return vhReguliPagina('vh' + i, el.classList.contains('l') ? 'l' : 'dg', el.dataset.ss, vhSubsolInfo(true)); }).join('\n');
+  $('#page-style').textContent = '@page { size: A4 portrait; margin: 0.39in 0.2in 0.39in 0.69in; } @page czdg { size: A4 portrait; margin: 0.39in 0.2in 0.39in 0.69in; } @page czl { size: A4 landscape; margin: 0.5in 0.35in 0.3in 0.35in; }' + $$('#print-root .czpg[data-ss]').map((el, i) => { el.style.page = 'vh' + i; return vhReguliPagina('vh' + i, el.classList.contains('l') ? 'l' : 'dg', el.dataset.ss); }).join('\n');
   vhFonturi().then(() => setTimeout(() => window.print(), 50));
 }
 function dgExportPdf(ce) {
@@ -8999,10 +8991,9 @@ async function dgExportExcel() {
     wo.pageSetup.printArea = 'A$1:F$' + (s + 2);
   }
   dgFoiExcel(wb, { put, F, AL, NF, GRI, PS });
-  const mij = vhSubsolInfo(true);
-  vhXlsDeviz(wb, wd, 'DG', 'Deviz general', mij);
-  for (const o of obs) vhXlsDeviz(wb, foi.get(o.id).ws, 'OB', 'Deviz pe obiect, ' + vhScurt(czTextOb(o), 40), mij);
-  for (const s of wb.worksheets) if (/^(Eligibil|Neeligibil)( \d+)?$/.test(s.name)) vhXlsDeviz(wb, s, 'DG', 'Deviz general, cheltuieli ' + s.name.replace(/ \d+$/, '').toLowerCase() + 'e', mij);
+  vhXlsDeviz(wb, wd, 'DG', 'Deviz general');
+  for (const o of obs) vhXlsDeviz(wb, foi.get(o.id).ws, 'OB', 'Deviz pe obiect, ' + vhScurt(czTextOb(o), 40));
+  for (const s of wb.worksheets) if (/^(Eligibil|Neeligibil)( \d+)?$/.test(s.name)) vhXlsDeviz(wb, s, 'DG', 'Deviz general, cheltuieli ' + s.name.replace(/ \d+$/, '').toLowerCase() + 'e');
   const buf = await wb.xlsx.writeBuffer();
   await salveazaBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), numeSigur('Devize - ' + czPr + revSufix()) + '.xlsx',
     { description: 'Fișier Excel', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } });
@@ -11290,7 +11281,7 @@ function dgFoiExcel(wb, U) {
     r += 2; put(ws, 'C' + r, 'Data:', { font: F({ bold: true }), al: AL('center') }); put(ws, 'F' + r + ':I' + r, 'Întocmit,', { font: F({ bold: true }), al: AL('center') }); r++;
     put(ws, 'C' + r, A.data || '', { font: F({ bold: true }), al: AL('center') }); put(ws, 'F' + r + ':I' + r, A.intocmit || '', { font: F({ bold: true }), al: AL('center') });
     ws.pageSetup.printArea = 'A$1:I$' + r;
-    vhXlsLista(wb, ws, 9, Fl.k, 'Listă de achiziții ' + Fl.k + ', ' + vhScurt(Fl.titlu2, 38), vhSubsolInfo(true));
+    vhXlsLista(wb, ws, 9, Fl.k, 'Listă de achiziții ' + Fl.k + ', ' + vhScurt(Fl.titlu2, 38));
   });
   /* evaluările */
   const EVL = feEvaluari();
@@ -11322,7 +11313,7 @@ function dgFoiExcel(wb, U) {
       }
     }
     ws.pageSetup.printArea = 'A$1:J$' + r;
-    vhXlsLista(wb, ws, 10, 'EV', 'Evaluarea lucrărilor', vhSubsolInfo(true));
+    vhXlsLista(wb, ws, 10, 'EV', 'Evaluarea lucrărilor');
   }
   /* eșalonarea costurilor */
   const Gm = dgModelGrafic(M);
@@ -11351,7 +11342,7 @@ function dgFoiExcel(wb, U) {
     const rTot = r; r += 2;
     for (let a = 0; a * 12 < n; a++) { put(ws, 'B' + r, 'Total anul ' + (a + 1), { font: F({ bold: true }) }); put(ws, col(1) + r, { formula: 'SUM(' + col(a * 12 + 1) + rTot + ':' + col(Math.min(n, a * 12 + 12)) + rTot + ')', result: r2(Gm.sum.slice(a * 12 + 1, Math.min(n, a * 12 + 12) + 1).reduce((x, y) => x + y, 0)) }, { font: F({ bold: true }), nf: NF }); r++; }
     ws.pageSetup.printArea = 'A$1:' + ult + '$' + r;
-    vhXlsLista(wb, ws, n + 3, 'GR', 'Eșalonarea costurilor', vhSubsolInfo(true));
+    vhXlsLista(wb, ws, n + 3, 'GR', 'Eșalonarea costurilor');
   }
 }
 
@@ -11740,7 +11731,7 @@ function f5Docx(L) {
   const Wa = sig ? [1250, 3705, 3100, 1300] : [1250, 4205, 3900], Dr = { c: 'r' };
   const antet = tbl(Wa, 0, `<w:tr>${tc(Wa[0], Pp(R('Formularul', 18, 0, VH.text), C) + Pp(R('F5', 40, 1, VH.text), C), 'center', VH.verde)}${tc(Wa[1], [R('Obiectiv:', 18, 0, '565B5F'), R(A.obiectiv, 24, 1), A.adresa ? R(A.adresa, 20) : ''].filter(Boolean).map((x) => Pp(x, { pp: '<w:ind w:left="170"/>' })).join(''))}${tc(Wa[2], [R('Proiectant:', 18, 0, '565B5F'), R(A.proiectantScurt || A.proiectant, 24, 1), A.inregistrare ? R(A.inregistrare, 20) : ''].filter(Boolean).map((x) => Pp(x, Dr)).join(''))}${sig ? tc(Wa[3], poza) : ''}</w:tr>`) + gol;
   const subsol = Pp(R('PRECIZARE:', 18, 1)) + VH_PREC.F5.map((t) => Pp(R(t, 18, 0, '565B5F'))).join('')
-    + `<w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="12" w:space="4" w:color="${VH.verde}"/></w:pBdr><w:tabs><w:tab w:val="center" w:pos="4677"/><w:tab w:val="right" w:pos="9355"/></w:tabs><w:spacing w:before="120"/></w:pPr>${R('Formularul F5', 16, 0, '565B5F')}<w:r><w:tab/></w:r>${R(vhSubsolInfo(true), 16, 0, '565B5F')}<w:r><w:tab/></w:r>${R('Pagina ', 16, 0, '565B5F')}<w:fldSimple w:instr=" PAGE ">${R('1', 16, 0, '565B5F')}</w:fldSimple>${R(' din ', 16, 0, '565B5F')}<w:fldSimple w:instr=" NUMPAGES ">${R('1', 16, 0, '565B5F')}</w:fldSimple></w:p>`;
+    + `<w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="12" w:space="4" w:color="${VH.verde}"/></w:pBdr><w:tabs><w:tab w:val="right" w:pos="9355"/></w:tabs><w:spacing w:before="120"/></w:pPr>${R('Formularul F5', 16, 0, '565B5F')}<w:r><w:tab/></w:r>${R('Pagina ', 16, 0, '565B5F')}<w:fldSimple w:instr=" PAGE ">${R('1', 16, 0, '565B5F')}</w:fldSimple>${R(' din ', 16, 0, '565B5F')}<w:fldSimple w:instr=" NUMPAGES ">${R('1', 16, 0, '565B5F')}</w:fldSimple></w:p>`;
   const T0 = 'application/vnd.openxmlformats-officedocument.wordprocessingml.', RL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
   return f5Zip([
     ['[Content_Types].xml', H + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="${T0}document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${T0}styles+xml"/><Override PartName="/word/header1.xml" ContentType="${T0}header+xml"/><Override PartName="/word/footer1.xml" ContentType="${T0}footer+xml"/></Types>`],
@@ -12180,7 +12171,7 @@ async function expLibPdf() {
 /* paginile czpg ale unui HTML de tipar, fiecare cu foaia ei (portret / vedere) */
 function expPagini(html, ctx) {
   const t = document.createElement('template'); t.innerHTML = html;
-  return [...t.content.children].filter((el) => el.textContent.trim()).map((el) => ({ html: el.outerHTML, pag: el.classList.contains('l') ? (ctx === 'dg' ? 'czdgl' : 'czl') : (ctx === 'dg' ? 'czdg' : 'czp'), gr: ctx === 'dg' && el.classList.contains('l'), ss: el.dataset.ss || '', mij: el.dataset.ss ? vhSubsolInfo(true) : '' }));
+  return [...t.content.children].filter((el) => el.textContent.trim()).map((el) => ({ html: el.outerHTML, pag: el.classList.contains('l') ? (ctx === 'dg' ? 'czdgl' : 'czl') : (ctx === 'dg' ? 'czdg' : 'czp'), gr: ctx === 'dg' && el.classList.contains('l'), ss: el.dataset.ss || '' }));
 }
 /* ---------- desenarea vectorială: textul, liniile și fundalurile unei pagini, citite din pagina așezată de browser ---------- */
 const XV_FAM = (f) => (/^\s*["']?IBM Plex/i.test(f) ? 'Plex' : 'Inter');
@@ -12420,15 +12411,15 @@ async function expPdf(docs, stop) {
         }
         xvPagina(S0, cl, x, yy, sus, H + 6, p.din || p.rupt ? [p.din ? hTh : -2, hTh + p.b - p.a + 0.5] : null);
         cl.remove();
-        const scrie = (t, fam, cul, bx, by, al) => { const F = { fam, g: 400, it: false, css: fam }, fs = 8, kf = xvFont(S0, fam, 400, false), l = Math.max(0, xvLat(S0, kf, t)) * fs; xvText(S0, t, al === 'r' ? bx - l : al === 'c' ? bx - l / 2 : bx, by, null, fs, F, cul); };
+        const scrie = (t, fam, cul, bx, by, al) => { const F = { fam, g: 400, it: false, css: fam }, fs = 8, kf = xvFont(S0, fam, 400, false), l = Math.max(0, xvLat(S0, kf, t)) * fs; xvText(S0, t, al === 'r' ? bx - l : bx, by, null, fs, F, cul); };
         const pg = 'agina ' + (k + 1) + ' din ' + n;
         if (d.subsol) {
           const fy = (ph - S.m[2]) * 72 + 7 + 7.6; scrie(d.subsol, 'Inter', [91, 97, 107, 1], x, fy); scrie('p' + pg, 'Inter', [91, 97, 107, 1], x + W * PT, fy, 'r');
         }
-        if (d.ss) {   // formularele F1–F6: linia verde, formularul, faza cu revizia și pagina
+        if (d.ss) {   // formularele F1–F6: linia verde, formularul și pagina
           const G = d.pag === 'czp' ? VH_PAG.p : d.pag === 'czdg' ? VH_PAG.dg : VH_PAG.l, lw = (G.w || W) * PT, fx = x + G.st * PT, fy = (ph - S.m[2]) * 72 + 6, cg = [86, 91, 95, 1];
           pdf.setFillColor(69, 185, 124); pdf.rect(fx, fy, lw, 1.5, 'F');
-          scrie(d.ss, 'Plex', cg, fx, fy + 11.9); scrie(d.mij || '', 'Plex', cg, fx + lw / 2, fy + 11.9, 'c'); scrie('P' + pg, 'Plex', cg, fx + lw, fy + 11.9, 'r');
+          scrie(d.ss, 'Plex', cg, fx, fy + 11.9); scrie('P' + pg, 'Plex', cg, fx + lw, fy + 11.9, 'r');
         }
         if (k % 4 === 3) await new Promise((r) => setTimeout(r, 0));
       }
@@ -12554,7 +12545,7 @@ function expPlan(k, vari, vals) {
       for (const L of expListe(t)) {
         const n = L.nume.replace(/\.json$/i, '');
         const pret = (o) => { o.setari = Object.assign({}, o.setari, { f3FaraPreturi: !cu }); return o; };
-        if (K.has('pdf:f3')) add('F3 - ' + n + suf + '.pdf', async () => { const o = pret(await expCitesteLista(L)); const r = expCuLista(o, L.nume, () => ({ h: renderF3(false), s: 'Formularul F3, ' + vhScurt(P.antet.categorie, 60) })); return expPdf([{ html: r.h, pag: 'f3', ss: r.s, mij: vhSubsolInfo(true) }], expStop); });
+        if (K.has('pdf:f3')) add('F3 - ' + n + suf + '.pdf', async () => { const o = pret(await expCitesteLista(L)); const r = expCuLista(o, L.nume, () => ({ h: renderF3(false), s: 'Formularul F3, ' + vhScurt(P.antet.categorie, 60) })); return expPdf([{ html: r.h, pag: 'f3', ss: r.s }], expStop); });
         if (K.has('pdf:ant') && antAici) add('Antemasuratoare - ' + n + rs + czElSuf(t) + '.pdf', async () => {
           const o = await expCitesteLista(L);
           const r = expCuLista(o, L.nume, () => ({ h: renderAnt(), s: ['Antemăsurătoare', (P.antet.categorie || '').trim()].filter(Boolean).join(' · ') }));
