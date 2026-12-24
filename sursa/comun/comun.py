@@ -11,9 +11,11 @@ font = lambda n: 'data:font/woff2;base64,' + base64.b64encode((AICI / 'fonts' / 
 
 def css():
     t = citeste('comun.css')
-    for loc, f in (('__INTER_LATIN__', 'inter-latin'), ('__INTER_RO__', 'inter-ro'), ('__MONO_LATIN__', 'geist-mono-latin'), ('__MONO_RO__', 'geist-mono-ro')):   # Inter; Geist Mono (OFL): textul secundar din tema închisă
+    for loc, f in (('__INTER_LATIN__', 'inter-latin'), ('__INTER_RO__', 'inter-ro'), ('__MONO_LATIN__', 'geist-mono-latin'), ('__MONO_RO__', 'geist-mono-ro')):   # Inter; Geist Mono (OFL): textul secundar din temele închisă și Sticlă
         assert t.count(loc) == 1, loc
         t = t.replace(loc, font(f + '.woff2'))
+    assert t.count('__STICLA__') == 1
+    t = t.replace('__STICLA__', 'data:image/webp;base64,' + base64.b64encode((AICI / 'fundal-sticla.webp').read_bytes()).decode())   # fundalul temei Sticlă
     return t
 
 

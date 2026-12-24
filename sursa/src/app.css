@@ -7,32 +7,6 @@
 /* ---------- detalii pe teme (doar pe ecran; tipărirea rămâne pe fundal alb) ---------- */
 @media screen{
 :root:not([data-tema="luminos"]) .lg-logo{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 2px 8px rgba(0,0,0,.35)}
-/* tema clasică: paleta de dinainte de dec. 2026 — gri închis, accent portocaliu, „în lucru” portocaliu */
-:root[data-tema="clasic"] .ck.on{background:var(--gr);border-color:var(--gr);color:#0B2A14}
-:root[data-tema="clasic"] .ktr.bine{background:var(--grbg);color:var(--grtx);box-shadow:none}
-:root[data-tema="clasic"] .t td .psel.p-med,:root[data-tema="clasic"] .cb-p .pr.p-med{color:var(--p-med)}
-:root[data-tema="clasic"] .kseg i.ok{background:var(--gr)} :root[data-tema="clasic"] .lg.ok::before{background:var(--gr)}
-/* clasică = culorile exacte de dinainte: fără contururi pe etichete, fără nuanțe de portocaliu transparent, fără insigne pline */
-:root[data-tema="clasic"] .chip,:root[data-tema="clasic"] .ktr{box-shadow:none}
-:root[data-tema="clasic"] .seg button .bd{background:var(--rdbg);color:var(--rdtx);box-shadow:none}
-:root[data-tema="clasic"] .nout em,:root[data-tema="clasic"] .cb-nou{background:var(--acc)}
-:root[data-tema="clasic"] .eyebrow{color:var(--mut)}
-:root[data-tema="clasic"] .sg-h::before{display:none}
-:root[data-tema="clasic"] .sg-h em{background:none;color:var(--mut2);padding:0}
-:root[data-tema="clasic"] .mbar i,:root[data-tema="clasic"] .mbar.am i,:root[data-tema="clasic"] .mbar.rd i,:root[data-tema="clasic"] .prog .tr i,:root[data-tema="clasic"] .pbar i,:root[data-tema="clasic"] .kseg i.ok{background:var(--acc)}
-:root[data-tema="clasic"] .pbar.auto i{background:#7A7A7A} :root[data-tema="clasic"] .pbar.fin i{background:var(--gr)} :root[data-tema="clasic"] .kseg i.ok{background:var(--gr)}
-:root[data-tema="clasic"] :is(.tp2,.ts2) .pnl .cod,:root[data-tema="clasic"] :is(.treg2,.tver) .nrc .cod,:root[data-tema="clasic"] .gln .cod{background:none;padding:0;font-size:16px}
-:root[data-tema="clasic"] .fbar{background:var(--ambg);color:var(--amtx);border-color:#6B501C}
-:root[data-tema="clasic"] .kpi{border-top:3px solid var(--k,var(--acc))}
-:root[data-tema="clasic"] .kpi:hover{border-color:var(--line2);border-top-color:var(--k,var(--acc))}
-:root[data-tema="clasic"] .kpi[data-k="p"]{--k:var(--acc)} :root[data-tema="clasic"] .kpi[data-k="d"]{--k:var(--or)}
-:root[data-tema="clasic"] .kpi[data-k="i"]{--k:var(--rd)} :root[data-tema="clasic"] .kpi[data-k="i0"]{--k:var(--gr)} :root[data-tema="clasic"] .kpi[data-k="s"]{--k:var(--am)}
-:root[data-tema="clasic"] .k-l{text-transform:uppercase;letter-spacing:.07em;font-size:11.5px}
-:root[data-tema="clasic"] .kpi .k-viz{color:var(--k,var(--acc))}
-:root[data-tema="clasic"] .kspark stop:first-child{stop-opacity:.12}
-:root[data-tema="clasic"] .kbars span{background:#262626} :root[data-tema="clasic"] .kbars span.we{background:#1F1F1F}
-:root[data-tema="clasic"] .kbars i{background:#8A6A1E} :root[data-tema="clasic"] .kbars span.az i{background:var(--am)}
-:root[data-tema="clasic"] .kdays b.az{color:var(--am)}
 }
 html.tema-anim,html.tema-anim *{transition:background-color .25s ease,border-color .25s ease,color .2s ease,box-shadow .25s ease!important}
 *{box-sizing:border-box}
@@ -1204,91 +1178,102 @@ body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage
 /* ---------- Tema închisă: fundal carbon (hexagoane, lumină de sus, estompare în jos), meniu negru, carduri puțin transparente ---------- */
 /* Doar pe ecran. Fundalul stă pe body, iar conținutul derulează în main, deci modelul rămâne pe loc. */
 @media screen{
-:root[data-tema="inchis"] body{background:var(--carbon)}
-:root[data-tema="inchis"] :is(.card,.kpi,.tw,.gant){background:rgba(30,34,40,.62)}
-:root[data-tema="inchis"] .gant .gp{background:transparent}   /* lasă să se vadă linia de azi și weekendurile */
+:root:is([data-tema="inchis"],[data-tema="sticla"]) body{background:var(--fund)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.card,.kpi,.tw,.gant){background:rgba(30,34,40,.62)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .gant .gp{background:transparent}   /* lasă să se vadă linia de azi și weekendurile */
 }
 
-/* ---------- Tema închisă: carduri în două straturi (panou mare + fișă în interior), muchie luminoasă sus, text secundar monospațiat ---------- */
+/* ---------- Temele închisă și Sticlă: carduri în două straturi (panou mare + fișă în interior), muchie luminoasă sus, text secundar monospațiat ---------- */
 .k-in,.lst{display:contents} .ch-i{display:none}   /* în celelalte teme straturile nu există */
 @media screen{
-:root[data-tema="inchis"]{
-  --fis:linear-gradient(180deg,rgba(33,37,42,.82),rgba(19,22,26,.80)); --fissh:inset 0 1px 0 rgba(255,255,255,.085),0 2px 6px rgba(0,0,0,.35); --fisl:rgba(255,255,255,.085)}
-:root[data-tema="inchis"] :is(.card,.kpi,.tw,.gant,.fd){background:var(--pan);border-color:rgba(255,255,255,.075);border-radius:20px;box-shadow:var(--pansh)}
-:root[data-tema="inchis"] .card{padding:18px}
-:root[data-tema="inchis"] .kpi{padding:8px}
-:root[data-tema="inchis"] .kpi:hover{border-color:rgba(255,255,255,.16)}
-:root[data-tema="inchis"] .k-h{padding:5px 6px 9px 10px}
-:root[data-tema="inchis"] .k-l{color:var(--tx2)}
-:root[data-tema="inchis"] .k-in{display:block;padding:14px 14px 12px;margin-top:auto}
-:root[data-tema="inchis"] :is(.k-in,.lst,.pu){background:var(--fis);border:1px solid var(--fisl);border-radius:14px;box-shadow:var(--fissh)}
-:root[data-tema="inchis"] .lst{display:block;overflow:hidden}
-:root[data-tema="inchis"] .lst>:is(.sr,.prow){margin:0;padding:10px 14px;border-radius:0;border-top:1px dashed rgba(255,255,255,.10)}
-:root[data-tema="inchis"] .lst>:is(.sr,.prow):first-child{border-top:0}
-:root[data-tema="inchis"] .lst>:is(.sr,.prow):hover{background:rgba(255,255,255,.035)}
-:root[data-tema="inchis"] .pu{margin:0 0 10px;padding:13px 14px;transition:border-color .15s}
-:root[data-tema="inchis"] .pu:last-child{margin-bottom:0}
-:root[data-tema="inchis"] .pu:hover{border-color:rgba(255,255,255,.18);background:var(--fis)}
-:root[data-tema="inchis"] .pu-s{margin-top:11px;padding-top:9px;border-top:1px dashed rgba(255,255,255,.10)}
-:root[data-tema="inchis"] .ch-i{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;color:var(--tx);background:linear-gradient(180deg,#30353B,#1A1D21);border:1px solid rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 8px rgba(0,0,0,.45)}
-:root[data-tema="inchis"] .ch-i svg{width:17px;height:17px}
-:root[data-tema="inchis"] .ch .cnt{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);color:var(--tx2)}
-:root[data-tema="inchis"] :is(.sr-n small,.pu-s,.k-n,.k-n .lg,.k-v span,.ch>.mut,.sr-d .zl){font-family:var(--mono);font-size:11.5px;letter-spacing:-.02em;font-feature-settings:normal}
-:root[data-tema="inchis"] .chip{background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%)}
-:root[data-tema="inchis"] .btn:not(.ghost){border-radius:999px}
-:root[data-tema="inchis"] .btn:not(.pri,.sec,.wa,.ghost,.on){background:linear-gradient(180deg,#2B3036,#191C20);border-color:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 2px 6px rgba(0,0,0,.35)}
-:root[data-tema="inchis"] .btn:not(.pri,.sec,.wa,.ghost,.on):hover{background:linear-gradient(180deg,#353B42,#20242A);border-color:rgba(255,255,255,.18)}
-:root[data-tema="inchis"] .btn:not(.pri,.sec,.wa,.ghost,.on).danger:hover{background:var(--rdbg);border-color:var(--rdl)}
-:root[data-tema="inchis"] .btn:not(.ghost):focus-visible{box-shadow:var(--ring);border-color:var(--acc3)}
-:root[data-tema="inchis"] .btn:not(.ghost):disabled{box-shadow:none}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.card,.kpi,.tw,.gant,.fd){background:var(--pan);border-color:var(--panl);border-radius:20px;box-shadow:var(--pansh)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .card{padding:18px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .kpi{padding:8px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .kpi:hover{border-color:rgba(255,255,255,.16)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .k-h{padding:5px 6px 9px 10px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .k-l{color:var(--tx2)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .k-in{display:block;padding:14px 14px 12px;margin-top:auto}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.k-in,.lst,.pu){background:var(--fis);border:1px solid var(--fisl);border-radius:14px;box-shadow:var(--fissh)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .lst{display:block;overflow:hidden}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .lst>:is(.sr,.prow){margin:0;padding:10px 14px;border-radius:0;border-top:1px dashed rgba(255,255,255,.10)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .lst>:is(.sr,.prow):first-child{border-top:0}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .lst>:is(.sr,.prow):hover{background:rgba(255,255,255,.035)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .pu{margin:0 0 10px;padding:13px 14px;transition:border-color .15s}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .pu:last-child{margin-bottom:0}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .pu:hover{border-color:rgba(255,255,255,.18);background:var(--fis)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .pu-s{margin-top:11px;padding-top:9px;border-top:1px dashed rgba(255,255,255,.10)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .ch-i{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;color:var(--tx);background:var(--ico);border:1px solid rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 8px rgba(0,0,0,.45)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .ch-i svg{width:17px;height:17px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .ch .cnt{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);color:var(--tx2)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.sr-n small,.pu-s,.k-n,.k-n .lg,.k-v span,.ch>.mut,.sr-d .zl){font-family:var(--mono);font-size:11.5px;letter-spacing:-.02em;font-feature-settings:normal}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .chip{background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .btn:not(.ghost){border-radius:999px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .btn:not(.pri,.sec,.wa,.ghost,.on){background:var(--but);border-color:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 2px 6px rgba(0,0,0,.35)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .btn:not(.pri,.sec,.wa,.ghost,.on):hover{background:var(--buth);border-color:rgba(255,255,255,.18)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .btn:not(.pri,.sec,.wa,.ghost,.on).danger:hover{background:var(--rdbg);border-color:var(--rdl)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .btn:not(.ghost):focus-visible{box-shadow:var(--ring);border-color:var(--acc3)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .btn:not(.ghost):disabled{box-shadow:none}
 }
 
 /* ferestrele (fișa proiectului, fișa sarcinii, panoul de editare, dialogurile): aceleași două straturi, dar opace, fiindcă stau peste pagină */
 @media screen{
-:root[data-tema="inchis"]{--punct:1px dashed rgba(255,255,255,.10)}
-:root[data-tema="inchis"] :is(.fw,#drawer,.mb){background:var(--fer);border-color:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 30px 80px rgba(0,0,0,.65)}
-:root[data-tema="inchis"] :is(.fw,.mb){border-radius:22px}
-:root[data-tema="inchis"] .paper .ch-i{display:none} :root[data-tema="inchis"] .dark-r .paper .ch-i{display:grid}   /* raportul alb (PDF) rămâne fără pictogramă */
-:root[data-tema="inchis"] .fw>.rtools{background:#21252A;border-bottom-color:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.10);padding:12px 14px 12px 18px}
-:root[data-tema="inchis"] #fisa .tf,:root[data-tema="inchis"] #fisa .dark-r .paper{background:none;border-top:0;padding:24px 20px 22px}
-:root[data-tema="inchis"] :is(.tf-h,.dark-r .rh)>.ch-i,:root[data-tema="inchis"] .dh>.ch-i{width:42px;height:42px;border-radius:13px}
-:root[data-tema="inchis"] :is(.tf-h,.dark-r .rh){justify-content:flex-start;gap:14px} :root[data-tema="inchis"] .dark-r .rh>.ch-i{align-self:flex-start;margin-top:2px} :root[data-tema="inchis"] .dark-r .rh{margin-bottom:18px} :root[data-tema="inchis"] .tf-tit,:root[data-tema="inchis"] .dark-r .rh>.ch-i+div{flex:1;min-width:0}
-:root[data-tema="inchis"] :is(.fw .on-rez,.fw .doc-rez,.fw .an-rez,.tf-prog,.tf-grid,.dark-r .rk,.dark-r table.r,.db-body){background:var(--fis);border:1px solid var(--fisl);border-radius:16px;box-shadow:var(--fissh)}
-:root[data-tema="inchis"] .fw :is(.on-rez,.doc-rez,.an-rez){margin:14px 20px 0;padding:14px 16px}
-:root[data-tema="inchis"] .on-t th{border-bottom-color:rgba(255,255,255,.08)} :root[data-tema="inchis"] .on-t td{border-bottom:var(--punct)} :root[data-tema="inchis"] .on-t tr:last-child td{border-bottom:0} :root[data-tema="inchis"] .on-t tr[data-act]:hover td{background:rgba(255,255,255,.035)}
-:root[data-tema="inchis"] .dark-r .rk div{border-left:var(--punct);padding:12px 16px} :root[data-tema="inchis"] .dark-r .rk div:first-child{border-left:0}
-:root[data-tema="inchis"] .dark-r .robs,:root[data-tema="inchis"] .tf-obs{background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.20);border-radius:14px;padding:12px 16px}
-:root[data-tema="inchis"] .dark-r .paper h2{margin:20px 2px 10px}
-:root[data-tema="inchis"] .dark-r table.r{border-collapse:separate;border-spacing:0;margin-bottom:6px}
-:root[data-tema="inchis"] .dark-r .r th{background:none;padding:11px 14px;border-bottom-color:rgba(255,255,255,.08)}
-:root[data-tema="inchis"] .dark-r .r td{padding:10px 14px;border-bottom:var(--punct)} :root[data-tema="inchis"] .dark-r .r tbody:last-child>tr:last-child td{border-bottom:0}
-:root[data-tema="inchis"] .dark-r .r tbody tr:nth-child(even) td{background:none}
-:root[data-tema="inchis"] .tf-prog{margin-top:22px} :root[data-tema="inchis"] .tf-grid{margin-top:14px}
-:root[data-tema="inchis"] .tf-grid>div{border-right:var(--punct);border-bottom:var(--punct)}
-:root[data-tema="inchis"] .tf-grid>div:nth-child(3n){border-right:0} :root[data-tema="inchis"] .tf-grid>div:nth-last-child(-n+3){border-bottom:0}
-:root[data-tema="inchis"] .tf-stare{background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%)}
-:root[data-tema="inchis"] :is(.tf-din,.tf-timp b,.tf-pr,.dark-r .rh .s,.dark-r .rh .gen,.on-c span,.fw>.rtools .mut){font-family:var(--mono);font-size:12px;letter-spacing:-.02em;font-feature-settings:normal}
-:root[data-tema="inchis"] #drawer{border-radius:22px}
-:root[data-tema="inchis"] .dh{padding:18px 20px 14px;align-items:center} :root[data-tema="inchis"] .dh .x{align-self:flex-start}
-:root[data-tema="inchis"] .db-body{margin:0 10px;padding:4px 16px 20px}
-:root[data-tema="inchis"] .df{background:none;border-top:0;padding:14px 20px 16px}
-:root[data-tema="inchis"] .ds{border-top:var(--punct)}
-:root[data-tema="inchis"] :is(#drawer,.mb) .in{border-radius:12px;border-color:rgba(255,255,255,.10);background-color:#111417;box-shadow:inset 0 1px 3px rgba(0,0,0,.45)}
-:root[data-tema="inchis"] :is(#drawer,.mb) .in:focus{border-color:var(--acc3);box-shadow:var(--ring)}
-:root[data-tema="inchis"] .stseg span{border-radius:999px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]){--punct:1px dashed rgba(255,255,255,.10)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.fw,#drawer,.mb){background:var(--fer);border-color:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 30px 80px rgba(0,0,0,.65)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.fw,.mb){border-radius:22px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .paper .ch-i{display:none} :root:is([data-tema="inchis"],[data-tema="sticla"]) .dark-r .paper .ch-i{display:grid}   /* raportul alb (PDF) rămâne fără pictogramă */
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .fw>.rtools{background:var(--frb);border-bottom-color:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.10);padding:12px 14px 12px 18px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) #fisa .tf,:root:is([data-tema="inchis"],[data-tema="sticla"]) #fisa .dark-r .paper{background:none;border-top:0;padding:24px 20px 22px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.tf-h,.dark-r .rh)>.ch-i,:root:is([data-tema="inchis"],[data-tema="sticla"]) .dh>.ch-i{width:42px;height:42px;border-radius:13px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.tf-h,.dark-r .rh){justify-content:flex-start;gap:14px} :root:is([data-tema="inchis"],[data-tema="sticla"]) .dark-r .rh>.ch-i{align-self:flex-start;margin-top:2px} :root:is([data-tema="inchis"],[data-tema="sticla"]) .dark-r .rh{margin-bottom:18px} :root:is([data-tema="inchis"],[data-tema="sticla"]) .tf-tit,:root:is([data-tema="inchis"],[data-tema="sticla"]) .dark-r .rh>.ch-i+div{flex:1;min-width:0}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.fw .on-rez,.fw .doc-rez,.fw .an-rez,.tf-prog,.tf-grid,.dark-r .rk,.dark-r table.r,.db-body){background:var(--fis);border:1px solid var(--fisl);border-radius:16px;box-shadow:var(--fissh)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .fw :is(.on-rez,.doc-rez,.an-rez){margin:14px 20px 0;padding:14px 16px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .on-t th{border-bottom-color:rgba(255,255,255,.08)} :root:is([data-tema="inchis"],[data-tema="sticla"]) .on-t td{border-bottom:var(--punct)} :root:is([data-tema="inchis"],[data-tema="sticla"]) .on-t tr:last-child td{border-bottom:0} :root:is([data-tema="inchis"],[data-tema="sticla"]) .on-t tr[data-act]:hover td{background:rgba(255,255,255,.035)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .dark-r .rk div{border-left:var(--punct);padding:12px 16px} :root:is([data-tema="inchis"],[data-tema="sticla"]) .dark-r .rk div:first-child{border-left:0}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .dark-r .robs,:root:is([data-tema="inchis"],[data-tema="sticla"]) .tf-obs{background:rgba(45,212,191,.07);border:1px solid rgba(45,212,191,.20);border-radius:14px;padding:12px 16px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .dark-r .paper h2{margin:20px 2px 10px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .dark-r table.r{border-collapse:separate;border-spacing:0;margin-bottom:6px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .dark-r .r th{background:none;padding:11px 14px;border-bottom-color:rgba(255,255,255,.08)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .dark-r .r td{padding:10px 14px;border-bottom:var(--punct)} :root:is([data-tema="inchis"],[data-tema="sticla"]) .dark-r .r tbody:last-child>tr:last-child td{border-bottom:0}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .dark-r .r tbody tr:nth-child(even) td{background:none}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .tf-prog{margin-top:22px} :root:is([data-tema="inchis"],[data-tema="sticla"]) .tf-grid{margin-top:14px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .tf-grid>div{border-right:var(--punct);border-bottom:var(--punct)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .tf-grid>div:nth-child(3n){border-right:0} :root:is([data-tema="inchis"],[data-tema="sticla"]) .tf-grid>div:nth-last-child(-n+3){border-bottom:0}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .tf-stare{background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.tf-din,.tf-timp b,.tf-pr,.dark-r .rh .s,.dark-r .rh .gen,.on-c span,.fw>.rtools .mut){font-family:var(--mono);font-size:12px;letter-spacing:-.02em;font-feature-settings:normal}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) #drawer{border-radius:22px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .dh{padding:18px 20px 14px;align-items:center} :root:is([data-tema="inchis"],[data-tema="sticla"]) .dh .x{align-self:flex-start}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .db-body{margin:0 10px;padding:4px 16px 20px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .df{background:none;border-top:0;padding:14px 20px 16px}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .ds{border-top:var(--punct)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(#drawer,.mb) .in{border-radius:12px;border-color:rgba(255,255,255,.10);background-color:var(--camp);box-shadow:inset 0 1px 3px rgba(0,0,0,.45)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(#drawer,.mb) .in:focus{border-color:var(--acc3);box-shadow:var(--ring)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .stseg span{border-radius:999px}
 }
 @media (max-width:760px){
-  :root[data-tema="inchis"] #drawer{border-radius:0} :root[data-tema="inchis"] #fisa .tf,:root[data-tema="inchis"] #fisa .dark-r .paper{padding:16px 10px} :root[data-tema="inchis"] .fw{border-radius:16px} :root[data-tema="inchis"] .fw :is(.on-rez,.doc-rez,.an-rez){margin:10px 10px 0}
-  :root[data-tema="inchis"] .fw>.rtools{padding:10px 48px 10px 12px}
-  :root[data-tema="inchis"] .tf-h>.ch-i,:root[data-tema="inchis"] .dark-r .paper .ch-i{display:none} :root[data-tema="inchis"] .fw .on-rez{overflow-x:auto}
-  :root[data-tema="inchis"] .db-body{margin:0 6px;padding:2px 10px 16px} :root[data-tema="inchis"] #drawer .r3{gap:8px} :root[data-tema="inchis"] #drawer .r3 .in{padding-left:8px;font-size:13px} :root[data-tema="inchis"] #drawer .r3 .dw .in{padding-right:26px} :root[data-tema="inchis"] .stseg span{border-radius:12px}
-  :root[data-tema="inchis"] .tf-grid>div:nth-child(n){border-right:var(--punct);border-bottom:var(--punct)} :root[data-tema="inchis"] .tf-grid>div:nth-child(2n){border-right:0} :root[data-tema="inchis"] .tf-grid>div:nth-last-child(-n+2){border-bottom:0}
+  :root:is([data-tema="inchis"],[data-tema="sticla"]) #drawer{border-radius:0} :root:is([data-tema="inchis"],[data-tema="sticla"]) #fisa .tf,:root:is([data-tema="inchis"],[data-tema="sticla"]) #fisa .dark-r .paper{padding:16px 10px} :root:is([data-tema="inchis"],[data-tema="sticla"]) .fw{border-radius:16px} :root:is([data-tema="inchis"],[data-tema="sticla"]) .fw :is(.on-rez,.doc-rez,.an-rez){margin:10px 10px 0}
+  :root:is([data-tema="inchis"],[data-tema="sticla"]) .fw>.rtools{padding:10px 48px 10px 12px}
+  :root:is([data-tema="inchis"],[data-tema="sticla"]) .tf-h>.ch-i,:root:is([data-tema="inchis"],[data-tema="sticla"]) .dark-r .paper .ch-i{display:none} :root:is([data-tema="inchis"],[data-tema="sticla"]) .fw .on-rez{overflow-x:auto}
+  :root:is([data-tema="inchis"],[data-tema="sticla"]) .db-body{margin:0 6px;padding:2px 10px 16px} :root:is([data-tema="inchis"],[data-tema="sticla"]) #drawer .r3{gap:8px} :root:is([data-tema="inchis"],[data-tema="sticla"]) #drawer .r3 .in{padding-left:8px;font-size:13px} :root:is([data-tema="inchis"],[data-tema="sticla"]) #drawer .r3 .dw .in{padding-right:26px} :root:is([data-tema="inchis"],[data-tema="sticla"]) .stseg span{border-radius:12px}
+  :root:is([data-tema="inchis"],[data-tema="sticla"]) .tf-grid>div:nth-child(n){border-right:var(--punct);border-bottom:var(--punct)} :root:is([data-tema="inchis"],[data-tema="sticla"]) .tf-grid>div:nth-child(2n){border-right:0} :root:is([data-tema="inchis"],[data-tema="sticla"]) .tf-grid>div:nth-last-child(-n+2){border-bottom:0}
 }
 
 /* Sarcini, Program și Registru proiecte: panoul puțin mai transparent decât celelalte (cerut de user) */
 @media screen{
-:root[data-tema="inchis"] .tw:has(>:is(.ts2,.treg2,.tver)),:root[data-tema="inchis"] :is(.gant,.fd){background:linear-gradient(180deg,rgba(38,42,48,.46),rgba(20,23,27,.40) 45%,rgba(15,17,20,.42))}
-:root[data-tema="inchis"] :is(.ts2,.treg2,.tver) th,:root[data-tema="inchis"] .ts2 tr.grp td,:root[data-tema="inchis"] .treg2 tr.ry td{background:rgba(26,30,36,.5)}
-:root[data-tema="inchis"] .vcard{background:var(--pan);border-color:rgba(255,255,255,.075);border-radius:16px;box-shadow:var(--pansh)}
-:root[data-tema="inchis"] .vcard:hover{border-color:rgba(255,255,255,.16)} :root[data-tema="inchis"] .vcard.on{border-color:var(--acc3);box-shadow:var(--ring)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .tw:has(>:is(.ts2,.treg2,.tver)),:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.gant,.fd){background:var(--pant)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) :is(.ts2,.treg2,.tver) th,:root:is([data-tema="inchis"],[data-tema="sticla"]) .ts2 tr.grp td,:root:is([data-tema="inchis"],[data-tema="sticla"]) .treg2 tr.ry td{background:var(--capt)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .vcard{background:var(--pan);border-color:var(--panl);border-radius:16px;box-shadow:var(--pansh)}
+:root:is([data-tema="inchis"],[data-tema="sticla"]) .vcard:hover{border-color:rgba(255,255,255,.16)} :root:is([data-tema="inchis"],[data-tema="sticla"]) .vcard.on{border-color:var(--acc3);box-shadow:var(--ring)}
 }
+
+/* ---------- Tema Sticlă: ce are în plus față de tema închisă (culorile, fundalul și colțurile tăiate sunt în comun.css) ---------- */
+@media screen{
+:root[data-tema="sticla"] :is(.card,.kpi,.tw,.gant,.vcard,.lg-c){backdrop-filter:blur(16px) saturate(1.5) brightness(1.12)}
+:root[data-tema="sticla"] .lg-c{background:var(--pan);border-color:var(--panl);box-shadow:var(--pansh)}
+:root[data-tema="sticla"] .kpi .k-in{border-radius:12px}
+:root[data-tema="sticla"] .ch-i{color:#fff;border-color:rgba(190,228,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 18px rgba(77,184,255,.28)}
+:root[data-tema="sticla"] :is(#scrim,#fisa,#modal){backdrop-filter:blur(12px)}
+:root[data-tema="sticla"] body.cu-fisa #scrim{backdrop-filter:none}
+:root[data-tema="sticla"] #drawer{backdrop-filter:blur(24px)}
+:root[data-tema="sticla"] .btn:not(.ghost){border-radius:9px}
+}
+@supports (corner-shape:bevel){ @media screen{ :root[data-tema="sticla"] .kpi .k-in{border-bottom-right-radius:20px;corner-shape:round round bevel round} } }

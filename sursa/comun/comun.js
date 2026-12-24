@@ -4,12 +4,12 @@
    ===================================================================== */
 const HQ = (() => {
   const LS_TEMA = 'projecthq.tema', LS_MENIU = 'projecthq.meniu', R = document.documentElement;
-  const TEME = { inchis: '#0A0B0D', luminos: '#F8FAFC', clasic: '#1B1B1B' };   // tema → culoarea barei browserului
+  const TEME = { inchis: '#0A0B0D', luminos: '#F8FAFC', sticla: '#070C12' };   // tema → culoarea barei browserului
   const ia = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const pune = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* fără stocare: ține cât pagina */ } };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  /* ---------- tema: închisă (implicit), luminoasă sau clasică; se ține minte pe fiecare calculator ---------- */
+  /* ---------- tema: închisă (implicit), luminoasă sau Sticlă; se ține minte pe fiecare calculator ---------- */
   const eTema = (t) => Object.prototype.hasOwnProperty.call(TEME, t);
   const tema = () => (eTema(R.dataset.tema) ? R.dataset.tema : 'inchis');
   function temaUI() {
@@ -21,7 +21,8 @@ const HQ = (() => {
     R.classList.add('tema-anim'); R.dataset.tema = t; temaUI();   // .tema-anim are stil doar în Proiecte HH: pe listele lungi din antemăsurători animarea fiecărui element bloca pagina
     setTimeout(() => R.classList.remove('tema-anim'), 320);
   }
-  const t0 = ia(LS_TEMA); R.dataset.tema = eTema(t0) ? t0 : 'inchis';
+  let t0 = ia(LS_TEMA); if (t0 === 'clasic') pune(LS_TEMA, t0 = 'sticla');   // tema clasică a fost înlocuită de Sticlă (dec. 2026)
+  R.dataset.tema = eTema(t0) ? t0 : 'inchis';
   document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('.temasel button[data-tema-v]'); if (b) { alegeTema(b.dataset.temaV); pune(LS_TEMA, tema()); } });
   window.addEventListener('storage', (ev) => { if (ev.key === LS_TEMA) alegeTema(ev.newValue); });   // schimbată în altă filă
   document.addEventListener('DOMContentLoaded', temaUI);
