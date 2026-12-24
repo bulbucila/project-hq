@@ -11355,8 +11355,8 @@ function dgFoiExcel(wb, U) {
     }
     put(ws, 'B' + r, 'TOTAL GENERAL', { font: F({ bold: true }), fill: GRI, bd: bd('medium', 'thin', 'medium', 'medium') });
     for (let k = 1; k <= n + 1; k++) put(ws, col(k) + r, { formula: 'SUM(' + col(k) + r0 + ':' + col(k) + (r - 1) + ')', result: k <= n ? Gm.sum[k] : r2(Gm.tot - Gm.nerep) }, { font: F({ bold: true }), fill: GRI, nf: NF, bd: bd(null, k === n + 1 ? 'medium' : 'thin', 'medium', 'medium') });
-    r += 2;
-    for (let a = 0; a * 12 < n; a++) { put(ws, 'B' + r, 'Total anul ' + (a + 1), { font: F({ bold: true }) }); put(ws, col(1) + r, { formula: 'SUM(' + col(a * 12 + 1) + (r - 2) + ':' + col(Math.min(n, a * 12 + 12)) + (r - 2) + ')', result: r2(Gm.sum.slice(a * 12 + 1, Math.min(n, a * 12 + 12) + 1).reduce((x, y) => x + y, 0)) }, { font: F({ bold: true }), nf: NF }); r++; }
+    const rTot = r; r += 2;
+    for (let a = 0; a * 12 < n; a++) { put(ws, 'B' + r, 'Total anul ' + (a + 1), { font: F({ bold: true }) }); put(ws, col(1) + r, { formula: 'SUM(' + col(a * 12 + 1) + rTot + ':' + col(Math.min(n, a * 12 + 12)) + rTot + ')', result: r2(Gm.sum.slice(a * 12 + 1, Math.min(n, a * 12 + 12) + 1).reduce((x, y) => x + y, 0)) }, { font: F({ bold: true }), nf: NF }); r++; }
     ws.pageSetup.printArea = 'A$1:' + ult + '$' + r;
     vhXlsLista(wb, ws, n + 3, 'GR', 'Eșalonarea costurilor', vhSubsolInfo(true));
   }
