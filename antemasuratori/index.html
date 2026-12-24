@@ -670,16 +670,8 @@
   .czd.dgd .ach-dn { display: flex; align-items: baseline; gap: 6px; } .czd.dgd .ach-dn .d { flex: 1; } .czd.dgd .ach-dn .q { min-width: 44px; text-align: right; } .czd.dgd .ach-dn .u { min-width: 34px; }
   .czd.dgd .dgm tr.ach-sp td { height: 8px; }
   .czd.dgd .dgm tr.ach-eur td { border: none; font-style: italic; color: #333; } .czd.dgd .dgm tr.ach-eur td:first-child { text-align: right; }
-  .czd.dgd.gr { font-size: 7.5pt; } .czd.dgd.gr .gr-a { display: flex; justify-content: space-between; font-weight: 700; }
-  .czd.dgd .dgm.grm td { padding: 1px 2px; font-size: 7pt; } .czd.dgd .dgm.grm td.tx { font-size: 7.5pt; }
-  .czd.dgd .dgm.grm td.gm.on { background: #DDEBF7; }
-  .czd.dgd .dgm.grm td.tx:first-child { white-space: normal; }
   .czd.dgd .dgm tr.dgtt td.c:first-child { text-align: center; }
   .dv-main .cz-wrap { overflow-x: auto; }
-  .czd.dgd.ed .dgm.grm td.gm { cursor: crosshair; } .czd.dgd.ed .dgm.grm td.gm.pnt { background: #9DC3E6; }
-  .czd.dgd.ed .dgm.grm tr.nerep td.tx { background: #FFF4E5; }
-  .czd.dgd .gr-w { display: block; color: #B45309; font-size: 7pt; font-style: italic; }
-  .czd.dgd table.gr-ani { margin-top: 8px; border-collapse: collapse; } .czd.dgd table.gr-ani td { padding: 1px 8px 1px 0; font-weight: 700; text-align: right; } .czd.dgd table.gr-ani td:first-child { text-align: left; } .czd.dgd table.gr-ani tr.w td { color: #B45309; }
   .paper.czp { width: 210mm; padding: 0.16in 0.24in 0.16in 0.44in; }
   .paper.czl { width: 297mm; padding: 0.4in 0.42in 0.51in 0.42in; }
   .paper.czl.ed { width: max-content; }
@@ -1330,9 +1322,40 @@ tr:hover > td > input.cz-src, input.cz-src:focus { background-image: url("data:i
 .gr-f6b { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; max-width: 1240px; margin: 0 auto 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; color: var(--tx2); }
 .gr-f6b.on { border-color: color-mix(in srgb, var(--acc) 45%, var(--line)); background: color-mix(in srgb, var(--acc) 7%, transparent); }
 .gr-f6b > span { flex: 1 1 380px; }
-.czd.gr.ed tr.gr-f6 td.gm { cursor: not-allowed; }
 .gr-f6t { display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 6px; font-size: 10px; font-weight: 700; color: var(--acc2); border: 1px solid currentColor; vertical-align: 1px; }
 @media print { .gr-f6t { display: none; } }
+/* graficul din Devize, la editare: calendar cu bare, ca pagina Program */
+.grp { max-height: calc(100vh - var(--barh, 96px) - 150px); min-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); box-shadow: var(--sh1); }
+.dv-main .gr-ed { padding: 0 18px 24px; }
+.grp table { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; font-size: 13px; color: var(--tx); }
+.grp th, .grp td { padding: 0; border-bottom: 1px solid var(--line3); }
+.grp thead th { position: sticky; top: 0; z-index: 3; height: 28px; background: var(--panel2); background-image: linear-gradient(var(--panel), var(--panel)); font-weight: 600; color: var(--tx2); font-size: 12.5px; text-align: left; }
+.grp thead tr + tr th { top: 28px; height: 22px; border-bottom-color: var(--line); font-size: 11px; font-weight: 500; color: var(--mut); text-align: center; font-variant-numeric: tabular-nums; }
+.grp .ay span { position: sticky; left: 288px; padding: 0 8px; white-space: nowrap; } .grp .ay b { font-weight: 500; color: var(--mut); margin-left: 6px; font-size: 12px; }
+.grp .L { position: sticky; left: 0; z-index: 2; width: 280px; background: var(--panel); border-right: 1px solid var(--line); text-align: left; }
+.grp thead th.L { z-index: 4; padding: 0 14px; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--mut); border-bottom-color: var(--line); }
+.grp td.L { padding: 7px 12px 7px 14px; } .grp tr.n1 td.L { padding-left: 28px; }
+.grp .an { border-left: 1px solid var(--line2); }
+.grp .tn { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-weight: 500; line-height: 1.3; } .grp .tot .tn { font-size: 15px; font-weight: 600; }
+.grp small { display: block; margin-top: 2px; color: var(--mut); font-size: 11.5px; font-variant-numeric: tabular-nums; } .grp .w { color: var(--amtx); } .grp .w.r { color: var(--rdtx); }
+.grp .cp td { height: 28px; font-weight: 600; font-size: 12px; color: var(--tx2); background: var(--panel2); background-image: linear-gradient(var(--bg2), var(--bg2)); } .grp .cp td.L { background-color: var(--panel); white-space: nowrap; border-right: 0; overflow: visible; }
+.grp .ct { height: 58px; vertical-align: bottom; text-align: center; background: var(--panel); border-bottom-color: var(--line); } .grp .ct span { display: block; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; margin-bottom: 3px; }
+.grp .ct i { display: block; margin: 0 3px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, var(--acc), var(--acc3)); opacity: .75; }
+.grp td.gm { height: 46px; text-align: center; vertical-align: middle; border-left: 1px solid var(--line3); cursor: crosshair; user-select: none; } .grp td.gm.an { border-left-color: var(--line2); }
+.grp td.gm span { display: block; font-size: 11px; color: var(--tx2); font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+.grp td.gm i { display: block; height: 8px; margin: 0 0 0 -1px; background: linear-gradient(90deg, var(--acc3), var(--acc3)); } .grp td.gm i.s { border-radius: 999px 0 0 999px; margin-left: 3px; } .grp td.gm i.e { border-radius: 0 999px 999px 0; margin-right: 3px; } .grp td.gm i.s.e { border-radius: 999px; }
+.grp td.gm.man span { color: var(--amtx); font-weight: 700; } .grp td.gm.man i { background: var(--am); }
+.grp td.gm.on { cursor: pointer; } .grp td.gm.on:hover { background: var(--hover); }
+.grp tr[data-grf6] td.gm:not(.on) { cursor: not-allowed; }
+.grp td.gm.pnt { background: var(--accb); }
+.grp tr.rd:hover td.gm { background-color: var(--hover2); } .grp tr.rd td.gm.pnt { background-color: var(--accb); }
+.grp .eg { display: inline; font-size: 11.5px; font-weight: 600; padding: 0 4px; height: auto; min-height: 0; border: 0; color: var(--acc2); } .grp .eg:hover { text-decoration: underline; }
+.gr-fer { position: fixed; z-index: 55; width: 348px; padding: 14px 16px 12px; border: 1px solid var(--line2); border-radius: 14px; background: var(--fer, var(--panel)); color: var(--tx); box-shadow: var(--sh4); font-size: 13px; }
+.gr-fer .h { display: flex; gap: 8px; align-items: baseline; margin-bottom: 10px; } .gr-fer .h b { flex: none; font-size: 15px; } .gr-fer .h span { color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gr-fer label { display: block; color: var(--tx2); font-size: 12.5px; } .gr-fer input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line2); border-radius: var(--rb); background: var(--field); color: var(--tx); font: inherit; font-size: 15px; text-align: right; font-variant-numeric: tabular-nums; } .gr-fer input:focus { outline: none; border-color: var(--acc3); box-shadow: var(--ring); }
+.gr-fer p { margin: 8px 0 10px; min-height: 2.6em; line-height: 1.3; color: var(--tx2); } .gr-fer p.err { color: var(--rdtx); }
+.gr-fer .a { display: flex; gap: 6px; align-items: center; } .gr-fer .a span { flex: 1; } .gr-fer small { display: block; margin-top: 8px; color: var(--mut); font-size: 11.5px; }
+@media print { .gr-fer { display: none; } }
 .dg-caph { background: none; border: 0; box-shadow: none; padding: 6px 4px 0; }
 .dg-ed .dg-flag { padding: 0 4px; margin-left: 6px; font-size: 12.5px; opacity: 0; vertical-align: middle; }
 .dg-ed tr:hover .dg-flag { opacity: .55; } .dg-ed .dg-flag:hover { opacity: 1; }
@@ -1822,6 +1845,8 @@ tr.rvc-t td { font-weight: 700; border-top: 2px solid var(--line); background: v
 :root[data-tema="inchis"] :is(.fe-totbar,.lq){background:linear-gradient(180deg,rgba(38,42,48,.94),rgba(22,25,29,.94));border-color:rgba(255,255,255,.085);border-radius:18px;box-shadow:var(--pansh)}   /* lipite sus: aproape opace */
 :root[data-tema="inchis"] #feTree .fe-tc{padding:8px 10px 12px} :root[data-tema="inchis"] #feTree .dv-n{border-radius:10px}
 :root[data-tema="inchis"] :is(.lib-head h2,.cz-card h3,.form h2,.dg-capc .dg-capt){color:var(--tx)}
+/* graficul din Devize: opac, fiindcă prima coloană și capul de tabel stau pe loc peste grilă */
+:root[data-tema="inchis"] .grp{--panel:#16191D;--panel2:#1B1F23;border-color:rgba(255,255,255,.075);border-radius:18px;box-shadow:var(--pansh)}
 /* lista de articole */
 @media (min-width:1100px){ :root[data-tema="inchis"] .doc-list>.card.art::before{background:var(--pan);border-color:rgba(255,255,255,.075);border-radius:18px;box-shadow:var(--mrc,0 0 0 0 transparent),var(--pansh)} }
 @media (max-width:1099px){ :root[data-tema="inchis"] .doc-list>.card.art{background:var(--pan);border-color:rgba(255,255,255,.075);border-radius:18px;box-shadow:var(--mrc,0 0 0 0 transparent),var(--pansh)} }
@@ -5101,6 +5126,7 @@ const IMB_GRUP = [
   { t: 'Sursa și valoarea', k: ['lista', 'listaM', 'f4', 'f4M', 'val', 'fis', 'fisDen', 'nou'], c: (o) => 'slot' in o },
   { t: 'Valoarea', k: ['val', 'p', 'mod'], c: (o) => 'mod' in o || 'p' in o },
   { t: 'Perioada din grafic', k: ['s', 'd', 'iv'], c: (o) => 's' in o && 'd' in o },
+  { t: 'Sumele pe luni', k: ['b', 'v'], c: (o) => 'b' in o && 'v' in o },
   { t: 'Prețul', k: ['preturi', 'pret', 'pretSursa', 'resurse'], c: (o) => 'pretSursa' in o || 'preturi' in o }
 ];
 const IMB_FARA = new Set(['rezumat', 'phq', 'procImpl', 'app', 'versiune']);   // se calculează sau se preiau singure
@@ -5186,7 +5212,7 @@ const IMB_ET = { obiectiv: 'Obiectivul', adresa: 'Adresa', beneficiar: 'Benefici
   slot: 'Subcapitolul', cant: 'Cantitatea', um: 'U.M.', pret: 'Prețul unitar', val: 'Valoarea', eur: 'Prețul în euro', pct: 'Procentul', fisa: 'Fișa tehnică', f5: 'Fișa tehnică F5', simbol: 'Simbolul', explicatii: 'Explicațiile', expr: 'Formula', desc: 'Descrierea',
   corectie: 'Corecția', zecimale: 'Zecimalele', nota: 'Observația', faraF3: '„Nu se include în F3”', marcat: 'Marcajul', inTotal: '„Intră în total”', titluAntem: 'Titlul', obiect: 'Obiectul', categorie: 'Categoria de lucrări', on: 'Bifa', nr: 'Numărul', n: 'Numărul de perioade', unit: 'Unitatea',
   h: 'Ascunderea rândului', baza: 'Baza de calcul', rotund: 'Rotunjirea la ban', f3FaraPreturi: 'F3 fără prețuri', tip: 'Felul rândului', text: 'Textul', procente: 'Procentele', elig: 'Eligibil', kw: 'Capacitatea (kW)', flag: 'Marcajul', f6: 'Graficul F6', gr: 'Eșalonarea costurilor', setari: 'Setările', rev: 'Reviziile', procListe: 'Procente proprii', alte: 'Alte cheltuieli' };
-const IMB_TAC = new Set(['obiecte', 'linii', 'art', 'elemente', 'sub', 'dg', 'antet', 'rd', 'k', 'e', 'lista']);
+const IMB_TAC = new Set(['obiecte', 'linii', 'art', 'elemente', 'sub', 'dg', 'antet', 'rd', 'sm', 'k', 'e', 'lista']);
 const imbScurt = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).trim() + '…' : t; };
 function imbNumeNod(n, pk) {
   if (pk === 'obiecte') return czTextOb(n) || 'Obiect fără nume';
@@ -5207,8 +5233,8 @@ function imbEticheta(cale) {
     else if (pk === 'procente') { const x = PROC_K.find((y) => y[0] === s.k); P0.push(x ? x[1] : s.k); }
     else if (pk === 'alte') P0.push(s.k);
     else if (pk === 'procListe') P0.push(String(s.k).replace(/\.json$/i, ''));
-    else if (['rd', 'sub', 'k', 'e', 'kw', 'flag'].includes(pk) && s.k !== 'rd') {
-      const id = String(s.k).split(':').pop(); let t = dgDef.get(s.k) ? s.k + ' ' + dgDef.get(s.k).t : '';
+    else if (['rd', 'sm', 'sub', 'k', 'e', 'kw', 'flag'].includes(pk) && s.k !== 'rd') {
+      const id = String(s.k).replace(/^(g:ob:[^:]+):(?!ln:)[^:]+$/, '$1').split(':').pop(); let t = dgDef.get(s.k) ? s.k + ' ' + dgDef.get(s.k).t : '';
       for (const o of (CZ && CZ.obiecte) || []) { if (o.id === id) t = czTextOb(o); for (const l of o.linii) if (l.id === id) t = (czTextOb(o) || 'Obiect') + ' › ' + (l.den || czSlot(l.slot).t); }
       P0.push(t || ({ org: 'Organizare de șantier', pr: 'Proiectare' })[s.k] || 'un rând');
     } else if (!IMB_TAC.has(s.k)) P0.push(IMB_ET[s.k] || 'setarea „' + s.k + '”');
@@ -5224,6 +5250,7 @@ function imbValoare(v, cale, b) {
   }
   if (s.g === 'Valoarea') { const t = []; if (v.mod !== 'v' && !imbGol(v.p)) t.push(czAfisVal(v.p) + '%'); if (v.mod !== 'p' && !imbGol(v.val)) t.push(czAfisVal(v.val) + (czEuTxt(v.val) ? '' : ' lei')); return t.join(', ') || '(gol)'; }
   if (s.g === 'Perioada din grafic') return imbGol(v.s) ? '(fără bară)' : (Array.isArray(v.iv) && v.iv.length ? v.iv : [[v.s, v.d || 1]]).map(([x, d]) => (d > 1 ? x + '–' + (x + d - 1) : String(x))).join(', ');
+  if (s.g === 'Sumele pe luni') return imbOb(v.v) ? Object.entries(v.v).map(([k, x]) => 'luna ' + k + ': ' + czAfisVal(x) + (czEuTxt(x) ? '' : ' lei')).join(', ') : '(împărțit egal)';
   if (s.g === 'Prețul') {
     if (v.pret !== undefined) return fmtG(+v.pret || 0) + ' lei' + (v.pretSursa === 'windoc' ? ' (WinDoc)' : '');
     const p = v.preturi || {}; return ['a', 'b', 'c', 'd'].map((k) => k + ') ' + fmtG(+p[k] || 0)).join('  ') + (v.pretSursa === 'windoc' ? ' (WinDoc)' : '') + (v.resurse ? ' · ' + Object.values(v.resurse).map((r) => r.d).filter(Boolean).join(', ') : '');
@@ -8082,9 +8109,10 @@ czPeCorpuri('click', async (ev) => {
   if (c === 'fe-l+') { const o = b.closest('[data-o]'); if (o) await feListaNoua(o.dataset.o, b.dataset.slot); return; }
   if (c === 'pd-phq') { const n = pdDinPHQ(true); if (n) { if (libCur && libCur.proiect === czPr) aplicaAntetPeLista(CZ.antet); czSchimbat(true); } toast(n ? 'Am preluat datele din registru.' : 'Datele sunt deja la fel ca în registru.'); return; }
   if (c === 'gr-nf6') { dgGr().n = Math.max(3, Math.min(72, +b.dataset.n || 24)); czSchimbat(true); return; }
+  if (c === 'gr-eg') { delete (dgGr().sm || {})[b.dataset.k]; czSchimbat(true); return; }
   if (c === 'gr-auto' || c === 'gr-clr') {
     const G = dgGr();
-    if (c === 'gr-clr') { if (!(await confirma('Golesc graficul?', '<p>Se șterg toate barele din eșalonarea costurilor.</p>', 'Golește', true))) return; G.rd = {}; }
+    if (c === 'gr-clr') { if (!(await confirma('Golesc graficul?', '<p>Se șterg toate barele și sumele scrise de mână din eșalonarea costurilor.</p>', 'Golește', true))) return; G.rd = {}; G.sm = {}; }
     else dgModelGrafic().rows.forEach((r) => { if (r && !r.cap && !r.d) G.rd[r.key] = { s: 1, d: G.n }; });
     czSchimbat(true); return;
   }
@@ -8564,7 +8592,7 @@ function vhHtmlGrafic(M) {
     h += `<td class="vn k">${dgF(r.f)}</td></tr>`;
   }
   h += `</tbody><tbody class="keep"><tr class="tt fin"><td>TOTAL GENERAL</td>${Array.from({ length: n }, (_, i) => `<td class="lu">${vm(G.sum[i + 1])}</td>`).join('')}<td class="vn">${dgF(G.tot)}</td></tr>
-  <tr class="ts"><td>Total pe ani</td>${laAn((a, c) => `<td colspan="${c}" class="vc">${c < 3 ? vm(peAn(a)) : dgF(peAn(a))}</td>`)}<td></td></tr>${G.nerep ? `<tr class="ner"><td colspan="${n + 1}">Nerepartizat pe luni</td><td class="vn">${dgF(G.nerep)}</td></tr>` : ''}</tbody></table>
+  <tr class="ts"><td>Total pe ani</td>${laAn((a, c) => `<td colspan="${c}" class="vc">${c < 3 ? vm(peAn(a)) : dgF(peAn(a))}</td>`)}<td></td></tr>${G.nerep ? `<tr class="ner"><td colspan="${n + 1}">Nerepartizat pe luni</td><td class="vn">${dgF(G.nerep)}</td></tr>` : ''}${G.plus ? `<tr class="ner"><td colspan="${n + 1}">Alocat în plus pe luni</td><td class="vn">${dgF(G.plus)}</td></tr>` : ''}</tbody></table>
   <div class="jo dgj"><div class="sg">${A.data ? 'Data: ' + esc(A.data) : 'Data:'}${A.beneficiar ? '<br>Beneficiar:<br><b>' + esc(A.beneficiar) + '</b>' : ''}</div><div class="sg">Întocmit,<br><b>${esc(A.intocmit || '')}</b></div></div></div>`;
   return h;
 }
@@ -8749,7 +8777,7 @@ function dgRender() {
   if (dgVedere === 'dg') v.innerHTML = `<div class="cz-papers"><div class="paper dgp">${dgHtmlDG()}</div></div>`;
   else if (dgVedere === 'ob') { const R = czCalc(), OB = dgObiecte(R); v.innerHTML = (oF ? feSpreStructura(oF) : '') + `<div class="cz-papers">${(oF ? [oF] : czObiecteOrd()).map((o) => `<div class="paper dgp">${dgHtmlOb(o, OB)}</div>`).join('') || '<div class="empty-doc">Nu ai încă obiecte. Le adaugi cu <b>+ Obiect</b> în arborele din stânga.</div>'}</div>`; }
   else if (dgVedere === 'f4') { const L = czListeF4().filter((F) => !lF.l || F.l.id === lF.l.id); v.innerHTML = (lF.l && lF.l.f4 ? dvHtmlF4Ed(lF.o, lF.l) : '') + `<div class="cz-papers">${L.map((F) => `<div class="paper dgp">${dgHtmlAchizitii(F)}</div>`).join('') || '<div class="empty-doc"><p>Nu ai încă liste de achiziții.</p><p class="mut">La un obiect, pe un rând de la 4.3–4.6 (utilaje, dotări, active necorporale), alege ca sursă a valorii <b>Lista F4</b> și completează pozițiile.</p></div>'}</div>`; }
-  else if (dgVedere === 'gr') v.innerHTML = dgHtmlGraficEd();
+  else if (dgVedere === 'gr') { const g0 = $('.grp', v), y = g0 && [g0.scrollLeft, g0.scrollTop]; v.innerHTML = dgHtmlGraficEd(); if (y) { const g1 = $('.grp', v); g1.scrollLeft = y[0]; g1.scrollTop = y[1]; } }
   else if (dgVedere === 'rs') v.innerHTML = rsHtmlEd();
   else if (dgVedere === 'vf') v.innerHTML = feHtmlVerif();
   else if (dgVedere === 'ev') { const L = feEvaluari().filter((x) => !lF.l || x.l.id === lF.l.id); v.innerHTML = (lF.l && lF.l.f4 ? dvHtmlF4Ed(lF.o, lF.l) : '') + `<div class="cz-papers"><div class="paper dgp">${dgHtmlEval(L)}</div></div>`; }
@@ -8762,7 +8790,7 @@ function dgHtmlTipar(ce) {
     const oF = dvObFoc(), lF = dvLinieFoc();
     if (dgVedere === 'ob') return (oF ? [oF] : czObiecteOrd()).map((o) => `<div class="czpg dg" data-ss="${esc('Deviz pe obiect, ' + vhScurt(czTextOb(o), 40))}">${dgHtmlOb(o, M.OB)}</div>`).join('');
     if (dgVedere === 'f4') return czListeF4().filter((F) => !lF.l || F.l.id === lF.l.id).map((F) => `<div class="czpg dg" data-ss="${esc('Listă de achiziții ' + F.k + ', ' + vhScurt(F.titlu2, 24))}">${dgHtmlAchizitii(F)}</div>`).join('');
-    if (dgVedere === 'gr') return `<div class="czpg l" data-ss="Eșalonarea costurilor">${dgHtmlGrafic(false, M)}</div>`;
+    if (dgVedere === 'gr') return `<div class="czpg l" data-ss="Eșalonarea costurilor">${dgHtmlGrafic(M)}</div>`;
     if (dgVedere === 'rs') return rsHtmlTipar();
     if (dgVedere === 'ev') return `<div class="czpg dg" data-ss="Evaluarea lucrărilor">${dgHtmlEval(feEvaluari().filter((x) => !lF.l || x.l.id === lF.l.id))}</div>`;
     if (dgVedere === 'el' || dgVedere === 'ne') return `<div class="czpg dg" data-ss="Deviz general, cheltuieli ${dgVedere === 'el' ? 'eligibile' : 'neeligibile'}">${dgHtmlDG(dgModelEl(dgVedere, M))}</div>`;
@@ -8774,7 +8802,7 @@ function dgHtmlTipar(ce) {
   if (['tot', 'ob', 'toate'].includes(ce)) h += czObiecteOrd().map((o) => `<div class="czpg dg" data-ss="${esc('Deviz pe obiect, ' + vhScurt(czTextOb(o), 40))}">${dgHtmlOb(o, M.OB)}</div>`).join('');
   if (ce === 'f4' || toate) h += czListeF4().map((F) => `<div class="czpg dg" data-ss="${esc('Listă de achiziții ' + F.k + ', ' + vhScurt(F.titlu2, 24))}">${dgHtmlAchizitii(F)}</div>`).join('');
   if ((ce === 'ev' || toate) && feEvaluari().length) h += `<div class="czpg dg" data-ss="Evaluarea lucrărilor">${dgHtmlEval(feEvaluari())}</div>`;
-  if (ce === 'gr' || toate) h += `<div class="czpg l" data-ss="Eșalonarea costurilor">${dgHtmlGrafic(false, M)}</div>`;
+  if (ce === 'gr' || toate) h += `<div class="czpg l" data-ss="Eșalonarea costurilor">${dgHtmlGrafic(M)}</div>`;
   return h || '<div class="czpg dg"></div>';
 }
 function dgTipareste(ce) {
@@ -10318,7 +10346,7 @@ function feAplicaDevize(R, grafic) {
   /* graficul */
   const G = R.gr[grafic];
   if (G) {
-    const Gd = dgGr(); Gd.n = G.n; Gd.rd = {};
+    const Gd = dgGr(); Gd.n = G.n; Gd.rd = {}; Gd.sm = {};
     for (const x of M.rows) {
       if (!(x.tip === 'row' || x.tip === 'ob') || (x.kids && x.kids.length && !x.src)) continue;
       const cod = x.src ? secX(x) : x.k; if (!cod) continue;
@@ -10690,7 +10718,7 @@ document.addEventListener('change', (ev) => {
     dgR0();
     const v = $('#dg-body'); if (!v || !CZ || libStare !== 'ok' || !czPr) return;
     if (feVz) {
-      if (dgVedere === 'gr') v.innerHTML = `<div class="cz-papers"><div class="paper czl">${dgHtmlGrafic(false, dgModel())}</div></div>`;
+      if (dgVedere === 'gr') v.innerHTML = `<div class="cz-papers"><div class="paper czl">${dgHtmlGrafic(dgModel())}</div></div>`;
       feDoarDocumente('#dg-body');
     } else if (dgVedere === 'ob') {
       const R = czCalc(), M = dgModel(true), oF = dvObFoc(), L = oF ? [oF] : czObiecteOrd();
@@ -11123,21 +11151,43 @@ function dgGrPerioada(key, F) {
   if (F.pr && /^3\.5(\.|$)/.test(k)) return F.pr;
   return null;
 }
+/* sumele scrise de mână pe luni: G.sm[cheie] = { b: luna de început de când au fost scrise, v: { luna: sumă } }.
+   Dacă perioada rândului se mută (de ex. din F6), sumele se mută odată cu ea: suma primei luni rămâne pe prima lună. */
+function grSume(key, s) {
+  const x = (dgGr().sm || {})[key], M = new Map(); if (!x || !x.v) return M;
+  const dl = s - (+x.b || s);
+  for (const [k, v] of Object.entries(x.v)) if (!imbGol(v)) M.set(+k + dl, v);
+  return M;
+}
+function grScrieSume(key, s, M) {
+  const G = dgGr(); if (!G.sm) G.sm = {};
+  if (M.size) G.sm[key] = { b: s, v: Object.fromEntries(M) }; else delete G.sm[key];
+}
+/* lunile fără sumă scrisă împart egal ce rămâne (ultima ia și rotunjirea). dif > 0: rest pe care nu-l ia nicio lună; dif < 0: s-a scris mai mult decât are rândul */
+function grImparte(f, s, d, M) {
+  const vals = {}, man = {}, auto = []; let scris = 0;
+  for (let k = s; k < s + d; k++) {
+    if (M.has(k)) { const v = r2(czVal(M.get(k)) || 0); vals[k] = v; man[k] = true; scris = r2(scris + v); } else auto.push(k);
+  }
+  const rest = r2(f - scris), peste = scris > 0 && rest < -0.004;
+  const base = peste || !auto.length ? 0 : Math.floor(rest / auto.length * 100 + 1e-6) / 100;
+  auto.forEach((k, i) => { vals[k] = peste ? 0 : i === auto.length - 1 ? r2(rest - base * (auto.length - 1)) : base; });
+  return { vals, man, auto: auto.length, rest, dif: peste || !auto.length ? rest : 0 };
+}
 function dgModelGrafic(M) {
   M = M || dgModel(); const G = dgGr(), n = G.n; const rows = [];
   const F6 = dgGrF6On() ? dgGrDinF6() : null;
-  const sum = new Array(n + 1).fill(0); let tot = 0, nerep = 0;
+  const sum = new Array(n + 1).fill(0); let tot = 0, nerep = 0, plus = 0;
   const rand = (x, t, niv) => {
     const f = r2((x.d || 0) + (x.e || 0)); if (Math.abs(f) < 0.005) return;
     const key = 'g:' + (x.src ? 'ob:' + x.src.o.id + ':' + x.src.w : x.k);
     const pf = F6 ? dgGrPerioada(key, F6) : null;
-    const g = pf || G.rd[key] || {}; const vals = {}; let s = +g.s || 0, d = +g.d || 0;
-    if (s && d) {
-      const base = Math.floor(f / d * 100) / 100;
-      for (let i = 0; i < d; i++) { const k = s + i; const v = i === d - 1 ? r2(f - base * (d - 1)) : base; vals[k] = v; if (k <= n) sum[k] = r2(sum[k] + v); }
-    } else nerep = r2(nerep + f);
+    const g = pf || G.rd[key] || {}; const s = +g.s || 0, d = +g.d || 0;
+    const I = s && d ? grImparte(f, s, d, grSume(key, s)) : { vals: {}, man: {}, dif: f };
+    for (const k in I.vals) if (k <= n) sum[k] = r2(sum[k] + I.vals[k]);
+    if (I.dif > 0) nerep = r2(nerep + I.dif); else plus = r2(plus - I.dif);
     tot = r2(tot + f);
-    rows.push({ key, t, niv, f, s, d, vals, peste: s && d && s + d - 1 > n, f6: !!pf });
+    rows.push({ key, t, niv, f, s, d, vals: I.vals, man: I.man, dif: I.dif, peste: s && d && s + d - 1 > n, f6: !!pf });
   };
   let cap = null;
   for (const x of M.rows) {
@@ -11151,34 +11201,32 @@ function dgModelGrafic(M) {
       else rand(k, (k.tip === 'ob' ? (k.nr ? k.nr + ' ' : '') : (k.k ? k.k + ' ' : '')) + k.t, 0);
     }
   }
-  return { rows, sum, tot, nerep, n, F6 };
+  return { rows, sum, tot, nerep, plus, n, F6 };
 }
-function dgHtmlGrafic(ed, M) {
-  if (!ed) return vhHtmlGrafic(M);
-  const A = CZ.antet; const Gm = dgModelGrafic(M); const n = Gm.n;
-  const ani = Math.ceil(n / 12);
-  const wM = n <= 24 ? 40 : 34;
-  const W = [250, ...new Array(n).fill(wM), 82];
-  const vm = (v) => (v ? esc(fmtG(Math.round(v))) : '');
-  let h = `<div class="czd dgd gr${ed ? ' ed' : ''}">
-  <div class="gr-a"><span>${esc(A.beneficiar || '')}</span><span>Obiectiv: ${esc(A.obiectiv)}</span></div>
-  <div class="dgt1 sp">Eșalonarea costurilor coroborate cu graficul de realizare a investiției</div>
-  <div class="dgt2">(valori în lei, cu TVA)</div>
-  <table class="dgm grm" style="width:${W.reduce((a, b) => a + b, 0)}px"><colgroup>${W.map((w) => `<col style="width:${w}px">`).join('')}</colgroup><tbody>
-  <tr class="th"><td rowspan="3" class="hd l2 t2">Capitole de lucrări</td><td colspan="${n}" class="hd t2">Durata de execuție (luni) / Valoarea lucrărilor (lei cu TVA)</td><td rowspan="3" class="hd t2 r2">Total</td></tr>
-  <tr class="th">${Array.from({ length: ani }, (_, i) => `<td colspan="${Math.min(12, n - i * 12)}" class="hd">Anul ${i + 1}</td>`).join('')}</tr>
-  <tr class="th">${Array.from({ length: n }, (_, i) => `<td class="hd b2">${i + 1}</td>`).join('')}</tr>`;
+const dgHtmlGrafic = (M) => vhHtmlGrafic(M);
+/* editarea graficului: calendar cu bare, ca pagina Program din Proiecte HH (documentul tipărit rămâne vhHtmlGrafic) */
+function grHtmlCalendar(Gm) {
+  const n = Gm.n, ani = Math.ceil(n / 12), R = Gm.rows.filter((r) => r && !r.cap), vm = (v) => esc(fmtG(Math.round(v)));
+  const lung = Math.max(4, ...Gm.sum.map((v) => vm(v || 0).length), ...R.flatMap((r) => Object.values(r.vals).map((v) => vm(v).length)));
+  const wM = Math.max(38, Math.ceil(lung * 6.6 + 12)), max = Math.max(1, ...Gm.sum), an = (k) => (k % 12 === 1 && k > 1 ? ' an' : '');
+  const peAn = (a) => r2(Gm.sum.slice(a * 12 + 1, Math.min(n, a * 12 + 12) + 1).reduce((x, y) => x + y, 0));
+  const luni = (f) => Array.from({ length: n }, (_, i) => f(i + 1)).join('');
+  let h = `<div class="grp"><table style="min-width:${280 + n * wM}px"><colgroup><col style="width:280px">${`<col style="min-width:${wM}px">`.repeat(n)}</colgroup><thead>
+  <tr><th rowspan="2" class="L">Capitol / lucrare</th>${Array.from({ length: ani }, (_, a) => `<th colspan="${Math.min(12, n - a * 12)}" class="ay${a ? ' an' : ''}"><span>Anul ${a + 1}${Math.min(12, n - a * 12) > 2 && peAn(a) ? ` <b>${dgF(peAn(a))} lei</b>` : ''}</span></th>`).join('')}</tr>
+  <tr>${luni((k) => `<th class="lu${an(k)}">${k}</th>`)}</tr></thead><tbody>
+  <tr class="tot"><td class="L"><b class="tn">Total general</b><small>${dgF(Gm.tot)} lei cu TVA${Gm.nerep ? ` · <span class="w">${dgF(Gm.nerep)} nerepartizat</span>` : ''}${Gm.plus ? ` · <span class="w r">${dgF(Gm.plus)} în plus</span>` : ''}</small></td>${luni((k) => `<td class="ct${an(k)}">${Gm.sum[k] ? `<span>${vm(Gm.sum[k])}</span><i style="height:${Math.max(2, Math.round(Gm.sum[k] / max * 26))}px"></i>` : ''}</td>`)}</tr>`;
   for (const r of Gm.rows) {
-    if (r.cap) { h += `<tr class="dgc"><td colspan="${n + 2}" class="l2 r2">${esc(r.t)}</td></tr>`; continue; }
-    h += `<tr class="dgr${r.niv ? ' n3' : ''}${!r.d ? ' nerep' : ''}${ed && r.f6 ? ' gr-f6' : ''}" ${ed && r.f6 ? 'data-grf6="1" title="Perioada vine din F6 (graficul general). O schimbi în F6 sau debifezi „din F6”."' : `data-gref="${esc(r.key)}"`}><td class="tx">${esc(r.t)}${ed && r.f6 ? '<span class="gr-f6t">F6</span>' : ''}${ed && !r.d ? '<span class="gr-w">nerepartizat</span>' : ''}${ed && r.peste ? '<span class="gr-w">depășește durata</span>' : ''}</td>`;
-    for (let k = 1; k <= n; k++) { const v = r.vals[k]; h += `<td class="gm${v != null ? ' on' : ''}" data-k="${k}">${v != null ? vm(v) : ''}</td>`; }
-    h += `<td class="r2">${dgF(r.f)}</td></tr>`;
+    if (!r) continue;
+    if (r.cap) { h += `<tr class="cp"><td class="L">${esc(r.t)}</td><td colspan="${n}"></td></tr>`; continue; }
+    const nm = Object.keys(r.man).length;
+    h += `<tr class="rd${r.niv ? ' n1' : ''}" data-gkey="${esc(r.key)}"${r.f6 ? ' data-grf6="1"' : ` data-gref="${esc(r.key)}"`}><td class="L"><span class="tn" title="${esc(r.t)}">${esc(r.t)}</span><small>${dgF(r.f)} lei${r.d ? ` · ${r.d === 1 ? 'o lună' : r.d + (r.d % 100 > 19 || r.d % 100 === 0 ? ' de' : '') + ' luni'}` : ' · <span class="w">nerepartizat</span>'}${r.f6 ? ' <span class="gr-f6t" title="Perioada vine din F6 (graficul general). O schimbi în F6 sau debifezi „din F6”.">F6</span>' : ''}${r.dif > 0 && r.d ? ` · <span class="w">rămân ${dgF(r.dif)}</span>` : r.dif < 0 ? ` · <span class="w r">cu ${dgF(-r.dif)} prea mult</span>` : ''}${r.peste ? ' · <span class="w">depășește durata</span>' : ''}${nm ? ` · <button type="button" class="ghost sm eg" data-c="gr-eg" data-k="${esc(r.key)}" title="Șterge sumele scrise de mână pe acest rând și împarte iar egal">Împarte egal</button>` : ''}</small></td>`;
+    h += luni((k) => {
+      const v = r.vals[k]; if (v == null) return `<td class="gm${an(k)}" data-k="${k}"></td>`;
+      const m = r.man[k];
+      return `<td class="gm on${m ? ' man' : ''}${an(k)}" data-k="${k}" title="${m ? 'Sumă scrisă de mână' : 'Parte egală din rest'}: ${f2(v)} lei. Clic ca să o schimbi."><span>${vm(v)}</span><i class="${k === r.s ? 's' : ''}${k === r.s + r.d - 1 ? ' e' : ''}"></i></td>`;
+    }) + '</tr>';
   }
-  h += `<tr class="dgtt t2 b2"><td class="l2">TOTAL GENERAL</td>${Array.from({ length: n }, (_, i) => `<td>${vm(Gm.sum[i + 1])}</td>`).join('')}<td class="r2">${dgF(Gm.tot)}</td></tr></tbody></table>`;
-  const peAn = Array.from({ length: ani }, (_, a) => r2(Gm.sum.slice(a * 12 + 1, Math.min(n, a * 12 + 12) + 1).reduce((x, y) => x + y, 0)));
-  h += `<table class="gr-ani"><tbody>${peAn.map((v, i) => `<tr><td>Total anul ${i + 1}</td><td>${dgF(v)}</td></tr>`).join('')}${Gm.nerep ? `<tr class="w"><td>Nerepartizat</td><td>${dgF(Gm.nerep)}</td></tr>` : ''}</tbody></table>`;
-  h += `<table class="dgs"><tr><td>Data: ${esc(A.data || '')}</td><td>Întocmit,</td></tr><tr><td></td><td>${esc(A.intocmit || '')}</td></tr></table></div>`;
-  return h;
+  return h + '</tbody></table></div>';
 }
 function dgHtmlGraficEd() {
   const G = dgGr(); const M = dgModel(); const on = dgGrF6On(); const F = dgGrDinF6();
@@ -11188,14 +11236,15 @@ function dgHtmlGraficEd() {
   const desenate = Object.keys(G.rd).length;
   if (on) bara = `<div class="gr-f6b on"><label class="ck"><input type="checkbox" data-gr="f6" checked> Perioadele vin din F6</label><span>${nF6 ? `${nF6 === 1 ? 'Un rând își ia' : nF6 + ' rânduri își iau'} luna de început și durata din graficul general (F6, în ${esc(F.unit)}). Celelalte se desenează aici.` : 'F6 nu are încă perioade pentru obiecte, organizare sau proiectare: completează-l și barele apar aici singure.'}${desenate ? ` Barele desenate de mână (${desenate}) rămân salvate și revin dacă debifezi.` : ''}</span>${F.luni > G.n ? `<button class="sm" data-c="gr-nf6" data-n="${F.luni}">F6 durează ${F.luni} luni: durata = ${F.luni}</button>` : ''}<button class="ghost sm" data-vnod="f6">Deschide F6 ↗</button></div>`;
   else if (cuF6) bara = `<div class="gr-f6b"><label class="ck"><input type="checkbox" data-gr="f6"> Perioadele vin din F6</label><span>F6 are perioade pentru ${cuF6 === 1 ? 'un rând' : cuF6 + ' rânduri'} de aici. Acum graficul folosește barele desenate de mână; dacă bifezi, rândurile acelea iau perioada din F6 (barele tale rămân salvate și revin dacă debifezi).</span></div>`;
-  return `${bara}<div class="cz-f6bar"><label>Durata (luni) <input data-gr="n" class="czn" value="${esc(G.n)}"></label>
-    <button data-c="gr-auto" title="Rândurile fără bară primesc toată durata">Repartizează rândurile goale</button><button data-c="gr-clr" title="Șterge toate barele">Golește</button>
-    <span class="hint">Trage pe grilă de la prima la ultima lună a fiecărui rând; valoarea cu TVA se împarte egal pe lunile alese. Un click pe o bară o șterge. Rândurile vin din devizul general, cu fiecare obiect separat.</span></div>
-    <div class="cz-papers"><div class="paper czl ed">${dgHtmlGrafic(true, M)}</div></div>`;
+  return `<div class="gr-ed">${bara}<div class="cz-f6bar"><label>Durata (luni) <input data-gr="n" class="czn" value="${esc(G.n)}"></label>
+    <button data-c="gr-auto" title="Rândurile fără bară primesc toată durata">Repartizează rândurile goale</button><button data-c="gr-clr" title="Șterge toate barele și sumele scrise de mână">Golește</button>
+    <span class="hint">Trage pe grilă de la prima la ultima lună a unui rând ca să-i desenezi bara. Clic pe o lună din bară ca să-i scrii suma; lunile fără sumă scrisă împart egal restul. Valorile sunt cu TVA.</span></div>
+    ${grHtmlCalendar(Gm)}</div>`;
 }
 let grPnt = null;
 $('#dg-body').addEventListener('pointerdown', (ev) => {
   const td = ev.target.closest('td.gm'); if (!td || ev.button !== 0 || !CZ) return;
+  const rf = td.closest('[data-grf6]'); if (rf) { if (td.classList.contains('on')) { ev.preventDefault(); grDeschide(rf.dataset.gkey, +td.dataset.k); } return; }   // perioada vine din F6; sumele se scriu și aici
   const tr = td.closest('[data-gref]'); if (!tr) return;
   ev.preventDefault();
   grPnt = { tr, ref: tr.dataset.gref, a: +td.dataset.k, b: +td.dataset.k, mutat: false, on: td.classList.contains('on') };
@@ -11210,11 +11259,82 @@ document.addEventListener('pointermove', (ev) => {
 document.addEventListener('pointerup', () => {
   if (!grPnt) return;
   const p = grPnt; grPnt = null; const G = dgGr();
-  if (!p.mutat && p.on) delete G.rd[p.ref];
-  else G.rd[p.ref] = { s: Math.min(p.a, p.b), d: Math.abs(p.b - p.a) + 1 };
+  if (!p.mutat && p.on) { grDeschide(p.ref, p.a); return; }
+  const s = Math.min(p.a, p.b), d = Math.abs(p.b - p.a) + 1, v = G.rd[p.ref];
+  if (v) { const M = grSume(p.ref, +v.s); for (const k of [...M.keys()]) if (k < s || k >= s + d) M.delete(k); grScrieSume(p.ref, s, M); }   // sumele din lunile rămase în bară se păstrează
+  G.rd[p.ref] = { s, d };
   czSchimbat(true);
 });
 function grPntArata() { const a = Math.min(grPnt.a, grPnt.b), b = Math.max(grPnt.a, grPnt.b); $$('td.gm', grPnt.tr).forEach((td) => { const k = +td.dataset.k; td.classList.toggle('pnt', k >= a && k <= b); }); }
+
+/* clic pe o lună din bară: suma lunii, cu restul împărțit egal pe lunile fără sumă */
+let grFer = null;
+const grRand = (key) => dgModelGrafic().rows.find((r) => r && !r.cap && r.key === key);
+/* ce ar ieși dacă luna k ar avea textul t; err = de ce nu se poate salva */
+function grProba(r, k, t) {
+  const M = grSume(r.key, r.s), gol = !String(t).trim(), v = gol ? null : czVal(t);
+  if (gol) M.delete(k); else M.set(k, czScris(t));
+  const x = grImparte(r.f, r.s, r.d, M);
+  let err = '';
+  if (!gol && v == null) err = czEuTxt(t) && !czCurs() ? 'Completează „Curs euro” în setări.' : 'Nu înțeleg suma. Scrie de ex. 25.000 sau 5.000 eur.';
+  else if (v < 0) err = 'Suma nu poate fi negativă.';
+  else if (!gol && x.dif < 0) err = `Lunile scrise de mână ar trece cu ${f2(-x.dif)} lei peste valoarea rândului (${f2(r.f)} lei).`;
+  return { M, x, err };
+}
+function grInchide() { if (grFer) { const f = grFer; grFer = null; f.el.remove(); } }
+function grDeschide(key, k) {
+  grInchide();
+  const r = grRand(key), td = r && r.d && [...$$('#dg-body tr[data-gkey]')].filter((tr) => tr.dataset.gkey === key).map((tr) => tr.querySelector(`td.gm[data-k="${k}"]`))[0];
+  if (!td || !td.classList.contains('on') || REV_V) return;
+  td.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  const vechi = grSume(key, r.s).get(k), txt = vechi === undefined ? '' : czAfisVal(vechi), el = document.createElement('div');
+  el.className = 'gr-fer'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Suma pe luna ' + k);
+  el.innerHTML = `<div class="h"><b>Luna ${k}</b><span>${esc(r.t)}</span></div>
+    <label>Suma lunii (lei cu TVA)<input type="text" inputmode="decimal" autocomplete="off" value="${esc(txt)}" placeholder="egal: ${esc(f2(grProba(r, k, '').x.vals[k]))}"></label>
+    <p aria-live="polite"></p>
+    <div class="a">${r.f6 ? '' : '<button type="button" class="ghost sm" data-a="sterge">Șterge bara</button>'}${txt ? '<button type="button" class="ghost sm" data-a="egal">Parte egală</button>' : ''}<span></span><button type="button" class="primary sm" data-a="ok">Salvează</button></div>
+    <small>Enter salvează, Tab trece la luna următoare. Gol = parte egală.</small>`;
+  document.body.appendChild(el);
+  const i = el.querySelector('input'), p = el.querySelector('p'), ok = el.querySelector('[data-a=ok]');
+  const arata = () => {
+    const { x, err } = grProba(r, k, i.value); p.className = err ? 'err' : ''; ok.disabled = !!err;
+    p.textContent = err || (x.auto ? `${x.auto === 1 ? 'Cealaltă lună fără sumă ia' : 'Celelalte ' + x.auto + ' luni fără sumă iau câte'} ${f2(r2(x.rest / x.auto))} lei.` : x.dif > 0 ? `Toate lunile au sumă scrisă; rămân nerepartizați ${f2(x.dif)} lei.` : 'Toate lunile au sumă scrisă și acoperă valoarea rândului.');
+    if (!err && x.auto && !String(i.value).trim()) p.textContent = x.auto === r.d ? `Valoarea rândului se împarte egal pe ${r.d === 1 ? 'o lună' : r.d + ' luni'}.` : `Luna aceasta ia parte egală: ${f2(x.vals[k])} lei.`;
+  };
+  const f = { el, key, k, t0: performance.now(), salveaza: () => {
+    const t = i.value; if (t.trim() === txt.trim()) { grInchide(); return true; }
+    const { M, err } = grProba(r, k, t); if (err) { arata(); i.focus(); return false; }
+    grInchide(); grScrieSume(key, r.s, M); czSchimbat(true); return true;
+  } };
+  grFer = f;
+  i.addEventListener('input', arata); arata();
+  el.addEventListener('keydown', (ev) => {
+    ev.stopPropagation();
+    if (ev.key === 'Escape') { ev.preventDefault(); grInchide(); }
+    else if (ev.key === 'Enter' && ev.target === i) { ev.preventDefault(); f.salveaza(); }
+    else if (ev.key === 'Tab' && ev.target === i) { const u = k + (ev.shiftKey ? -1 : 1); if (r.vals[u] == null || u > dgGr().n) return; ev.preventDefault(); if (f.salveaza()) grDeschide(key, u); }
+  });
+  el.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-a]'); if (!b) return;
+    if (b.dataset.a === 'ok') f.salveaza();
+    else if (b.dataset.a === 'egal') { i.value = ''; f.salveaza(); }
+    else { grInchide(); const G = dgGr(); delete G.rd[key]; if (G.sm) delete G.sm[key]; czSchimbat(true); }
+  });
+  const c = td.getBoundingClientRect(), w = el.offsetWidth, hh = el.offsetHeight;
+  el.style.left = Math.max(8, Math.min(innerWidth - w - 8, c.left + c.width / 2 - w / 2)) + 'px';
+  el.style.top = (c.bottom + 8 + hh > innerHeight ? Math.max(8, c.top - hh - 8) : c.bottom + 8) + 'px';
+  i.focus(); i.select();
+}
+/* clic în afara ferestrei: se păstrează ce ai scris; un clic pe grilă nu desenează în același timp */
+document.addEventListener('pointerdown', (ev) => {
+  if (!grFer || grFer.el.contains(ev.target)) return;
+  const td = ev.target.closest && ev.target.closest('#dg-body td.gm');
+  const key = td && td.classList.contains('on') ? td.closest('tr').dataset.gkey : null, k = td && +td.dataset.k;
+  if (td) { ev.preventDefault(); ev.stopPropagation(); }
+  const bun = grFer.salveaza(); if (!bun) { grInchide(); toast('Suma nu s-a salvat: nu era bună.', 3500); }
+  if (key) grDeschide(key, k);
+}, true);
+document.addEventListener('scroll', (ev) => { if (grFer && ev.target.nodeType && !grFer.el.contains(ev.target)) { if (performance.now() - grFer.t0 > 300) grFer.salveaza() || grInchide(); } }, true);
 
 /* ---------- Excel: foile în plus din Devize (eligibil/neeligibil, liste de achiziții, eșalonarea costurilor) ---------- */
 function dgFoiExcel(wb, U) {
@@ -11338,7 +11458,7 @@ function dgFoiExcel(wb, U) {
       r++;
     }
     put(ws, 'B' + r, 'TOTAL GENERAL', { font: F({ bold: true }), fill: GRI, bd: bd('medium', 'thin', 'medium', 'medium') });
-    for (let k = 1; k <= n + 1; k++) put(ws, col(k) + r, { formula: 'SUM(' + col(k) + r0 + ':' + col(k) + (r - 1) + ')', result: k <= n ? Gm.sum[k] : r2(Gm.tot - Gm.nerep) }, { font: F({ bold: true }), fill: GRI, nf: NF, bd: bd(null, k === n + 1 ? 'medium' : 'thin', 'medium', 'medium') });
+    for (let k = 1; k <= n + 1; k++) put(ws, col(k) + r, { formula: 'SUM(' + col(k) + r0 + ':' + col(k) + (r - 1) + ')', result: k <= n ? Gm.sum[k] : r2(Gm.tot - Gm.nerep + Gm.plus) }, { font: F({ bold: true }), fill: GRI, nf: NF, bd: bd(null, k === n + 1 ? 'medium' : 'thin', 'medium', 'medium') });
     const rTot = r; r += 2;
     for (let a = 0; a * 12 < n; a++) { put(ws, 'B' + r, 'Total anul ' + (a + 1), { font: F({ bold: true }) }); put(ws, col(1) + r, { formula: 'SUM(' + col(a * 12 + 1) + rTot + ':' + col(Math.min(n, a * 12 + 12)) + rTot + ')', result: r2(Gm.sum.slice(a * 12 + 1, Math.min(n, a * 12 + 12) + 1).reduce((x, y) => x + y, 0)) }, { font: F({ bold: true }), nf: NF }); r++; }
     ws.pageSetup.printArea = 'A$1:' + ult + '$' + r;
