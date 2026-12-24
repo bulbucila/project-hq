@@ -434,6 +434,18 @@
 
   .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--toastbg); color: var(--toasttx); border: 1px solid var(--toastline); padding: 9px 16px; border-radius: var(--rb); opacity: 0; transition: .18s; pointer-events: none; font-size: 13.5px; z-index: 50; max-width: 80vw; box-shadow: var(--sh3); }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  /* fereastra cu ambele variante, când doi colegi au schimbat aceeași valoare */
+  .modal.imb { max-width: 720px; display: flex; flex-direction: column; overflow: hidden; }
+  .modal.imb > p { margin: 0 0 12px; } .imb-tot { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .imb-l { overflow-y: auto; min-height: 0; padding-right: 4px; }
+  .imb fieldset { border: 1px solid var(--line); border-radius: var(--rb); padding: 8px 12px 12px; margin: 0 0 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
+  .imb legend { font-weight: 600; padding: 0 6px; font-size: 13px; }
+  .imb label { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--line); border-radius: var(--rb); padding: 8px 10px; cursor: pointer; min-width: 0; }
+  .imb label:has(input:checked) { border-color: var(--acc3); box-shadow: var(--ring); } .imb label input { margin: 3px 0 0; }
+  .imb label span { min-width: 0; } .imb label small { display: block; color: var(--mut); font-size: 12px; } .imb label b { font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .imb .imb-in { grid-column: 1 / -1; margin: 0; color: var(--mut); font-size: 12.5px; }
+  .imb .mact { align-items: center; } .imb .imb-n { margin-right: auto; color: var(--mut); font-size: 12.5px; }
+  @media (max-width: 600px) { .imb fieldset { grid-template-columns: 1fr; } }
   .banner { margin: 12px 18px 0; padding: 10px 14px; border-radius: var(--rb); background: var(--ambg); color: var(--bannertx); border: 1px solid var(--aml); font-size: 13.5px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .modal-bg { position: fixed; inset: 0; background: var(--scrim2); z-index: 60; display: flex; align-items: center; justify-content: center; }
   .modal { background: var(--panel); color: var(--tx); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 22px; max-width: 640px; width: calc(100% - 40px); max-height: 80vh; overflow: auto; box-shadow: var(--sh4); }
@@ -2072,7 +2084,7 @@ tr.rvc-t td { font-weight: 700; border-top: 2px solid var(--line); background: v
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore-compat.js"></script>
 <script>window.FIREBASE_CONFIG_ANTEM = {"apiKey": "AIzaSyAkYD8iNE-YsvBKFngQqUOQcEC8XpWFRuU", "authDomain": "project-hq-hh.firebaseapp.com", "projectId": "project-hq-hh", "storageBucket": "project-hq-hh.firebasestorage.app", "messagingSenderId": "580515613916", "appId": "1:580515613916:web:89073c8a2aa1c2a15df819"};</script>
-<script src="online-antem.js"></script>
+<script src="online-antem.js?v=d6109d49"></script>
 <script src="ai-cautare.js"></script>
 <script>
 (function () {
@@ -2503,7 +2515,8 @@ let libCur = null, libCurDir = null;   // lista deschisă, dacă e într-un proi
 let fileMtime = 0;                     // data fișierului la deschidere (avertizare dacă îl modifică altcineva)
 let listaSalvataLa = 0;
 function setDirty(v, salvata) {
-  dirty = v; if (!v) { listaSalvataLa = salvata ? Date.now() : 0; clearTimeout(autoT); if (lsCiorna) { lsUita(lsCiorna); lsCiorna = null; } }
+  if (!v) lsBazaCurata();
+  dirty = v; if (!v) { if (lsBazaK) { const k = lsBazaK; lsBazaK = ''; lsScrieri = lsScrieri.then(() => idb.del(k)).catch((e) => console.warn(e)); } listaSalvataLa = salvata ? Date.now() : 0; clearTimeout(autoT); if (lsCiorna) { lsUita(lsCiorna); lsCiorna = null; } }
   $('#dirty').textContent = v ? '● nesalvată' : listaSalvataLa ? '✓ Salvat ' + feOra(listaSalvataLa) : ''; $('#dirty').title = v ? 'Lista are modificări nesalvate (Ctrl+S)' : ''; $('#dirty').classList.toggle('ok', !v && !!listaSalvataLa);
   $('#fname').innerHTML = '<b>' + esc(numeAfisat()) + '</b>';
   $('#fname').title = libCur ? 'Librărie › ' + libCur.proiect + ' › ' + libCur.fisier : (fileName || '');
@@ -2512,7 +2525,7 @@ function setDirty(v, salvata) {
   const tl = $('#tLista'); if (tl) { const n = libCur ? libCur.fisier.replace(/\.json$/i, '') : (fileName || 'Listă nouă').replace(/\.json$/i, ''); tl.innerHTML = 'Lista: <b>' + esc(n) + '</b>' + (libCur && libCur.proiect !== prCur ? ' <span title="Lista e din alt proiect">(' + esc(libCur.proiect) + ')</span>' : ''); }
 }
 let autoT;
-function autosaveAcum() { clearTimeout(autoT); store.set('antem-autosave', { t: Date.now(), nume: fileName, p: P, pr: libCur ? libCur.proiect : '', fis: libCur ? libCur.fisier : '', m: fileMtime, id: lsCiorna, fila: LS_FILA }); }
+function autosaveAcum() { clearTimeout(autoT); store.set('antem-autosave', { t: Date.now(), nume: fileName, p: P, pr: libCur ? libCur.proiect : '', fis: libCur ? libCur.fisier : '', m: fileMtime, id: lsCiorna, fila: LS_FILA }); lsBazaTine(); }
 function autosave() { clearTimeout(autoT); autoT = setTimeout(autosaveAcum, 800); }
 
 /* =====================================================================
@@ -2543,7 +2556,7 @@ function lsPastreaza() {
   const fara = lsFara; lsFara = false; clearTimeout(autoT);
   if (fara) return;                 // setDirty(false) șterge și ciorna
   if (dirty && (libCur || P.elemente.length)) {
-    const e = { id: lsCiorna || LS_FILA + nid(), pr: libCur ? libCur.proiect : '', fis: libCur ? libCur.fisier : '', nume: fileName, p: P, t: Date.now(), m: fileMtime };
+    const e = { id: lsCiorna || LS_FILA + nid(), pr: libCur ? libCur.proiect : '', fis: libCur ? libCur.fisier : '', nume: fileName, p: P, t: Date.now(), m: fileMtime, b: listaBaza };
     lsCiorna = null; lsL = lsL.filter((x) => x.id !== e.id && !lsEste(x, e.pr, e.fis)); lsL.push(e); lsScrie(e);
   } else if (libCur && !lsL.some((x) => lsEste(x, libCur.proiect, libCur.fisier))) lsL.push({ id: LS_FILA + nid(), pr: libCur.proiect, fis: libCur.fisier });
 }
@@ -2555,7 +2568,7 @@ async function lsReia(e) {
   incarcaProiect(e.p, e.fis || e.nume, L ? L.handle : null);
   lsL = lsL.filter((x) => x.id !== e.id); lsCiorna = e.id;
   dirty = true; await actualizeazaLocLib();
-  fileMtime = L ? e.m || 0 : 0; setDirty(true); autosaveAcum(); lsTine();
+  fileMtime = L ? e.m || 0 : 0; listaBaza = L ? e.b || '' : ''; setDirty(true); autosaveAcum(); lsTine();
   $('#tabs button[data-tab=antem]').click();
 }
 async function lsDeschide(id) {
@@ -2614,11 +2627,12 @@ async function lsPorneste() {
   let ses = []; try { ses = JSON.parse(sessionStorage.getItem(LS_SES) || '[]'); } catch (e) {}
   let ciorne = []; try { ciorne = (await idb.toate(LS_K)).filter((e) => e && e.p && Array.isArray(e.p.elemente)); } catch (e) { console.warn(e); }
   const auto = store.get('antem-autosave', null); let din = null;
+  const baze = new Map(); try { for (const x of await idb.toate(LS_B)) { if (Date.now() - x.la > 60 * 86400000) await idb.del(x.k); else baze.set(x.k, x.t); } } catch (e) { console.warn(e); }
   if (auto && auto.p && auto.p.elemente && auto.p.elemente.length) {
     let vie = false;
     if (auto.fila && navigator.locks) { const q = await navigator.locks.query(); vie = q.held.some((l) => l.name === 'antem-fila-' + auto.fila); }
     if (!vie) {
-      din = { id: auto.id || LS_FILA + nid(), pr: auto.pr || '', fis: auto.fis || '', nume: auto.nume || '', p: auto.p, t: auto.t, m: auto.m || 0 };
+      din = { id: auto.id || LS_FILA + nid(), pr: auto.pr || '', fis: auto.fis || '', nume: auto.nume || '', p: auto.p, t: auto.t, m: auto.m || 0, b: baze.get(lsBazaCheie(auto.pr, auto.fis, auto.m)) || '' };
       ciorne = ciorne.filter((e) => e.id !== din.id); ciorne.push(din);
       try { await idb.set(LS_K + din.id, din); store.del('antem-autosave'); } catch (e) { console.warn(e); }   // dacă nu se poate, ciorna rămâne unde era
     }
@@ -4891,10 +4905,370 @@ $('#tabs').addEventListener('click', (ev) => {
    Fișiere: nou, deschide, salvează
    ===================================================================== */
 const areFS = typeof window.showSaveFilePicker === 'function';
+/* =====================================================================
+   Îmbinarea modificărilor: doi colegi pe același deviz sau pe aceeași listă
+   ---------------------------------------------------------------------
+   La salvare, dacă fișierul s-a schimbat de când l-am citit, se îmbină în trei: baza (ce am citit ultima dată),
+   ale mele (ce e pe ecran) și ale lor (ce e salvat acum). Elementele cu id (obiecte, rânduri, articole, materiale)
+   se îmbină câmp cu câmp. Ce am schimbat amândoi diferit nu se alege singur: apar ambele variante și alegi tu.
+   ===================================================================== */
+const imbOb = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+const imbGol = (x) => x == null || x === '' || (imbOb(x) && !Object.keys(x).length);
+function imbEgal(a, b) {
+  if (a === b || (imbGol(a) && imbGol(b))) return true;
+  if (typeof a !== typeof b) {   // „12” scris în căsuță și 12 după ce ai ieșit din ea
+    if (typeof a === 'number' && typeof b === 'string') return b.trim() !== '' && czNum(b) === a;
+    if (typeof b === 'number' && typeof a === 'string') return a.trim() !== '' && czNum(a) === b;
+    return false;
+  }
+  if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((x, i) => imbEgal(x, b[i]));
+  if (imbOb(a) && imbOb(b)) { for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) if (!imbEgal(a[k], b[k])) return false; return true; }
+  return false;
+}
+/* câmpurile care au sens doar împreună: sursa valorii unui rând, barele din grafice, prețul unui articol */
+const IMB_GRUP = [
+  { t: 'Sursa și valoarea', k: ['lista', 'listaM', 'f4', 'f4M', 'val', 'fis', 'fisDen', 'nou'], c: (o) => 'slot' in o },
+  { t: 'Valoarea', k: ['val', 'p', 'mod'], c: (o) => 'mod' in o || 'p' in o },
+  { t: 'Perioada din grafic', k: ['s', 'd', 'iv'], c: (o) => 's' in o && 'd' in o },
+  { t: 'Prețul', k: ['preturi', 'pret', 'pretSursa', 'resurse'], c: (o) => 'pretSursa' in o || 'preturi' in o }
+];
+const IMB_FARA = new Set(['rezumat', 'phq', 'procImpl', 'app', 'versiune']);   // se calculează sau se preiau singure
+const imbIa = (o, K) => { const r = {}; if (imbOb(o)) K.forEach((k) => { if (o[k] !== undefined) r[k] = o[k]; }); return r; };
+/* c = { conf: [{ cale, b, a, l, pune }], lor: [ce am luat de la ei], ordine } */
+function imbina(b, a, l, c, cale) {
+  if (imbEgal(a, l)) return a === undefined ? l : a;
+  if (imbEgal(a, b)) { c.lor.push({ cale, b, l }); return l; }
+  if (imbEgal(l, b)) return a;
+  if (imbOb(a) && imbOb(l)) return imbinaOb(imbOb(b) ? b : {}, a, l, c, cale);
+  if (Array.isArray(a) && Array.isArray(l)) {
+    const b0 = Array.isArray(b) ? b : [], ch = imbCheie(a, l, b0);
+    if (ch) return imbinaLista(b0, a, l, c, cale, ch);
+    if (cale.length && cale[cale.length - 1].k === 'listeVazute') { const B = new Set(b0), L = new Set(l), A = new Set(a); return [...a.filter((x) => !B.has(x) || L.has(x)), ...l.filter((x) => !A.has(x) && !B.has(x))]; }
+  }
+  c.conf.push({ cale, b, a, l }); return a;   // „pune” îl completează cel care ține valoarea
+}
+function imbinaOb(b, a, l, c, cale) {
+  const r = {}, K = new Set([...Object.keys(a), ...Object.keys(l)]), n0 = (k) => c.conf.slice(k).filter((x) => !x.pune);
+  const cuPune = (f, pune) => { const n = c.conf.length, v = f(); n0(n).forEach((x) => { x.pune = pune; }); return v; };
+  for (const g of IMB_GRUP) {
+    if (!(g.c(a) || g.c(l) || g.c(b)) || !g.k.some((k) => K.has(k))) continue;
+    const A = imbIa(a, g.k), L = imbIa(l, g.k), B = imbIa(b, g.k); let v;
+    if (imbEgal(A, L)) v = A;
+    else if (imbEgal(A, B)) { v = L; c.lor.push({ cale: [...cale, { g: g.t }], b: B, l: L }); }
+    else if (imbEgal(L, B)) v = A;
+    else { v = A; c.conf.push({ cale: [...cale, { g: g.t }], b: B, a: A, l: L, pune: (x) => { g.k.forEach((k) => { delete r[k]; }); Object.assign(r, x); } }); }
+    Object.assign(r, v); g.k.forEach((k) => K.delete(k));
+  }
+  for (const k of K) {
+    if (IMB_FARA.has(k)) { r[k] = a[k] !== undefined ? a[k] : l[k]; continue; }
+    const v = cuPune(() => imbina(b[k], a[k], l[k], c, [...cale, { k }]), (x) => { if (x === undefined) delete r[k]; else r[k] = x; });
+    if (v !== undefined) r[k] = v;
+  }
+  const ord = {}; for (const k of [...Object.keys(a), ...Object.keys(l)]) if (k in r) ord[k] = 1;   // cheile rămân în ordinea lor
+  const val = Object.assign({}, r); for (const k in r) delete r[k]; for (const k in ord) r[k] = val[k];
+  return r;
+}
+function imbCheie(...L) {
+  for (const ch of ['id', 'nr']) if (L.every((x) => x.every((o) => imbOb(o) && o[ch] != null && o[ch] !== '') && new Set(x.map((o) => o[ch])).size === x.length)) return ch;
+  return null;
+}
+function imbinaLista(b, a, l, c, cale, ch) {
+  const M = (x) => new Map(x.map((o) => [o[ch], o])), B = M(b), A = M(a), L = M(l), r = [], V = new Map();
+  for (const id of new Set([...A.keys(), ...L.keys()])) {
+    const xb = B.get(id), xa = A.get(id), xl = L.get(id), cl = [...cale, { id, n: xa || xl }];
+    const pune = (x) => { const i = r.findIndex((o) => o[ch] === id); if (x === undefined) { if (i >= 0) r.splice(i, 1); } else r[i] = x; };
+    let v;
+    if (xa && xl) {
+      /* articolul înlocuit de unul dintre noi (alt simbol) cât timp celălalt lucra la el: se alege tot articolul */
+      if (xb && 'simbol' in xa && !imbEgal(xa, xb) && !imbEgal(xl, xb) && !imbEgal(xa, xl) && (!imbEgal(xa.simbol, xb.simbol) || !imbEgal(xl.simbol, xb.simbol)) && !imbEgal(xa.simbol, xl.simbol)) { c.conf.push({ cale: cl, b: xb, a: xa, l: xl, pune }); v = xa; }
+      else { const n = c.conf.length; v = imbina(xb, xa, xl, c, cl); c.conf.slice(n).forEach((x) => { if (!x.pune) x.pune = pune; }); }
+    } else if (!xb) { v = xa || xl; if (xl) c.lor.push({ cale: cl, nou: true }); }
+    else if (xa) { if (imbEgal(xa, xb)) c.lor.push({ cale: cl, sters: true }); else { c.conf.push({ cale: cl, b: xb, a: xa, l: undefined, pune }); v = xa; } }   // l-au șters ei
+    else if (!imbEgal(xl, xb)) { c.conf.push({ cale: cl, b: xb, a: undefined, l: xl, pune }); v = xl; }   // l-am șters eu, ei l-au modificat
+    if (v !== undefined) V.set(id, v);
+  }
+  /* ordinea: a celui care a mutat rânduri; dacă le-am mutat amândoi, rămâne a mea */
+  const rel = (x, y) => x.map((o) => o[ch]).filter((id) => y.has(id));
+  const mutat = (x, X) => { const p = rel(x, B), q = rel(b, X); return p.some((id, i) => id !== q[i]); };
+  const ma = mutat(a, A), ml = mutat(l, L); if (ma && ml && !imbEgal(rel(a, L), rel(l, A))) c.ordine = true;
+  const S = ml && !ma ? l : a, T = S === a ? l : a, ord = S.map((o) => o[ch]), are = new Set(ord);
+  T.forEach((o, i) => { if (are.has(o[ch])) return; const p = i ? ord.indexOf(T[i - 1][ch]) : -1; ord.splice(p + 1, 0, o[ch]); are.add(o[ch]); });
+  ord.forEach((id) => { if (V.has(id)) r.push(V.get(id)); });
+  return r;
+}
+/* pune în obiectul viu rezultatul îmbinării, fără să înlocuiască obiectele existente (alte funcții pot ține un rând în mână) */
+function imbPune(viu, nou) {
+  for (const k of Object.keys(viu)) if (!(k in nou)) delete viu[k];
+  for (const k of Object.keys(nou)) {
+    const v = viu[k], n = nou[k];
+    if (imbOb(v) && imbOb(n)) imbPune(v, n);
+    else if (Array.isArray(v) && Array.isArray(n)) {
+      const D = new Map(v.filter((x) => imbOb(x) && x.id != null).map((x) => [x.id, x]));
+      v.splice(0, v.length, ...n.map((x) => { const e = imbOb(x) && x.id != null && D.get(x.id); if (!e) return x; imbPune(e, x); return e; }));
+    } else viu[k] = n;
+  }
+}
+
+/* ---------- cum se numesc locurile și valorile în fereastra de alegere ---------- */
+const IMB_ET = { obiectiv: 'Obiectivul', adresa: 'Adresa', beneficiar: 'Beneficiarul', proiectant: 'Proiectantul', proiectantScurt: 'Proiectantul (scurt)', proiectantAntem: 'Proiectantul', inregistrare: 'Înregistrarea', semnatura: 'Semnătura', intocmit: 'Întocmit',
+  faza: 'Faza', data: 'Data', preturiLa: 'Data prețurilor', curs: 'Curs euro', regim: 'Regimul legal', regimM: 'Marja din anexa 8', lucr: 'Tipul lucrării', tva: 'TVA', cuPreturi: 'Afișarea prețurilor', den: 'Denumirea', denumire: 'Denumirea', cod: 'Numărul', cap: 'Capitolul',
+  slot: 'Subcapitolul', cant: 'Cantitatea', um: 'U.M.', pret: 'Prețul unitar', val: 'Valoarea', eur: 'Prețul în euro', pct: 'Procentul', fisa: 'Fișa tehnică', f5: 'Fișa tehnică F5', simbol: 'Simbolul', explicatii: 'Explicațiile', expr: 'Formula', desc: 'Descrierea',
+  corectie: 'Corecția', zecimale: 'Zecimalele', nota: 'Observația', faraF3: '„Nu se include în F3”', marcat: 'Marcajul', inTotal: '„Intră în total”', titluAntem: 'Titlul', obiect: 'Obiectul', categorie: 'Categoria de lucrări', on: 'Bifa', nr: 'Numărul', n: 'Numărul de perioade', unit: 'Unitatea',
+  h: 'Ascunderea rândului', baza: 'Baza de calcul', rotund: 'Rotunjirea la ban', f3FaraPreturi: 'F3 fără prețuri', tip: 'Felul rândului', text: 'Textul', procente: 'Procentele', elig: 'Eligibil', kw: 'Capacitatea (kW)', flag: 'Marcajul', f6: 'Graficul F6', gr: 'Eșalonarea costurilor', setari: 'Setările', rev: 'Reviziile', procListe: 'Procente proprii', alte: 'Alte cheltuieli' };
+const IMB_TAC = new Set(['obiecte', 'linii', 'art', 'elemente', 'sub', 'dg', 'antet', 'rd', 'k', 'e', 'lista']);
+const imbScurt = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).trim() + '…' : t; };
+function imbNumeNod(n, pk) {
+  if (pk === 'obiecte') return czTextOb(n) || 'Obiect fără nume';
+  if ('slot' in n) return String(n.den || '').trim() || czSlot(n.slot).t;
+  if (n.tip === 'capitol') return 'Capitolul ' + imbScurt(n.denumire || n.text || '', 60);
+  if ('expr' in n) return 'rândul „' + imbScurt(n.desc || n.expr, 50) + '”';
+  if ('simbol' in n || 'denumire' in n) return imbScurt([n.simbol, n.denumire].filter(Boolean).join(' '), 80) || 'Articol fără nume';
+  if (pk === 'lista' && n.nr != null) return revNr(n.nr);
+  return imbScurt(n.den, 70) || 'rând fără nume';
+}
+function imbEticheta(cale) {
+  const P0 = [];
+  cale.forEach((s, i) => {
+    const pk = i ? cale[i - 1].k : '', bun = i > 1 ? cale[i - 2].k : '';
+    if (s.g) P0.push(s.g === 'Sursa și valoarea' ? 'Valoarea' : s.g);
+    else if (s.n) P0.push(imbNumeNod(s.n, pk));
+    else if (pk === 'linii' && bun === 'dg') P0.push(s.k + (dgDef.get(s.k) ? ' ' + dgDef.get(s.k).t : ''));
+    else if (pk === 'procente') { const x = PROC_K.find((y) => y[0] === s.k); P0.push(x ? x[1] : s.k); }
+    else if (pk === 'alte') P0.push(s.k);
+    else if (pk === 'procListe') P0.push(String(s.k).replace(/\.json$/i, ''));
+    else if (['rd', 'sub', 'k', 'e', 'kw', 'flag'].includes(pk) && s.k !== 'rd') {
+      const id = String(s.k).split(':').pop(); let t = dgDef.get(s.k) ? s.k + ' ' + dgDef.get(s.k).t : '';
+      for (const o of (CZ && CZ.obiecte) || []) { if (o.id === id) t = czTextOb(o); for (const l of o.linii) if (l.id === id) t = (czTextOb(o) || 'Obiect') + ' › ' + (l.den || czSlot(l.slot).t); }
+      P0.push(t || ({ org: 'Organizare de șantier', pr: 'Proiectare' })[s.k] || 'un rând');
+    } else if (!IMB_TAC.has(s.k)) P0.push(IMB_ET[s.k] || 'setarea „' + s.k + '”');
+  });
+  return P0.join(' › ') || 'Datele proiectului';
+}
+function imbValoare(v, cale, b) {
+  const s = cale[cale.length - 1] || {};
+  if (s.g === 'Sursa și valoarea') {
+    if (v.f4) return 'din evaluare / lista de achiziții';
+    if (v.lista) return 'din lista ' + czDenLista(v.lista);
+    return imbGol(v.val) ? '(fără valoare)' : (czAfisVal(v.val) + (czEuTxt(v.val) ? '' : ' lei')) + (v.listaM ? ', scrisă de mână' : '');
+  }
+  if (s.g === 'Valoarea') { const t = []; if (v.mod !== 'v' && !imbGol(v.p)) t.push(czAfisVal(v.p) + '%'); if (v.mod !== 'p' && !imbGol(v.val)) t.push(czAfisVal(v.val) + (czEuTxt(v.val) ? '' : ' lei')); return t.join(', ') || '(gol)'; }
+  if (s.g === 'Perioada din grafic') return imbGol(v.s) ? '(fără bară)' : (Array.isArray(v.iv) && v.iv.length ? v.iv : [[v.s, v.d || 1]]).map(([x, d]) => (d > 1 ? x + '–' + (x + d - 1) : String(x))).join(', ');
+  if (s.g === 'Prețul') {
+    if (v.pret !== undefined) return fmtG(+v.pret || 0) + ' lei' + (v.pretSursa === 'windoc' ? ' (WinDoc)' : '');
+    const p = v.preturi || {}; return ['a', 'b', 'c', 'd'].map((k) => k + ') ' + fmtG(+p[k] || 0)).join('  ') + (v.pretSursa === 'windoc' ? ' (WinDoc)' : '') + (v.resurse ? ' · ' + Object.values(v.resurse).map((r) => r.d).filter(Boolean).join(', ') : '');
+  }
+  if (s.n) {   // un element întreg: șters de unul, modificat de celălalt
+    if (v === undefined) return 'Șters';
+    const D = []; if (imbOb(b)) imbDif(b, v, [], D);
+    return 'Păstrat, cu modificări' + (D.length ? ': ' + D.slice(0, 3).map((x) => x.nou || x.sters ? imbEticheta(x.cale) + (x.nou ? ' (nou)' : ' (șters)') : imbEticheta(x.cale) + ' ' + imbValoare(x.l, x.cale)).join('; ') + (D.length > 3 ? '; …' : '') : '');
+  }
+  if (s.k === 'slot') return czSlot(v) ? czSlot(v).s : String(v);
+  if (typeof v === 'boolean') return v ? 'da' : 'nu';
+  if (imbGol(v)) return '(gol)';
+  if (typeof v === 'number') return fmtG(v);
+  if (Array.isArray(v)) return v.every((x) => typeof x !== 'object') ? v.join('\n') || '(gol)' : v.length + ' rânduri';
+  if (imbOb(v)) return Object.values(v).filter((x) => typeof x !== 'object' && !imbGol(x)).map((x) => imbScurt(x, 60)).slice(0, 6).join(', ') || 'completat';
+  return String(v);
+}
+/* diferențele dintre două variante, câmp cu câmp */
+function imbDif(x, y, cale, out) {
+  imbinaOb(x, x, y, { conf: [], lor: out }, cale);
+}
+/* fereastra cu ambele variante; null = renunță (doar la liste) */
+function imbAlege(conf, cine, cand, renunta) {
+  return new Promise((res) => {
+    const bg = document.createElement('div'); bg.className = 'modal-bg imb-bg'; const N = conf.length;
+    const v = (x, w) => esc(imbValoare(x[w], x.cale, x.b));
+    bg.innerHTML = `<div class="modal imb" role="dialog" aria-modal="true" aria-labelledby="imbT"><h3 id="imbT">${N === 1 ? 'O valoare modificată de amândoi' : N + (N % 100 >= 20 || N % 100 === 0 ? ' de' : '') + ' valori modificate de amândoi'}</h3>
+      <p>${esc(cine || 'Un coleg')} a salvat${cand ? ' la ' + esc(feOra(cand)) : ''} și a schimbat aceleași locuri ca tine. Celelalte modificări, ale amândurora, se păstrează. Alege ce rămâne aici:</p>
+      ${N > 1 ? `<div class="imb-tot"><button type="button" class="sm" data-toate="a">Peste tot varianta mea</button><button type="button" class="sm" data-toate="l">Peste tot varianta ${cine ? 'salvată de ' + esc(cine) : 'colegului'}</button></div>` : ''}
+      <div class="imb-l">${conf.map((x, i) => `<fieldset><legend>${esc(imbEticheta(x.cale))}</legend>
+        <label><input type="radio" name="imb${i}" value="a"><span><small>Varianta ta</small><b>${v(x, 'a')}</b></span></label>
+        <label><input type="radio" name="imb${i}" value="l"><span><small>${cine ? 'Salvată de ' + esc(cine) : 'Varianta colegului'}</small><b>${v(x, 'l')}</b></span></label>
+        ${x.cale[x.cale.length - 1].n || x.b === undefined ? '' : `<p class="imb-in">Înainte: ${esc(imbValoare(x.b, x.cale))}</p>`}</fieldset>`).join('')}</div>
+      <div class="mact"><span class="imb-n" aria-live="polite"></span>${renunta ? '<button type="button" class="ghost" data-a="0">Nu salva încă</button>' : ''}<button type="button" class="primary" data-a="1" disabled>Salvează</button></div></div>`;
+    const upd = () => { const k = N - bg.querySelectorAll('input:checked').length; bg.querySelector('[data-a="1"]').disabled = k > 0; bg.querySelector('.imb-n').textContent = k ? (k === 1 ? 'Mai ai o alegere' : 'Mai ai ' + k + ' alegeri') : ''; };
+    bg.addEventListener('change', upd);
+    bg.addEventListener('click', (ev) => {
+      const t = ev.target.closest('[data-toate]'); if (t) { bg.querySelectorAll(`input[value=${t.dataset.toate}]`).forEach((i) => { i.checked = true; }); upd(); return; }
+      const b = ev.target.closest('button[data-a]'); if (!b) return;
+      const r = b.dataset.a === '1' ? conf.map((_, i) => bg.querySelector(`input[name=imb${i}]:checked`).value) : null; bg.remove(); res(r);
+    });
+    bg.addEventListener('keydown', (ev) => {
+      ev.stopPropagation(); if (ev.key === 'Escape' && renunta) { ev.preventDefault(); bg.remove(); res(null); }
+      if (ev.key === 'Tab') { const F = [...bg.querySelectorAll('input, button:not([disabled])')], i = F.indexOf(document.activeElement); if (ev.shiftKey ? i <= 0 : i === F.length - 1) { ev.preventDefault(); F[ev.shiftKey ? F.length - 1 : 0].focus(); } }
+    });
+    document.body.appendChild(bg); upd(); bg.querySelector('input').focus();
+  });
+}
+/* cât timp scrii într-o căsuță nu schimb nimic sub ea: aștept să ieși din ea sau 5 secunde fără să scrii */
+document.addEventListener('focusin', (ev) => { const t = ev.target; if (t && 'value' in t) setTimeout(() => { if (document.activeElement === t && t._imb0 === undefined) t._imb0 = t.value; }, 0); });
+document.addEventListener('focusout', (ev) => { if (ev.target) delete ev.target._imb0; });
+async function imbPauza() {
+  const t = document.activeElement;
+  if (!t || !t.matches || !t.matches('input:not([type=checkbox]):not([type=radio]), textarea') || t.closest('.modal-bg') || t._imb0 === undefined || t.value === t._imb0) return false;
+  await new Promise((res) => {
+    let T; const gata = () => { clearTimeout(T); t.removeEventListener('input', iar); t.removeEventListener('focusout', gata); res(); };
+    const iar = () => { clearTimeout(T); T = setTimeout(() => { gata(); t.blur(); }, 5000); };
+    t.addEventListener('input', iar); t.addEventListener('focusout', gata); iar();
+  });
+  await new Promise((r) => setTimeout(r, 50)); return true;   // evenimentul „change” își face treaba
+}
+/* redesenează și pune cursorul înapoi în căsuța în care era */
+function imbRedeseneaza(fn) {
+  const t = document.activeElement, y = window.scrollY; let sel = '';
+  if (t && t.matches && t.matches('input, textarea, select') && !t.closest('.modal-bg')) {
+    const S = (e) => [...e.attributes].filter((x) => x.name.startsWith('data-') && x.name !== 'data-eu' && x.name !== 'data-lei').map((x) => `[${x.name}="${CSS.escape(x.value)}"]`).join('');
+    const L = [S(t) ? t.tagName.toLowerCase() + S(t) : '']; for (let e = t.parentElement; e && e !== document.body; e = e.parentElement) if (e.dataset.l || e.dataset.o || e.dataset.a || e.dataset.ref || e.dataset.id) L.unshift(S(e));
+    if (L[L.length - 1]) sel = L.join(' ');
+  }
+  fn();
+  if (sel && !document.contains(t)) { let n = null; try { n = document.querySelector(sel); } catch (e) {} if (n) n.focus({ preventScroll: true }); }
+  window.scrollTo(0, y);
+}
+/* scrie fișierul doar dacă e tot versiunea pe care o știu; altfel aruncă SchimbatError (online se verifică în aceeași tranzacție) */
+async function imbScrie(h, t, m, conflict) {
+  const w = await h.createWritable(window.ONLINE ? { asteptat: m, conflict } : undefined); await w.write(t); await w.close();
+  return w.mtime || (await h.getFile()).lastModified;
+}
+/* o: { ia() = textul de pe ecran, baza, m, handle(creeaza), norm(obj), aliniaza?, pregateste?, renunta }
+   întoarce { m, text, obj, imbinat, lor, ordine, cine } sau { renuntat } / { sters } / { faraBaza, f } */
+async function imbSalveaza(o) {
+  const J = JSON.stringify; let baza = o.baza, m = o.m, proprii = null, ale = null, lor = [], ordine = false, imbinat = false, conflict = false, cine = ''; const ids = [];
+  const alInd = (t) => ids.reduce((x, M) => imbIduri(x, M), t);
+  const adu = () => { const acum = alInd(o.ia()); if (proprii == null) ale = acum; else if (acum !== proprii) ale = J(imbina(JSON.parse(proprii), JSON.parse(acum), JSON.parse(ale), { conf: [], lor: [] }, [])); proprii = acum; };
+  for (let k = 0; k < 12; k++) {
+    let f = null; try { f = await (await o.handle(false)).getFile(); } catch (e) { if (e.name !== 'NotFoundError') throw e; }
+    if (!f && !o.creeaza) return { sters: true };
+    let mf = f ? f.lastModified : 0;
+    if (f && (window.ONLINE ? mf !== m : Math.abs(mf - m) > 1000)) {
+      if (!baza) return { faraBaza: true, f };
+      const t = await f.text(); mf = f.lastModified; while (await imbPauza());
+      adu();
+      const L = o.norm(JSON.parse(t)); let A = JSON.parse(ale), B = JSON.parse(baza);
+      const M = o.aliniaza ? o.aliniaza(B, A, L) : null;
+      if (M && M.size) { ids.push(M); ale = imbIduri(ale, M); proprii = imbIduri(proprii, M); A = JSON.parse(ale); }
+      const c = { conf: [], lor: [] }, R = imbina(B, A, L, c, []); cine = f.de || cine;
+      if (c.conf.length) {
+        const v = await imbAlege(c.conf, f.de, mf, o.renunta); if (!v) return { renuntat: true };
+        c.conf.forEach((x, i) => { x.pune(v[i] === 'a' ? x.a : x.l); if (v[i] === 'l') lor.push(x); }); conflict = true;
+      }
+      ale = J(R); baza = J(L); m = mf; imbinat = true; lor.push(...c.lor); ordine = ordine || !!c.ordine;
+    } else adu();
+    const X = JSON.parse(ale); if (o.pregateste) o.pregateste(X);
+    try {
+      const mn = await imbScrie(await o.handle(true), J(X, null, 1), mf, conflict);
+      const salvat = J(X); adu();
+      return { m: mn, text: salvat, obj: JSON.parse(ale), imbinat, lor, ordine, cine, ids };
+    } catch (e) { if (e.name !== 'SchimbatError') throw e; }   // a salvat altcineva chiar acum: o iau de la capăt
+  }
+  throw new Error('fișierul e salvat încontinuu de un coleg; încearcă din nou');
+}
+const imbIduri = (t, M) => { for (const [v, n] of M) t = t.replace(new RegExp('([":])' + v + '(?=[":])', 'g'), '$1' + n); return t; };
+function imbIduriViu(x, M) { if (Array.isArray(x)) x.forEach((y) => imbIduriViu(y, M)); else if (imbOb(x)) { if (M.has(x.id)) x.id = M.get(x.id); Object.values(x).forEach((y) => imbIduriViu(y, M)); } }
+function imbMesaj(r) {
+  if (!r.imbinat || !r.lor.length) return;
+  const N = [...new Set(r.lor.map((x) => imbEticheta(x.cale)))], n = N.length;
+  toast('Am adăugat și ' + (n === 1 ? 'modificarea salvată de ' : 'cele ' + n + (n % 100 >= 20 || n % 100 === 0 ? ' de' : '') + ' modificări salvate de ') + (r.cine || 'un coleg') + ': ' + N.slice(0, 3).map((x) => imbScurt(x, 70)).join('; ') + (n > 3 ? '; …' : '.') + (r.ordine ? ' Ați mutat amândoi rânduri: ordinea a rămas a ta.' : ''), 7000);
+}
+
+/* ---------- listele (F3 și antemăsurătoarea) ---------- */
+let listaBaza = '';                    // conținutul listei la ultima citire sau salvare (din el pleacă îmbinarea)
+let listaBazaH = null, lsBazaK = '';
+const LS_B = 'lista-baza:';            // în IndexedDB: baza listei cu modificări nesalvate, pentru ciorna reluată după închiderea paginii
+const lsBazaCheie = (pr, fis, m) => LS_B + pr + '/' + fis + '@' + m;
+function lsBazaTine() {
+  if (!libCur || !listaBaza) return; const k = lsBazaCheie(libCur.proiect, libCur.fisier, fileMtime); if (k === lsBazaK) return;
+  lsBazaK = k; const v = { la: Date.now(), k, t: listaBaza }; lsScrieri = lsScrieri.then(() => idb.set(k, v)).catch((e) => console.warn(e));
+}
+function lsBazaCurata() { if (dirty || listaBazaH !== fileHandle || !listaBaza) { listaBaza = fileHandle ? JSON.stringify(P) : ''; listaBazaH = fileHandle; } }
+function lsNorm(obj) {   // aceleași completări ca la deschidere, ca să nu pară modificări
+  const s = P; try { P = normalizeaza(obj); indexeaza(); migreazaReferinte(); calculeaza(); return JSON.parse(JSON.stringify(P)); } finally { P = s; indexeaza(); calculeaza(); }
+}
+let lsSalvP = null;
+/* true = gata (salvată sau rămâne nesalvată la cererea ta); false = salvarea obișnuită */
+function salveazaLista() { return lsSalvP || (lsSalvP = salveazaListaAcum().finally(() => { lsSalvP = null; })); }
+async function salveazaListaAcum() {
+  const h = fileHandle, r = await imbSalveaza({ ia: () => JSON.stringify(P), baza: listaBaza, m: fileMtime, handle: async () => h, norm: lsNorm, renunta: true });
+  if (fileHandle !== h) return true;
+  if (r.renuntat) { toast('Lista a rămas nesalvată. La următoarea salvare alegi din nou.', 4000); return true; }
+  if (r.sters) {
+    if (!window.ONLINE) return false;
+    if (!(await confirma('Lista nu mai e în proiect', `<p>Un coleg a șters sau a redenumit lista <b>${esc(numeAfisat())}</b> cât timp lucrai la ea. O salvez din nou cu numele ăsta?</p>`, 'Salvează din nou'))) return true;
+    const t = JSON.stringify(P, null, 1); fileMtime = await imbScrie(h, t, 0); fileName = h.name; setDirty(false, true); store.del('antem-autosave'); await libCiteste(); toast('Salvat în ' + numeAfisat()); return true;
+  }
+  if (r.faraBaza) {   // ciornă de dinainte să se țină minte versiunea de pornire: nu se poate îmbina
+    if (!(await confirma('Fișierul a fost modificat', `<p><b>${esc(r.f.name)}</b> a fost salvat de ${esc(r.f.de || 'altcineva')} la ${esc(fmtData(r.f.lastModified))}, după ce ai deschis-o tu. Modificările tale sunt dintr-o ciornă mai veche, așa că nu le pot îmbina.</p><p>Dacă salvezi, modificările celuilalt se pierd de aici. Ca să le păstrezi pe amândouă, renunță și folosește „Salvează ca…”.</p>`, 'Suprascrie', true))) return true;
+    const t = JSON.stringify(P, null, 1); fileMtime = await imbScrie(h, t, r.f.lastModified, true); fileName = h.name; setDirty(false, true); store.del('antem-autosave'); toast('Salvat în ' + numeAfisat()); return true;
+  }
+  if (r.imbinat) {
+    imbPune(P, r.obj); hist.u = []; hist.r = []; updUndo();   // „Anulează” ar scoate și modificările colegului
+    imbRedeseneaza(() => { indexeaza(); calculeaza(); renderEditor(); renderForm(); vedereCurenta(); });
+  }
+  fileName = h.name; fileMtime = r.m; setDirty(false, true); store.del('antem-autosave'); listaBaza = r.text;
+  if (!imbEgal(P, JSON.parse(r.text))) { setDirty(true); autosave(); }   // ai mai scris ceva cât se salva
+  else if (r.imbinat && r.lor.length) imbMesaj(r); else toast('Salvat în ' + numeAfisat());
+  return true;
+}
+
+/* ---------- devizele și centralizatoarele (_proiect.json) ---------- */
+let czBaza = '', czSalvP = null; const czAuto = new Map();   // czAuto: rândurile puse singure din listele noi, cum erau la adăugare
+/* același obiect sau aceeași listă, adăugate de amândoi: rămân un singur rând, cu id-ul celui salvat deja */
+function czAliniaza(B, A, L) {
+  const M = new Map(), Lob = new Map(L.obiecte.map((o) => [o.id, o])), Aob = new Set(A.obiecte.map((o) => o.id)), luat = new Set();
+  const inL = new Set(L.obiecte.flatMap((o) => o.linii.map((l) => l.id))), inA = new Set(A.obiecte.flatMap((o) => o.linii.map((l) => l.id)));
+  for (const o of A.obiecte) {
+    let x = Lob.get(o.id), nou = false; const t = norm(czTextOb(o));
+    if (!x && t) { x = L.obiecte.find((y) => !Aob.has(y.id) && !luat.has(y.id) && y.cap === o.cap && norm(czTextOb(y)) === t); if (x) { M.set(o.id, x.id); luat.add(x.id); nou = true; } }
+    if (!x) continue;
+    for (const l of o.linii) {
+      if (inL.has(l.id)) continue;
+      const y = x.linii.find((z) => !inA.has(z.id) && !luat.has(z.id) && ((l.lista && z.lista === l.lista) || (nou && z.slot === l.slot && norm(z.den || '') === norm(l.den || ''))));
+      if (y) { M.set(l.id, y.id); luat.add(y.id); }
+    }
+  }
+  if (!M.size) return M;
+  imbIduriViu(B, M);
+  for (const [v, n] of M) {   // cele puse singure nu sunt modificări ale mele
+    if (!czAuto.has(v)) continue; const { o, x } = JSON.parse(czAuto.get(v)); x.id = n;
+    if (!o) { if (!B.obiecte.some((y) => y.id === n)) B.obiecte.push(x); }
+    else { const p = B.obiecte.find((y) => y.id === (M.get(o) || o)); if (p && !p.linii.some((y) => y.id === n)) p.linii.push(x); }
+  }
+  return M;
+}
+function czSalveaza() {
+  clearTimeout(czT);
+  if (czSalvP) return czSalvP.then(() => czSalveaza());
+  if (REV_V || !czMod || !CZ || !gasestePr(czPr)) return Promise.resolve();
+  return (czSalvP = czSalveazaAcum().finally(() => { czSalvP = null; }));
+}
+async function czSalveazaAcum() {
+  const C = CZ, pr = gasestePr(czPr), aici = () => CZ === C || !!(REV_V && REV_V.lucru === C);
+  czMod = false;   // ce se schimbă de acum încolo cere încă o salvare
+  try {
+    const r = await imbSalveaza({ ia: () => JSON.stringify(C), baza: czBaza, m: czMtime, creeaza: true, handle: (c) => pr.dir.getFileHandle(CZ_FIS, { create: !!c }), norm: czNormalizeaza, aliniaza: czAliniaza,
+      pregateste: (X) => { const s = CZ; if (s !== C) return; CZ = X; try { X.rezumat = feRezumat(); } catch (e) { console.warn(e); } finally { CZ = s; } } });
+    if (!aici()) return;
+    czMtime = r.m; czBaza = r.text;
+    if (r.imbinat) {
+      r.ids.forEach((M) => imbIduriViu(C, M)); imbPune(C, r.obj);
+      if (C.obiecte.some((o) => o.linii.some((l) => czListaRand(l) && !czAreLista(czListaRand(l))))) { await libCiteste(); await czRezumate(gasestePr(czPr)); }   // o listă nouă a colegului
+      if (CZ === C) { if (FE_PR.includes(tab)) imbRedeseneaza(czRedeseneaza); feBar(); revEticheta(); } imbMesaj(r);
+    }
+    C.rezumat = JSON.parse(r.text).rezumat;
+    if (czMod) { clearTimeout(czT); czT = setTimeout(() => czSalveaza(), 700); } else czStare(feSalvatTxt());
+  } catch (e) {
+    if (aici()) czMod = true;
+    console.error(e); czStare('Nesalvat: ' + e.message, true);
+    if (e.name === 'NotAllowedError') { libStare = 'permisiune'; }
+    else if (/unavailable|deadline|failed-precondition|aborted/.test(e.code || '')) { clearTimeout(czT); czT = setTimeout(() => czSalveaza(), 15000); }   // fără internet: mai încerc
+  }
+}
+
 const lok = () => (libCurDir || libDir) ? { startIn: libCurDir || libDir } : {};   // dialogurile pornesc din proiectul curent / librărie
 function incarcaProiect(obj, nume, handle) {
   if (!obj || !Array.isArray(obj.elemente)) throw new Error('Fișierul nu e un proiect de antemăsurătoare.');
-  lsPastreaza();
+  lsPastreaza(); listaBaza = '';
   const baza = proiectNou();
   P = Object.assign(baza, obj, { antet: Object.assign(baza.antet, obj.antet || {}), procente: Object.assign(baza.procente, obj.procente || {}), setari: Object.assign(baza.setari, obj.setari || {}) });
   fileName = nume || ''; fileHandle = handle || null; selId = null; libCur = null; libCurDir = null; fileMtime = 0;
@@ -4910,17 +5284,16 @@ async function salveaza(ca) {
   if (areFS) {
     try {
       if (fileHandle && !ca) {
-        // pe NAS lucrează mai mulți: dacă altcineva a salvat fișierul după ce l-am deschis, întreb înainte să-l suprascriu
-        let f = null; try { f = await fileHandle.getFile(); } catch (e) { fileHandle = null; }
-        if (f && fileMtime && f.lastModified > fileMtime + 1000 &&
-            !(await confirma('Fișierul a fost modificat', `<p><b>${esc(f.name)}</b> a fost salvat de altcineva (sau din altă fereastră) la ${esc(fmtData(f.lastModified))}, după ce l-ai deschis tu.</p><p>Dacă salvezi, modificările lui se pierd. Ca să le păstrezi pe amândouă, renunță și folosește „Salvează ca…”.</p>`, 'Suprascrie', true))) return;
+        // dacă un coleg a salvat lista după ce am deschis-o, modificările se îmbină
+        try { await fileHandle.getFile(); } catch (e) { if (e.name !== 'NotFoundError') throw e; if (!window.ONLINE) fileHandle = null; }
+        if (fileHandle && await salveazaLista()) return;
       }
       const nou = !fileHandle || ca;
       if (nou) fileHandle = await window.showSaveFilePicker({ suggestedName: (libCur ? libCur.fisier : fileName) || numeImplicit(), ...lok(), types: [{ description: 'Proiect antemăsurătoare', accept: { 'application/json': ['.json'] } }] });
       const w = await fileHandle.createWritable(); await w.write(json); await w.close();
       fileName = fileHandle.name; try { fileMtime = (await fileHandle.getFile()).lastModified; } catch (e) {}
       setDirty(false, true); store.del('antem-autosave'); if (nou) await actualizeazaLocLib(); toast('Salvat în ' + numeAfisat()); return;
-    } catch (e) { if (e.name === 'AbortError') return; console.warn(e); }
+    } catch (e) { if (e.name === 'AbortError') return; console.warn(e); if (window.ONLINE) { alertModal('Lista nu s-a salvat', '<p>' + esc(e.message) + '</p><p>Modificările sunt încă pe ecran și în ciorna de pe calculator. Încearcă din nou.</p>'); return; } }
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
   a.download = fileName || numeImplicit(); document.body.appendChild(a); a.click(); a.remove();
@@ -5470,12 +5843,12 @@ async function libRedenumeste(prNume, fisier) {
 /* fișierul unei liste primește alt nume, cu tot cu legăturile lui; antet(A) poate schimba și antetul listei */
 async function libMutaFisier(prNume, fisier, fis, antet) {
   const pr = gasestePr(prNume); const L = pr && pr.liste.find((x) => x.nume === fisier); if (!L) return false;
-  let t = await (await L.handle.getFile()).text();
+  const f0 = await L.handle.getFile(); let t = await f0.text(); const m0 = f0.lastModified;
   if (antet) { const o = JSON.parse(t); o.antet = o.antet || {}; antet(o.antet); t = JSON.stringify(o, null, 1); }
   const h = await scrieFisier(pr.dir, fis, t), mt = (await h.getFile()).lastModified;
   if (fis !== fisier) await pr.dir.removeEntry(fisier);
-  if (libCur && libCur.proiect === prNume && libCur.fisier === fisier) { fileHandle = h; fileName = fis; fileMtime = mt; if (antet) { antet(P.antet); if (dirty) autosave(); } }
-  lsL.forEach((e) => { if (lsEste(e, prNume, fisier)) { e.fis = fis; e.nume = fis; if (e.p) { e.m = mt; if (antet) antet(e.p.antet); lsScrie(e); } } });
+  if (libCur && libCur.proiect === prNume && libCur.fisier === fisier) { fileMtime = fileMtime === m0 ? mt : -1; fileHandle = h; listaBazaH = h; fileName = fis; if (antet) { antet(P.antet); if (dirty) autosave(); } }
+  lsL.forEach((e) => { if (lsEste(e, prNume, fisier)) { e.fis = fis; e.nume = fis; if (e.p) { e.m = e.m === m0 ? mt : -1; if (antet) antet(e.p.antet); lsScrie(e); } } });
   libRez.delete(prNume + '/' + fisier);
   if (fis !== fisier) await czRedenumesteLista(prNume, fisier, fis);
   await libCiteste(); await actualizeazaLocLib(); return true;
@@ -6470,14 +6843,14 @@ const czCuloare = (r) => r.ref === 'org' ? 'F8CBAD' : r.ref === 'pr' ? 'C6E0B4' 
 /* ---------- încărcare / salvare ---------- */
 async function czIncarca(prNume) {
   if (REV_V) { REV_V = null; document.body.classList.remove('rev-ro'); $$('.rev-ban').forEach((b) => { b.hidden = true; }); }
-  czPr = prNume || ''; CZ = null; czMtime = 0; czMod = false; czNou = false; clearTimeout(czT);
+  czPr = prNume || ''; CZ = null; czMtime = 0; czMod = false; czNou = false; czBaza = ''; czAuto.clear(); clearTimeout(czT);
   const pr = gasestePr(czPr); if (!pr) return;
   store.set('cz-proiect', czPr);
   await czRezumate(pr);
   for (const n of [CZ_FIS, CZ_FIS_VECHI]) {
     try {
       const h = await pr.dir.getFileHandle(n); const f = await h.getFile();
-      CZ = czNormalizeaza(JSON.parse(await f.text())); czMtime = n === CZ_FIS ? f.lastModified : 0;
+      CZ = czNormalizeaza(JSON.parse(await f.text())); czMtime = n === CZ_FIS ? f.lastModified : 0; czBaza = JSON.stringify(CZ);
       if (n === CZ_FIS_VECHI) czMod = true;   // îl mut în _proiect.json la prima salvare
       break;
     } catch (e) {
@@ -6487,6 +6860,7 @@ async function czIncarca(prNume) {
   if (!CZ) { CZ = czGol(); czAntetDinListe(); czAdaugaDinListe(); CZ.listeVazute = czListe().map((L) => L.nume); czNou = true; }
   if (pdDinPHQ(false) && !czNou) czMod = true;   // online: câmpurile goale din Proiecte HH
   if (feProcMigrare()) { if (!czNou) czMod = true; await czRezumate(pr); }   // procentele F3 trec pe proiect (cele implicite, dacă erau 0)
+  if (!czBaza) czBaza = JSON.stringify(CZ);   // propunerea din liste: încă nu e modificarea nimănui
   if (czMod) { clearTimeout(czT); czT = setTimeout(() => czSalveaza(), 300); }
 }
 function czAntetDinListe() {
@@ -6529,7 +6903,7 @@ function czAdaugaDinListe(doar) {
     if (!o) {
       o = { id: nid(), cap: p.cap, cod: p.cod || '', den: p.den || (czTextOb(p) ? '' : czPr), linii: [] };
       if (!o.cod) o.cod = czCodNou(o.cap);
-      CZ.obiecte.push(o);
+      CZ.obiecte.push(o); czAuto.set(o.id, JSON.stringify({ x: o }));
     }
     const den = czDenLista(L.nume);
     const slot = czGhicesteSlot(r.categorie || L.nume);
@@ -6537,7 +6911,7 @@ function czAdaugaDinListe(doar) {
     const ev = czRandEv(o, slot, den); if (ev) { ev.listaM = L.nume; ev.den = ev.den || den; n++; continue; }
     const man = o.linii.find((l) => !l.lista && !l.f4 && !l.fis && l.slot === slot);
     if (man) { czLegateAcum.push(czTextOb(o) + ' – ' + czSlot(slot).t); man.lista = L.nume; man.den = den; delete man.auto; n++; continue; }
-    o.linii.push({ id: nid(), slot, den, lista: L.nume, val: '' });
+    const ln = { id: nid(), slot, den, lista: L.nume, val: '' }; o.linii.push(ln); czAuto.set(ln.id, JSON.stringify({ o: o.id, x: ln }));
     n++;
   }
   /* prima împărțire: obiectele se așază după numărul lor (Obiect 1, Obiect 2…) */
@@ -6554,28 +6928,6 @@ function czSchimbat(rerender) {
   czMod = true; czNou = false; czStare('Se salvează…');
   clearTimeout(czT); czT = setTimeout(() => czSalveaza(), 700);
   if (rerender) czRedeseneaza();
-}
-async function czSalveaza() {
-  clearTimeout(czT);
-  if (REV_V) return;
-  if (!czMod || !CZ) return;
-  const pr = gasestePr(czPr); if (!pr) return;
-  try {
-    try {
-      const h0 = await pr.dir.getFileHandle(CZ_FIS); const f0 = await h0.getFile();
-      if (f0.lastModified !== czMtime) {
-        const ok = await confirma('Centralizatoarele au fost modificate', '<p>Cineva a salvat între timp centralizatoarele proiectului <b>' + esc(czPr) + '</b>. Le suprascrii cu varianta de pe ecran?</p><p class="mut">Dacă renunți, încarc varianta salvată de el.</p>', 'Suprascrie', true);
-        if (!ok) { await czIncarca(czPr); czRender(); return; }
-      }
-    } catch (e) { if (e.name !== 'NotFoundError') throw e; }
-    try { CZ.rezumat = feRezumat(); } catch (e) { console.warn(e); }
-    const h = await scrieFisier(pr.dir, CZ_FIS, JSON.stringify(CZ, null, 1));
-    czMtime = (await h.getFile()).lastModified; czMod = false;
-    czStare(feSalvatTxt());
-  } catch (e) {
-    console.error(e); czStare('Nesalvat: ' + e.message, true);
-    if (e.name === 'NotAllowedError') { libStare = 'permisiune'; }
-  }
 }
 /* legăturile din obiecte către o listă redenumită */
 function czMutaLegaturi(obiecte, vechi, nou) {
@@ -6641,7 +6993,7 @@ async function czIntraIn(gata) {
 }
 /* dacă un coleg a salvat centralizatoarele între timp și eu n-am modificări, le reîncarc */
 async function czVerificaFisier() {
-  const pr = gasestePr(czPr); if (!pr || czMod) return;
+  const pr = gasestePr(czPr); if (!pr || czMod || czSalvP) return;
   try { const f = await (await pr.dir.getFileHandle(CZ_FIS)).getFile(); if (f.lastModified !== czMtime) await czIncarca(czPr); } catch (e) {}   // fișierul vechi se mută la prima salvare
 }
 function czRender() {
@@ -7586,7 +7938,7 @@ $('#czRec').addEventListener('click', async () => { await czSalveaza(); libRez.c
 $('#czTip').addEventListener('click', () => czTipareste($('#czCe').value));
 $('#czPdf').addEventListener('click', () => czExportPdf($('#czCe').value));
 $('#czXls').addEventListener('click', () => exExcelJS().then(() => czCuElig(czElSel(), () => czExportExcel())).catch((e) => { console.error(e); alertModal('Exportul Excel nu a reușit', '<p>' + esc(e.message) + '</p>'); }));
-window.addEventListener('beforeunload', (ev) => { if (czMod) { czSalveaza(); ev.preventDefault(); ev.returnValue = ''; } });
+window.addEventListener('beforeunload', (ev) => { if (czMod || czSalvP) { czSalveaza(); ev.preventDefault(); ev.returnValue = ''; } });
 
 /* =====================================================================
    Devize: devizul general și devizele pe obiect — HG nr. 907/2016, cu modificările ulterioare
@@ -9193,7 +9545,7 @@ function feRezumat() {
 }
 /* dacă listele s-au schimbat de la ultima salvare (prețuri, liste noi), rezumatul se actualizează */
 function feRezumatVerifica() {
-  if (!CZ || czNou || czMod) return;
+  if (!CZ || czNou || czMod || czSalvP) return;
   try {
     const a = JSON.stringify(feRezumat()), b = JSON.stringify(Object.assign({}, CZ.rezumat || {}, { t: undefined }));
     if (a !== b) { czMod = true; clearTimeout(czT); czT = setTimeout(() => czSalveaza(), 1500); }
@@ -11306,13 +11658,15 @@ function cereNota(titlu, html, eticheta, okText) {
 async function revInchide(notaData) {
   if (!CZ || REV_V) return false;
   const pr = gasestePr(czPr); if (!pr) return false;
-  const R = revInfo();
+  await czSalveaza(); await czVerificaFisier(); if (!CZ) return false;
+  let R = revInfo();
   let nota = notaData;
   if (nota == null) {
     nota = await cereNota('Revizie nouă', `<p>Îngheț devizele și formularele așa cum sunt acum ca <b>${revNr(R.nr)}</b> (cu valorile de acum ale listelor F3) și continui lucrul în <b>${revNr(R.nr + 1)}</b>.</p><p class="mut">${revNr(R.nr)} rămâne în lista reviziilor: o poți deschide oricând ca s-o vezi, s-o tipărești sau s-o exporți.</p>`, 'Notă pentru ' + revNr(R.nr) + ' (opțional, de ex. „predat beneficiarului”)', 'Îngheață ' + revNr(R.nr));
     if (nota == null) return false;
   }
-  await czSalveaza();
+  const nr0 = R.nr; await czSalveaza(); await czVerificaFisier(); R = revInfo();
+  if (R.nr !== nr0) { czRedeseneaza(); revBanner(); alertModal('Revizia e deja înghețată', '<p>Un coleg a înghețat între timp <b>' + revNr(nr0) + '</b>. Lucrezi acum în <b>' + revNr(R.nr) + '</b>.</p>'); return false; }
   const s = { app: 'revizie-hh', nr: R.nr, data: Date.now(), nota, de: (window.ONLINE && window.ONLINE.user && window.ONLINE.user.email) || '', vo: revVo(), cz: revCopie(CZ) };
   try { await scrieFisier(pr.dir, revFis(R.nr), JSON.stringify(s)); }
   catch (e) { alertModal('Revizia nu s-a putut salva', '<p>' + esc(e.message) + '</p>'); return false; }
