@@ -4,7 +4,7 @@
    ===================================================================== */
 const HQ = (() => {
   const LS_TEMA = 'projecthq.tema', LS_MENIU = 'projecthq.meniu', R = document.documentElement;
-  const TEME = { inchis: '#0A0B0D', luminos: '#F8FAFC', sticla: '#070C12', lichid: '#1A1B1E', cristal: '#0F1113' };   // tema → culoarea barei browserului
+  const TEME = { inchis: '#0A0B0D', luminos: '#F8FAFC', sticla: '#B9B6B2', lichid: '#1A1B1E', cristal: '#0F1113' };   // tema → culoarea barei browserului
   const ia = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const pune = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* fără stocare: ține cât pagina */ } };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -17,6 +17,7 @@ const HQ = (() => {
     document.querySelectorAll('.temasel button[data-tema-v]').forEach((b) => { const on = b.dataset.temaV === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     const pct = document.querySelector('.tema-pct'), alta = document.querySelector('.tema-alte button.on');   // „⋯” e aprins cât timp e aleasă o temă din meniul lui
     if (pct) { pct.classList.toggle('on', !!alta); pct.title = alta ? 'Alte teme (acum: ' + alta.textContent.trim() + ')' : 'Alte teme'; pct.setAttribute('aria-label', pct.title); }
+    pastila(); restrange();
   }
   function alegeTema(t) {
     if (!eTema(t) || t === tema()) return;
@@ -54,6 +55,28 @@ const HQ = (() => {
     return (m.cauta ? `<button class="nb ck-nb" data-act="cautare" title="Caută în proiecte, sarcini și registre (Ctrl+K)">${ICON.cauta}<span>Caută</span><kbd>Ctrl K</kbd></button>` : '') +
       m.it.map(([v, t, n, r]) => `<button class="nb${v === activ ? ' on' : ''}" data-act="go" data-v="${esc(v)}">${(eIcon(v) && ICON[v]) || ICON.sarcini}<span>${esc(t)}</span>${r ? `<span class="bd rd" title="întârziate">${esc(r)}</span>` : n != null ? `<span class="bd">${esc(n)}</span>` : ''}</button>${dupa ? dupa(v) : ''}`).join('');
   }
+  /* tema Sticlă: pastila paginii active e un singur element care alunecă; aici i se notează locul (sus / jos față de meniu) și sensul */
+  function pastila() {
+    const bar = document.querySelector('.nav,.hqnav'), nv = bar && bar.querySelector('nav'), on = nv && nv.querySelector('.nb.on');
+    if (!on || !on.offsetHeight) { if (bar) bar.classList.remove('cu-pastila'); return; }
+    const y = on.getBoundingClientRect().top - nv.getBoundingClientRect().top;
+    bar.classList.toggle('pastila-jos', y > parseFloat(bar.style.getPropertyValue('--pt') || 0));
+    bar.style.setProperty('--pt', y + 'px'); bar.style.setProperty('--pb', (nv.offsetHeight - y - on.offsetHeight) + 'px'); bar.classList.add('cu-pastila');
+  }
+  document.addEventListener('DOMContentLoaded', () => { const bar = document.querySelector('.nav,.hqnav'); if (!bar) return; new MutationObserver(pastila).observe(bar, { childList: true, subtree: true }); new ResizeObserver(pastila).observe(bar); });
+  /* tema Sticlă: butonul rotund de pe marginea meniului îl restrânge la pictograme; se ține minte pe fiecare calculator */
+  const LS_MIC = 'projecthq.meniumic'; R.classList.toggle('meniu-mic', ia(LS_MIC) === '1');
+  function restrange() {
+    const mic = R.classList.contains('meniu-mic'), b = document.querySelector('.restr'); if (!b) return;
+    b.title = mic ? 'Extinde meniul' : 'Restrânge meniul'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', mic ? 'false' : 'true');
+    document.querySelectorAll(':is(.nav,.hqnav) :is(.nb:not(.ck-nb),.nout)').forEach((x) => { if (mic && R.dataset.tema === 'sticla') x.title = x.textContent.trim(); else if (x.classList.contains('nb')) x.removeAttribute('title'); });   // numele rândului, cât timp se vede doar pictograma
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const bar = document.querySelector('.nav,.hqnav'); if (!bar) return;
+    bar.insertAdjacentHTML('beforeend', '<button type="button" class="restr"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.4 2.6L4 6l3.400 3.400"/></svg></button>');
+    bar.lastElementChild.addEventListener('click', () => { pune(LS_MIC, R.classList.toggle('meniu-mic') ? '1' : null); restrange(); });
+    new MutationObserver(restrange).observe(bar, { childList: true, subtree: true }); restrange();
+  });
   const eIcon = (v) => Object.prototype.hasOwnProperty.call(ICON, v);
   /* Proiecte HH notează meniul contului (rânduri și numere), ca să fie același în antemăsurători și de la primul desen; la ieșirea din cont se șterge */
   const tineMeniul = (m) => pune(LS_MENIU, m && JSON.stringify(m));
