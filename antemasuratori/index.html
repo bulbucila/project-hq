@@ -710,6 +710,11 @@ const HQ = (() => {
   .res-wd .rt .nr { display: inline-block; min-width: 34px; color: var(--acct); font-weight: 650; }
   .res-wd .rl { font-size: 12.5px; color: var(--tx2); margin: 2px 0 5px 38px; }
   .res-wd .mut { color: var(--mut); }
+  .pot-wd label.rg { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-size: 13.5px; }
+  .pot-wd .rg input { margin-top: 3px; }
+  .pot-wd .pl { display: block; margin-top: 3px; }
+  .pot-wd .pl i { display: inline-block; min-width: 78px; font-style: normal; color: var(--tx2); }
+  .pot-wd .dif { color: var(--rdtx); font-weight: 650; }
   .res-wd .rc { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 6px; margin-left: 38px; }
   .res-wd .rc input, .res-wd .rc select { border: 1px solid var(--line); border-radius: var(--rb); padding: 5px 8px; background: var(--field); color: var(--tx); font: inherit; font-size: 13.5px; min-width: 0; }
   i.prop { font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--acct); background: var(--accs); border: 1px solid var(--accb); border-radius: 999px; padding: 0 6px; margin: 0 6px 0 0; font-family: var(--font); }
@@ -3245,6 +3250,64 @@ function ultimaAlegere(li) {   // ce s-a ales deja în proiect pentru aceeași l
   for (const [, x] of IDX) { const e = x.el; if (e.tip !== 'articol' || !e.resurse) continue; const pr = idxArticolWD(e.simbol); if (pr < 0) continue; const L = retetaWD(pr).L; for (const k in e.resurse) if (L[k] && L[k].i === li) return e.resurse[k]; }
   return null;
 }
+/* Codul e același, dar e chiar aceeași lucrare? Compară denumirea și UM din listă cu cele din WinDoc.
+   Diferit = altă UM sau niciun cuvânt comun; la „(asimilat)” denumirea e altfel intenționat, deci contează doar UM. */
+const UM_FEL = { ml: 'm', metru: 'm', metri: 'm', metrupatrat: 'mp', metripatrati: 'mp', m2: 'mp', metrucub: 'mc', metricubi: 'mc', m3: 'mc', to: 't', tona: 't', tone: 't', kilogram: 'kg', kilograme: 'kg', bucata: 'buc', bucati: 'buc', bc: 'buc', litru: 'l', litri: 'l', ore: 'ora', h: 'ora', seturi: 'set', ari: 'ar' };
+function umFel(u) {
+  let x = norm(String(u || '').replace(/²/g, '2').replace(/³/g, '3')).replace(/[\s.]+/g, '');
+  const k = /^(?:(100|suta|sute|s(?=m[cp]$))|(1000|mii|mie))(?=[a-z])/.exec(x); if (k) x = x.slice(k[0].length);
+  return (k ? (k[1] ? '100' : '1000') : '') + (UM_FEL[x] || x);
+}
+const cuvinteDen = (t) => new Set((norm(t).match(/[a-z]{3,}/g) || []).filter((w) => !/^(pentru|ptr|prin|care|cele|sau|din|dintr|intr|avand|avind|inclusiv|execut|mont|procurare|inlocuire|material|similar|grosime|dimensiun|diametr|tip|max|min|mai|pana|pina|peste|sub|fara|este|sunt|lei|buc)/.test(w)).map((w) => w.slice(0, 4)));
+/* articolul sau materialul din WinDoc cu codul lui el; null = nu există sau e material propriu */
+function dinWD(el) {
+  if (el.tip === 'material') { const i = mpCod(el.simbol); return i == null || i >= W.mat.n ? null : { d: W.mat.den[i], u: W.mat.um[i] }; }
+  const i = idxArticolWD(el.simbol); return i < 0 ? null : { d: W.art.den[i], u: W.art.um[i] };
+}
+function diferitDeWD(el) {
+  const w = dinWD(el); if (!w) return null;
+  const um = !!(String(el.um || '').trim() && String(w.u || '').trim() && umFel(el.um) !== umFel(w.u));
+  const a = cuvinteDen(el.denumire), b = cuvinteDen(w.d);
+  const den = !/asimil/i.test(el.simbol + ' ' + el.denumire) && a.size > 0 && b.size > 0 && ![...a].some((x) => b.has(x));
+  return um || den ? { um, den, w } : null;
+}
+/* întreabă la care dintre pozițiile nepotrivite se pune totuși prețul; întoarce Set-ul lor sau null la „Renunță” */
+function confirmaDiferite(L) {
+  return new Promise((res) => {
+    const bg = document.createElement('div'); bg.className = 'modal-bg';
+    const suma = (el) => { const p = el.tip === 'material' ? pretMaterialWD(el) : pretArticolWD(el); return el.tip === 'material' ? p || 0 : p.a + p.b + p.c + p.d; };
+    const um = (u, alta) => `<span class="${alta ? 'dif' : 'mut'}">[${esc(u || 'fără UM')}]</span>`;
+    bg.innerHTML = `<div class="modal res-wd pot-wd"><h3>Verifică potrivirea cu WinDoc (${L.length})</h3>
+      <p class="hint">Codul există în WinDoc, dar denumirea sau unitatea de măsură e alta, deci prețul poate fi al altei lucrări. Bifează doar pozițiile la care prețul e bun; celelalte rămân cum sunt.</p>
+      <div class="rgs">${L.map(({ el, dif }, k) => `<label class="rg"><input type="checkbox" data-k="${k}"${el.pretSursa === 'windoc' ? ' checked' : ''}>
+        <span><span class="nr">${esc((IDX.get(el.id) || {}).nr || '')}</span> <b>${esc(el.simbol)}</b> · ${esc(f2(suma(el)))} lei
+        <span class="pl"><i>În listă</i> ${esc(String(el.denumire || '').slice(0, 160))} ${um(el.um, dif.um)}</span>
+        <span class="pl"><i>În WinDoc</i> ${esc(String(dif.w.d).slice(0, 160))} ${um(dif.w.u, dif.um)}</span></span></label>`).join('')}</div>
+      <div class="mact"><button class="ghost" data-x="0">Renunță</button><button class="primary" data-x="1">Continuă</button></div></div>`;
+    document.body.appendChild(bg);
+    bg.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button[data-x]'); if (!b) return;
+      const s = b.dataset.x === '1' ? new Set([...bg.querySelectorAll('input[data-k]:checked')].map((i) => L[+i.dataset.k].el)) : null;
+      bg.remove(); res(s);
+    });
+  });
+}
+/* la adăugarea din WinDoc prețul se pune singur; ce e scris de mână sau importat nu se atinge */
+async function pretLaInserare(els) {
+  els = (els || []).filter((e) => e && e.simbol); if (!els.length) return;
+  try { await incarcaPreturi(); } catch (e) { console.warn(e); return; }
+  let n = 0, schimbat = false; const fara = [];
+  for (const el of els) {
+    if ((IDX.get(el.id) || {}).el !== el || !(areGol(el) || el.pretSursa === 'windoc')) continue;   // între timp șters sau prețuit
+    const mat = el.tip === 'material', p = diferitDeWD(el) ? null : mat ? pretMaterialWD(el) : pretArticolWD(el);
+    const are = p != null && (mat ? p > 0 : p.a + p.b + p.c + p.d > 0);
+    if (are) { if (mat) el.pret = p; else el.preturi = { a: p.a, b: p.b, c: p.c, d: p.d }; el.pretSursa = 'windoc'; n++; schimbat = true; }
+    else { if (el.pretSursa === 'windoc') { if (mat) el.pret = 0; else el.preturi = { a: 0, b: 0, c: 0, d: 0 }; delete el.pretSursa; schimbat = true; } fara.push(el); }
+  }
+  if (schimbat) dupaSchimbare(false);   // fără redesenare: poate scrie deja în rândul de calcul
+  if (fara.length) toast((fara.length === 1 ? 'Fără preț în WinDoc: ' + fara[0].simbol : fara.length + ' poziții fără preț în WinDoc') + '. Prețul se scrie de mână în F3.', 4500);
+  else if (n) toast(n === 1 ? 'Preț WinDoc pus la ' + els.find((e) => e.pretSursa === 'windoc').simbol + '.' : 'Prețuri WinDoc puse la ' + n + ' poziții.', 2500);
+}
 async function dialogPreturi() {
   toast('Încarc prețurile WinDoc…', 6000);
   try { await incarcaPreturi(); } catch (e) { alertModal('Nu pot încărca prețurile', '<p>' + esc(e.message) + '</p><p>Fișierul <b>date-preturi.js</b> trebuie să fie lângă pagină, în același folder.</p>'); return; }
@@ -3264,9 +3327,15 @@ async function dialogPreturi() {
   document.body.appendChild(bg);
   const r = await new Promise((res) => bg.addEventListener('click', (ev) => { const b = ev.target.closest('button[data-x]'); if (!b) return; const o = b.dataset.x === '1' ? { mod: bg.querySelector('input[name=pwMod]:checked').value, tarif: bg.querySelector('#pwTarif').value.trim() } : null; bg.remove(); res(o); }));
   if (!r) return;
+  let tinta = toate.filter((e) => r.mod === 'tot' || (r.mod === 'gol' ? areGol(e) : !areManual(e)));
+  // 0) codul există în WinDoc, dar pare altă lucrare: întreabă înainte
+  const dif = tinta.map((el) => ({ el, dif: diferitDeWD(el) })).filter((x) => x.dif); let sarite = [];
+  if (dif.length) {
+    const da = await confirmaDiferite(dif); if (!da) return;
+    sarite = dif.map((x) => x.el).filter((e) => !da.has(e)); tinta = tinta.filter((e) => !sarite.includes(e));
+  }
   pushUndo();
   P.setari.tarifManopera = r.tarif;
-  const tinta = toate.filter((e) => r.mod === 'tot' || (r.mod === 'gol' ? areGol(e) : !areManual(e)));
   // 1) alegerile din liste
   const deAles = [];
   for (const el of tinta) { if (el.tip !== 'articol') continue; const pr = pretArticolWD(el); if (pr && pr.lipsa.length) deAles.push({ el, sloturi: pr.lipsa }); }
@@ -3288,7 +3357,8 @@ async function dialogPreturi() {
   let h = `<p>Am completat prețurile la <b>${nArt}</b> ${nArt === 1 ? 'articol' : 'articole'} și <b>${nMat}</b> ${nMat === 1 ? 'material' : 'materiale'}${tarifProiect() ? ', cu manopera la ' + esc(f2(tarifProiect())) + ' lei/oră' : ''}.</p>`;
   if (partial.length) h += `<p><b>Fără materialul din listă</b> (prețul la materiale e parțial): ${lst(partial)}. Alegerea o faci din antemăsurătoare, la „Resurse”, sau rulând din nou.</p>`;
   if (fara.length) h += `<p><b>Fără corespondent în WinDoc</b> (au rămas cum erau): ${lst(fara)}. Pentru materialele proprii poți pune prețul în lista „Materiale proprii”.</p>`;
-  if (!tinta.length) h = '<p>Nicio poziție de completat cu opțiunea aleasă.</p>';
+  if (sarite.length) h += `<p><b>Denumire sau UM diferită de WinDoc</b> (au rămas cum erau): ${lst(sarite)}.</p>`;
+  if (!tinta.length && !sarite.length) h = '<p>Nicio poziție de completat cu opțiunea aleasă.</p>';
   alertModal('Prețuri WinDoc', h);
 }
 /* schimbarea resurselor alese la un singur articol (din antemăsurătoare) */
@@ -3307,7 +3377,7 @@ async function schimbaResurse(el) {
    alegerile vin la rând, câte o fereastră pe inserare */
 let alegereInserareQ = Promise.resolve();
 function alegeMaterialeLaInserare(els) {
-  alegereInserareQ = alegereInserareQ.then(() => alegeMaterialeAcum(els)).catch((e) => console.warn(e));
+  alegereInserareQ = alegereInserareQ.then(() => alegeMaterialeAcum(els)).then(() => pretLaInserare(els)).catch((e) => console.warn(e));
   return alegereInserareQ;
 }
 async function alegeMaterialeAcum(els) {
@@ -4341,7 +4411,7 @@ function alegeAc(i) {
   el.linii.forEach((l) => { if (!l.um) l.um = el.um; });
   box.classList.remove('on'); acState = null;
   dupaSchimbare(true); focusEl(el.id, '[data-lf="desc"]');
-  if (!esteMat) alegeMaterialeLaInserare([el]);
+  alegeMaterialeLaInserare([el]);
 }
 docList.addEventListener('keydown', (ev) => {
   if (!acState || ev.target !== acState.inp) return;
@@ -4487,6 +4557,7 @@ $('#pres').addEventListener('click', (ev) => {
     const m = W.mat; pushUndo();
     const n = materialNou({ simbol: m.cod[i], denumire: m.den[i], um: m.um[i] });
     art.sub.push(n); selId = n.id; dupaSchimbare(true); focusEl(n.id, '[data-lf="desc"]'); toast('Am adăugat materialul ' + m.cod[i]);
+    alegeMaterialeLaInserare([n]);
   }
 });
 
