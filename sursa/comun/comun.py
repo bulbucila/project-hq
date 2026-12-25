@@ -20,6 +20,9 @@ def css():
     t = t.replace('__STICLA__', imagine('fundal-sticla'))   # fundalul temei Sticlă
     assert t.count('__LICHID__') == 1
     t = t.replace('__LICHID__', imagine('fundal-lichid'))   # fundalul temei Lichidă
+    for loc, f in (('__CRISTAL__', 'fundal-cristal'), ('__CRISTAL_ESTOMPAT__', 'fundal-cristal-estompat')):   # fundalul temei Cristal, clar și estompat
+        assert t.count(loc) == 1, loc
+        t = t.replace(loc, imagine(f))
     return t
 
 

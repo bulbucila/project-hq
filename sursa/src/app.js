@@ -531,7 +531,8 @@ function render() {
   if (ui.view === 'fisaP' || ui.view === 'fisaT') { const tip = ui.view; fisaHtml = VIEWS[tip](); if (ui.view !== tip) fisaHtml = ''; }   // proiectul / sarcina nu mai există: fișa se închide
   const fundal = fisaHtml ? ((ui.fisaDin || {}).v || (ui.view === 'fisaT' ? 'sarcini' : 'proiecte')) : ui.view;
   m.innerHTML = banner() + (VIEWS[fundal] || VIEWS.panou)();
-  if (fisaHtml) { fe.innerHTML = `<div class="fw ${ui.view === 'fisaP' ? 'fw-p' : 'fw-t'}${fe.hidden ? ' anim' : ''}" role="dialog" aria-modal="true">${fisaHtml}</div>`; fe.hidden = false; fe.scrollTop = fy; document.body.classList.add('cu-fisa'); }
+  const cl = 'fw ' + (ui.view === 'fisaP' ? 'fw-p' : 'fw-t'), fw = !fe.hidden && $('#fisa>.fw');
+  if (fisaHtml) { if (fw) { fw.className = cl + (fw.classList.contains('anim') ? ' anim' : ''); fw.innerHTML = fisaHtml; } else fe.innerHTML = `<div class="${cl} anim" role="dialog" aria-modal="true">${fisaHtml}</div>`; fe.hidden = false; fe.scrollTop = fy; document.body.classList.add('cu-fisa'); }
   else if (!fe.hidden) { fe.hidden = true; fe.innerHTML = ''; document.body.classList.remove('cu-fisa'); }
   if (ui.view === 'fisaP' && ui.fisaT) { const r = $(`.dark-r tr[data-t="${ui.fisaT}"]`); if (r) r.classList.add('hl'); }
   m.scrollTop = sy;
@@ -2935,6 +2936,58 @@ const ACT = {
   cal: el => { const inp = el.parentElement.querySelector('input'); if (cal && cal.inp === inp) inchideCal(); else { deschideCal(inp); } },
   stop: () => {}
 };
+/* ---------- Tema Cristal: trecerile cu zoom ----------
+   Din Panou, cardul paginii alese crește până devine pagina; înapoi, pagina se strânge în cardul ei. Un rând se deschide la fel în fișa lui.
+   Paginile fără card pe Panou cresc dinspre rândul din meniu. Celelalte teme, „mișcare redusă” și browserele fără View Transitions: schimbare directă, ca înainte. */
+let zoomNr = 0, zoomCu = [], zoomCard = null, zoomRand = null, zoomT = null;
+const miscareRedusa = matchMedia('(prefers-reduced-motion:reduce)');
+const eFisa = v => v === 'fisaP' || v === 'fisaT';
+const seVede = e => { if (!e) return false; const r = e.getBoundingClientRect(), m = $('#main').getBoundingClientRect(); return r.width > 0 && r.bottom > m.top + 8 && r.top < m.bottom - 8; };
+const cardPanou = v => $$('#main .kpi').find(e => e.dataset.v === v) || ($(`#main .card>.ch .lnk[data-v="${v}"]`) || { closest: () => null }).closest('.card');
+const randFisa = id => id && $$('#main [data-id]').find(e => e.dataset.id === id && ['openP', 'openT', 'fisaP', 'fisaT'].includes(e.dataset.act) && e.tagName !== 'BUTTON' && seVede(e));
+function cuZoom(a, el, f) {
+  const din = ui.view, R = document.documentElement, main = $('#main');
+  if (R.dataset.tema !== 'cristal' || !document.startViewTransition || miscareRedusa.matches || (ui.drawer && ui.drawer.dirty)) return f();
+  if (a === 'go' && el.dataset.v === din) return f();
+  const nr = ++zoomNr;
+  const curata = () => { zoomCu.forEach(e => { e.style.viewTransitionName = ''; }); zoomCu = []; R.classList.remove('zoom', 'zoom-inapoi', 'zoom-lin', 'zoom-fisa'); };
+  const nume = (e, n) => { e.style.viewTransitionName = n; zoomCu.push(e); };
+  const spre = (e, k) => {                                       // punctul spre care se apropie „camera”, în pagina din spate
+    const r = e.getBoundingClientRect(), m = main.getBoundingClientRect();
+    R.style.setProperty('--zx', (r.left + r.width / 2 - m.left) + 'px'); R.style.setProperty('--zy', (r.top + r.height / 2 - m.top) + 'px'); R.style.setProperty('--zs', k || Math.min(2.4, m.width / r.width).toFixed(2));
+  };
+  curata(); R.classList.add('zoom');
+  if (a === 'go') {
+    const card = din === 'panou' && (el.closest('#main .kpi,#main .card') || cardPanou(el.dataset.v));
+    if (din === 'panou') zoomCard = card ? { v: el.dataset.v, k: card.dataset.k } : null;
+    if (el.dataset.v === 'panou') { nume(main, 'hq-card'); R.classList.add('zoom-inapoi'); }
+    else { nume(main, 'hq-pag'); if (seVede(card)) { nume(card, 'hq-card'); spre(card); } else { spre(el, 1.04); R.classList.add('zoom-lin'); } }
+  } else if (a === 'fisaInapoi') R.classList.add('zoom-fisa', 'zoom-inapoi');   // .fw își ia numele din CSS: rămâne și dacă fișa se redesenează între timp
+  else if (!eFisa(din)) { R.classList.add('zoom-fisa'); zoomRand = el.dataset.id; const r = el.closest('tr,.sr,.prow,.pu,.grw') || el; if (seVede(r)) nume(r, 'hq-card'); }
+  const t = zoomT = document.startViewTransition(() => {
+    f();
+    if (nr !== zoomNr) return;                                   // între timp s-a cerut altă pagină
+    const cresteDinCard = zoomCu.some(e => e !== main && e.style.viewTransitionName === 'hq-card');
+    zoomCu.forEach(e => { e.style.viewTransitionName = ''; }); zoomCu = [];
+    if (a === 'go') {
+      if (ui.view === 'panou') {
+        const z = zoomCard && zoomCard.v === din ? zoomCard : { v: din }, card = (z.k && $(`#main .kpi[data-k="${z.k}"]`)) || cardPanou(din);
+        nume(main, 'hq-pag'); if (seVede(card)) { nume(card, 'hq-card'); spre(card); } else spre(el, 1.04);
+      } else nume(main, cresteDinCard ? 'hq-card' : 'hq-nou');
+    } else if (eFisa(ui.view)) R.classList.add('zoom-fisa');
+    else { const r = randFisa(zoomRand); if (r) nume(r, 'hq-card'); }
+  });
+  t.ready.catch(() => {});                                       // animația sărită (filă ascunsă, alt clic): pagina e oricum schimbată
+  t.finished.catch(() => {}).then(() => { if (nr === zoomNr) { zoomT = null; curata(); } });
+}
+/* clic în timpul zoomului: browserul îl dă paginii întregi; sar peste restul animației și îl dau elementului de sub cursor */
+document.addEventListener('click', e => {
+  if (!zoomT || !e.isTrusted || e.target !== document.documentElement) return;
+  e.stopPropagation(); const t = zoomT; t.skipTransition();
+  t.finished.catch(() => {}).then(() => { const x = document.elementFromPoint(e.clientX, e.clientY); if (!x) return; if (x.matches('input,select,textarea')) x.focus(); x.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey })); });
+}, true);
+const CU_ZOOM = ['go', 'fisaP', 'fisaT', 'fisaInapoi'];
+const inchideFisa = () => cuZoom('fisaInapoi', null, () => ACT.fisaInapoi());
 document.addEventListener('click', e => {
   const c = e.target.closest('[data-cal]');
   if (c && cal) {
@@ -2951,7 +3004,7 @@ document.addEventListener('click', e => {
   const mb = e.target.closest('[data-modal]'); if (mb) return inchideModal(mb.dataset.modal);
   if (e.target.id === 'modal') return inchideModal(null);
   if (e.target.id === 'scrim') return inchideDrawer();
-  if (e.target.id === 'fisa') return ACT.fisaInapoi();          // click în afara fișei o închide
+  if (e.target.id === 'fisa') return inchideFisa();          // click în afara fișei o închide
   if (e.target.classList && e.target.classList.contains('lsel')) return bifeaza(e.target, e.shiftKey);
   if (RO && e.target.classList && (e.target.classList.contains('vsel') || e.target.classList.contains('vselAll') || e.target.classList.contains('lsel'))) return;
   if (e.target.classList && e.target.classList.contains('vsel')) return bifeazaV(e.target, e.shiftKey);
@@ -2962,7 +3015,7 @@ document.addEventListener('click', e => {
   let a = el.dataset.act;
   if (!RO && (a === 'openT' || a === 'openP') && el.tagName !== 'BUTTON' && el.closest('#main, #fisa')) a = a === 'openT' ? 'fisaT' : 'fisaP';   // rândul deschide fișa
   if (RO) { a = ({ openT: 'fisaT', openP: 'fisaP' })[a] || a; if (!ACT_VIZUALIZARE.includes(a)) return; }
-  const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); f(el); }
+  const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); if (CU_ZOOM.includes(a)) cuZoom(a, el, () => f(el)); else f(el); }
 });
 const ACT_VIZUALIZARE = ['exportIcs', 'cautare', 'copiazaCale', 'antemP', 'antemTot', 'go', 'panouResp', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
   'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'progZoom', 'progDesf', 'progDesfTot', 'progFd', 'progMod', 'cont', 'reincearca', 'noutati', 'nvPermisiune', 'mesaje', 'msgRaspunde', 'msgCitit', 'msgRetrage', 'msgPermisiune'];
@@ -3064,7 +3117,7 @@ document.addEventListener('keydown', e => {
     if (cal) { inchideCal(); return; }
     if (!$('#modal').hidden) { inchideModal(null); return; }
     if (ui.drawer) { inchideDrawer(); return; }
-    if (ui.view === 'fisaP' || ui.view === 'fisaT') { ACT.fisaInapoi(); return; }
+    if (ui.view === 'fisaP' || ui.view === 'fisaT') { inchideFisa(); return; }
   }
   if (!$('#modal').hidden) {
     if (e.key === 'Enter' && (e.ctrlKey || (t.dataset && t.dataset.enter))) { e.preventDefault(); const p = $('#modal .btn.pri'); if (p) p.click(); }

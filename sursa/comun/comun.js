@@ -4,12 +4,12 @@
    ===================================================================== */
 const HQ = (() => {
   const LS_TEMA = 'projecthq.tema', LS_MENIU = 'projecthq.meniu', R = document.documentElement;
-  const TEME = { inchis: '#0A0B0D', luminos: '#F8FAFC', sticla: '#070C12', lichid: '#1A1B1E' };   // tema → culoarea barei browserului
+  const TEME = { inchis: '#0A0B0D', luminos: '#F8FAFC', sticla: '#070C12', lichid: '#1A1B1E', cristal: '#0F1113' };   // tema → culoarea barei browserului
   const ia = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const pune = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* fără stocare: ține cât pagina */ } };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  /* ---------- tema: închisă (implicit), luminoasă, Sticlă sau Lichidă; se ține minte pe fiecare calculator ---------- */
+  /* ---------- tema: închisă (implicit), luminoasă, Sticlă, Lichidă sau Cristal; se ține minte pe fiecare calculator ---------- */
   const eTema = (t) => Object.prototype.hasOwnProperty.call(TEME, t);
   const tema = () => (eTema(R.dataset.tema) ? R.dataset.tema : 'inchis');
   function temaUI() {
