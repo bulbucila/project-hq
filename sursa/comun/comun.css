@@ -276,15 +276,24 @@
 }
 
 /* ---------- comutatorul de teme (temasel.html); în bare înguste --ttx/--tic arată pictogramele în locul numelor ---------- */
-.temasel{display:grid;grid-template-columns:repeat(var(--tco,2),1fr);gap:2px;padding:3px;border-radius:10px;background:var(--bg2);border:1px solid var(--line)}
+.temasel{display:grid;grid-template-columns:1fr 1fr 30px;gap:2px;padding:3px;border-radius:10px;background:var(--bg2);border:1px solid var(--line)}
 .temasel button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:0;border:0;background:none;box-shadow:none;transform:none;color:var(--mut);font-size:11.5px;font-weight:600;line-height:1.5;padding:5px var(--tpx,2px);border-radius:7px;white-space:nowrap;transition:color .15s,background .15s,box-shadow .15s}
 .temasel button:hover{color:var(--tx);background:none;box-shadow:none;transform:none}
 .temasel button.on{background:var(--segon);color:var(--tx);box-shadow:var(--segsh)}
 .temasel span{display:var(--ttx,inline)}
 .temasel svg{width:14px;height:14px;flex:none;display:var(--tic,none)}
 .temasel button.on svg{color:var(--acc)}
-@media (min-width:761px){ :is(.nav,.hqnav) .temasel button:last-child:nth-child(odd){grid-column:1/-1} }
-@media (max-width:760px){ .temasel{--ttx:none;--tic:block;--tpx:6px;--tco:5;display:inline-grid;padding:2px} }
+/* „⋯”: temele de sticlă, într-un meniu mic; e popover, deci stă peste pagină și se închide la clic în afară sau cu Esc. Locul i-l dă comun.js */
+.temasel .tema-pct svg{display:block;width:15px;height:15px}
+.temasel .tema-pct:not(.on,:hover){color:var(--mut2)}
+.tema-alte{position:fixed;inset:auto;margin:0;width:176px;padding:5px;border-radius:14px;background:#fff;border:1px solid var(--line);color:var(--tx);box-shadow:var(--sh3)}
+:root:not([data-tema="luminos"]) .tema-alte{background:var(--toastbg);border-color:rgba(255,255,255,.13)}
+:root .temasel .tema-alte button{width:100%;justify-content:flex-start;gap:10px;padding:8px 10px;border-radius:10px;font-size:13px;color:var(--tx)}
+:root .temasel .tema-alte button:hover{background:rgba(128,138,150,.16)}
+:root .temasel .tema-alte button.on{background:rgba(128,138,150,.24);box-shadow:none}
+.temasel .tema-alte :is(span,svg){display:block} .temasel .tema-alte svg{width:16px;height:16px}
+@media print{ .tema-alte{display:none!important} }
+@media (max-width:760px){ .temasel{--ttx:none;--tic:block;--tpx:7px;display:inline-grid;padding:2px} }
 
 /* ---------- butonul principal: .btn.pri în Proiecte HH, button.primary în antemăsurători; culorile vin din temă ---------- */
 :root .btn.pri,:root button.primary{background:var(--pri);border-color:var(--pril);color:var(--prit);font-weight:600;box-shadow:var(--prish)}

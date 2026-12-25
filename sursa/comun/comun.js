@@ -14,7 +14,9 @@ const HQ = (() => {
   const tema = () => (eTema(R.dataset.tema) ? R.dataset.tema : 'inchis');
   function temaUI() {
     const t = tema(), m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = TEME[t];
-    document.querySelectorAll('.temasel button').forEach((b) => { const on = b.dataset.temaV === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    document.querySelectorAll('.temasel button[data-tema-v]').forEach((b) => { const on = b.dataset.temaV === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    const pct = document.querySelector('.tema-pct'), alta = document.querySelector('.tema-alte button.on');   // „⋯” e aprins cât timp e aleasă o temă din meniul lui
+    if (pct) { pct.classList.toggle('on', !!alta); pct.title = alta ? 'Alte teme (acum: ' + alta.textContent.trim() + ')' : 'Alte teme'; pct.setAttribute('aria-label', pct.title); }
   }
   function alegeTema(t) {
     if (!eTema(t) || t === tema()) return;
@@ -23,7 +25,13 @@ const HQ = (() => {
   }
   let t0 = ia(LS_TEMA); if (t0 === 'clasic') pune(LS_TEMA, t0 = 'sticla');   // tema clasică a fost înlocuită de Sticlă (dec. 2026)
   R.dataset.tema = eTema(t0) ? t0 : 'inchis';
-  document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('.temasel button[data-tema-v]'); if (b) { alegeTema(b.dataset.temaV); pune(LS_TEMA, tema()); } });
+  document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('.temasel button[data-tema-v]'); if (b) { alegeTema(b.dataset.temaV); pune(LS_TEMA, tema()); const m = b.closest('.tema-alte'); if (m && m.hidePopover) m.hidePopover(); } });
+  /* meniul „⋯”: deasupra butonului, sau dedesubt când nu încape sus */
+  document.addEventListener('toggle', (ev) => {
+    const m = ev.target; if (m.id !== 'temaAlte' || ev.newState !== 'open') return;
+    const r = document.querySelector('.tema-pct').getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+    m.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px'; m.style.top = (r.top - h - 8 >= 8 ? r.top - h - 8 : r.bottom + 8) + 'px';
+  }, true);
   window.addEventListener('storage', (ev) => { if (ev.key === LS_TEMA) alegeTema(ev.newValue); });   // schimbată în altă filă
   document.addEventListener('DOMContentLoaded', temaUI);
 

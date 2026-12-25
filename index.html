@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="versiune" content="766f7ae9fd59">
+<meta name="versiune" content="f4602b89cb64">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
@@ -27,7 +27,9 @@ const HQ = (() => {
   const tema = () => (eTema(R.dataset.tema) ? R.dataset.tema : 'inchis');
   function temaUI() {
     const t = tema(), m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = TEME[t];
-    document.querySelectorAll('.temasel button').forEach((b) => { const on = b.dataset.temaV === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    document.querySelectorAll('.temasel button[data-tema-v]').forEach((b) => { const on = b.dataset.temaV === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    const pct = document.querySelector('.tema-pct'), alta = document.querySelector('.tema-alte button.on');   // „⋯” e aprins cât timp e aleasă o temă din meniul lui
+    if (pct) { pct.classList.toggle('on', !!alta); pct.title = alta ? 'Alte teme (acum: ' + alta.textContent.trim() + ')' : 'Alte teme'; pct.setAttribute('aria-label', pct.title); }
   }
   function alegeTema(t) {
     if (!eTema(t) || t === tema()) return;
@@ -36,7 +38,13 @@ const HQ = (() => {
   }
   let t0 = ia(LS_TEMA); if (t0 === 'clasic') pune(LS_TEMA, t0 = 'sticla');   // tema clasică a fost înlocuită de Sticlă (dec. 2026)
   R.dataset.tema = eTema(t0) ? t0 : 'inchis';
-  document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('.temasel button[data-tema-v]'); if (b) { alegeTema(b.dataset.temaV); pune(LS_TEMA, tema()); } });
+  document.addEventListener('click', (ev) => { const b = ev.target.closest && ev.target.closest('.temasel button[data-tema-v]'); if (b) { alegeTema(b.dataset.temaV); pune(LS_TEMA, tema()); const m = b.closest('.tema-alte'); if (m && m.hidePopover) m.hidePopover(); } });
+  /* meniul „⋯”: deasupra butonului, sau dedesubt când nu încape sus */
+  document.addEventListener('toggle', (ev) => {
+    const m = ev.target; if (m.id !== 'temaAlte' || ev.newState !== 'open') return;
+    const r = document.querySelector('.tema-pct').getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+    m.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px'; m.style.top = (r.top - h - 8 >= 8 ? r.top - h - 8 : r.bottom + 8) + 'px';
+  }, true);
   window.addEventListener('storage', (ev) => { if (ev.key === LS_TEMA) alegeTema(ev.newValue); });   // schimbată în altă filă
   document.addEventListener('DOMContentLoaded', temaUI);
 
@@ -347,15 +355,24 @@ const HQ = (() => {
 }
 
 /* ---------- comutatorul de teme (temasel.html); în bare înguste --ttx/--tic arată pictogramele în locul numelor ---------- */
-.temasel{display:grid;grid-template-columns:repeat(var(--tco,2),1fr);gap:2px;padding:3px;border-radius:10px;background:var(--bg2);border:1px solid var(--line)}
+.temasel{display:grid;grid-template-columns:1fr 1fr 30px;gap:2px;padding:3px;border-radius:10px;background:var(--bg2);border:1px solid var(--line)}
 .temasel button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:0;border:0;background:none;box-shadow:none;transform:none;color:var(--mut);font-size:11.5px;font-weight:600;line-height:1.5;padding:5px var(--tpx,2px);border-radius:7px;white-space:nowrap;transition:color .15s,background .15s,box-shadow .15s}
 .temasel button:hover{color:var(--tx);background:none;box-shadow:none;transform:none}
 .temasel button.on{background:var(--segon);color:var(--tx);box-shadow:var(--segsh)}
 .temasel span{display:var(--ttx,inline)}
 .temasel svg{width:14px;height:14px;flex:none;display:var(--tic,none)}
 .temasel button.on svg{color:var(--acc)}
-@media (min-width:761px){ :is(.nav,.hqnav) .temasel button:last-child:nth-child(odd){grid-column:1/-1} }
-@media (max-width:760px){ .temasel{--ttx:none;--tic:block;--tpx:6px;--tco:5;display:inline-grid;padding:2px} }
+/* „⋯”: temele de sticlă, într-un meniu mic; e popover, deci stă peste pagină și se închide la clic în afară sau cu Esc. Locul i-l dă comun.js */
+.temasel .tema-pct svg{display:block;width:15px;height:15px}
+.temasel .tema-pct:not(.on,:hover){color:var(--mut2)}
+.tema-alte{position:fixed;inset:auto;margin:0;width:176px;padding:5px;border-radius:14px;background:#fff;border:1px solid var(--line);color:var(--tx);box-shadow:var(--sh3)}
+:root:not([data-tema="luminos"]) .tema-alte{background:var(--toastbg);border-color:rgba(255,255,255,.13)}
+:root .temasel .tema-alte button{width:100%;justify-content:flex-start;gap:10px;padding:8px 10px;border-radius:10px;font-size:13px;color:var(--tx)}
+:root .temasel .tema-alte button:hover{background:rgba(128,138,150,.16)}
+:root .temasel .tema-alte button.on{background:rgba(128,138,150,.24);box-shadow:none}
+.temasel .tema-alte :is(span,svg){display:block} .temasel .tema-alte svg{width:16px;height:16px}
+@media print{ .tema-alte{display:none!important} }
+@media (max-width:760px){ .temasel{--ttx:none;--tic:block;--tpx:7px;display:inline-grid;padding:2px} }
 
 /* ---------- butonul principal: .btn.pri în Proiecte HH, button.primary în antemăsurători; culorile vin din temă ---------- */
 :root .btn.pri,:root button.primary{background:var(--pri);border-color:var(--pril);color:var(--prit);font-weight:600;box-shadow:var(--prish)}
@@ -1775,11 +1792,14 @@ body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage
       <button id="valid" class="nout valid are" data-act="validari" hidden></button>
       <button class="undo" data-act="undo" title="Ctrl+Z">↶ Anulează ultima modificare</button>
       <div class="temasel" role="group" aria-label="Tema aplicației">
-  <button type="button" data-tema-v="inchis" title="Temă închisă"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13.6 9.6A5.8 5.8 0 0 1 6.4 2.4a5.8 5.8 0 1 0 7.2 7.2z"/></svg><span>Închisă</span></button>
-  <button type="button" data-tema-v="luminos" title="Temă luminoasă"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.6v1.5M8 12.9v1.5M1.6 8h1.5M12.9 8h1.5M3.5 3.5l1.05 1.05M11.45 11.45l1.05 1.05M3.5 12.5l1.05-1.05M11.45 4.55l1.05-1.05"/></svg><span>Luminoasă</span></button>
-  <button type="button" data-tema-v="sticla" title="Tema Sticlă: panouri transparente peste falduri de grafit"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5.6 1.9h7.5a1 1 0 0 1 1 1v7.5l-3.7 3.7H2.9a1 1 0 0 1-1-1V5.6z"/><path d="M5.2 9.8l4.6-4.6" stroke-linecap="round"/></svg><span>Sticlă</span></button>
-  <button type="button" data-tema-v="lichid" title="Tema Lichidă: panouri de sticlă mată peste un interior seara"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8c2.6 3 4.2 5.2 4.2 7.6a4.2 4.2 0 0 1-8.4 0C3.8 7 5.4 4.8 8 1.8z"/><path d="M6 9.6A2 2 0 0 0 8 11.6" stroke-linecap="round"/></svg><span>Lichidă</span></button>
-  <button type="button" data-tema-v="cristal" title="Tema Cristal: sticlă clară, rotunjită, cu pagini care se deschid cu zoom"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 2.4h6.8l2.8 3.8L8 13.8 1.8 6.2z"/><path d="M1.8 6.2h12.4M5.6 6.2L8 13.4l2.4-7.2"/></svg><span>Cristal</span></button>
+  <button type="button" data-tema-v="inchis" title="Tema Închis"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13.6 9.6A5.8 5.8 0 0 1 6.4 2.4a5.8 5.8 0 1 0 7.2 7.2z"/></svg><span>Închis</span></button>
+  <button type="button" data-tema-v="luminos" title="Tema Deschis"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.6v1.5M8 12.9v1.5M1.6 8h1.5M12.9 8h1.5M3.5 3.5l1.05 1.05M11.45 11.45l1.05 1.05M3.5 12.5l1.05-1.05M11.45 4.55l1.05-1.05"/></svg><span>Deschis</span></button>
+  <button type="button" class="tema-pct" popovertarget="temaAlte" aria-haspopup="true" aria-label="Alte teme" title="Alte teme"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="8" r="1.35"/><circle cx="8" cy="8" r="1.35"/><circle cx="13" cy="8" r="1.35"/></svg></button>
+  <div class="tema-alte" id="temaAlte" popover role="group" aria-label="Alte teme">
+    <button type="button" data-tema-v="sticla" title="Tema Sticlă: panouri transparente peste falduri de grafit"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M5.6 1.9h7.5a1 1 0 0 1 1 1v7.5l-3.7 3.7H2.9a1 1 0 0 1-1-1V5.6z"/><path d="M5.2 9.8l4.6-4.6" stroke-linecap="round"/></svg><span>Sticlă</span></button>
+    <button type="button" data-tema-v="lichid" title="Tema Lichidă: panouri de sticlă mată peste un interior seara"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.8c2.6 3 4.2 5.2 4.2 7.6a4.2 4.2 0 0 1-8.4 0C3.8 7 5.4 4.8 8 1.8z"/><path d="M6 9.6A2 2 0 0 0 8 11.6" stroke-linecap="round"/></svg><span>Lichidă</span></button>
+    <button type="button" data-tema-v="cristal" title="Tema Cristal: sticlă clară, rotunjită, cu pagini care se deschid cu zoom"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 2.4h6.8l2.8 3.8L8 13.8 1.8 6.2z"/><path d="M1.8 6.2h12.4M5.6 6.2L8 13.4l2.4-7.2"/></svg><span>Cristal</span></button>
+  </div>
 </div>
       <button id="stat" class="stat"></button>
     </div>
@@ -1829,7 +1849,7 @@ function arataEroare() {
 }
 /* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
    cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
-const VERSIUNE = '766f7ae9fd59';
+const VERSIUNE = 'f4602b89cb64';
 function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
 const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
 async function verificaVersiune() {
