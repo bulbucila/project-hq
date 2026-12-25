@@ -14,6 +14,7 @@
   unicode-range:U+0102-0103,U+015E-015F,U+0162-0163,U+0218-021B}
 
 :root{
+  --zf:rgba(250,252,254,.96); --zr:14px; --zu:0 0 0 1px rgba(15,23,42,.07),0 16px 44px rgba(15,23,42,.18);   /* zoomul dintre pagini: foaia și colțurile cardului care crește; umbra lui (--zu, doar pe tema deschisă); la sticlă, și nuanțele panourilor (--zp), tabelelor (--zt), meniului (--zn) */
   color-scheme:light;
   /* neutre */
   --bg:#F8FAFC; --bg2:#F1F5F9; --panel:#FFFFFF; --panel2:#F8FAFC; --hover:#F1F5F9; --hover2:#F8FAFC;
@@ -58,6 +59,7 @@
 /* ---------- temele închisă, Sticlă și Lichidă: doar pe ecran; tipărirea rămâne pe fundal alb ---------- */
 @media screen{
 :root[data-tema="inchis"]{
+  --zf:rgba(19,21,25,.92); --zu:0 0 0 1px transparent,0 16px 44px transparent; --zr:20px;
   color-scheme:dark;
   --bg:#0A0B0D; --bg2:#282C34; --panel:#1E2228; --panel2:#1A1E24; --hover:#2B2F36; --hover2:#24282F;
   --line:#30333A; --line2:#41464F; --line3:#2A2D34; --line2h:#535862;
@@ -98,6 +100,8 @@
 }
 /* tema Sticlă: falduri lucioase de grafit în fundal, panouri din sticlă clară cu reflexie și muchia luminată, două colțuri tăiate, accent argintiu-bleu */
 :root[data-tema="sticla"]{
+  --estomp:url(__STICLA_ESTOMPAT__) 50% 0/cover no-repeat fixed; --zf:rgba(20,23,26,.88); --zu:0 0 0 1px transparent,0 16px 44px transparent; --zr:22px; --zp:rgba(14,16,19,0); --zt:rgba(14,16,19,.17);   /* mai deschise decât --pan: sticla reală își luminează fundalul de 1,18 ori */
+  --zn:rgba(12,14,16,.36);
   color-scheme:dark;
   --bg:#07080A; --bg2:#23272C; --panel:#181B1F; --panel2:#121417; --hover:#282D33; --hover2:#20242A;
   --line:#30353B; --line2:#4A5057; --line3:#25292E; --line2h:#626A73;
@@ -135,6 +139,7 @@
 }
 /* tema Lichidă: un interior seara în fundal, panouri de sticlă mată, deschise la culoare, meniu plutitor cu pastile, accent galben-verde */
 :root[data-tema="lichid"]{
+  --estomp:url(__LICHID_ESTOMPAT__) 50% 50%/cover no-repeat fixed; --zf:rgba(42,44,47,.88); --zu:0 0 0 1px transparent,0 16px 44px transparent; --zr:26px; --zp:rgba(30,31,34,.42); --zt:rgba(30,31,34,.42); --zn:rgba(30,31,34,.34);
   color-scheme:dark;
   --bg:#101113; --bg2:#34363A; --panel:#2B2D30; --panel2:#222427; --hover:#3A3D41; --hover2:#323539;
   --line:#484B50; --line2:#63676D; --line3:#3A3D41; --line2h:#7C8188;
@@ -170,8 +175,9 @@
   --prih:#EDEFF1; --prihl:#EDEFF1; --prihsh:0 6px 22px rgba(0,0,0,.30);
   --voal:linear-gradient(180deg,rgba(12,13,15,.10),rgba(12,13,15,.16)); --fund:var(--voal),url(__LICHID__) 50% 50%/cover no-repeat,#101113;
 }
-/* tema Cristal: între Sticlă și Lichidă. Colțurile și meniul Lichidei, sticlă mai clară și mai lucioasă, accent verde foarte deschis; în Proiecte HH paginile se deschid cu zoom */
+/* tema Cristal: între Sticlă și Lichidă. Colțurile și meniul Lichidei, sticlă mai clară și mai lucioasă, accent verde foarte deschis */
 :root[data-tema="cristal"]{
+  --zf:rgba(26,29,32,.86); --zu:0 0 0 1px transparent,0 16px 44px transparent; --zr:26px; --zp:rgba(16,18,20,.26); --zt:rgba(16,18,20,.38); --zn:rgba(16,18,20,.30);
   color-scheme:dark;
   --bg:#0B0C0E; --bg2:#2A2D31; --panel:#212427; --panel2:#191B1E; --hover:#303439; --hover2:#2A2D31;
   --line:#3A3E44; --line2:#575C63; --line3:#303439; --line2h:#747A82;
@@ -306,12 +312,12 @@
 @media (min-width:901px){ .nav,.hqnav{view-transition-name:hq-meniu} }
 ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.14s}
 @media (prefers-reduced-motion:reduce){ ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important} }
-/* Cristal, în Proiecte HH: cardul se mărește până devine pagină și pagina se strânge înapoi în card (cuZoom din app.js).
+/* Proiecte HH, în toate temele: cardul se mărește până devine pagină și pagina se strânge înapoi în card (cuZoom din app.js).
    hq-card = cardul / pagina care crește; hq-pag = pagina din spate; hq-nou = pagina nouă, când nu are card pe Panou */
 :root.zoom-fisa .fw{view-transition-name:hq-card} :root.zoom-fisa .nav{view-transition-name:none}   /* fișa stă peste meniu */
 :root.zoom::view-transition-group(hq-meniu){z-index:5}
 :root.zoom::view-transition-group(hq-card){z-index:3;animation-duration:.46s;animation-timing-function:cubic-bezier(.3,.05,.12,1)}
-:root.zoom::view-transition-image-pair(hq-card){overflow:clip;border-radius:26px;animation:.46s linear both zoom-sticla}   /* cardul care crește e el însuși o foaie de sticlă: ascunde pagina din spate */
+:root.zoom::view-transition-image-pair(hq-card){overflow:clip;border-radius:var(--zr);animation:.46s linear both zoom-foaie}   /* cardul care crește e el însuși o foaie: ascunde pagina din spate */
 :root.zoom::view-transition-old(hq-card){animation:.15s ease-out both zoom-iese}
 :root.zoom::view-transition-new(hq-card){animation:.2s .1s ease-out both zoom-intra}
 :root.zoom.zoom-inapoi::view-transition-old(hq-card){animation:.2s .12s ease-in both zoom-iese}
@@ -326,4 +332,4 @@
 @keyframes zoom-spre{to{transform:scale(var(--zs,1.05))}}
 @keyframes zoom-dinspre{from{transform:scale(var(--zs,1.05))}}
 @keyframes zoom-nou{from{transform:scale(.94)}}
-@keyframes zoom-sticla{0%{background:rgba(26,29,32,0)}20%,60%{background:rgba(26,29,32,.86)}100%{background:rgba(26,29,32,0)}}
+@keyframes zoom-foaie{0%,100%{background:transparent;box-shadow:0 0 0 1px transparent,0 16px 44px transparent}20%,60%{background:var(--zf);box-shadow:var(--zu)}}

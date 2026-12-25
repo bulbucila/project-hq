@@ -16,11 +16,7 @@ def css():
     for loc, f in (('__INTER_LATIN__', 'inter-latin'), ('__INTER_RO__', 'inter-ro'), ('__MONO_LATIN__', 'geist-mono-latin'), ('__MONO_RO__', 'geist-mono-ro')):   # Inter; Geist Mono (OFL): textul secundar din temele închisă și Sticlă
         assert t.count(loc) == 1, loc
         t = t.replace(loc, font(f + '.woff2'))
-    assert t.count('__STICLA__') == 1
-    t = t.replace('__STICLA__', imagine('fundal-sticla'))   # fundalul temei Sticlă
-    assert t.count('__LICHID__') == 1
-    t = t.replace('__LICHID__', imagine('fundal-lichid'))   # fundalul temei Lichidă
-    for loc, f in (('__CRISTAL__', 'fundal-cristal'), ('__CRISTAL_ESTOMPAT__', 'fundal-cristal-estompat')):   # fundalul temei Cristal, clar și estompat
+    for loc, f in ((f'__{n.upper()}{s.upper()}__'.replace('-', '_'), f'fundal-{n}{s}') for n in ('sticla', 'lichid', 'cristal') for s in ('', '-estompat')):   # fundalurile temelor de sticlă, clare și estompate
         assert t.count(loc) == 1, loc
         t = t.replace(loc, imagine(f))
     return t

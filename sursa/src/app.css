@@ -1296,9 +1296,9 @@ body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage
 :root[data-tema="cristal"] :is(.card,.kpi,.tw,.gant,.vcard,.lg-c){backdrop-filter:blur(9px) saturate(1.1)}
 :root[data-tema="cristal"] .ch-i{box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
 :root[data-tema="cristal"] .pu:hover{background:rgba(255,255,255,.10)}
-:root[data-tema="cristal"] :is(#fisa,.fw.anim){animation:none}   /* o deschide zoomul */
-/* în timpul zoomului straturile nu pot estompa ce e în spate: panourile arată fundalul deja estompat, ca să nu clipească la final */
-:root[data-tema="cristal"].zoom :is(.card,.kpi,.vcard){backdrop-filter:none;background:var(--luciu),linear-gradient(rgba(16,18,20,.26),rgba(16,18,20,.26)),var(--estomp)}
-:root[data-tema="cristal"].zoom :is(.tw,.gant){backdrop-filter:none;background:var(--luciu),linear-gradient(rgba(16,18,20,.38),rgba(16,18,20,.38)),var(--estomp)}
-:root[data-tema="cristal"].zoom .nav{backdrop-filter:none;background:var(--luciu),linear-gradient(rgba(16,18,20,.30),rgba(16,18,20,.30)),var(--estomp)}
+:root.cu-zoom :is(#fisa,.fw.anim){animation:none}   /* o deschide zoomul */
+/* în timpul zoomului straturile nu pot estompa ce e în spate: panourile de sticlă arată fundalul deja estompat, ca să nu clipească la final */
+:root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]).zoom :is(.card,.kpi,.vcard){backdrop-filter:none;background:var(--luciu),linear-gradient(var(--zp),var(--zp)),var(--estomp)}
+:root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]).zoom :is(.tw,.gant){backdrop-filter:none;background:var(--luciu),linear-gradient(var(--zt),var(--zt)),var(--estomp)}
+:root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]).zoom .nav{backdrop-filter:none;background:var(--luciu),linear-gradient(var(--zn),var(--zn)),var(--estomp)}
 }
