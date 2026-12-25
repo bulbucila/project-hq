@@ -1267,16 +1267,18 @@ body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage
 
 /* ---------- Tema Sticlă: ce are în plus față de tema închisă (culorile, fundalul și colțurile tăiate sunt în comun.css) ---------- */
 @media screen{
-:root[data-tema="sticla"] :is(.card,.kpi,.tw,.gant,.vcard,.lg-c){backdrop-filter:blur(11px) brightness(1.18)}
+:root[data-tema="sticla"] :is(.card,.kpi,.tw,.gant,.vcard,.lg-c){backdrop-filter:blur(24px) saturate(1.25)}
+:root[data-tema="sticla"] :is(.card,.kpi,.lg-c){border-radius:24px} :root[data-tema="sticla"] :is(.tw,.gant){border-radius:20px}
 :root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) .lg-c{background:var(--pan);border-color:var(--panl);box-shadow:var(--pansh)}
-:root[data-tema="sticla"] .kpi .k-in{border-radius:12px}
-:root[data-tema="sticla"] .ch-i{color:#fff;border-color:rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 12px rgba(0,0,0,.35)}
+:root[data-tema="sticla"] .kpi .k-in{border-radius:17px} :root[data-tema="sticla"] :is(.lst,.pu){border-radius:17px}
+:root[data-tema="sticla"] .nout{background:rgba(255,255,255,.075);border-radius:999px;box-shadow:none;color:#fff} :root[data-tema="sticla"] .nout:hover{background:rgba(255,255,255,.13)} :root[data-tema="sticla"] .nout.are{background:var(--ctas)}
+:root[data-tema="sticla"] .ch-i{border-radius:50%;color:#fff;border-color:rgba(255,255,255,.24);box-shadow:none}
 :root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) :is(#scrim,#fisa,#modal){backdrop-filter:blur(12px)}
 :root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) body.cu-fisa #scrim{backdrop-filter:none}
 :root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) #drawer{backdrop-filter:blur(24px)}
-:root[data-tema="sticla"] .btn:not(.ghost){border-radius:9px}
+:root[data-tema="sticla"] .btn:not(.ghost){border-radius:999px}
+:root[data-tema="sticla"] .seg{border-radius:999px} :root[data-tema="sticla"] .seg button{border-radius:999px} :root[data-tema="sticla"] .seg button.on em{color:#fff} :root[data-tema="sticla"] .seg button.on{background:var(--past);color:#fff;box-shadow:var(--pastsh)}
 }
-@supports (corner-shape:bevel){ @media screen{ :root[data-tema="sticla"] .kpi .k-in{border-bottom-right-radius:20px;corner-shape:round round bevel round} } }
 
 /* ---------- Tema Lichidă ---------- */
 @media screen{
