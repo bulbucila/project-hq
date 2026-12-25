@@ -170,6 +170,44 @@
   --prih:#EDEFF1; --prihl:#EDEFF1; --prihsh:0 6px 22px rgba(0,0,0,.30);
   --voal:linear-gradient(180deg,rgba(12,13,15,.10),rgba(12,13,15,.16)); --fund:var(--voal),url(__LICHID__) 50% 50%/cover no-repeat,#101113;
 }
+/* tema Cristal: între Sticlă și Lichidă. Colțurile și meniul Lichidei, sticlă mai clară și mai lucioasă, accent verde foarte deschis; în Proiecte HH paginile se deschid cu zoom */
+:root[data-tema="cristal"]{
+  color-scheme:dark;
+  --bg:#0B0C0E; --bg2:#2A2D31; --panel:#212427; --panel2:#191B1E; --hover:#303439; --hover2:#2A2D31;
+  --line:#3A3E44; --line2:#575C63; --line3:#303439; --line2h:#747A82;
+  --tx:#FFFFFF; --tx2:#ECEEF0; --mut:#DDE1E5; --mut2:#BCC2C9;
+  --acc:#C5F0CF; --acc2:#D8F7DF; --acc3:#A5DDB3; --accs:rgba(197,240,207,.12); --accb:rgba(197,240,207,.22); --accl:rgba(197,240,207,.38); --acct:#DCF8E2;
+  --cta:#F97316; --cta2:#EA580C; --ctat:#FDBA74; --ctas:rgba(249,115,22,.14); --ctal:rgba(251,146,60,.42);
+  --gr:#34D399; --grbg:rgba(52,211,153,.18); --grtx:#A5F3D0; --grl:rgba(110,231,183,.28);
+  --am:#FFB454; --ambg:rgba(255,170,70,.18); --amtx:#FFD19A; --aml:rgba(255,190,110,.34);
+  --or:#C5F0CF; --orbg:rgba(255,255,255,.14); --ortx:#FFFFFF; --orl:rgba(255,255,255,.22);
+  --rd:#FF7D7D; --rdbg:rgba(255,90,90,.20); --rdtx:#FFCFCF; --rdl:rgba(255,160,160,.34);
+  --gy:#ABAFB5; --gybg:rgba(255,255,255,.14); --gytx:#ECEEF0;
+  --bl:#60A5FA; --blbg:rgba(96,165,250,.14); --bltx:#9CC8FD; --bll:rgba(147,197,253,.32);
+  --tlbg:#C5F0CF; --tltx:#0E1911;
+  --vi:#C084FC; --vibg:rgba(192,132,252,.15); --vitx:#D8B4FE; --vil:rgba(216,180,254,.3);
+  --sh1:0 1px 2px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05);
+  --sh2:0 1px 2px rgba(0,0,0,.35),0 8px 22px rgba(0,0,0,.42);
+  --sh3:0 14px 36px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.35);
+  --sh4:0 24px 64px rgba(0,0,0,.65),0 4px 12px rgba(0,0,0,.4);
+  --ring:0 0 0 3px rgba(197,240,207,.30);
+  --btn:#303439; --field:rgba(6,7,9,.42); --segon:rgba(255,255,255,.26); --segsh:0 1px 2px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);
+  --zebra:rgba(255,255,255,.02); --fixbg:rgba(190,220,240,.05); --dim:#A4A9AF; --amsoft:rgba(251,191,36,.22); --onacc:#0E1911;
+  --toastbg:#25282C; --toasttx:#FFFFFF; --toastline:#63676D; --scrim:rgba(3,6,10,.55); --scrim2:rgba(3,6,10,.60);
+  --navglass:rgba(30,33,37,.88); --bannertx:#FCD34D; --thumb:#63676D; --thumbh:#7C8188;
+  --p-urg:#FFA3A3; --p-rid:#FFD166; --p-med:#C9CED6; --p-sca:#C6CACF; --p-sus:#C6CACF;
+  --shf:0 16px 40px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.3); --scrimf:rgba(3,6,10,.52);
+  --mono:"Geist Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --luciu:linear-gradient(118deg,rgba(255,255,255,.17),rgba(255,255,255,.075) 30%,rgba(255,255,255,.05) 31.5%,rgba(255,255,255,.03) 74%,rgba(255,255,255,.085)); --pan:var(--luciu),rgba(16,18,20,.26); --pansh:inset 0 1px 0 rgba(255,255,255,.17),inset 0 0 22px rgba(255,255,255,.03),0 22px 50px rgba(0,0,0,.34);
+  --panab:linear-gradient(150deg,rgba(60,68,76,.8),rgba(24,27,31,.8)); --pant:var(--luciu),rgba(16,18,20,.38); --panl:rgba(255,255,255,.10);
+  --fis:rgba(255,255,255,.055); --fissh:inset 0 1px 0 rgba(255,255,255,.09); --fisl:rgba(255,255,255,.045);
+  --fer:var(--luciu),linear-gradient(150deg,rgba(62,67,72,.76),rgba(28,31,34,.80) 280px,rgba(22,24,27,.84)); --frb:rgba(58,62,67,.94); --but:rgba(255,255,255,.12); --buth:rgba(255,255,255,.21); --ico:rgba(255,255,255,.16);
+  --camp:#121416; --capt:rgba(255,255,255,.07); --lip:rgba(48,52,57,.96); --navf:var(--luciu),rgba(16,18,20,.30); --navl:rgba(255,255,255,.10);
+  --pri:#FFFFFF; --pril:#FFFFFF; --prit:#16171A; --prish:0 4px 16px rgba(0,0,0,.22);
+  --prih:#EDEFF1; --prihl:#EDEFF1; --prihsh:0 6px 22px rgba(0,0,0,.30);
+  --voal:linear-gradient(180deg,rgba(12,13,15,.10),rgba(12,13,15,.16)); --fund:var(--voal),url(__CRISTAL__) 50% 0/cover no-repeat,#0B0C0E;
+  --estomp:url(__CRISTAL_ESTOMPAT__) 50% 0/cover no-repeat fixed;
+}
 }
 
 /* ---------- meniul din stânga: .nav în Proiecte HH, .hqnav în antemăsurători (meniul îl scrie HQ.meniu din comun.js) ---------- */
@@ -202,27 +240,33 @@
 :is(.nav,.hqnav) .stat[data-act]:not([data-act=""]):hover{border-color:var(--line2);background:var(--panel)}
 :is(.nav,.hqnav) .stat small{display:block;line-height:1.5;color:var(--mut);font-size:11.5px;font-weight:400;overflow:hidden;text-overflow:ellipsis;max-width:170px;white-space:nowrap}
 @media screen{
-:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"]) :is(.nav,.hqnav){background:var(--navf);border-right-color:var(--navl)}
+:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) :is(.nav,.hqnav){background:var(--navf);border-right-color:var(--navl)}
 :root[data-tema="inchis"] :is(.nav,.hqnav){--knock:#0F1114; --bg2:#282C34; --panel:#1E2228; --panel2:#1A1E24; --hover:#2B2F36; --line:#30333A; --line2:#41464F}   /* aceleași suprafețe în meniu, oricare ar fi pagina */
 :root:not([data-tema="luminos"]) :is(.nav,.hqnav) .logo{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 2px 8px rgba(0,0,0,.35)}
 :root[data-tema="sticla"] :is(.nav,.hqnav){backdrop-filter:blur(22px) saturate(1.25);
   --knock:#15181B; --bg2:rgba(255,255,255,.10); --panel:rgba(255,255,255,.08); --panel2:rgba(8,10,12,.34); --hover:rgba(255,255,255,.09); --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.20)}
 :root[data-tema="sticla"] :is(.nav,.hqnav) .nb.on{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.09) 50%,rgba(255,255,255,.05) 51%,rgba(255,255,255,.10));box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 /* Lichidă: meniul e un panou plutitor, rândurile sunt pastile cu pictograma în cerc */
-:root[data-tema="lichid"] :is(.nav,.hqnav){backdrop-filter:blur(26px) brightness(1.1);--knock:#6A6D72;--bg2:rgba(255,255,255,.16);--panel:rgba(255,255,255,.12);--panel2:rgba(255,255,255,.10);--hover:rgba(255,255,255,.17);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.22)}
-:root[data-tema="lichid"] .temasel button.on svg{color:#fff}
+:root:is([data-tema="lichid"],[data-tema="cristal"]) :is(.nav,.hqnav){backdrop-filter:blur(26px) brightness(1.1);--knock:#6A6D72;--bg2:rgba(255,255,255,.16);--panel:rgba(255,255,255,.12);--panel2:rgba(255,255,255,.10);--hover:rgba(255,255,255,.17);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.22)}
+:root:is([data-tema="lichid"],[data-tema="cristal"]) .temasel button.on svg{color:#fff}
 @media (min-width:901px){
-:root[data-tema="lichid"] :is(.nav,.hqnav){border:1px solid var(--navl);border-radius:26px;box-shadow:var(--pansh)}
-:root[data-tema="lichid"] .nav{margin:12px 0 12px 12px} :root[data-tema="lichid"] .hqnav{left:12px;top:12px;bottom:12px;width:220px}
-:root[data-tema="lichid"] :is(.nav,.hqnav) nav{gap:5px}
-:root[data-tema="lichid"] :is(.nav,.hqnav) .nb{padding:4px 10px 4px 4px;border-radius:999px;background:rgba(255,255,255,.075);color:var(--tx)}
-:root[data-tema="lichid"] :is(.nav,.hqnav) .nb:hover{background:rgba(255,255,255,.17)}
-:root[data-tema="lichid"] :is(.nav,.hqnav) .nb svg{box-sizing:border-box;width:30px;height:30px;padding:7px;border-radius:50%;background:rgba(255,255,255,.17);color:#fff}
-:root[data-tema="lichid"] :is(.nav,.hqnav) .nb.on{background:rgba(255,255,255,.22);color:#fff;--knock:#DDF26B}
-:root[data-tema="lichid"] :is(.nav,.hqnav) .nb.on svg{background:var(--acc);color:var(--onacc)}
-:root[data-tema="lichid"] :is(.nav,.hqnav) .nb.on::before{display:none}
-:root[data-tema="lichid"] :is(.nav,.hqnav) .nb.on .bd{background:rgba(255,255,255,.18);color:#fff;box-shadow:none}
-:root[data-tema="lichid"] :is(.nav,.hqnav) :is(.stat,.temasel){border-radius:18px} :root[data-tema="lichid"] :is(.nav,.hqnav) .temasel button{border-radius:14px}
+:root:is([data-tema="lichid"],[data-tema="cristal"]) :is(.nav,.hqnav){border:1px solid var(--navl);border-radius:26px;box-shadow:var(--pansh)}
+:root:is([data-tema="lichid"],[data-tema="cristal"]) .nav{margin:12px 0 12px 12px} :root:is([data-tema="lichid"],[data-tema="cristal"]) .hqnav{left:12px;top:12px;bottom:12px;width:220px}
+:root:is([data-tema="lichid"],[data-tema="cristal"]) :is(.nav,.hqnav) nav{gap:5px}
+:root:is([data-tema="lichid"],[data-tema="cristal"]) :is(.nav,.hqnav) .nb{padding:4px 10px 4px 4px;border-radius:999px;background:rgba(255,255,255,.075);color:var(--tx)}
+:root:is([data-tema="lichid"],[data-tema="cristal"]) :is(.nav,.hqnav) .nb:hover{background:rgba(255,255,255,.17)}
+:root:is([data-tema="lichid"],[data-tema="cristal"]) :is(.nav,.hqnav) .nb svg{box-sizing:border-box;width:30px;height:30px;padding:7px;border-radius:50%;background:rgba(255,255,255,.17);color:#fff}
+:root:is([data-tema="lichid"],[data-tema="cristal"]) :is(.nav,.hqnav) .nb.on{background:rgba(255,255,255,.22);color:#fff;--knock:var(--acc)}
+:root:is([data-tema="lichid"],[data-tema="cristal"]) :is(.nav,.hqnav) .nb.on svg{background:var(--acc);color:var(--onacc)}
+:root:is([data-tema="lichid"],[data-tema="cristal"]) :is(.nav,.hqnav) .nb.on::before{display:none}
+:root:is([data-tema="lichid"],[data-tema="cristal"]) :is(.nav,.hqnav) .nb.on .bd{background:rgba(255,255,255,.18);color:#fff;box-shadow:none}
+:root:is([data-tema="lichid"],[data-tema="cristal"]) :is(.nav,.hqnav) :is(.stat,.temasel){border-radius:18px} :root:is([data-tema="lichid"],[data-tema="cristal"]) :is(.nav,.hqnav) .temasel button{border-radius:14px}
+}
+/* Cristal: blur mai mic decât la Lichidă, ca faldurile să se ghicească prin sticlă */
+:root[data-tema="cristal"] :is(.nav,.hqnav){backdrop-filter:blur(13px) saturate(1.15);--bg2:rgba(255,255,255,.12);--panel:rgba(255,255,255,.09);--panel2:rgba(255,255,255,.065);--hover:rgba(255,255,255,.13);--knock:#3A3E43}
+@media (min-width:901px){
+:root[data-tema="cristal"] :is(.nav,.hqnav) .nb:not(.on,:hover){background:rgba(255,255,255,.05)}
+:root[data-tema="cristal"] :is(.nav,.hqnav) .nb.on{background:linear-gradient(180deg,rgba(255,255,255,.27),rgba(255,255,255,.13));box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
 }
 /* colțurile tăiate: stânga sus și dreapta jos; browserele fără corner-shape rămân cu colțuri rotunde */
 @supports (corner-shape:bevel){
@@ -239,7 +283,8 @@
 .temasel span{display:var(--ttx,inline)}
 .temasel svg{width:14px;height:14px;flex:none;display:var(--tic,none)}
 .temasel button.on svg{color:var(--acc)}
-@media (max-width:760px){ .temasel{--ttx:none;--tic:block;--tpx:7px;--tco:4;display:inline-grid;padding:2px} }
+@media (min-width:761px){ :is(.nav,.hqnav) .temasel button:last-child:nth-child(odd){grid-column:1/-1} }
+@media (max-width:760px){ .temasel{--ttx:none;--tic:block;--tpx:6px;--tco:5;display:inline-grid;padding:2px} }
 
 /* ---------- butonul principal: .btn.pri în Proiecte HH, button.primary în antemăsurători; culorile vin din temă ---------- */
 :root .btn.pri,:root button.primary{background:var(--pri);border-color:var(--pril);color:var(--prit);font-weight:600;box-shadow:var(--prish)}
@@ -252,3 +297,24 @@
 @media (min-width:901px){ .nav,.hqnav{view-transition-name:hq-meniu} }
 ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.14s}
 @media (prefers-reduced-motion:reduce){ ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important} }
+/* Cristal, în Proiecte HH: cardul se mărește până devine pagină și pagina se strânge înapoi în card (cuZoom din app.js).
+   hq-card = cardul / pagina care crește; hq-pag = pagina din spate; hq-nou = pagina nouă, când nu are card pe Panou */
+:root.zoom-fisa .fw{view-transition-name:hq-card} :root.zoom-fisa .nav{view-transition-name:none}   /* fișa stă peste meniu */
+:root.zoom::view-transition-group(hq-meniu){z-index:5}
+:root.zoom::view-transition-group(hq-card){z-index:3;animation-duration:.46s;animation-timing-function:cubic-bezier(.3,.05,.12,1)}
+:root.zoom::view-transition-image-pair(hq-card){overflow:clip;border-radius:26px;animation:.46s linear both zoom-sticla}   /* cardul care crește e el însuși o foaie de sticlă: ascunde pagina din spate */
+:root.zoom::view-transition-old(hq-card){animation:.15s ease-out both zoom-iese}
+:root.zoom::view-transition-new(hq-card){animation:.2s .1s ease-out both zoom-intra}
+:root.zoom.zoom-inapoi::view-transition-old(hq-card){animation:.2s .12s ease-in both zoom-iese}
+:root.zoom.zoom-inapoi::view-transition-new(hq-card){animation:.2s .26s ease-out both zoom-intra}
+:root.zoom::view-transition-old(hq-pag){transform-origin:var(--zx,50%) var(--zy,50%);animation:.34s cubic-bezier(.3,.05,.12,1) both zoom-spre,.24s ease-out both zoom-iese}
+:root.zoom.zoom-lin::view-transition-old(hq-pag){animation:.16s ease-out both zoom-spre,.13s ease-out both zoom-iese}
+:root.zoom::view-transition-new(hq-pag){transform-origin:var(--zx,50%) var(--zy,50%);animation:.46s cubic-bezier(.2,.6,.2,1) both zoom-dinspre,.26s .12s ease-out both zoom-intra}
+:root.zoom::view-transition-new(hq-nou){transform-origin:0 var(--zy,50%);animation:.34s .03s cubic-bezier(.2,.7,.2,1) both zoom-nou,.2s .05s ease-out both zoom-intra}
+:root.zoom::view-transition-group(root),:root.zoom::view-transition-old(root),:root.zoom::view-transition-new(root){animation-duration:.3s}
+@keyframes zoom-iese{to{opacity:0}}
+@keyframes zoom-intra{from{opacity:0}}
+@keyframes zoom-spre{to{transform:scale(var(--zs,1.05))}}
+@keyframes zoom-dinspre{from{transform:scale(var(--zs,1.05))}}
+@keyframes zoom-nou{from{transform:scale(.94)}}
+@keyframes zoom-sticla{0%{background:rgba(26,29,32,0)}20%,60%{background:rgba(26,29,32,.86)}100%{background:rgba(26,29,32,0)}}
