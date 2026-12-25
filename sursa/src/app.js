@@ -2936,18 +2936,19 @@ const ACT = {
   cal: el => { const inp = el.parentElement.querySelector('input'); if (cal && cal.inp === inp) inchideCal(); else { deschideCal(inp); } },
   stop: () => {}
 };
-/* ---------- Tema Cristal: trecerile cu zoom ----------
+/* ---------- trecerile cu zoom între pagini, în toate temele ----------
    Din Panou, cardul paginii alese crește până devine pagina; înapoi, pagina se strânge în cardul ei. Un rând se deschide la fel în fișa lui.
-   Paginile fără card pe Panou cresc dinspre rândul din meniu. Celelalte teme, „mișcare redusă” și browserele fără View Transitions: schimbare directă, ca înainte. */
+   Paginile fără card pe Panou cresc dinspre rândul din meniu. „Mișcare redusă” și browserele fără View Transitions: schimbare directă, ca înainte. */
 let zoomNr = 0, zoomCu = [], zoomCard = null, zoomRand = null, zoomT = null;
-const miscareRedusa = matchMedia('(prefers-reduced-motion:reduce)');
+const miscareRedusa = matchMedia('(prefers-reduced-motion:reduce)'), poateZoom = () => !!document.startViewTransition && !miscareRedusa.matches;
+const clasaZoom = () => document.documentElement.classList.toggle('cu-zoom', poateZoom()); clasaZoom(); miscareRedusa.addEventListener('change', clasaZoom);   // cu zoom, fișa nu mai are și animația ei de deschidere
 const eFisa = v => v === 'fisaP' || v === 'fisaT';
 const seVede = e => { if (!e) return false; const r = e.getBoundingClientRect(), m = $('#main').getBoundingClientRect(); return r.width > 0 && r.bottom > m.top + 8 && r.top < m.bottom - 8; };
 const cardPanou = v => $$('#main .kpi').find(e => e.dataset.v === v) || ($(`#main .card>.ch .lnk[data-v="${v}"]`) || { closest: () => null }).closest('.card');
 const randFisa = id => id && $$('#main [data-id]').find(e => e.dataset.id === id && ['openP', 'openT', 'fisaP', 'fisaT'].includes(e.dataset.act) && e.tagName !== 'BUTTON' && seVede(e));
 function cuZoom(a, el, f) {
   const din = ui.view, R = document.documentElement, main = $('#main');
-  if (R.dataset.tema !== 'cristal' || !document.startViewTransition || miscareRedusa.matches || (ui.drawer && ui.drawer.dirty)) return f();
+  if (!poateZoom() || (ui.drawer && ui.drawer.dirty)) return f();
   if (a === 'go' && el.dataset.v === din) return f();
   const nr = ++zoomNr;
   const curata = () => { zoomCu.forEach(e => { e.style.viewTransitionName = ''; }); zoomCu = []; R.classList.remove('zoom', 'zoom-inapoi', 'zoom-lin', 'zoom-fisa'); };
