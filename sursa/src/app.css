@@ -1267,13 +1267,14 @@ body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage
 
 /* ---------- Tema Sticlă: ce are în plus față de tema închisă (culorile, fundalul și colțurile tăiate sunt în comun.css) ---------- */
 @media screen{
-:root[data-tema="sticla"] :is(.card,.kpi,.tw,.gant,.vcard,.lg-c,.ph){backdrop-filter:blur(24px) saturate(1.7)}
-:root[data-tema="sticla"] :is(.ph,main .tb){--pan:var(--luciu),rgba(26,25,25,.60);--mut:#F3F1F0;--rdtx:#FFDAD5;--acc2:#FFE2CC;--amtx:#FFEDB8}
+:root[data-tema="sticla"] :is(.card,.kpi,.tw,.gant,.vcard,.lg-c,.ph){backdrop-filter:blur(3px) saturate(1.2)}
+:root[data-tema="sticla"] :is(.ph,main .tb){--pan:var(--luciu),rgba(20,19,19,.20);--mut:#F3F1F0;--rdtx:#FFDAD5;--acc2:#FFE2CC;--amtx:#FFEDB8}
+:root[data-tema="sticla"] main .cod{background:rgba(38,30,25,.48);color:var(--acct)}
 :root[data-tema="sticla"] .ph{background:var(--pan);border:1px solid var(--panl);border-radius:26px;box-shadow:var(--pansh);padding:14px 20px 15px;margin-bottom:18px}   /* peretele din fundal e deschis: titlul stă și el pe sticlă */
 :root[data-tema="sticla"] main{padding-top:12px}
-:root[data-tema="sticla"] main .tb{background:var(--pan);border:1px solid var(--panl);border-radius:24px;box-shadow:var(--pansh);padding:7px 14px 7px 7px;backdrop-filter:blur(24px) saturate(1.7)}
+:root[data-tema="sticla"] main .tb{background:var(--pan);border:1px solid var(--panl);border-radius:24px;box-shadow:var(--pansh);padding:7px 14px 7px 7px;backdrop-filter:blur(3px) saturate(1.2)}
 :root[data-tema="sticla"].zoom .nav.nav{background:var(--sus),var(--luciu),linear-gradient(var(--zn),var(--zn)),var(--estomp)}
-:root[data-tema="sticla"].zoom :is(.ph,main .tb){--zp:rgba(26,25,25,.60);backdrop-filter:none;background:var(--luciu),linear-gradient(var(--zp),var(--zp)),var(--estomp)}
+:root[data-tema="sticla"].zoom :is(.ph,main .tb){--zp:rgba(20,19,19,.20);backdrop-filter:none;background:var(--luciu),linear-gradient(var(--zp),var(--zp)),var(--estomp)}
 :root[data-tema="sticla"] :is(.card,.kpi,.lg-c){border-radius:24px} :root[data-tema="sticla"] :is(.tw,.gant){border-radius:20px}
 :root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) .lg-c{background:var(--pan);border-color:var(--panl);box-shadow:var(--pansh)}
 :root[data-tema="sticla"] .kpi .k-in{border-radius:17px} :root[data-tema="sticla"] :is(.lst,.pu){border-radius:17px}
