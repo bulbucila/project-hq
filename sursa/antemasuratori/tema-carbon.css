@@ -9,11 +9,11 @@
   --line:rgba(255,255,255,.085); --line2:rgba(255,255,255,.18); --line3:rgba(255,255,255,.06);
 }
 :root[data-tema="sticla"]{
-  --rp:999px; --voal:linear-gradient(180deg,rgba(19,18,17,.24),rgba(19,18,17,.24));   /* aici textul stă și direct pe fundal */
+  --rp:999px; --voal:linear-gradient(180deg,rgba(19,18,17,.06),rgba(19,18,17,.06));   /* aici textul stă și direct pe fundal */
   --bg2:rgba(255,255,255,.15); --panel2:rgba(255,255,255,.055); --hover:rgba(255,255,255,.10); --hover2:#5E5C5A; --btn:#4E4C4B; --field:rgba(20,19,18,.42);
   --line:rgba(255,255,255,.12); --line2:rgba(255,255,255,.25); --line3:rgba(255,255,255,.08); --thf:#434140;
   /* sticla fără backdrop-filter (pagina derulează liste lungi): panoul arată direct varianta estompată a fundalului, fixată în același loc */
-  --pan:var(--luciu),linear-gradient(rgba(26,25,25,.32),rgba(26,25,25,.32)),var(--estomp); --panab:var(--luciu),linear-gradient(rgba(116,98,86,.55),rgba(116,98,86,.55)),var(--estomp);
+  --pan:var(--luciu),linear-gradient(rgba(20,19,19,.16),rgba(20,19,19,.16)),var(--estomp); --panab:var(--luciu),linear-gradient(rgba(116,98,86,.55),rgba(116,98,86,.55)),var(--estomp);
 }
 :root[data-tema="lichid"]{
   --rp:999px; --voal:linear-gradient(180deg,rgba(12,13,15,.40),rgba(12,13,15,.46));
@@ -69,13 +69,14 @@
 /* articolele și capitolele: blur pe ::before (nu schimbă straturile din card); la derulare merge de două ori mai repede decât fundalul fixat */
 :root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) :is(.doc-list>.card.art,.dg-capc)::before{--estomp:linear-gradient(transparent,transparent);backdrop-filter:blur(11px)}
 :root[data-tema="sticla"] :is(.doc-list>.card.art,.dg-capc)::before{backdrop-filter:blur(20px) saturate(1.25)}
-:root[data-tema="sticla"] :is(.doc-list>.card.art:not(.abif),.dg-capc)::before{background:var(--luciu),rgba(26,25,25,.26)}
+:root[data-tema="sticla"] :is(.doc-list>.card.art:not(.abif),.dg-capc)::before{background:var(--luciu),rgba(20,19,19,.14)}
 :root[data-tema="sticla"] .doc-list>.card.art.abif::before{background:var(--luciu),rgba(116,98,86,.58)}
 :root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) .modal-bg{backdrop-filter:blur(12px)}
 :root[data-tema="sticla"] :is(.xm-list,.fe-meniu){background:#434140}
 /* peretele din fundal e deschis: bara de sus și antetul paginii stau pe sticlă */
-:root[data-tema="sticla"] :is(.bar,.fe-home>.lib-head){--pan:var(--luciu),linear-gradient(rgba(26,25,25,.44),rgba(26,25,25,.44)),var(--estomp)}
+:root[data-tema="sticla"] :is(.bar,.fe-home>.lib-head){--pan:var(--luciu),linear-gradient(rgba(20,19,19,.24),rgba(20,19,19,.24)),var(--estomp)}
 :root[data-tema="sticla"] :is(.bar,body.hq-nav[data-mod=lista] .bar){background:var(--pan);background-attachment:fixed;border-bottom:1px solid var(--panl)}
+:root[data-tema="sticla"] .fe-nume{color:var(--acc2)} :root[data-tema="sticla"] :is(.fe-faza,.fe-fz){background:rgba(38,30,25,.55)}
 :root[data-tema="sticla"] .fe-home>.lib-head{background:var(--pan);border:1px solid var(--panl);border-radius:26px;box-shadow:var(--pansh);padding:14px 18px}
 :root[data-tema="sticla"] :is(.lhseg,.seg) button.on{background:var(--past);color:#fff;box-shadow:var(--pastsh)}
 /* Lichidă: ce are în plus */

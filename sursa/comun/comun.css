@@ -100,7 +100,7 @@
 }
 /* tema Sticlă: o cameră luminoasă de zi în fundal (perete deschis, ecran negru, comodă de lemn), sticlă neutră prin care se văd benzile de culoare; meniu plutitor cu pastilă care alunecă, care se poate restrânge la pictograme */
 :root[data-tema="sticla"]{
-  --estomp:url(__STICLA_ESTOMPAT__) 50% 0/cover no-repeat fixed; --zf:rgba(51,49,48,.90); --zu:0 0 0 1px transparent,0 16px 44px transparent; --zr:24px; --zp:rgba(26,25,25,.26); --zt:rgba(26,25,25,.32); --zn:rgba(30,28,27,.22);
+  --estomp:url(__STICLA_ESTOMPAT__) 50% 0/cover no-repeat fixed; --zf:rgba(51,49,48,.90); --zu:0 0 0 1px transparent,0 16px 44px transparent; --zr:24px; --zp:rgba(20,19,19,.14); --zt:rgba(20,19,19,.18); --zn:rgba(20,19,19,.10);
   color-scheme:dark;
   --bg:#191817; --bg2:#434140; --panel:#343232; --panel2:#282727; --hover:#494846; --hover2:#3F3D3C;
   --line:#4F4E4C; --line2:#6D6B69; --line3:#413F3E; --line2h:#878584;
@@ -127,11 +127,11 @@
   --p-urg:#FF8A80; --p-rid:#FBBF24; --p-med:#CFCDCB; --p-sca:#9A9896; --p-sus:#858482;
   --shf:0 16px 40px rgba(14,13,13,.42),0 2px 8px rgba(14,13,13,.25); --scrimf:rgba(15,14,13,.40);
   --mono:"Inter",system-ui,sans-serif;
-  --luciu:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.03) 38%,rgba(255,255,255,.045)); --pan:var(--luciu),rgba(26,25,25,.26); --pansh:inset 0 1px 0 rgba(255,255,255,.16),0 18px 44px rgba(14,13,13,.26);
-  --panab:linear-gradient(180deg,rgba(116,98,86,.80),rgba(90,78,70,.80)); --pant:var(--luciu),rgba(26,25,25,.32); --panl:rgba(255,255,255,.22);
-  --fis:rgba(255,255,255,.055); --fissh:none; --fisl:rgba(255,255,255,.07);
+  --luciu:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.012) 34%,rgba(255,255,255,.022)); --pan:var(--luciu),rgba(20,19,19,.14); --pansh:inset 0 1px 0 rgba(255,255,255,.16),0 18px 44px rgba(14,13,13,.26);
+  --panab:linear-gradient(180deg,rgba(116,98,86,.80),rgba(90,78,70,.80)); --pant:var(--luciu),rgba(20,19,19,.18); --panl:rgba(255,255,255,.17);
+  --fis:rgba(255,255,255,.028); --fissh:none; --fisl:rgba(255,255,255,.07);
   --fer:var(--luciu),rgba(40,38,37,.66); --frb:rgba(70,68,66,.94); --but:rgba(255,255,255,.11); --buth:rgba(255,255,255,.20); --ico:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.09));
-  --camp:rgba(20,19,18,.42); --capt:rgba(255,255,255,.05); --lip:linear-gradient(180deg,rgba(75,73,72,.96),rgba(58,57,55,.96)); --sus:linear-gradient(180deg,rgba(20,19,18,.36),rgba(20,19,18,.28) 70px,rgba(20,19,18,0) 210px); --navf:var(--sus),var(--luciu),rgba(30,28,27,.22); --navl:rgba(255,255,255,.34);
+  --camp:rgba(20,19,18,.42); --capt:rgba(255,255,255,.05); --lip:linear-gradient(180deg,rgba(75,73,72,.96),rgba(58,57,55,.96)); --sus:linear-gradient(180deg,rgba(20,19,18,.20),rgba(20,19,18,.12) 70px,rgba(20,19,18,0) 210px); --navf:var(--sus),var(--luciu),rgba(20,19,19,.10); --navl:rgba(255,255,255,.24);
   --pri:linear-gradient(180deg,#FFFFFF,#ECEBEA); --pril:#FFFFFF; --prit:#242221; --prish:0 4px 16px rgba(14,13,13,.24);
   --prih:#FFFFFF; --prihl:#FFFFFF; --prihsh:0 6px 22px rgba(14,13,13,.32);
   --voal:linear-gradient(180deg,rgba(19,18,17,.10),rgba(19,18,17,.06)); --fund:var(--voal),url(__STICLA__) 50% 0/cover no-repeat,#242222;
@@ -249,7 +249,7 @@
 :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) :is(.nav,.hqnav){background:var(--navf);border-right-color:var(--navl)}
 :root[data-tema="inchis"] :is(.nav,.hqnav){--knock:#0F1114; --bg2:#282C34; --panel:#1E2228; --panel2:#1A1E24; --hover:#2B2F36; --line:#30333A; --line2:#41464F}   /* aceleași suprafețe în meniu, oricare ar fi pagina */
 :root:not([data-tema="luminos"]) :is(.nav,.hqnav) .logo{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 2px 8px rgba(0,0,0,.35)}
-:root[data-tema="sticla"] :is(.nav,.hqnav){backdrop-filter:blur(11px) saturate(1.5);
+:root[data-tema="sticla"] :is(.nav,.hqnav){backdrop-filter:blur(3px) saturate(1.2);
   --knock:#605E5C; --bg2:rgba(255,255,255,.15); --panel:rgba(255,255,255,.09); --panel2:rgba(255,255,255,.065); --hover:rgba(255,255,255,.085); --line:rgba(255,255,255,.12); --line2:rgba(255,255,255,.26)}
 :root[data-tema="sticla"] :is(.nav,.hqnav) .nb{border-radius:999px;color:#fff}
 :root[data-tema="sticla"] :is(.nav,.hqnav) .nb svg{color:rgba(255,255,255,.88)}
