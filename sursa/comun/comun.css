@@ -98,9 +98,9 @@
   radial-gradient(48% 42% at 56% 0%,rgba(225,232,238,0.09),rgba(225,232,238,0) 100%),
   url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2217.321%22 height=%2230%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop stop-color=%22%231F2327%22/%3E%3Cstop offset=%221%22 stop-color=%22%230F1113%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22b%22 x1=%221%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop stop-color=%22%231F2327%22/%3E%3Cstop offset=%221%22 stop-color=%22%230F1113%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2217.321%22 height=%2230%22 fill=%22%23050607%22/%3E%3Cpolygon points=%228.66,0.75 16.67,5.38 16.67,14.62 8.66,19.25 0.65,14.62 0.65,5.37%22 fill=%22url(%23a)%22/%3E%3Cpath d=%22M0.65 5.37L8.66 0.75L16.67 5.38%22 fill=%22none%22 stroke=%22%2330353B%22 stroke-width=%22.7%22/%3E%3Cpolygon points=%220.00,15.75 8.01,20.38 8.01,29.62 0.00,34.25 -8.01,29.62 -8.01,20.38%22 fill=%22url(%23b)%22/%3E%3Cpath d=%22M-8.01 20.38L0.00 15.75L8.01 20.38%22 fill=%22none%22 stroke=%22%2330353B%22 stroke-width=%22.7%22/%3E%3Cpolygon points=%2217.32,15.75 25.33,20.38 25.33,29.62 17.32,34.25 9.31,29.62 9.31,20.38%22 fill=%22url(%23b)%22/%3E%3Cpath d=%22M9.31 20.38L17.32 15.75L25.33 20.38%22 fill=%22none%22 stroke=%22%2330353B%22 stroke-width=%22.7%22/%3E%3Cpolygon points=%220.00,-14.25 8.01,-9.62 8.01,-0.38 0.00,4.25 -8.01,-0.38 -8.01,-9.62%22 fill=%22url(%23b)%22/%3E%3Cpath d=%22M-8.01 -9.62L0.00 -14.25L8.01 -9.62%22 fill=%22none%22 stroke=%22%2330353B%22 stroke-width=%22.7%22/%3E%3Cpolygon points=%2217.32,-14.25 25.33,-9.62 25.33,-0.38 17.32,4.25 9.31,-0.38 9.31,-9.62%22 fill=%22url(%23b)%22/%3E%3Cpath d=%22M9.31 -9.62L17.32 -14.25L25.33 -9.62%22 fill=%22none%22 stroke=%22%2330353B%22 stroke-width=%22.7%22/%3E%3Cpolygon points=%228.66,30.75 16.67,35.38 16.67,44.62 8.66,49.25 0.65,44.62 0.65,35.38%22 fill=%22url(%23a)%22/%3E%3Cpath d=%22M0.65 35.38L8.66 30.75L16.67 35.38%22 fill=%22none%22 stroke=%22%2330353B%22 stroke-width=%22.7%22/%3E%3C/svg%3E") 0 0/17.321px 30px,#0A0B0D;
 }
-/* tema Sticlă: o cameră de zi în tonuri de gri în fundal, sticlă neutră prin care se văd estompate peretele, ecranul și lemnul; contur subțire deschis, accent portocaliu, în meniu o pastilă lucioasă care alunecă */
+/* tema Sticlă: o cameră luminoasă de zi în fundal (perete deschis, ecran negru, comodă de lemn), sticlă neutră prin care se văd benzile de culoare; meniu plutitor cu pastilă care alunecă, care se poate restrânge la pictograme */
 :root[data-tema="sticla"]{
-  --estomp:url(__STICLA_ESTOMPAT__) 50% 0/cover no-repeat fixed; --zf:rgba(51,49,48,.90); --zu:0 0 0 1px transparent,0 16px 44px transparent; --zr:24px; --zp:rgba(34,32,32,.36); --zt:rgba(34,32,32,.44); --zn:rgba(34,32,32,.34);
+  --estomp:url(__STICLA_ESTOMPAT__) 50% 0/cover no-repeat fixed; --zf:rgba(51,49,48,.90); --zu:0 0 0 1px transparent,0 16px 44px transparent; --zr:24px; --zp:rgba(26,25,25,.46); --zt:rgba(26,25,25,.52); --zn:rgba(30,28,27,.40);
   color-scheme:dark;
   --bg:#191817; --bg2:#434140; --panel:#343232; --panel2:#282727; --hover:#494846; --hover2:#3F3D3C;
   --line:#4F4E4C; --line2:#6D6B69; --line3:#413F3E; --line2h:#878584;
@@ -127,14 +127,14 @@
   --p-urg:#FF8A80; --p-rid:#FBBF24; --p-med:#CFCDCB; --p-sca:#9A9896; --p-sus:#858482;
   --shf:0 16px 40px rgba(14,13,13,.42),0 2px 8px rgba(14,13,13,.25); --scrimf:rgba(15,14,13,.40);
   --mono:"Inter",system-ui,sans-serif;
-  --luciu:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.03) 38%,rgba(255,255,255,.045)); --pan:var(--luciu),rgba(34,32,32,.36); --pansh:inset 0 1px 0 rgba(255,255,255,.16),0 18px 44px rgba(14,13,13,.26);
-  --panab:linear-gradient(180deg,rgba(116,98,86,.80),rgba(90,78,70,.80)); --pant:var(--luciu),rgba(34,32,32,.44); --panl:rgba(255,255,255,.17);
+  --luciu:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.03) 38%,rgba(255,255,255,.045)); --pan:var(--luciu),rgba(26,25,25,.46); --pansh:inset 0 1px 0 rgba(255,255,255,.16),0 18px 44px rgba(14,13,13,.26);
+  --panab:linear-gradient(180deg,rgba(116,98,86,.80),rgba(90,78,70,.80)); --pant:var(--luciu),rgba(26,25,25,.52); --panl:rgba(255,255,255,.22);
   --fis:rgba(255,255,255,.055); --fissh:none; --fisl:rgba(255,255,255,.07);
   --fer:var(--luciu),rgba(51,49,48,.84); --frb:rgba(70,68,66,.94); --but:rgba(255,255,255,.11); --buth:rgba(255,255,255,.20); --ico:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.09));
-  --camp:rgba(20,19,18,.42); --capt:rgba(255,255,255,.05); --lip:linear-gradient(180deg,rgba(75,73,72,.96),rgba(58,57,55,.96)); --navf:var(--luciu),rgba(34,32,32,.34); --navl:rgba(255,255,255,.26);
+  --camp:rgba(20,19,18,.42); --capt:rgba(255,255,255,.05); --lip:linear-gradient(180deg,rgba(75,73,72,.96),rgba(58,57,55,.96)); --sus:linear-gradient(180deg,rgba(20,19,18,.40),rgba(20,19,18,.30) 70px,rgba(20,19,18,0) 210px); --navf:var(--sus),var(--luciu),rgba(30,28,27,.40); --navl:rgba(255,255,255,.34);
   --pri:linear-gradient(180deg,#FFFFFF,#ECEBEA); --pril:#FFFFFF; --prit:#242221; --prish:0 4px 16px rgba(14,13,13,.24);
   --prih:#FFFFFF; --prihl:#FFFFFF; --prihsh:0 6px 22px rgba(14,13,13,.32);
-  --voal:linear-gradient(180deg,rgba(19,18,17,.50),rgba(19,18,17,.12) 26%,rgba(19,18,17,.12)); --fund:var(--voal),url(__STICLA__) 50% 0/cover no-repeat,#242222;
+  --voal:linear-gradient(180deg,rgba(19,18,17,.10),rgba(19,18,17,.06)); --fund:var(--voal),url(__STICLA__) 50% 0/cover no-repeat,#242222;
   --past:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06) 55%,rgba(255,255,255,.13)); --pastsh:inset 0 0 0 1px rgba(255,255,255,.46),inset 0 1px 1px rgba(255,255,255,.50),0 6px 18px rgba(14,13,13,.24);   /* pastila paginii active din meniu */
 }
 /* tema Lichidă: un interior seara în fundal, panouri de sticlă mată, deschise la culoare, meniu plutitor cu pastile, accent galben-verde */
@@ -249,7 +249,7 @@
 :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) :is(.nav,.hqnav){background:var(--navf);border-right-color:var(--navl)}
 :root[data-tema="inchis"] :is(.nav,.hqnav){--knock:#0F1114; --bg2:#282C34; --panel:#1E2228; --panel2:#1A1E24; --hover:#2B2F36; --line:#30333A; --line2:#41464F}   /* aceleași suprafețe în meniu, oricare ar fi pagina */
 :root:not([data-tema="luminos"]) :is(.nav,.hqnav) .logo{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 2px 8px rgba(0,0,0,.35)}
-:root[data-tema="sticla"] :is(.nav,.hqnav){backdrop-filter:blur(24px) saturate(1.25);
+:root[data-tema="sticla"] :is(.nav,.hqnav){backdrop-filter:blur(24px) saturate(1.7);
   --knock:#605E5C; --bg2:rgba(255,255,255,.15); --panel:rgba(255,255,255,.09); --panel2:rgba(255,255,255,.065); --hover:rgba(255,255,255,.085); --line:rgba(255,255,255,.12); --line2:rgba(255,255,255,.26)}
 :root[data-tema="sticla"] :is(.nav,.hqnav) .nb{border-radius:999px;color:#fff}
 :root[data-tema="sticla"] :is(.nav,.hqnav) .nb svg{color:rgba(255,255,255,.88)}
@@ -267,12 +267,55 @@
 :root[data-tema="sticla"].zoom::view-transition-old(hq-meniu){animation:none;opacity:0} :root[data-tema="sticla"].zoom::view-transition-new(hq-meniu){animation:none}   /* meniul nou se vede imediat, cu pastila pe drum */
 }
 @media (prefers-reduced-motion:reduce){ :root[data-tema="sticla"] .cu-pastila nav::before{transition:none!important} }
+/* Sticlă: câmp de căutare, grupuri de rânduri, contul jos cu avatar și butonul rotund care restrânge meniul la pictograme (HQ.restrange) */
+.restr{display:none}
+@media (min-width:901px){
+:root[data-tema="sticla"] :is(.nav,.hqnav){--w:220px;width:var(--w);position:relative;border-radius:30px!important;padding:16px 12px 12px;transition:width .42s cubic-bezier(.3,.9,.3,1)}
+:root[data-tema="sticla"] .hqnav{position:fixed}
+:root[data-tema="sticla"] :is(.nav,.hqnav) :is(.brand span,.stat small){color:#F6F4F3}
+:root[data-tema="sticla"] :is(.nav,.hqnav) .brand{padding:2px 4px 14px;overflow:hidden;white-space:nowrap}
+:root[data-tema="sticla"] :is(.nav,.hqnav) .nb{white-space:nowrap}
+:root[data-tema="sticla"] :is(.nav,.hqnav) .ck-nb{background:rgba(18,17,17,.20);color:rgba(255,255,255,.86);margin-bottom:6px} :root[data-tema="sticla"] :is(.nav,.hqnav) .ck-nb:hover{background:rgba(18,17,17,.30)}
+:root[data-tema="sticla"] :is(.nav,.hqnav) .ck-nb kbd{border-radius:6px;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22);color:#fff}
+:root[data-tema="sticla"] :is(.nav,.hqnav) .nb .bd:not(.rd){background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.30);color:#fff}
+:root[data-tema="sticla"] .navfoot{gap:2px;padding-top:10px} :root[data-tema="sticla"] .hqfoot{padding-top:10px}
+:root[data-tema="sticla"] .nav :is(.nout,.undo){background:none;border-color:transparent;border-radius:999px;padding:8px 11px;color:#fff;font-size:14px;gap:11px} :root[data-tema="sticla"] .nav :is(.nout,.undo):hover{background:var(--hover);border-color:transparent;box-shadow:none} :root[data-tema="sticla"] .nav .nout svg{width:17px;height:17px;color:rgba(255,255,255,.88)} :root[data-tema="sticla"] .nav .undo{font-size:12px;color:var(--mut);white-space:nowrap}
+:root[data-tema="sticla"] .nav .temasel{margin:4px 0 8px}
+:root[data-tema="sticla"] :is(.nav,.hqnav) .stat{position:relative;align-items:center;gap:10px;background:none;border:0;border-radius:0;border-top:1px solid rgba(255,255,255,.20);padding:11px 4px 2px;color:#fff;white-space:nowrap;overflow:hidden} :root[data-tema="sticla"] :is(.nav,.hqnav) .stat[data-act]:not([data-act=""]):hover{background:none;border-color:rgba(255,255,255,.30)}
+:root[data-tema="sticla"] :is(.nav,.hqnav) .stat i{--st:var(--gy);position:relative;width:34px;height:34px;margin:0;box-shadow:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cg fill='%23555250'%3E%3Ccircle cx='17' cy='13.5' r='5.2'/%3E%3Cpath d='M6.8 28.6a10.6 10.6 0 0 1 20.4 0A17 17 0 0 1 17 34a17 17 0 0 1-10.200-5.400z'/%3E%3C/g%3E%3C/svg%3E") 50%/cover,#ECEBEA}
+:root[data-tema="sticla"] :is(.nav,.hqnav) .stat i::after{content:"";position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:var(--st);border:2px solid #45423F}
+:root[data-tema="sticla"] :is(.nav,.hqnav) .stat.ok i{--st:#22B573} :root[data-tema="sticla"] :is(.nav,.hqnav) .stat.warn i{--st:var(--am)} :root[data-tema="sticla"] :is(.nav,.hqnav) .stat.err i{--st:var(--rd)} :root[data-tema="sticla"] :is(.nav,.hqnav) .stat.busy i{--st:var(--acc3)}
+:root[data-tema="sticla"] .restr{display:grid;place-items:center;position:absolute;z-index:3;right:-13px;top:25px;width:26px;height:26px;min-height:0;padding:0;border:0;border-radius:50%;background:#fff;color:#242221;box-shadow:0 2px 10px rgba(14,13,13,.34);cursor:pointer} :root[data-tema="sticla"] .restr:hover{background:#EFEEED}
+.restr svg{width:12px;height:12px;transition:transform .42s cubic-bezier(.3,.9,.3,1)}
+/* restrâns: rândurile rămân la aceeași înălțime, deci pastila stă pe loc și doar se îngustează */
+:root[data-tema="sticla"] #app{transition:grid-template-columns .42s cubic-bezier(.3,.9,.3,1)}
+:root[data-tema="sticla"].meniu-mic #app{grid-template-columns:80px 1fr} :root[data-tema="sticla"].meniu-mic body.hq-nav{padding-left:80px}
+:root[data-tema="sticla"].meniu-mic :is(.nav,.hqnav){--w:68px}
+:root[data-tema="sticla"].meniu-mic .restr svg{transform:rotate(180deg)}
+:root[data-tema="sticla"].meniu-mic :is(.nav,.hqnav) .brand{padding-left:0;padding-right:0}
+:root[data-tema="sticla"].meniu-mic :is(.nav,.hqnav) :is(.brand>div:last-child,.nb>span:not(.bd),kbd,.bd:not(.rd),.sub,.ls-box,.nout>span,.undo,.stat>:not(i),.temasel>button:not(.tema-pct)){display:none}
+:root[data-tema="sticla"].meniu-mic :is(.nav,.hqnav) :is(.nb,.nout){justify-content:center;gap:0;padding-left:0;padding-right:0;font-size:0;line-height:21px} :root[data-tema="sticla"].meniu-mic :is(.nav,.hqnav) .stat{justify-content:center;font-size:0;padding-left:0;padding-right:0}
+:root[data-tema="sticla"].meniu-mic :is(.nav,.hqnav) .bd.rd,:root[data-tema="sticla"].meniu-mic .nav .nout em{position:absolute;top:6px;right:9px;min-width:0;width:8px;height:8px;padding:0;font-size:0} :root[data-tema="sticla"].meniu-mic .nav .nout{position:relative}
+:root[data-tema="sticla"].meniu-mic :is(.nav,.hqnav) .temasel{grid-template-columns:1fr}
+}
+/* pagina unui proiect din antemăsurători, sub 1600 px: acolo meniul e deja îngust și se lărgește la trecerea cu mouse-ul */
+@media (min-width:901px) and (max-width:1599px){
+:root[data-tema="sticla"]:not(.meniu-mic) body.hq-nav:is([data-mod=proiect],.cerut-pr) .restr{display:none}
+:root[data-tema="sticla"].meniu-mic body.hq-nav:is([data-mod=proiect],.cerut-pr) .hqnav{width:68px}
+}
+@media (min-width:901px) and (min-height:760px){
+:root[data-tema="sticla"] :is(.nav,.hqnav) .nb:is([data-v=panou],[data-v=registre]){margin-top:28px}
+:root[data-tema="sticla"] :is(.nav,.hqnav) .nb:is([data-v=panou],[data-v=registre])::after{content:"Principal";position:absolute;left:10px;top:-23px;font-size:11px;line-height:16px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.80);pointer-events:none}
+:root[data-tema="sticla"] :is(.nav,.hqnav) .nb[data-v=registre]::after{content:"Birou"}
+:root[data-tema="sticla"].meniu-mic :is(.nav,.hqnav) .nb:is([data-v=panou],[data-v=registre])::after{content:"";left:50%;top:-15px;width:12px;height:1px;margin-left:-6px;background:rgba(255,255,255,.40)}
+}
+@media (prefers-reduced-motion:reduce){ :root[data-tema="sticla"] :is(.nav,.hqnav,#app,.restr svg){transition:none!important} }
 /* meniul e un panou plutitor în toate temele de sticlă; la Lichidă rândurile sunt pastile cu pictograma în cerc */
 :root:is([data-tema="lichid"],[data-tema="cristal"]) :is(.nav,.hqnav){backdrop-filter:blur(26px) brightness(1.1);--knock:#6A6D72;--bg2:rgba(255,255,255,.16);--panel:rgba(255,255,255,.12);--panel2:rgba(255,255,255,.10);--hover:rgba(255,255,255,.17);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.22)}
 :root:is([data-tema="lichid"],[data-tema="cristal"]) .temasel button.on svg{color:#fff}
 @media (min-width:901px){
 :root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) :is(.nav,.hqnav){border:1px solid var(--navl);border-radius:26px;box-shadow:var(--pansh)}
-:root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) .nav{margin:12px 0 12px 12px} :root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) .hqnav{left:12px;top:12px;bottom:12px;width:220px}
+:root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) .nav{margin:12px 0 12px 12px} :root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) .hqnav{left:12px;top:12px;bottom:12px;width:var(--w,220px)}
 :root:is([data-tema="lichid"],[data-tema="cristal"]) :is(.nav,.hqnav) nav{gap:5px}
 :root:is([data-tema="lichid"],[data-tema="cristal"]) :is(.nav,.hqnav) .nb{padding:4px 10px 4px 4px;border-radius:999px;background:rgba(255,255,255,.075);color:var(--tx)}
 :root:is([data-tema="lichid"],[data-tema="cristal"]) :is(.nav,.hqnav) .nb:hover{background:rgba(255,255,255,.17)}
