@@ -69,7 +69,7 @@
 /* articolele și capitolele: blur pe ::before (nu schimbă straturile din card); la derulare merge de două ori mai repede decât fundalul fixat */
 :root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) :is(.doc-list>.card.art,.dg-capc)::before{--estomp:linear-gradient(transparent,transparent);backdrop-filter:blur(11px)}
 :root[data-tema="sticla"] :is(.doc-list>.card.art,.dg-capc)::before{backdrop-filter:blur(20px) saturate(1.25)}
-:root[data-tema="sticla"] :is(.doc-list>.card.art:not(.abif),.dg-capc)::before{background:var(--luciu),rgba(20,19,19,.14)}
+:root[data-tema="sticla"] :is(.doc-list>.card.art:not(.abif),.dg-capc)::before{background:var(--luciu),rgba(20,19,19,.28)}
 :root[data-tema="sticla"] .doc-list>.card.art.abif::before{background:var(--luciu),rgba(116,98,86,.58)}
 :root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) .modal-bg{backdrop-filter:blur(12px)}
 :root[data-tema="sticla"] :is(.xm-list,.fe-meniu){background:#434140}
