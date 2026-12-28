@@ -250,10 +250,10 @@
 :root[data-tema="inchis"] :is(.nav,.hqnav){--knock:#0F1114; --bg2:#282C34; --panel:#1E2228; --panel2:#1A1E24; --hover:#2B2F36; --line:#30333A; --line2:#41464F}   /* aceleași suprafețe în meniu, oricare ar fi pagina */
 :root:not([data-tema="luminos"]) :is(.nav,.hqnav) .logo{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 2px 8px rgba(0,0,0,.35)}
 :root[data-tema="sticla"] :is(.nav,.hqnav){backdrop-filter:blur(7px) saturate(1.2);
-  --knock:#605E5C; --bg2:rgba(255,255,255,.15); --panel:rgba(255,255,255,.09); --panel2:rgba(255,255,255,.065); --hover:rgba(255,255,255,.085); --line:rgba(255,255,255,.12); --line2:rgba(255,255,255,.26)}
+  --knock:#27363E; --bg2:rgba(255,255,255,.15); --panel:rgba(255,255,255,.09); --panel2:rgba(255,255,255,.065); --hover:rgba(255,255,255,.085); --line:rgba(255,255,255,.12); --line2:rgba(255,255,255,.26)}
 :root[data-tema="sticla"] :is(.nav,.hqnav) .nb{border-radius:999px;color:#fff}
 :root[data-tema="sticla"] :is(.nav,.hqnav) .nb svg{color:rgba(255,255,255,.88)}
-:root[data-tema="sticla"] :is(.nav,.hqnav) .nb.on{background:var(--past);box-shadow:var(--pastsh);color:#fff;font-weight:500;--knock:#7F7D7B}
+:root[data-tema="sticla"] :is(.nav,.hqnav) .nb.on{background:var(--past);box-shadow:var(--pastsh);color:#fff;font-weight:500;--knock:#44545C}
 :root[data-tema="sticla"] :is(.nav,.hqnav) .nb.on::before{display:none}
 :root[data-tema="sticla"] :is(.nav,.hqnav) .nb.on .bd:not(.rd){background:rgba(255,255,255,.20);color:#fff;box-shadow:none}
 :root[data-tema="sticla"] :is(.nav,.hqnav) :is(.stat,.temasel){border-radius:18px} :root[data-tema="sticla"] :is(.nav,.hqnav) .temasel button{border-radius:14px}
@@ -286,7 +286,7 @@
 :root[data-tema="sticla"] .nav .temasel{margin:4px 0 8px}
 :root[data-tema="sticla"] :is(.nav,.hqnav) .stat{position:relative;align-items:center;gap:10px;background:none;border:0;border-radius:0;border-top:1px solid rgba(255,255,255,.20);padding:11px 4px 2px;color:#fff;white-space:nowrap;overflow:hidden} :root[data-tema="sticla"] :is(.nav,.hqnav) .stat[data-act]:not([data-act=""]):hover{background:none;border-color:rgba(255,255,255,.30)}
 :root[data-tema="sticla"] :is(.nav,.hqnav) .stat i{--st:var(--gy);position:relative;width:34px;height:34px;margin:0;box-shadow:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cg fill='%23555250'%3E%3Ccircle cx='17' cy='13.5' r='5.2'/%3E%3Cpath d='M6.8 28.6a10.6 10.6 0 0 1 20.4 0A17 17 0 0 1 17 34a17 17 0 0 1-10.200-5.400z'/%3E%3C/g%3E%3C/svg%3E") 50%/cover,#ECEBEA}
-:root[data-tema="sticla"] :is(.nav,.hqnav) .stat i::after{content:"";position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:var(--st);border:2px solid #45423F}
+:root[data-tema="sticla"] :is(.nav,.hqnav) .stat i::after{content:"";position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:var(--st);border:2px solid #16242B}
 :root[data-tema="sticla"] :is(.nav,.hqnav) .stat.ok i{--st:#22B573} :root[data-tema="sticla"] :is(.nav,.hqnav) .stat.warn i{--st:var(--am)} :root[data-tema="sticla"] :is(.nav,.hqnav) .stat.err i{--st:var(--rd)} :root[data-tema="sticla"] :is(.nav,.hqnav) .stat.busy i{--st:var(--acc3)}
 :root[data-tema="sticla"] .restr{display:grid;place-items:center;position:absolute;z-index:3;right:-13px;top:25px;width:26px;height:26px;min-height:0;padding:0;border:0;border-radius:50%;background:#fff;color:#242221;box-shadow:0 2px 10px rgba(14,13,13,.34);cursor:pointer} :root[data-tema="sticla"] .restr:hover{background:#EFEEED}
 .restr svg{width:12px;height:12px;transition:transform .42s cubic-bezier(.3,.9,.3,1)}
