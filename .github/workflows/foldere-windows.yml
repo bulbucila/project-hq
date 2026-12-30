@@ -17,7 +17,7 @@ jobs:
           cmd /c "explorer\Instaleaza-foldere-HH.cmd -FaraMesaj"
           if ($LASTEXITCODE) { throw "instalare: $LASTEXITCODE" }
           $exe = "$env:LOCALAPPDATA\FoldereHH\FoldereHH.exe"
-          Add-Type -Path $exe
+          [void][Reflection.Assembly]::LoadFrom($exe)
           $s = [char]0x0218 + 'antier & plan' + [char]0x0219 + 'e, 100%'
           $dirs = "C:\nas\Proiecte\2026\HH 459", "C:\nas\Proiecte\2026\HH 460\$s", "C:\nas2\Arhiva\HH 100"
           foreach ($x in $dirs) { New-Item -ItemType Directory -Force $x | Out-Null }
@@ -51,7 +51,7 @@ jobs:
           "timp cu NAS deconectat: $($t.ElapsedMilliseconds) ms"; if ($t.ElapsedMilliseconds -gt 3000) { $gresit++ }
           # cap la cap: linkul, ca din browser, deschide Explorer
           function Ferestre { (New-Object -ComObject Shell.Application).Windows() | ForEach-Object { $_.LocationURL } }
-          Start-Process ('hh-folder:' + [Uri]::EscapeDataString('Z:\2026\HH 459')); Start-Sleep 12
+          Start-Process ('hh-folder:' + [Uri]::EscapeDataString('Z:\2026\HH 459')); for ($i = 0; $i -lt 40; $i++) { Start-Sleep -Milliseconds 500; $f = @(Ferestre); if ($f -match 'HH%20459') { break } }
           $f = @(Ferestre); "ferestre: $f"
           if (-not ($f -match 'HH%20459')) { $gresit++; 'RAU  nu s-a deschis Explorer' } else { 'ok   Explorer deschis' }
           Start-Process ('hh-folder:' + [Uri]::EscapeDataString('Z:\2026\HH 459\deviz.cmd')); Start-Sleep 6
