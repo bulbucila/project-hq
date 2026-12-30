@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="versiune" content="9c396d701205">
+<meta name="versiune" content="de4f999a67fb">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
@@ -62,11 +62,11 @@ const HQ = (() => {
     liste: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/><circle class="kn" cx="5" cy="4" r="1.6"/><circle class="kn" cx="10.5" cy="8" r="1.6"/><circle class="kn" cx="6.5" cy="12" r="1.6"/></svg>',
     cauta: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3.5 3.5"/></svg>'
   };
-  const MENIU = [['panou', 'Panou'], ['proiecte', 'Proiecte'], ['sarcini', 'Sarcini'], ['program', 'Program'], ['registre', 'Registru proiecte'], ['raport', 'Raport PDF'], ['antem', 'Antemăsurători'], ['liste', 'Liste și setări']];
+  const MENIU = [['panou', 'Panou'], ['proiecte', 'Proiecte'], ['sarcini', 'Sarcini'], ['program', 'Program'], ['raport', 'Raport PDF'], ['antem', 'Antemăsurători'], ['liste', 'Liste și setări'], ['registre', 'Registru proiecte']];
   /* m = { cauta, it: [[id, nume, număr, întârziate]] }; activ = id-ul paginii; dupa(id) = ce se pune sub un rând (listele deschise din antemăsurători) */
   function meniu(m, activ, dupa) {
     return (m.cauta ? `<button class="nb ck-nb" data-act="cautare" title="Caută în proiecte, sarcini și registre (Ctrl+K)">${ICON.cauta}<span>Caută</span><kbd>Ctrl K</kbd></button>` : '') +
-      m.it.map(([v, t, n, r]) => `<button class="nb${v === activ ? ' on' : ''}" data-act="go" data-v="${esc(v)}">${(eIcon(v) && ICON[v]) || ICON.sarcini}<span>${esc(t)}</span>${r ? `<span class="bd rd" title="întârziate">${esc(r)}</span>` : n != null ? `<span class="bd">${esc(n)}</span>` : ''}</button>${dupa ? dupa(v) : ''}`).join('');
+      m.it.map(([v, t, n, r], i) => `${v === 'registre' && i === m.it.length - 1 ? '<div class="sep" role="separator"></div>' : ''}<button class="nb${v === activ ? ' on' : ''}" data-act="go" data-v="${esc(v)}">${(eIcon(v) && ICON[v]) || ICON.sarcini}<span>${esc(t)}</span>${r ? `<span class="bd rd" title="întârziate">${esc(r)}</span>` : n != null ? `<span class="bd">${esc(n)}</span>` : ''}</button>${dupa ? dupa(v) : ''}`).join('');
   }
   /* tema Sticlă: pastila paginii active e un singur element care alunecă; aici i se notează locul (sus / jos față de meniu) și sensul */
   function pastila() {
@@ -328,6 +328,8 @@ const HQ = (() => {
 :is(.nav,.hqnav) nav{display:flex;flex-direction:column;gap:2px}
 :is(.nav,.hqnav) .nb{position:relative;display:flex;align-items:center;gap:11px;width:100%;padding:8px 11px;border:0;border-radius:var(--rb);background:none;color:var(--tx2);text-align:left;justify-content:flex-start;font-weight:500;font-size:14px;line-height:1.5;min-height:0;box-shadow:none;cursor:pointer;
   transition:background .15s var(--ease),color .15s var(--ease)}
+:is(.nav,.hqnav) nav .sep{flex:none;height:1px;margin:9px 11px;background:var(--line2)}   /* Registru proiecte stă ultimul, despărțit de restul paginilor */
+@media (max-width:760px){ .nav nav .sep{width:1px;height:auto;align-self:stretch;margin:7px 5px} }   /* pe telefon meniul e un rând: linie verticală */
 :is(.nav,.hqnav) .nb:hover{background:var(--hover);color:var(--tx);--knock:var(--hover)}
 :is(.nav,.hqnav) .nb.on{background:var(--accs);color:var(--acct);font-weight:600;--knock:var(--accs)}
 :is(.nav,.hqnav) .nb.on::before{content:"";position:absolute;left:-12px;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:var(--acc)}
@@ -409,10 +411,10 @@ const HQ = (() => {
 :root[data-tema="sticla"].meniu-mic body.hq-nav:is([data-mod=proiect],.cerut-pr) .hqnav{width:68px}
 }
 @media (min-width:901px) and (min-height:760px){
-:root[data-tema="sticla"] :is(.nav,.hqnav) .nb:is([data-v=panou],[data-v=registre]){margin-top:28px}
-:root[data-tema="sticla"] :is(.nav,.hqnav) .nb:is([data-v=panou],[data-v=registre])::after{content:"Principal";position:absolute;left:10px;top:-23px;font-size:11px;line-height:16px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.80);pointer-events:none}
-:root[data-tema="sticla"] :is(.nav,.hqnav) .nb[data-v=registre]::after{content:"Birou"}
-:root[data-tema="sticla"].meniu-mic :is(.nav,.hqnav) .nb:is([data-v=panou],[data-v=registre])::after{content:"";left:50%;top:-15px;width:12px;height:1px;margin-left:-6px;background:rgba(255,255,255,.40)}
+:root[data-tema="sticla"] :is(.nav,.hqnav) .nb:is([data-v=panou],[data-v=raport]){margin-top:28px}
+:root[data-tema="sticla"] :is(.nav,.hqnav) .nb:is([data-v=panou],[data-v=raport])::after{content:"Principal";position:absolute;left:10px;top:-23px;font-size:11px;line-height:16px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.80);pointer-events:none}
+:root[data-tema="sticla"] :is(.nav,.hqnav) .nb[data-v=raport]::after{content:"Birou"}
+:root[data-tema="sticla"].meniu-mic :is(.nav,.hqnav) .nb:is([data-v=panou],[data-v=raport])::after{content:"";left:50%;top:-15px;width:12px;height:1px;margin-left:-6px;background:rgba(255,255,255,.40)}
 }
 @media (prefers-reduced-motion:reduce){ :root[data-tema="sticla"] :is(.nav,.hqnav,#app,.restr svg){transition:none!important} }
 /* meniul e un panou plutitor în toate temele de sticlă; la Lichidă rândurile sunt pastile cu pictograma în cerc */
@@ -1928,7 +1930,7 @@ function arataEroare() {
 }
 /* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
    cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
-const VERSIUNE = '9c396d701205';
+const VERSIUNE = 'de4f999a67fb';
 function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
 const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
 async function verificaVersiune() {
@@ -6126,7 +6128,7 @@ document.addEventListener('keydown', e => {
   if (inField || e.ctrlKey || e.altKey || e.metaKey || ui.drawer) return;
   if (e.key === 'n' || e.key === 'N') { e.preventDefault(); return ui.view === 'proiecte' ? deschideProiect(null) : ui.view === 'registre' ? (ui.reg === 'VER' ? deschideVerif(null, '') : deschideIntrare(null, ui.reg)) : ACT.nouT(); }
   if (e.key === '/') { const s = $('#qs') || $('#qp') || $('#qr') || $('#qv'); if (s) { e.preventDefault(); s.focus(); } return; }
-  const v = ['panou', 'proiecte', 'sarcini', 'program', 'registre', 'raport', 'liste'][+e.key - 1];
+  const v = ['panou', 'proiecte', 'sarcini', 'program', 'raport', 'liste', 'registre'][+e.key - 1];
   if (v) { ui.view = v; render(); }
 });
 window.addEventListener('beforeprint', () => { if (ui.view !== 'raport' || !titluVechi) pregatesteTiparire(); });

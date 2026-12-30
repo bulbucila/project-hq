@@ -226,6 +226,8 @@
 :is(.nav,.hqnav) nav{display:flex;flex-direction:column;gap:2px}
 :is(.nav,.hqnav) .nb{position:relative;display:flex;align-items:center;gap:11px;width:100%;padding:8px 11px;border:0;border-radius:var(--rb);background:none;color:var(--tx2);text-align:left;justify-content:flex-start;font-weight:500;font-size:14px;line-height:1.5;min-height:0;box-shadow:none;cursor:pointer;
   transition:background .15s var(--ease),color .15s var(--ease)}
+:is(.nav,.hqnav) nav .sep{flex:none;height:1px;margin:9px 11px;background:var(--line2)}   /* Registru proiecte stă ultimul, despărțit de restul paginilor */
+@media (max-width:760px){ .nav nav .sep{width:1px;height:auto;align-self:stretch;margin:7px 5px} }   /* pe telefon meniul e un rând: linie verticală */
 :is(.nav,.hqnav) .nb:hover{background:var(--hover);color:var(--tx);--knock:var(--hover)}
 :is(.nav,.hqnav) .nb.on{background:var(--accs);color:var(--acct);font-weight:600;--knock:var(--accs)}
 :is(.nav,.hqnav) .nb.on::before{content:"";position:absolute;left:-12px;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:var(--acc)}
@@ -307,10 +309,10 @@
 :root[data-tema="sticla"].meniu-mic body.hq-nav:is([data-mod=proiect],.cerut-pr) .hqnav{width:68px}
 }
 @media (min-width:901px) and (min-height:760px){
-:root[data-tema="sticla"] :is(.nav,.hqnav) .nb:is([data-v=panou],[data-v=registre]){margin-top:28px}
-:root[data-tema="sticla"] :is(.nav,.hqnav) .nb:is([data-v=panou],[data-v=registre])::after{content:"Principal";position:absolute;left:10px;top:-23px;font-size:11px;line-height:16px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.80);pointer-events:none}
-:root[data-tema="sticla"] :is(.nav,.hqnav) .nb[data-v=registre]::after{content:"Birou"}
-:root[data-tema="sticla"].meniu-mic :is(.nav,.hqnav) .nb:is([data-v=panou],[data-v=registre])::after{content:"";left:50%;top:-15px;width:12px;height:1px;margin-left:-6px;background:rgba(255,255,255,.40)}
+:root[data-tema="sticla"] :is(.nav,.hqnav) .nb:is([data-v=panou],[data-v=raport]){margin-top:28px}
+:root[data-tema="sticla"] :is(.nav,.hqnav) .nb:is([data-v=panou],[data-v=raport])::after{content:"Principal";position:absolute;left:10px;top:-23px;font-size:11px;line-height:16px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.80);pointer-events:none}
+:root[data-tema="sticla"] :is(.nav,.hqnav) .nb[data-v=raport]::after{content:"Birou"}
+:root[data-tema="sticla"].meniu-mic :is(.nav,.hqnav) .nb:is([data-v=panou],[data-v=raport])::after{content:"";left:50%;top:-15px;width:12px;height:1px;margin-left:-6px;background:rgba(255,255,255,.40)}
 }
 @media (prefers-reduced-motion:reduce){ :root[data-tema="sticla"] :is(.nav,.hqnav,#app,.restr svg){transition:none!important} }
 /* meniul e un panou plutitor în toate temele de sticlă; la Lichidă rândurile sunt pastile cu pictograma în cerc */
