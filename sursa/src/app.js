@@ -1627,17 +1627,38 @@ function raportHTML() {
 /* documentele și linkurile proiectului (p.docs: câte unul pe rând, „nume | adresă” sau doar adresa) */
 function documenteProiect(p) {
   return String(p.docs || '').split('\n').map(r => r.trim()).filter(Boolean).map(r => {
-    const i = r.lastIndexOf(' | '), nume = i > 0 ? r.slice(0, i).trim() : '', adr = (i > 0 ? r.slice(i + 3) : r).trim();
+    const i = r.lastIndexOf(' | '), nume = i > 0 ? r.slice(0, i).trim() : '', adr = (i > 0 ? r.slice(i + 3) : r).trim().replace(/^"(.*)"$/, '$1');   // „Copiere ca o cale” din Windows pune ghilimele
     const web = /^https?:\/\//i.test(adr);
     let et = nume;
     if (!et) { try { et = web ? new URL(adr).hostname.replace(/^www\./, '') + (/drive\.google|docs\.google/.test(adr) ? ' (Google)' : '') : adr.split(/[\\/]/).filter(Boolean).pop() || adr; } catch (e) { et = adr; } }
-    return { nume: et, adr, web };
+    return { nume: et, adr, web, cale: /^([a-z]:[\\/]|\\\\[^\\])/i.test(adr) };
   });
+}
+/* Folderele de pe NAS se deschid prin programul „Foldere HH” (explorer/Instaleaza-foldere-HH.cmd), instalat o dată pe fiecare calculator.
+   El ignoră litera din cale și caută folderul pe unitățile de rețea ale calculatorului. Browserul nu ne spune dacă e instalat, așa că ținem minte aici. */
+const LS_FOLDERE = 'projecthq.foldere';
+const PE_WINDOWS = /Windows NT/.test(navigator.userAgent);
+const foldereInstalat = () => { try { return localStorage.getItem(LS_FOLDERE) === '1'; } catch (_) { return false; } };
+function pornesteFolder(cale) {
+  let f = $('#folderFrame');   // într-un iframe: schimbarea adresei paginii ar porni avertizarea „ai modificări nesalvate”
+  if (!f) { f = document.createElement('iframe'); f.id = 'folderFrame'; f.hidden = true; document.body.appendChild(f); }
+  f.src = 'hh-folder:' + encodeURIComponent(cale);
+}
+async function deschideFolder(cale, intreabaIar) {
+  if (foldereInstalat() && !intreabaIar) { pornesteFolder(cale); toast('Deschid folderul în Explorer…', '', ['Nu s-a deschis?', () => deschideFolder(cale, true)]); return; }
+  const r = await intreaba('Deschide folderele direct în Explorer', `<p>E nevoie de un program mic, instalat <b>o singură dată pe fiecare calculator</b>:</p>
+    <ol class="fold-pasi"><li><a href="explorer/Instaleaza-foldere-HH.cmd" download>Descarcă „Instaleaza-foldere-HH.cmd”</a> și pornește-l. Dacă Windows avertizează, alege „Mai multe informații”, apoi „Executare oricum”.</li>
+    <li>Apasă aici pe <b>L-am instalat, deschide</b>. Când întreabă browserul, bifează să permită mereu.</li></ol>
+    <p class="note">Litera unității poate fi alta pe fiecare calculator: programul caută folderul pe unitățile de rețea de aici. Dacă apare un mesaj că nu îl găsește, verifică dacă NAS-ul e conectat.</p>`,
+    [['copiaza', 'Copiază calea'], ['inchide', 'Închide'], ['deschide', 'L-am instalat, deschide', 'pri']]);
+  if (r === 'copiaza') ACT.copiazaCale({ dataset: { v: cale } });
+  if (r === 'deschide') { try { localStorage.setItem(LS_FOLDERE, '1'); } catch (_) {} deschideFolder(cale); }
 }
 function documenteHTML(p) {
   const L = documenteProiect(p); if (!L.length) return '';
   return `<div class="doc-rez noprint"><span class="an-t">Documente</span>${L.map(d => d.web
     ? `<a class="btn sm" href="${esc(d.adr)}" target="_blank" rel="noopener noreferrer" title="${esc(d.adr)}">${esc(d.nume)} ↗</a>`
+    : d.cale && PE_WINDOWS ? `<span class="doc-fold"><button class="btn sm" data-act="deschideFolder" data-v="${esc(d.adr)}" title="${esc(d.adr)} — clic: deschide în Explorer">${esc(d.nume)} ↗</button><button class="btn sm" data-act="copiazaCale" data-v="${esc(d.adr)}" title="Copiază calea" aria-label="Copiază calea: ${esc(d.nume)}">⧉</button></span>`
     : `<button class="btn sm" data-act="copiazaCale" data-v="${esc(d.adr)}" title="${esc(d.adr)} — clic: copiază calea, apoi lipește-o în Explorer">${esc(d.nume)} ⧉</button>`).join('')}</div>`;
 }
 VIEWS.fisaP = () => {
@@ -2058,7 +2079,7 @@ function deschideProiect(id) {
       <div class="r2"><div><label>Început</label>${dataIn('inceput', p.inceput)}</div><div><label>Termen final</label>${dataIn('termen', p.termen)}</div></div>
       <label>Observații</label><textarea class="in" name="obs" rows="4">${esc(p.obs)}</textarea>
       <label>Documente și linkuri</label><textarea class="in" name="docs" rows="3" placeholder="câte unul pe rând, ex.&#10;Planșe | https://drive.google.com/…&#10;Folder NAS | \\\\NAS\\Proiecte\\HH 459">${esc(p.docs || '')}</textarea>
-      <p class="hint">Câte un document pe rând: „nume | adresă” sau doar adresa. Linkurile web se deschid din fișa proiectului; căile de pe NAS sau de pe disc se copiază cu un clic (browserul nu le poate deschide direct).</p>
+      <p class="hint">Câte un document pe rând: „nume | adresă” sau doar adresa. Linkurile web se deschid din fișa proiectului; folderele de pe NAS se deschid în Explorer. Lipește calea așa cum o vezi pe calculatorul tău: litera unității nu contează.</p>
       ${c ? `<p class="hint">Situație: ${chipSit(c.sit)} &nbsp; Progres: ${pct(c.prog) || '—'} &nbsp; ${c.urm ? 'Următorul termen: ' + fmt(c.urm) : ''}</p>` : ''}
     </form>
     ${id ? `<div class="ds"><div class="dsh"><h3>Sarcini</h3><span class="mut nowrap" id="dscnt"></span><span class="sp"></span><button class="btn sm ghost" data-act="go" data-v="sarcini" data-p="${id}">vezi în Sarcini →</button></div>
@@ -2759,6 +2780,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 const ACT = {
   exportIcs: () => exportIcs(),
   cautare: () => cautareRapida(),
+  deschideFolder: el => deschideFolder(el.dataset.v || ''),
   copiazaCale: el => { const v = el.dataset.v || ''; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast('Am copiat calea. Lipește-o în bara de adrese din Explorer (Ctrl+V).'), () => intreaba('Calea documentului', `<input class="in" value="${esc(v)}" readonly onfocus="this.select()">`, [['ok', 'Închide', 'pri']])); },
   go: el => { if (ui.drawer && ui.drawer.dirty) return inchideDrawer(); ui.view = el.dataset.v; if (el.dataset.f) { ui.fs.stare = el.dataset.f; ui.fs.q = ''; ui.fs.proiect = ''; } if (el.dataset.p) { ui.fs.proiect = el.dataset.p; ui.fs.stare = 'toate'; ui.fs.q = ''; } if (el.dataset.q != null) ui.fs.q = el.dataset.q; if (ui.drawer) inchideDrawer(true); render(); $('#main').scrollTop = 0; },
   openP: el => deschideProiect(el.dataset.id),
@@ -2922,7 +2944,7 @@ document.addEventListener('click', e => {
   if (RO) { a = ({ openT: 'fisaT', openP: 'fisaP' })[a] || a; if (!ACT_VIZUALIZARE.includes(a)) return; }
   const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); if (CU_ZOOM.includes(a)) cuZoom(a, el, () => f(el)); else f(el); }
 });
-const ACT_VIZUALIZARE = ['exportIcs', 'cautare', 'copiazaCale', 'antemP', 'antemTot', 'go', 'panouResp', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
+const ACT_VIZUALIZARE = ['exportIcs', 'cautare', 'copiazaCale', 'deschideFolder', 'antemP', 'antemTot', 'go', 'panouResp', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
   'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'progZoom', 'progDesf', 'progDesfTot', 'progFd', 'progMod', 'cont', 'reincearca', 'noutati', 'nvPermisiune', 'mesaje', 'msgRaspunde', 'msgCitit', 'msgRetrage', 'msgPermisiune'];
 document.addEventListener('mousedown', e => {
   if (cal && !e.target.closest('#cal') && e.target !== cal.inp && !e.target.closest('.db')) inchideCal();
