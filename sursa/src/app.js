@@ -3068,7 +3068,7 @@ document.addEventListener('keydown', e => {
   if (inField || e.ctrlKey || e.altKey || e.metaKey || ui.drawer) return;
   if (e.key === 'n' || e.key === 'N') { e.preventDefault(); return ui.view === 'proiecte' ? deschideProiect(null) : ui.view === 'registre' ? (ui.reg === 'VER' ? deschideVerif(null, '') : deschideIntrare(null, ui.reg)) : ACT.nouT(); }
   if (e.key === '/') { const s = $('#qs') || $('#qp') || $('#qr') || $('#qv'); if (s) { e.preventDefault(); s.focus(); } return; }
-  const v = ['panou', 'proiecte', 'sarcini', 'program', 'registre', 'raport', 'liste'][+e.key - 1];
+  const v = ['panou', 'proiecte', 'sarcini', 'program', 'raport', 'liste', 'registre'][+e.key - 1];
   if (v) { ui.view = v; render(); }
 });
 window.addEventListener('beforeprint', () => { if (ui.view !== 'raport' || !titluVechi) pregatesteTiparire(); });

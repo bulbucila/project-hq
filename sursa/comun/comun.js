@@ -49,11 +49,11 @@ const HQ = (() => {
     liste: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h12"/><circle class="kn" cx="5" cy="4" r="1.6"/><circle class="kn" cx="10.5" cy="8" r="1.6"/><circle class="kn" cx="6.5" cy="12" r="1.6"/></svg>',
     cauta: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3.5 3.5"/></svg>'
   };
-  const MENIU = [['panou', 'Panou'], ['proiecte', 'Proiecte'], ['sarcini', 'Sarcini'], ['program', 'Program'], ['registre', 'Registru proiecte'], ['raport', 'Raport PDF'], ['antem', 'Antemăsurători'], ['liste', 'Liste și setări']];
+  const MENIU = [['panou', 'Panou'], ['proiecte', 'Proiecte'], ['sarcini', 'Sarcini'], ['program', 'Program'], ['raport', 'Raport PDF'], ['antem', 'Antemăsurători'], ['liste', 'Liste și setări'], ['registre', 'Registru proiecte']];
   /* m = { cauta, it: [[id, nume, număr, întârziate]] }; activ = id-ul paginii; dupa(id) = ce se pune sub un rând (listele deschise din antemăsurători) */
   function meniu(m, activ, dupa) {
     return (m.cauta ? `<button class="nb ck-nb" data-act="cautare" title="Caută în proiecte, sarcini și registre (Ctrl+K)">${ICON.cauta}<span>Caută</span><kbd>Ctrl K</kbd></button>` : '') +
-      m.it.map(([v, t, n, r]) => `<button class="nb${v === activ ? ' on' : ''}" data-act="go" data-v="${esc(v)}">${(eIcon(v) && ICON[v]) || ICON.sarcini}<span>${esc(t)}</span>${r ? `<span class="bd rd" title="întârziate">${esc(r)}</span>` : n != null ? `<span class="bd">${esc(n)}</span>` : ''}</button>${dupa ? dupa(v) : ''}`).join('');
+      m.it.map(([v, t, n, r], i) => `${v === 'registre' && i === m.it.length - 1 ? '<div class="sep" role="separator"></div>' : ''}<button class="nb${v === activ ? ' on' : ''}" data-act="go" data-v="${esc(v)}">${(eIcon(v) && ICON[v]) || ICON.sarcini}<span>${esc(t)}</span>${r ? `<span class="bd rd" title="întârziate">${esc(r)}</span>` : n != null ? `<span class="bd">${esc(n)}</span>` : ''}</button>${dupa ? dupa(v) : ''}`).join('');
   }
   /* tema Sticlă: pastila paginii active e un singur element care alunecă; aici i se notează locul (sus / jos față de meniu) și sensul */
   function pastila() {
