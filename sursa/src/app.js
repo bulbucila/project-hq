@@ -2109,7 +2109,7 @@ function actProc(src) {                             // cursorul de progres din f
 function deschideDrawer(html) {
   inchideCal();
   $('#scrim').hidden = false;
-  const d = $('#drawer'); d.hidden = false; d.innerHTML = html;
+  const d = $('#drawer'); d.className = 'dr-' + ui.drawer.tip + (ui.drawer.nou ? ' nou' : ''); d.hidden = false; d.innerHTML = html;
   const f = $('#frm'); if (f) f.addEventListener('input', ev => {
     if (!ui.drawer || (ev.target.name === 'resp' && ev.target.value === '__nou')) return;
     ui.drawer.dirty = true;
