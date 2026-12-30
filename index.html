@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="versiune" content="798bf558236c">
+<meta name="versiune" content="78f0a68b14e5">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
@@ -1933,7 +1933,7 @@ function arataEroare() {
 }
 /* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
    cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
-const VERSIUNE = '798bf558236c';
+const VERSIUNE = '78f0a68b14e5';
 function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
 const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
 async function verificaVersiune() {
@@ -4712,6 +4712,9 @@ function raportHTML() {
 /* documentele și linkurile proiectului (p.docs: câte unul pe rând, „nume | adresă” sau doar adresa) */
 function documenteProiect(p) {
   return String(p.docs || '').split('\n').map(r => r.trim()).filter(Boolean).map(r => {
+    r = r.replace(/file:\/\/\S.*$/i, u => { try { u = decodeURIComponent(u); } catch (_) {} return u.replace(/^file:\/\/\/(?=[a-z]:)/i, '').replace(/^file:\/+/i, '\\\\').replace(/\//g, '\\'); });   // file:///Z:/… → Z:\…
+    const lip = /^[a-z]+:\/\//i.test(r) || r.includes(' | ') ? null : r.match(/^(.*?[^\s|:–—-])\s*(?:[|:–—-]\s*|\s)"?((?:[a-z]:[\\/]|\\\\[^\\]).*?)"?$/i);   // „Dosar - Z:\…”, „Dosar: \\NAS\…”, fără „ | ”
+    if (lip) r = lip[1] + ' | ' + lip[2];
     const i = r.lastIndexOf(' | '), nume = i > 0 ? r.slice(0, i).trim() : '', adr = (i > 0 ? r.slice(i + 3) : r).trim().replace(/^"(.*)"$/, '$1');   // „Copiere ca o cale” din Windows pune ghilimele
     const web = /^https?:\/\//i.test(adr);
     let et = nume;

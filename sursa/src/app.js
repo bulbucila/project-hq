@@ -1627,6 +1627,9 @@ function raportHTML() {
 /* documentele și linkurile proiectului (p.docs: câte unul pe rând, „nume | adresă” sau doar adresa) */
 function documenteProiect(p) {
   return String(p.docs || '').split('\n').map(r => r.trim()).filter(Boolean).map(r => {
+    r = r.replace(/file:\/\/\S.*$/i, u => { try { u = decodeURIComponent(u); } catch (_) {} return u.replace(/^file:\/\/\/(?=[a-z]:)/i, '').replace(/^file:\/+/i, '\\\\').replace(/\//g, '\\'); });   // file:///Z:/… → Z:\…
+    const lip = /^[a-z]+:\/\//i.test(r) || r.includes(' | ') ? null : r.match(/^(.*?[^\s|:–—-])\s*(?:[|:–—-]\s*|\s)"?((?:[a-z]:[\\/]|\\\\[^\\]).*?)"?$/i);   // „Dosar - Z:\…”, „Dosar: \\NAS\…”, fără „ | ”
+    if (lip) r = lip[1] + ' | ' + lip[2];
     const i = r.lastIndexOf(' | '), nume = i > 0 ? r.slice(0, i).trim() : '', adr = (i > 0 ? r.slice(i + 3) : r).trim().replace(/^"(.*)"$/, '$1');   // „Copiere ca o cale” din Windows pune ghilimele
     const web = /^https?:\/\//i.test(adr);
     let et = nume;
