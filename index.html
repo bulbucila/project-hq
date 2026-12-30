@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="versiune" content="1899d41c4352">
+<meta name="versiune" content="9c396d701205">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
@@ -732,12 +732,17 @@ textarea.in{resize:vertical;min-height:72px}
 .dw.inl{display:inline-block;width:140px}
 .tb .dw .in{width:100%}
 
-/* ---------- panou lateral (editor) ---------- */
+/* ---------- fereastra de editare ---------- */
 #scrim{position:fixed;inset:0;background:var(--scrimf);backdrop-filter:blur(2px);z-index:20;animation:fade .18s ease-out}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-/* panoul de editare: fereastră plutitoare, desprinsă de margini */
-#drawer{position:fixed;top:12px;right:12px;bottom:12px;width:500px;max-width:calc(100vw - 24px);background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;z-index:21;display:flex;flex-direction:column;box-shadow:var(--shf);animation:slide .22s var(--ease)}
-body.cu-fisa #scrim{background:transparent;backdrop-filter:none}   /* editare deschisă din fișă: fișa rămâne vizibilă în spate */
+/* fereastra de editare: centrată, cu lățimile fișei (.fw); antetul și butoanele rămân pe loc, derulează doar conținutul */
+#drawer{position:fixed;top:32px;left:0;right:0;margin:0 auto;width:1120px;max-width:calc(100vw - 64px);max-height:calc(100vh - 64px);max-height:calc(100dvh - 64px);background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;z-index:21;display:flex;flex-direction:column;box-shadow:var(--shf);animation:pop .22s var(--ease)}
+#drawer.dr-proiect{width:1320px}
+@media (min-width:1000px){   /* proiect: datele în stânga, sarcinile în dreapta */
+  #drawer.dr-proiect:not(.nou) .db-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:32px;align-items:start}
+  #drawer.dr-proiect:not(.nou) #delnota{grid-column:1/-1}
+  #drawer.dr-proiect:not(.nou) .ds{margin-top:0;border-top:0}
+}
 
 /* fișa proiectului / sarcinii: fereastră plutitoare peste pagina din care a fost deschisă */
 #fisa{position:fixed;inset:0;z-index:18;overflow:auto;overscroll-behavior:contain;background:var(--scrimf);backdrop-filter:blur(2px);padding:0 32px;animation:fade .18s ease-out}
@@ -749,13 +754,12 @@ body.cu-fisa #scrim{background:transparent;backdrop-filter:none}   /* editare de
 #fisa .tf{max-width:none;margin:0;border-width:3px 0 0;border-radius:0;box-shadow:none}
 #fisa .dark-r .paper{max-width:none;margin:0;border:0;border-top:3px solid var(--acc);border-radius:0;box-shadow:none}
 @media (max-width:760px){
-  #drawer{top:0;right:0;bottom:0;width:100vw;max-width:100vw;border-radius:0;border:0}
+  #drawer,#drawer.dr-proiect{top:0;bottom:0;width:100vw;max-width:100vw;max-height:none;border-radius:0;border:0}
   #fisa{padding:0 8px}
   .fw{border-radius:12px;margin:8px auto 24px} .fw>.rtools{padding:10px 48px 10px 12px}
   .fw>.rtools .x{position:absolute;top:8px;right:6px;margin:0}
   #fisa .tf{padding:18px 16px}
 }
-@keyframes slide{from{transform:translateX(28px);opacity:.3}to{transform:none;opacity:1}}
 .dh{display:flex;align-items:flex-start;gap:12px;padding:22px 26px 12px}
 .dh h2{font-size:19px;word-break:break-word;letter-spacing:-.02em}
 .dk{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--acc2);font-weight:700;margin-bottom:3px}
@@ -1728,7 +1732,7 @@ body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage
 @media (max-width:760px){
   :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) #drawer{border-radius:0} :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) #fisa .tf,:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) #fisa .dark-r .paper{padding:16px 10px} :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) .fw{border-radius:16px} :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) .fw :is(.doc-rez,.an-rez){margin:10px 10px 0}
   :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) .fw>.rtools{padding:10px 48px 10px 12px}
-  :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) .tf-h>.ch-i,:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) .dark-r .paper .ch-i{display:none} :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) .fw .on-rez{overflow-x:auto}
+  :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) .tf-h>.ch-i,:root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) .dark-r .paper .ch-i{display:none}
   :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) .db-body{margin:0 6px;padding:2px 10px 16px} :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) #drawer .r3{gap:8px} :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) #drawer .r3 .in{padding-left:8px;font-size:13px} :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) #drawer .r3 .dw .in{padding-right:26px} :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) .stseg span{border-radius:12px}
   :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) .tf-grid>div:nth-child(n){border-right:var(--punct);border-bottom:var(--punct)} :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) .tf-grid>div:nth-child(2n){border-right:0} :root:is([data-tema="inchis"],[data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) .tf-grid>div:nth-last-child(-n+2){border-bottom:0}
 }
@@ -1757,7 +1761,6 @@ body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage
 :root[data-tema="sticla"] .nout{background:rgba(255,255,255,.075);border-radius:999px;box-shadow:none;color:#fff} :root[data-tema="sticla"] .nout:hover{background:rgba(255,255,255,.13)} :root[data-tema="sticla"] .nout.are{background:var(--ctas)}
 :root[data-tema="sticla"] .ch-i{border-radius:50%;color:#fff;border-color:rgba(255,255,255,.24);box-shadow:none}
 :root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) :is(#scrim,#fisa,#modal){backdrop-filter:blur(12px)}
-:root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) body.cu-fisa #scrim{backdrop-filter:none}
 :root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]) #drawer{backdrop-filter:blur(24px)}
 :root[data-tema="sticla"] .btn:not(.ghost){border-radius:999px}
 :root[data-tema="sticla"] .seg{border-radius:999px} :root[data-tema="sticla"] .seg button{border-radius:999px} :root[data-tema="sticla"] .seg button.on em{color:#fff} :root[data-tema="sticla"] .seg button.on{background:var(--past);color:#fff;box-shadow:var(--pastsh)}
@@ -1925,7 +1928,7 @@ function arataEroare() {
 }
 /* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
    cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
-const VERSIUNE = '1899d41c4352';
+const VERSIUNE = '9c396d701205';
 function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
 const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
 async function verificaVersiune() {
@@ -5091,7 +5094,7 @@ function actProc(src) {                             // cursorul de progres din f
 function deschideDrawer(html) {
   inchideCal();
   $('#scrim').hidden = false;
-  const d = $('#drawer'); d.hidden = false; d.innerHTML = html;
+  const d = $('#drawer'); d.className = 'dr-' + ui.drawer.tip + (ui.drawer.nou ? ' nou' : ''); d.hidden = false; d.innerHTML = html;
   const f = $('#frm'); if (f) f.addEventListener('input', ev => {
     if (!ui.drawer || (ev.target.name === 'resp' && ev.target.value === '__nou')) return;
     ui.drawer.dirty = true;
