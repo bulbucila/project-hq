@@ -20,7 +20,13 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 - **Ctrl+K** (sau „Caută” din meniu) deschide căutarea în proiecte (cod, nume, localitate, beneficiar), sarcini (nume, responsabil, categorie, proiect) și, la editori, în Registru proiecte și verificări. Fără diacritice, cuvintele în orice ordine; ↑ ↓ și Enter deschid fișa. Fără text arată proiectele active recente.
 ## Documente pe proiect
 
-- În fișa de editare a proiectului, câmpul **Documente și linkuri** (`docs`): câte unul pe rând, „nume | adresă” sau doar adresa. În fișa proiectului apar ca butoane: linkurile web (Drive, Dropbox, site-uri) se deschid într-o filă nouă; căile de pe NAS sau de pe disc (`\\NAS\…`, `Z:\…`) se copiază cu un clic, pentru Explorer (browserul nu le poate deschide direct). Nu intră în copia pentru raportul săptămânal.
+- În fișa de editare a proiectului, câmpul **Documente și linkuri** (`docs`): câte unul pe rând, „nume | adresă” sau doar adresa. În fișa proiectului apar ca butoane: linkurile web (Drive, Dropbox, site-uri) se deschid într-o filă nouă; căile de pe NAS (`\\NAS\…`, `Z:\…`) se deschid în Explorer pe Windows, iar ⧉ copiază calea (pe telefon sau Mac, clicul doar copiază). Nu intră în copia pentru raportul săptămânal.
+### Foldere HH (deschiderea în Explorer)
+
+- Browserul nu poate deschide Explorer, așa că `explorer/Instaleaza-foldere-HH.cmd` instalează un program mic, o dată pe fiecare calculator, fără drepturi de administrator: compilează codul C# din fișier în `%LOCALAPPDATA%\FoldereHH` și înregistrează linkurile `hh-folder:` pentru utilizatorul curent. Se scoate din Setări → Aplicații → „Foldere HH”.
+- Litera din cale nu contează: restul căii se caută pe toate unitățile de rețea ale calculatorului, întâi întreg, apoi fără primele foldere (dacă unitatea e montată mai jos). Nu e nimic de configurat și nicio cale reală nu e în cod.
+- Limite, ca un link străin să nu facă rău: deschide doar ce există pe unitățile de rețea ale calculatorului, un fișier e doar arătat în folderul lui, iar un `\\server` din link nu e accesat direct.
+- Fișierul `.cmd` trebuie să rămână ASCII, cu rânduri CRLF (`.gitattributes`).
 ## Termene în calendar
 
 - Fișa unei sarcini deschise cu termen are butonul **Google Calendar**: deschide Google Calendar cu evenimentul completat (toată ziua, în ziua termenului), iar tu îl confirmi.

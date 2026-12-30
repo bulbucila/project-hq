@@ -1160,6 +1160,9 @@ body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage
 .doc-rez{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;padding:10px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
 .doc-rez .an-t{font-weight:600;font-size:13.5px;margin-right:8px}
 .doc-rez a.btn{text-decoration:none}
+.doc-fold{display:inline-flex;gap:4px}
+.fold-pasi{margin:10px 0;padding-left:22px}
+.fold-pasi li{margin:6px 0}
 .fw .doc-rez{margin:12px 20px 0;border-radius:var(--rb)}
 
 /* ---------- Tema închisă: fundal carbon (hexagoane, lumină de sus, estompare în jos), meniu negru, carduri puțin transparente ---------- */
