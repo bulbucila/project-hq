@@ -79,6 +79,7 @@
 :root[data-tema="sticla"] .fe-nume{color:var(--acc2)} :root[data-tema="sticla"] :is(.fe-faza,.fe-fz){background:rgba(38,30,25,.55)}
 :root[data-tema="sticla"] .fe-home>.lib-head{background:var(--pan);border:1px solid var(--panl);border-radius:26px;box-shadow:var(--pansh);padding:14px 18px}
 :root[data-tema="sticla"] :is(.lhseg,.seg) button.on{background:var(--past);color:#fff;box-shadow:var(--pastsh)}
+:root[data-tema="sticla"] .fe-tb{--pan:var(--luciu),rgba(20,19,19,.33);--mut:#F3F1F0;background:var(--pan);border:1px solid var(--panl);border-radius:24px;box-shadow:var(--pansh);padding:7px 14px 7px 7px}   /* bara de filtre, ca .tb din Proiecte HH */
 /* Lichidă: ce are în plus */
 :root:is([data-tema="lichid"],[data-tema="cristal"]) :is(.doc-list>.card.art,.dg-capc)::before{backdrop-filter:blur(20px)}
 :root:is([data-tema="lichid"],[data-tema="cristal"]) :is(.doc-list>.card.art:not(.abif),.dg-capc)::before{background:var(--luciu),rgba(30,31,34,.40)}
