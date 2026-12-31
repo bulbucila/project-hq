@@ -38,7 +38,7 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 
 ## Limita de 1 MB
 
-- Un document Firestore are cel mult 1 MB. Când datele depășesc 700 KB, `hq/privat`, copia zilnică `backup/<zi>` și copia pentru raport `raport/<cheie>` se scriu comprimate (gzip + base64 în câmpul `z` în loc de `json`, ca listele de antemăsurători); textul JSON se comprimă de 5–8 ori. Sub prag rămân ca înainte. `raport.js` citește ambele forme.
+- Un document Firestore are cel mult 1 MB. Când datele depășesc 700 KB, `hq/privat` și copia zilnică `backup/<zi>` se scriu comprimate (gzip + base64 în câmpul `z` în loc de `json`, ca listele de antemăsurători); textul JSON se comprimă de 5–8 ori. Sub prag rămân ca înainte.
 - Avertismentul pentru împărțirea în mai multe documente apare abia peste ~6 MB necomprimate.
 
 ## Mesaje către responsabili
@@ -65,10 +65,9 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 - Un proiect fără sarcini deschise are progresul 100%.
 - La prima deschidere după actualizare (dec. 2026), proiectele care aveau deja toate sarcinile finalizate au trecut o singură dată pe „Finalizat” (`setari.finalizareAuto`).
 
-## Noutăți și raportul săptămânal
+## Noutăți
 
 - La fiecare salvare online, aplicația scrie în `jurnal/` ce s-a schimbat; editorii văd modificările celorlalți la **Noutăți** (cât e deschisă aplicația, și notificare pe ecran). `citit/<uid>` ține minte ce a văzut fiecare.
-- `node sursa/raport.js <dir> <cheie>` face e-mailul săptămânal (sumar + situația completă) din copia `raport/<cheie>` (cheia e în `config/raport`); îl trimite o rutină Claude duminica seara.
 
 ## Sursa
 

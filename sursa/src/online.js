@@ -7,12 +7,6 @@
    ===================================================================== */
 const nor = { versiuneNoua: false, auth: null, db: null, user: null, gata: false, gol: false, eroare: null, rev: 0, pending: false, scrie: false, err: null, ultim: null, modificat: '', ziBackup: null, unsub: null, t: null, tr: null };
 
-function publicDin(d) {                               // ce vede cine are linkul
-  const p = JSON.parse(JSON.stringify(d));
-  for (const x of p.proiecte) { x.tel = ''; delete x.docs; delete x.onorariu; }   // onorariu: nu mai apare în aplicație, dar poate exista în datele vechi
-  p.registre = { intrari: (p.registre && p.registre.intrari) || [], verificari: [] };
-  return p;
-}
 /* după conectare: animația stă peste pagină până vin primele date (la pornire e direct în pagină, din shell.html) */
 function gataIncarcare() { if (nor.inc) { nor.inc(); nor.inc = null; } }
 function arataEroare() {
@@ -503,8 +497,6 @@ async function nvPermisiune() {
    propuneri/<auto>  { uid, email, nume, tid, sarcina, proiect, la, status: nou|aprobat|respins, vechi, nou, decis, decisDe }
    noutati/<uid>/intrari/<auto>  { la, de, nume, linii } — ce au schimbat editorii la sarcinile colaboratorului (scris la salvare)
    personal/<uid>    { fixate: [id], vazute: [id], citit, la } — ale colaboratorului: sarcinile fixate sus și cele deja văzute (pentru „sarcină nouă”)
-   config/raport     { cheie } — numele copiei pentru raportul săptămânal
-   raport/<cheie>    copia fără telefoane și verificări, pentru e-mailul de duminică
    ===================================================================== */
 const VALIDATORI = ['dragoi.dorin@gmail.com'];
 // resp: numele din lista de responsabili (toate variantele, ca să meargă și înainte, și după redenumire)
@@ -524,21 +516,25 @@ function sarciniColab(c) {
       stare: t.stare, flux: f ? f.k : '', stadiu: f ? (t[f.k] || '') : '', proc: progresT(t), termen: t.termen || '', obs: t.obs || '', prio: t.prio || '', fin: t.fin || '' };
   });
 }
-async function pregatesteCopii() {                     // editorii: află cheia copiei pentru raport (o creează prima dată) și scrie copiile
-  if (MOD !== 'editor' || nor.cheie) return;
-  try {
-    const ref = nor.db.doc('config/raport'), s = await ref.get();
-    if (s.exists && s.data().cheie) nor.cheie = s.data().cheie;
-    else { const v = new Uint8Array(18); crypto.getRandomValues(v); nor.cheie = Array.from(v, x => x.toString(16).padStart(2, '0')).join(''); await ref.set({ cheie: nor.cheie }); }
-  } catch (e) { return console.warn('config/raport', e.code || e); }
+function pregatesteCopii() {                           // editorii: la conectare scriu copiile pentru colaboratori
+  if (MOD !== 'editor' || nor.copii) return;
+  nor.copii = true;
+  stergeCopiaRaport();
   const asteapta = () => S && nor.gata && !nor.gol ? scrieCopii(nor.rev || Date.now(), meta.ultimaSalvare || acum()) : setTimeout(asteapta, 1000);
   asteapta();
+}
+/* raportul săptămânal pe e-mail nu mai există: șterg copia lui din Firestore (raport/<cheie>), care se putea citi știind cheia.
+   config/raport rămâne, ca o filă veche, încă deschisă, să nu facă o copie sub altă cheie, pe care n-aș mai găsi-o */
+async function stergeCopiaRaport() {
+  try {
+    const s = await nor.db.doc('config/raport').get(), cheie = s.exists && s.data().cheie;
+    if (cheie) await nor.db.doc('raport/' + cheie).delete();
+  } catch (e) { console.warn('raport', e.code || e); }
 }
 async function scrieCopii(rev, salvat) {
   if (MOD !== 'editor' || !S) return;
   scrieAccesAntem();
   const b = nor.db.batch();
-  if (nor.cheie) b.set(nor.db.doc('raport/' + nor.cheie), Object.assign({ rev, modificat: S.modificat || '', salvat }, await campDate(JSON.stringify(publicDin(S)))));
   for (const c of COLABORATORI) if (c.uid && !c.uid.startsWith('__')) b.set(nor.db.doc('colab/' + c.uid), { json: JSON.stringify(sarciniColab(c)), rev, salvat });
   b.commit().catch(e => console.warn('copii', e.code || e));
 }
