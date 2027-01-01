@@ -116,7 +116,7 @@ function parseData(txt) {
 /* ---------------- stare ---------------- */
 let S = null;
 let meta = { sync: false, dirty: false, versiuneFisier: null, ultimaSalvare: null, ziBackup: null };
-let ui = { view: 'panou', fs: { q: '', proiect: '', stare: 'deschise' }, fp: { q: '', f: 'active' }, sort: {}, drawer: null, raportP: '', reg: 'HH', fr: { q: '', an: '' }, fv: { q: '', an: '', ver: '', neach: false }, vsel: [], vdata: '' };
+let ui = { view: 'panou', fs: { q: '', proiect: '', stare: 'deschise' }, fp: { q: '', f: 'active' }, fa: { q: '', f: 'toate', faza: '', resp: '' }, sort: {}, drawer: null, raportP: '', reg: 'HH', fr: { q: '', an: '' }, fv: { q: '', an: '', ver: '', neach: false }, vsel: [], vdata: '' };
 const istoric = [];
 
 function normalizeaza(d) {
@@ -2808,6 +2808,8 @@ const ACT = {
   pDesf: el => { ui.pdesf = ui.pdesf || {}; const id = el.dataset.id; if (ui.pdesf[id]) delete ui.pdesf[id]; else ui.pdesf[id] = true; render(); },
   pDesfTot: el => { ui.pdesf = {}; if (el.dataset.v === '1') for (const r of $$('#main tr[data-act="openP"]')) ui.pdesf[r.dataset.id] = true; render(); },
   fp: el => { ui.fp.f = el.dataset.v; render(); },
+  fa: el => { ui.fa.f = el.dataset.v; render(); },
+  faReset: () => { ui.fa = { q: '', f: 'toate', faza: '', resp: '' }; render(); },
   folder: () => alegeFolder(), permite: () => permiteAcces(),
   mesaje: () => deschideMesaje(), msgRaspunde: el => msgRaspunde(el), msgCitit: el => msgCitit(el), msgRetrage: el => msgRetrage(el), msgCtx: el => msgCtx(el), msgPermisiune: () => msgPermisiune(),
   msgNou: el => { const panou = !!$('#modal .ml') && !$('#modal').hidden; mesajNou({ pid: el.dataset.p || '', tid: el.dataset.t || '' }).then(() => { if (panou) deschideMesaje(); }); },
@@ -2944,7 +2946,7 @@ document.addEventListener('click', e => {
   if (RO) { a = ({ openT: 'fisaT', openP: 'fisaP' })[a] || a; if (!ACT_VIZUALIZARE.includes(a)) return; }
   const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); if (CU_ZOOM.includes(a)) cuZoom(a, el, () => f(el)); else f(el); }
 });
-const ACT_VIZUALIZARE = ['exportIcs', 'cautare', 'copiazaCale', 'deschideFolder', 'antemP', 'antemTot', 'go', 'panouResp', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'pDesf', 'pDesfTot', 'pExt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
+const ACT_VIZUALIZARE = ['exportIcs', 'cautare', 'copiazaCale', 'deschideFolder', 'antemP', 'antemTot', 'go', 'panouResp', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'fa', 'faReset', 'pDesf', 'pDesfTot', 'pExt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
   'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'progZoom', 'progDesf', 'progDesfTot', 'progFd', 'progMod', 'cont', 'reincearca', 'noutati', 'nvPermisiune', 'mesaje', 'msgRaspunde', 'msgCitit', 'msgRetrage', 'msgPermisiune'];
 document.addEventListener('mousedown', e => {
   if (cal && !e.target.closest('#cal') && e.target !== cal.inp && !e.target.closest('.db')) inchideCal();
@@ -2952,7 +2954,7 @@ document.addEventListener('mousedown', e => {
 document.addEventListener('change', async e => {
   const el = e.target, k = el.dataset && el.dataset.chg;
   if (el.name === 'achitatSel') { const w = $('#altW'); if (w) { w.hidden = el.value !== 'ALT'; if (el.value === 'ALT') w.querySelector('input').focus(); } return; }
-  if (RO && el.closest('#main, #fisa') && !['fproiect', 'fstare', 'progResp', 'panouResp', 'grupat', 'raportP', 'regAn', 'regSt', 'setareBool'].includes(k) && el.name !== 'progstart' && !['qs', 'qp', 'qr', 'qv'].includes(el.id)) return render();
+  if (RO && el.closest('#main, #fisa') && !['fproiect', 'fstare', 'progResp', 'panouResp', 'faFaza', 'faResp', 'grupat', 'raportP', 'regAn', 'regSt', 'setareBool'].includes(k) && el.name !== 'progstart' && !['qs', 'qp', 'qa', 'qr', 'qv'].includes(el.id)) return render();
   if (el.name === 'resp' && el.closest('#drawer')) {
     if (el.value !== '__nou') { el.dataset.prev = el.value; return; }
     const v = await respNou(), nume = $('#frm [name="nume"]');
@@ -2962,6 +2964,7 @@ document.addEventListener('change', async e => {
   }
   if (k === 'prioP') { const id = el.dataset.id; let n = 0; modifica(S => { const p = S.proiecte.find(x => x.id === id); if (p) { const v = p.prio; p.prio = el.value; n = propagaSuspendare(S, p, v); } }); anuntaSuspendare(proiectDupaId(id), n); return; }
   if (k === 'prio') { const id = el.dataset.id; modifica(S => { const t = S.sarcini.find(x => x.id === id); if (t) { t.prio = el.value; if (t.prio !== 'Suspendat') delete t.prioInainte; } }); return; }
+  if (k === 'faFaza' || k === 'faResp') { ui.fa[k === 'faFaza' ? 'faza' : 'resp'] = el.value; render(); return; }
   if (k === 'panouResp') { ui.pResp = el.value; render(); return; }
   if (k === 'fdData') { const id = el.dataset.id, c = el.dataset.k; setTimeout(() => puneData(id, c, el), 0); return; }   // după ce Tab a mutat focusul, ca să nu se piardă la redesenare
   if (k === 'progResp') { ui.prog = Object.assign(ui.prog || {}, { resp: el.value, desf: {} }); render(); return; }
@@ -3031,6 +3034,7 @@ document.addEventListener('input', e => {
   const el = e.target;
   if (el.id === 'qs') { ui.fs.q = el.value; render(); }
   else if (el.id === 'qp') { ui.fp.q = el.value; render(); }
+  else if (el.id === 'qa') { ui.fa.q = el.value; render(); }
   else if (el.id === 'qr') { ui.fr.q = el.value; render(); }
   else if (el.id === 'qv') { ui.fv.q = el.value; render(); }
   else if (el.id === 'vDataAch') { ui.vdata = el.value; el.classList.remove('bad'); }
@@ -3067,7 +3071,7 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !inField) { e.preventDefault(); return anuleaza(); }
   if (inField || e.ctrlKey || e.altKey || e.metaKey || ui.drawer) return;
   if (e.key === 'n' || e.key === 'N') { e.preventDefault(); return ui.view === 'proiecte' ? deschideProiect(null) : ui.view === 'registre' ? (ui.reg === 'VER' ? deschideVerif(null, '') : deschideIntrare(null, ui.reg)) : ACT.nouT(); }
-  if (e.key === '/') { const s = $('#qs') || $('#qp') || $('#qr') || $('#qv'); if (s) { e.preventDefault(); s.focus(); } return; }
+  if (e.key === '/') { const s = $('#qs') || $('#qp') || $('#qa') || $('#qr') || $('#qv'); if (s) { e.preventDefault(); s.focus(); } return; }
   const v = ['panou', 'proiecte', 'sarcini', 'program', 'raport', 'liste', 'registre'][+e.key - 1];
   if (v) { ui.view = v; render(); }
 });
