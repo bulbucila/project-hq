@@ -9566,7 +9566,7 @@ function dvHtmlTree() {
   c3 += nod('f5', 1, { t: 'F5', c: 'f4' }, 'F5 – Fișe tehnice', null, { title: 'F5 – Fișele tehnice ale pozițiilor din F4' });
   c3 += nod('f6', 1, { t: 'F6', c: 'gr' }, 'F6 – Graficul general de realizare', null);
   /* 4. tipărire / vizualizare */
-  const c4 = `<div class="dv-n l1${vz && tab === 'dg' ? ' on' : ''}" data-dvn="pv:dg" title="Documentele devizelor, ca la tipar, pe taburi"><span class="dv-tag f1">⎙</span><span class="t">Devize</span></div><div class="dv-n l1${vz && tab === 'cz' ? ' on' : ''}" data-dvn="pv:cz" title="Formularele F1–F6, ca la tipar, pe taburi"><span class="dv-tag f1">⎙</span><span class="t">Centralizatoare</span></div>`;
+  const c4 = `<div class="dv-n l1${vz && tab === 'dg' ? ' on' : ''}" data-dvn="pv:dg" title="Documentele devizelor, ca la tipar, pe taburi"><span class="dv-tag f1">⎙</span><span class="t">Devize</span></div><div class="dv-n l1${vz && tab === 'cz' ? ' on' : ''}" data-dvn="pv:cz" title="Formularele F1–F6, ca la tipar, pe taburi"><span class="dv-tag f1">⎙</span><span class="t">Centralizatoare</span></div><div class="dv-n l1" data-dvn="exp" title="Alegi ce documente vrei (PDF, Excel, Word); se salvează toate într-un folder cu data de azi"><span class="dv-tag f1">⇩</span><span class="t">Export…</span></div>`;
   let h = card('pr', 'Proiect', '', false, c1) + card('dev', 'Devize', 'editare · SF · DALI · PAC', A.faza && !pte, c2) + card('pte', 'Centralizatoare', 'editare · F1–F6 · PTE', pte, c3) + card('tip', 'Tipărire / vizualizare', '', false, c4);
   return h;
 }
@@ -9594,6 +9594,7 @@ document.addEventListener('click', async (ev) => {
   const n = ev.target.closest('#feTree [data-dvn]'); if (!n || !CZ) return;
   const s = n.dataset.dvn;
   if (s === 'ob+') { feObiectNou(); return; }
+  if (s === 'exp') { exportDialog().catch((e) => { console.error(e); alertModal('Export', '<p>' + esc(e.message) + '</p>'); }); return; }
   if (s === 'nei') { dvAlege('ph'); feDoarNei = true; phRender(); dvTreeRender(); return; }
   const p = s.split(':');
   if (p[0] === 'f3') { const o = CZ.obiecte.find((x) => x.id === p[1]); const l = o && o.linii.find((x) => x.id === p[2]); if (l) await feDeschideDinStructura(o, l); return; }
