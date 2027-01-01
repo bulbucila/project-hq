@@ -696,8 +696,22 @@ async function citesteAntemInfo() {                     // câte liste are fieca
 function vAntem() {
   if (!ONLINE) return '<div class="empty">Antemăsurătorile sunt doar în varianta online.</div>';
   citesteAntemInfo(); pregatesteAntem();
-  const L = proiecteAntem().sort((a, b) => ((antemInfo.date[b.pid] || {}).mtime || 0) - ((antemInfo.date[a.pid] || {}).mtime || 0) || String(a.cod).localeCompare(String(b.cod), 'ro', { numeric: true }));
+  const toate = proiecteAntem().sort((a, b) => ((antemInfo.date[b.pid] || {}).mtime || 0) - ((antemInfo.date[a.pid] || {}).mtime || 0) || String(a.cod).localeCompare(String(b.cod), 'ro', { numeric: true }));
   const admin = VALIDATORI.includes(nor.user.email), cuResp = MOD !== 'colab';
+  // bara de filtre, ca pe pagina Proiecte
+  const f = ui.fa.f, q = ui.fa.q.trim().toLowerCase(), fz = ui.fa.faza, rs = ui.fa.resp;
+  const inchis = p => ['Finalizat', 'Suspendat'].includes(p.faza), nrListe = p => (antemInfo.date[p.pid] || {}).n || 0;
+  const STARI_A = { toate: () => true, active: p => !inchis(p), cu: p => nrListe(p) > 0, fara: p => !nrListe(p), inchise: inchis };
+  const baza = toate.filter(p => (!fz || p.faza === fz) && (!rs || (rs === '-' ? !p.resp.length : p.resp.includes(rs))));
+  const L = baza.filter(p => STARI_A[f](p) && (!q || [p.cod, p.nume, p.faza, p.resp.join(' ')].join(' ').toLowerCase().includes(q)));
+  const segb = (v, t) => `<button class="${f === v ? 'on' : ''}" data-act="fa" data-v="${v}">${t}${['cu', 'fara'].includes(v) && !antemInfo.la ? '' : `<em>${baza.filter(STARI_A[v]).length}</em>`}</button>`;
+  const sel = (k, val, titlu, gol, v) => `<select class="in fsel ${val ? 'on' : ''}" data-chg="${k}" title="${titlu}"><option value="">${gol}</option>${v.map(([x, et]) => `<option value="${esc(x)}" ${x === val ? 'selected' : ''}>${esc(et)}</option>`).join('')}</select>`;
+  const valori = (a, val) => [...new Set([...a, val].filter(x => x && x !== '-'))].sort((x, y) => x.localeCompare(y, 'ro')).map(x => [x, x]);
+  const fl = [];
+  if (f !== 'toate') fl.push('„' + { active: 'Active', cu: 'Cu liste', fara: 'Fără liste', inchise: 'Finalizate / suspendate' }[f] + '”');
+  if (fz) fl.push('faza „' + esc(fz) + '”');
+  if (rs) fl.push(rs === '-' ? 'fără responsabil' : 'responsabil ' + esc(rs));
+  if (q) fl.push('căutare „' + esc(ui.fa.q.trim()) + '”');
   const cand = t => t ? new Date(t).toLocaleString('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
   const rand = p => { const i = antemInfo.date[p.pid];
     return `<tr><td class="b">${p.cod ? `<span class="cod">${esc(p.cod)}</span> ` : ''}${esc(p.nume)}</td>${cuResp ? `<td class="m">${esc(p.faza)}</td><td>${esc(p.resp.join(', ')) || '<span class="mut2">—</span>'}</td>` : ''}
@@ -706,8 +720,14 @@ function vAntem() {
   return `<header class="ph"><div><h1>Antemăsurători</h1><div class="sub">Listele de cantități, F3 și devizele proiectelor.</div></div>
     <button class="btn pri" data-act="antemTot">Deschide antemăsurătorile</button></header>
   <p class="hint">${admin ? 'Vezi proiectele cu sarcina „Liste de cantități de lucrări” sau din categoria „Cantități (F3) / Devize” și pe cele care au deja liste. Orice alt proiect îl deschizi din fișa lui.' : 'Vezi proiectele în care ai sarcina „Liste de cantități de lucrări” sau o sarcină din categoria „Cantități (F3) / Devize”.'}</p>
+  ${toate.length ? `<div class="tb">
+    <label class="srch">${ICON.cauta}<input class="in" id="qa" placeholder="Caută proiect, cod${cuResp ? ', responsabil' : ''}…" value="${esc(ui.fa.q)}"></label>
+    <div class="seg">${segb('toate', 'Toate')}${cuResp ? segb('active', 'Active') : ''}${segb('cu', 'Cu liste')}${segb('fara', 'Fără liste')}${cuResp ? segb('inchise', 'Finalizate / suspendate') : ''}</div>
+    ${cuResp ? sel('faFaza', fz, 'Filtrează după fază', 'Toate fazele', valori(toate.map(p => p.faza), fz)) + sel('faResp', rs, 'Filtrează după responsabilul de cantități', 'Toți responsabilii', [['-', '— fără responsabil —'], ...valori(toate.flatMap(p => p.resp), rs)]) : ''}
+  </div>` : ''}
+  ${fl.length ? `<div class="fbar"><span>Afișez <b>${L.length}</b> din ${toate.length} proiecte · filtre active: ${fl.join(', ')}</span><button class="btn sm" data-act="faReset">✕ Arată toate proiectele</button></div>` : ''}
   <div class="tw"><table class="t tantem"><thead><tr><th>Proiect</th>${cuResp ? '<th>Fază</th><th>Responsabil cantități</th>' : ''}<th class="c">Liste</th><th>Modificat</th><th></th></tr></thead><tbody>
-  ${L.map(rand).join('') || `<tr><td colspan="${cuResp ? 6 : 4}" class="empty">Nu ai încă sarcini de cantități.</td></tr>`}
+  ${L.map(rand).join('') || `<tr><td colspan="${cuResp ? 6 : 4}" class="empty">${toate.length ? 'Niciun proiect nu se potrivește filtrului.' : 'Nu ai încă sarcini de cantități.'}</td></tr>`}
   </tbody></table></div>`;
 }
 
