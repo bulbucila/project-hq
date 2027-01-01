@@ -1278,7 +1278,20 @@ const HQ = (() => {
   .fe-sec .fe-fz { margin-left: auto; font-size: 11.5px; font-weight: 700; text-transform: none; letter-spacing: 0; padding: 0 6px; border-radius: 999px; background: var(--accb); color: var(--acct); }
   .dv-tag.ob { background: var(--bg2); color: var(--tx2); }
   /* Home */
-  .fe-home .lib-head select { max-width: 230px; }
+  /* bara de filtre, ca pe pagina Proiecte din Proiecte HH */
+  .fe-tb { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .fe-tb select, .fe-srch input { border: 1px solid var(--line); border-radius: var(--rb); padding: 7px 10px; background: var(--field); color: var(--tx); font: inherit; font-size: 13.5px; }
+  .fe-tb select { max-width: 160px; color: var(--mut); } .fe-tb select.on { color: var(--acct); border-color: var(--acc3); background: var(--accs); }
+  .fe-tb select option { color: var(--tx); background: var(--panel); }
+  .fe-tb select:focus, .fe-srch input:focus { outline: none; border-color: var(--acc3); box-shadow: var(--ring); }
+  .fe-srch { position: relative; } .fe-srch input { width: 260px; padding-left: 34px; }
+  .fe-srch svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--mut2); pointer-events: none; }
+  .fe-tb .seg { display: inline-flex; flex-wrap: wrap; border-radius: 10px; }
+  .fe-tb .seg button { font-size: 13.5px; font-weight: 500; padding: 5px 12px; white-space: nowrap; } .fe-tb .seg button.on { font-weight: 600; }
+  .fe-tb .seg em { font-style: normal; color: var(--mut2); margin-left: 5px; font-size: 12px; font-variant-numeric: tabular-nums; } .fe-tb .seg button.on em { color: var(--acc); }
+  .fe-fbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: -4px 0 14px; padding: 8px 10px 8px 14px; border-radius: 10px; background: var(--accs); color: var(--acct); border: 1px solid var(--accl); font-size: 13px; }
+  .fe-fbar button { margin-left: auto; }
+  @media (max-width: 700px) { .fe-srch, .fe-srch input { width: 100%; } }
   .fe-h3 { font-size: 11.5px; font-weight: 700; color: var(--mut); text-transform: uppercase; letter-spacing: .06em; margin: 22px 0 10px; }
   .fe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
   .fe-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; box-shadow: var(--sh1); cursor: pointer; display: flex; flex-direction: column; gap: 7px; transition: border-color .15s, box-shadow .15s; }
@@ -2214,6 +2227,7 @@ tr.rvc-t td { font-weight: 700; border-top: 2px solid var(--line); background: v
 :root[data-tema="sticla"] .fe-nume{color:var(--acc2)} :root[data-tema="sticla"] :is(.fe-faza,.fe-fz){background:rgba(38,30,25,.55)}
 :root[data-tema="sticla"] .fe-home>.lib-head{background:var(--pan);border:1px solid var(--panl);border-radius:26px;box-shadow:var(--pansh);padding:14px 18px}
 :root[data-tema="sticla"] :is(.lhseg,.seg) button.on{background:var(--past);color:#fff;box-shadow:var(--pastsh)}
+:root[data-tema="sticla"] .fe-tb{--pan:var(--luciu),rgba(20,19,19,.33);--mut:#F3F1F0;background:var(--pan);border:1px solid var(--panl);border-radius:24px;box-shadow:var(--pansh);padding:7px 14px 7px 7px}   /* bara de filtre, ca .tb din Proiecte HH */
 /* Lichidă: ce are în plus */
 :root:is([data-tema="lichid"],[data-tema="cristal"]) :is(.doc-list>.card.art,.dg-capc)::before{backdrop-filter:blur(20px)}
 :root:is([data-tema="lichid"],[data-tema="cristal"]) :is(.doc-list>.card.art:not(.abif),.dg-capc)::before{background:var(--luciu),rgba(30,31,34,.40)}
@@ -9877,7 +9891,7 @@ document.addEventListener('click', async (ev) => {
 
 /* ---------- Home: toate proiectele ---------- */
 const feRez = new Map();              // proiect → { m, r: rezumatul din _proiect.json, faza, obiectiv }
-let feFiltru = '', feFaza = store.get('fe-faza', ''), feRezLucru = false, fePropN = null;
+let feFiltru = '', feStare = 'toate', feFaza = store.get('fe-faza', ''), feRezLucru = false, fePropN = null;
 async function feRezumateHome() {
   let sch = false;
   for (const pr of libProiecte) {
@@ -9908,19 +9922,31 @@ function feInfo(pr) {
 function feHomeHtml() {
   const q = norm(feFiltru.trim());
   let lista = libProiecte.map((pr) => ({ pr, i: feInfo(pr) }));
-  lista = lista.filter(({ pr, i }) => (!feFaza || i.faza === feFaza) && (!q || norm(pr.nume + ' ' + i.obiectiv).includes(q) || pr.liste.some((L) => norm(L.nume).includes(q))));
+  /* starea: închis = faza din Proiecte HH; „de completat” = exact avertismentele galbene de pe carduri */
+  const inchis = ({ i }) => !!i.phq && ['Finalizat', 'Suspendat'].includes(i.phq.faza);
+  const STARI = { toate: () => true, active: (x) => !inchis(x), completat: ({ i }) => !!i.r && !!(i.r.nNei || i.r.nLipsa || i.r.nFara), inchise: inchis };
+  const cuFaza = lista.filter(({ i }) => !feFaza || i.faza === feFaza), cnt = (s) => cuFaza.filter(STARI[s]).length;
+  lista = lista.filter((x) => STARI[feStare](x)).filter(({ pr, i }) => (!feFaza || i.faza === feFaza) && (!q || norm(pr.nume + ' ' + i.obiectiv).includes(q) || pr.liste.some((L) => norm(L.nume).includes(q))));
   lista.sort(libOrdine === 'recent' ? (a, b) => b.i.mt - a.i.mt : (a, b) => a.pr.nume.localeCompare(b.pr.nume, 'ro', { numeric: true }));
   const online = !!window.ONLINE, admin = online && window.ONLINE.esteAdmin && window.ONLINE.esteAdmin();
   let h = `<div class="fe-home"><div class="lib-head"><h2>Formulare economice</h2>${libDir && !online ? `<span class="loc" title="Folderul librăriei">${esc(libDir.name)}</span>` : ''}<span class="sp"></span>
-    <input type="search" id="feQ" placeholder="Caută proiect sau listă" value="${esc(feFiltru)}">
-    <select id="feFaza" title="Faza de proiectare"><option value="">toate fazele</option>${DG_FAZE.map((f) => `<option value="${f[0]}"${f[0] === feFaza ? ' selected' : ''}>${esc(feFazaScurt(f[0]))} – ${esc(f[1])}</option>`).join('')}</select>
-    <select id="libOrd" title="Ordonare"><option value="recent"${libOrdine === 'recent' ? ' selected' : ''}>cele mai recente</option><option value="nume"${libOrdine !== 'recent' ? ' selected' : ''}>după nume</option></select>
     <button data-l="refresh" title="Recitește proiectele">↻</button>${online ? '' : '<button class="primary" data-l="proiect">+ Proiect nou</button>'}</div>`;
+  const segb = (v, et) => `<button class="${feStare === v ? 'on' : ''}" aria-pressed="${feStare === v}" data-fst="${v}">${et}<em>${cnt(v)}</em></button>`;
+  h += `<div class="fe-tb">
+    <label class="fe-srch"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><input type="search" id="feQ" placeholder="Caută proiect sau listă" value="${esc(feFiltru)}"></label>
+    <div class="seg" role="group" aria-label="Filtrează după stare">${segb('toate', 'Toate')}${online ? segb('active', 'Active') : ''}${segb('completat', 'De completat')}${online ? segb('inchise', 'Finalizate / suspendate') : ''}</div>
+    <select id="feFaza" class="${feFaza ? 'on' : ''}" title="Faza de proiectare"><option value="">Toate fazele</option>${DG_FAZE.map((f) => `<option value="${f[0]}"${f[0] === feFaza ? ' selected' : ''}>${esc(feFazaScurt(f[0]))} – ${esc(f[1])}</option>`).join('')}</select>
+    <select id="libOrd" title="Ordonare"><option value="recent"${libOrdine === 'recent' ? ' selected' : ''}>Cele mai recente</option><option value="nume"${libOrdine !== 'recent' ? ' selected' : ''}>După nume</option></select></div>`;
+  const fl = [];
+  if (feStare !== 'toate') fl.push('„' + { active: 'Active', completat: 'De completat', inchise: 'Finalizate / suspendate' }[feStare] + '”');
+  if (feFaza) fl.push('faza ' + esc(feFazaScurt(feFaza)));
+  if (q) fl.push('căutare „' + esc(feFiltru.trim()) + '”');
+  if (fl.length) h += `<div class="fe-fbar"><span>Afișez <b>${lista.length}</b> din ${libProiecte.length} proiecte · filtre active: ${fl.join(', ')}</span><button class="sm" data-fst="reset">✕ Arată toate proiectele</button></div>`;
   if (P.elemente.length && !libCur) h += `<div class="banner">Lista deschisă acum (<b>${esc(fileName || 'nesalvată')}</b>) nu e în niciun proiect. <button class="primary" data-l="salveaza">Salvează-o într-un proiect…</button></div>`;
   /* liste lucrate recent */
   const rec = libProiecte.flatMap((pr) => pr.liste.map((L) => ({ pr, L }))).sort((a, b) => b.L.mtime - a.L.mtime).slice(0, 6);
-  if (rec.length && !q && !feFaza) h += `<div class="fe-h3">Liste lucrate recent</div><div class="fe-rec">${rec.map(({ pr, L }) => `<a href="#" data-fe="lista" data-p="${esc(pr.nume)}" data-f="${esc(L.nume)}" title="Deschide lista"><b>${esc(L.nume.replace(/\.json$/i, ''))}</b><span>${esc(pr.nume)}</span><span class="mut">${esc(fmtData(L.mtime))}</span></a>`).join('')}</div>`;
-  h += `<div class="fe-h3">Proiecte${lista.length !== libProiecte.length ? ' (' + lista.length + ' din ' + libProiecte.length + ')' : ' (' + libProiecte.length + ')'}</div>`;
+  if (rec.length && !fl.length) h += `<div class="fe-h3">Liste lucrate recent</div><div class="fe-rec">${rec.map(({ pr, L }) => `<a href="#" data-fe="lista" data-p="${esc(pr.nume)}" data-f="${esc(L.nume)}" title="Deschide lista"><b>${esc(L.nume.replace(/\.json$/i, ''))}</b><span>${esc(pr.nume)}</span><span class="mut">${esc(fmtData(L.mtime))}</span></a>`).join('')}</div>`;
+  h += `<div class="fe-h3">Proiecte (${lista.length})</div>`;
   if (!libProiecte.length) h += `<div class="empty-doc"><p>${online ? 'Nu ai încă proiecte cu antemăsurători. Un proiect apare aici când în Proiecte HH ai sarcina „Liste de cantități de lucrări” sau o sarcină din categoria „Cantități (F3) / Devize”.' : 'Librăria e goală.'}</p>${online ? '' : '<div class="acts"><button class="primary" data-l="proiect">+ Proiect nou</button></div>'}</div>`;
   else if (!lista.length) h += `<div class="empty-doc">Niciun proiect nu se potrivește.</div>`;
   else {
@@ -9958,6 +9984,13 @@ $('#view-lib').addEventListener('input', (ev) => {
   libQT = setTimeout(() => { $('#view-lib').innerHTML = feHomeHtml(); const i = $('#feQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 150);
 });
 $('#view-lib').addEventListener('change', (ev) => { if (ev.target.id === 'feFaza') { feFaza = ev.target.value; store.set('fe-faza', feFaza); $('#view-lib').innerHTML = feHomeHtml(); } });
+$('#view-lib').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-fst]'); if (!b) return;
+  const s = b.dataset.fst;
+  if (s === 'reset') { feStare = 'toate'; feFiltru = ''; feFaza = ''; store.set('fe-faza', ''); clearTimeout(libQT); } else feStare = s;
+  $('#view-lib').innerHTML = feHomeHtml();
+  const n = $(s === 'reset' ? '#feQ' : `#view-lib [data-fst="${s}"]`); if (n) n.focus({ preventScroll: true });
+});
 /* propunerile de materiale ale colegilor (online, Dorin) */
 async function fePropuneri() {
   const P0 = window.ONLINE && window.ONLINE.propuneri; if (!P0) return;
