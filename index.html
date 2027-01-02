@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="versiune" content="681486551fe3">
+<meta name="versiune" content="afaa2f8a3d8e">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
@@ -1816,6 +1816,31 @@ body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage
 @media (max-width:1100px){.asg{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.prow.asr.al{grid-template-columns:minmax(0,1fr) auto}.prow.asr.al select{grid-column:1/-1}}
 
+/* ---------- Sarcini pe telefon: fiecare rând devine o fișă, cu termenul și starea la vedere ---------- */
+@media (max-width:760px){
+  .tb:has(~.tw .ts2){display:grid;grid-template-columns:1fr 1fr;gap:8px} .tb:has(~.tw .ts2)>:is(.srch,.seg,.tgl){grid-column:1/-1}
+  .tb:has(~.tw .ts2) .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .tb:has(~.tw .ts2) .seg button{flex:none;padding:8px 11px}
+  .tb:has(~.tw .ts2) select.in{width:100%;max-width:none!important;min-width:0;padding:9px 10px;font-size:13px}
+  .t.ts2{display:block;min-width:0;width:100%} .ts2 tbody{display:block}
+  .ts2 thead{display:block} .ts2 thead tr{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 6px}
+  .ts2 thead th{display:block;flex:none;min-width:0!important;width:auto;padding:11px 8px;border:0} .ts2 thead th:is(.w-ck,.w-pg,.w-o,.w-acr){display:none}
+  .ts2 tbody tr.cl{display:grid;grid-template-columns:44px minmax(0,1fr) auto 34px;grid-template-areas:"ck nume nume fix" "ck term stare stare" "ck resp prio prio" "ck obs obs obs";align-items:center;column-gap:8px;padding:12px 10px 10px 0;border-bottom:1px solid var(--line)}
+  .ts2 tbody tr.cl:last-child{border-bottom:0}
+  .ts2 tbody tr.cl>td{display:block;min-width:0!important;max-width:none;width:auto;padding:0;border:0}
+  .ts2 tr.cl>td.ckc{grid-area:ck;align-self:stretch;width:44px;padding:0} .ts2 tr.cl .ckc .ck{width:24px;height:24px;margin:0 auto;position:relative} .ts2 tr.cl .ckc .ck::after{content:"";position:absolute;inset:-10px}
+  .ts2 tr.cl>td.snc{grid-area:nume} .ts2 tr.cl .sline{width:auto;min-width:0;white-space:normal}
+  .ts2 tr.cl>td.tmc{grid-area:term;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px;font-size:13.5px} .ts2 tr.cl .tmc .zl{margin:0}
+  .ts2 tr.cl>td.stc{grid-area:stare;justify-self:end;padding:5px 0} .ts2 tr.cl>td:has(.psel){grid-area:prio;justify-self:end}
+  .ts2 tr.cl>td:has(>.rsel:not(.psel)){grid-area:resp} .ts2 tr.cl>td:has(>.prog){display:none}
+  .ts2 tr.cl td .rsel{max-width:100%;min-height:36px;font-size:13px} .ts2 tr.cl .chs{min-height:30px;max-width:190px;text-overflow:ellipsis}
+  .ts2 tr.cl>td.obc{grid-area:obs} .ts2 tr.cl>td.obc:has(.obs:empty){display:none} .ts2 tr.cl .obs{max-width:none;margin-top:2px}
+  .ts2 tr.cl>td.acr{grid-area:fix;align-self:start} .ts2 tr.cl .acr .rb:not(.pin){display:none} .ts2 tr.cl .acr .rb{width:32px;height:32px;margin:-4px 0 0}
+  .ts2 tbody tr:not(.cl),.ts2 tbody tr:not(.cl)>td{display:block}
+  .ts2.grupat tbody tr.cl>td.snc{padding-left:0!important} .ts2 tr.cl .chs{background-position:calc(100% - 12px) 13px,calc(100% - 8px) 13px} .ts2 thead th{background:none!important} .ts2 tr.cl>td.tmc{margin-top:4px}
+  .ts2 tr.grp .gh{flex-wrap:wrap;gap:4px 8px} .ts2 tr.grp .gt{width:36px;height:36px} .ts2 tr.grp .gc{flex-basis:100%;padding-left:44px}
+  .ts2 tr.grp .gn{flex:1;min-width:0} .ts2 tr.grp .gh>:is(.mut2,.sp){display:none}
+}
+
 </style>
 </head>
 <body>
@@ -1947,7 +1972,7 @@ function arataEroare() {
 }
 /* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
    cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
-const VERSIUNE = '681486551fe3';
+const VERSIUNE = 'afaa2f8a3d8e';
 function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
 const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
 async function verificaVersiune() {
