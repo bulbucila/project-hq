@@ -31,6 +31,10 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 
 - Fișa unei sarcini deschise cu termen are butonul **Google Calendar**: deschide Google Calendar cu evenimentul completat (toată ziua, în ziua termenului), iar tu îl confirmi.
 - **Program → Export calendar** descarcă un fișier `.ics` cu termenele sarcinilor deschise (și termenele finale ale proiectelor), filtrat după responsabilul ales. În Google Calendar: Setări → Import și export. Fiecare termen are un UID stabil (id-ul sarcinii), deci un import nou actualizează termenele deja importate.
+## Acte cu valabilitate (CU, AC, avize)
+
+- În formularul sarcinii, blocul **Act emis și valabilitate**: felul actului, numărul, „Emis la”, „Valabil până la” (câmpurile `actTip`, `actNr`, `actEmis`, `actVal`; `actGata` = nu se mai urmărește). La avize e deschis, la restul sarcinilor e pliat. Nu apare în copiile colaboratorilor.
+- **Panou → Acte care expiră** arată actele cu 60 de zile înainte de limită și pe cele expirate. „+ Act” adaugă direct un act deja obținut. La CU, limita e ultima zi în care se cere prelungirea: 15 zile lucrătoare înainte de expirare (Legea 169/2026, art. 257 alin. 16), cu sărbătorile legale. La proiectele finalizate se urmăresc doar autorizațiile de construire.
 ## Fără internet
 
 - `sw.js` (în rădăcină) păstrează pagina și Firebase SDK pe calculator: pagina se ia întâi de pe internet, iar fără internet din copie. Firestore are copia locală pornită (`enablePersistence`), așa că aplicația pornește și fără internet, cu datele de la ultima conectare.

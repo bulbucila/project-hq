@@ -356,6 +356,7 @@ function diferente(v, n) {
     for (const k in CT) if (val(o[k]) !== val(t[k])) L.push({ t: `a schimbat ${CT[k]} la sarcina ${cine}: ${k === 'inceput' || k === 'termen' ? fd(o[k]) + ' → ' + fd(t[k]) : val(o[k]) + ' → ' + val(t[k])}`, tip: 't', id });
     if ((o.proiect || '') !== (t.proiect || '')) L.push({ t: `a mutat sarcina „${t.nume}” la ${t.proiect ? 'proiectul „' + numeP(t.proiect) + '”' : 'fără proiect'}`, tip: 't', id });
     if (val(o.proc) !== val(t.proc) && t.stare !== 'Finalizat') L.push({ t: `a schimbat progresul la sarcina ${cine}: ${t.proc === '' || t.proc == null ? 'automat' : t.proc + '%'}`, tip: 't', id });
+    if ((o.actVal || '') !== (t.actVal || '')) L.push({ t: `a schimbat valabilitatea actului la sarcina ${cine}: ${fd(o.actVal)} → ${fd(t.actVal)}`, tip: 't', id });
     if ((o.obs || '') !== (t.obs || '')) L.push({ t: `a modificat observațiile la sarcina ${cine}`, tip: 't', id });
     if (!!o.fixat !== !!t.fixat) L.push({ t: `${t.fixat ? 'a fixat sus' : 'a desprins'} sarcina ${cine}`, tip: 't', id });
     if (!!o.stergere !== !!t.stergere) L.push({ t: linieStergere(o, t, `sarcinii ${cine}`), tip: 't', id });

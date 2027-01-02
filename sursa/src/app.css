@@ -1299,3 +1299,13 @@ body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage
 :root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]).zoom :is(.tw,.gant){backdrop-filter:none;background:var(--luciu),linear-gradient(var(--zt),var(--zt)),var(--estomp)}
 :root:is([data-tema="sticla"],[data-tema="lichid"],[data-tema="cristal"]).zoom .nav{backdrop-filter:none;background:var(--luciu),linear-gradient(var(--zn),var(--zn)),var(--estomp)}
 }
+
+/* acte cu valabilitate (CU, AC, avize) */
+.actb{margin-top:16px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--field)}
+.actb summary{padding:11px 0;cursor:pointer;font-size:13px;font-weight:600;color:var(--tx2)} .actb summary:hover{color:var(--tx)}
+.actb[open]{padding-bottom:14px} .actb .r2:first-of-type label{margin-top:2px}
+.actl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:12.5px;color:var(--mut)}
+.f .actg{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-weight:500;cursor:pointer}
+.actc{margin-bottom:20px} .prow.acr{grid-template-columns:minmax(0,1fr) auto} .prow.acr .zl{margin:0;text-align:right}
+@media (max-width:760px){ .prow.acr{grid-template-columns:minmax(0,1fr);gap:3px} .prow.acr .zl{text-align:left} }
+.tf-grid.tf-act{grid-template-columns:repeat(4,1fr);margin-top:14px} .tf .tf-grid.tf-act>div:nth-child(3):not(:last-child){border-right:var(--punct,1px solid var(--line))} @media (min-width:761px){ .tf .tf-grid.tf-act>div:nth-child(n):not(.x){border-bottom:0} } @media (max-width:760px){ .tf-grid.tf-act{grid-template-columns:1fr 1fr} }

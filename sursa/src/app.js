@@ -169,6 +169,66 @@ const flux = t => fluxD(t, S);
 const eAviz = t => flux(t) === FLUX.aviz;
 const eSpec = t => flux(t) === FLUX.spec;
 const inFlux = t => !!flux(t);
+/* ---------- ACTE CU VALABILITATE (CU, AC, avize) ----------
+   Pe sarcină: actTip, actNr, actEmis, actVal (valabil până la), actGata (nu mai urmări). Câmpurile goale nu se păstrează. */
+const ACT_TIP = { CU: 'Certificat de urbanism', AC: 'Autorizație de construire', AV: 'Aviz / acord', AL: 'Alt act' };
+const ACT_CHEI = ['actTip', 'actNr', 'actEmis', 'actVal', 'actGata'], ACT_ZILE = 60;   // apare pe Panou cu 60 de zile înainte
+const tipAct = t => t.actTip || (/certificat(ul)?\s+de\s+urbanism|(^|[^\p{L}])CU($|[^\p{L}])/u.test(t.nume || '') || /certificat(ul)?\s+de\s+urbanism/i.test(t.nume || '') ? 'CU' : /autoriza[țţt]i[ea]i?\s+de\s+(construire|desfiin)/i.test(t.nume || '') ? 'AC' : 'AV');
+function pasteOrtodox(y) {                 // Paștele ortodox, calendar gregorian (1900–2099)
+  const a = y % 19, d = (19 * a + 15) % 30, e = (2 * (y % 4) + 4 * (y % 7) - d + 34) % 7, x = d + e + 114;
+  return plus(y + '-' + pad(Math.floor(x / 31)) + '-' + pad(x % 31 + 1), 13);
+}
+const _liberi = {};
+function zileLibere(y) {                   // sărbătorile legale (Codul muncii, art. 139)
+  if (_liberi[y]) return _liberi[y];
+  const P = pasteOrtodox(y);
+  return _liberi[y] = new Set(['01-01', '01-02', '01-06', '01-07', '01-24', '05-01', '06-01', '08-15', '11-30', '12-01', '12-25', '12-26'].map(x => y + '-' + x).concat([-2, 0, 1, 49, 50].map(n => plus(P, n))));
+}
+const lucratoare = z => zs(z) !== 0 && zs(z) !== 6 && !zileLibere(+z.slice(0, 4)).has(z);
+/* ultima zi în care se cere prelungirea CU: între ea și ziua expirării rămân 15 zile lucrătoare întregi (Legea 169/2026, art. 257 alin. 16 lit. b) */
+function limitaPrelungire(val) {
+  let z = val, n = 0;
+  while (n < 15) { z = plus(z, -1); if (lucratoare(z)) n++; }
+  do z = plus(z, -1); while (!lucratoare(z));
+  return z;
+}
+/* starea actului: null dacă nu are dată sau nu mai e urmărit */
+function stareAct(t) {
+  if (!t.actVal || t.actGata) return null;
+  const a = azi(), tip = tipAct(t), lim = tip === 'CU' ? limitaPrelungire(t.actVal) : t.actVal;
+  const z = dif(a, lim), exp = t.actVal < a, zi = n => n + (n === 1 ? ' zi' : n % 100 > 0 && n % 100 < 20 ? ' zile' : ' de zile');
+  const txt = exp ? 'expirat de ' + zi(dif(t.actVal, a)) : z < 0 ? 'termenul de prelungire a trecut' : tip === 'CU' ? 'cere prelungirea până la ' + fmtSc(lim) : z === 0 ? 'expiră azi' : 'expiră în ' + zi(z);
+  return { tip, lim, z, exp, txt, cls: z <= 14 ? 'rd' : z <= ACT_ZILE ? 'am' : 'ok' };
+}
+/* actele care cer atenție; la proiectele finalizate contează doar AC, la cele suspendate toate */
+const acteUrmarite = ts => ts.map(t => ({ t, s: stareAct(t) })).filter(({ t, s }) => s && (s.tip === 'AC' || (proiectDupaId(t.proiect) || {}).faza !== 'Finalizat'));
+const acteDeAnuntat = ts => acteUrmarite(ts).filter(({ s }) => s.z <= ACT_ZILE).sort((x, y) => x.s.lim < y.s.lim ? -1 : x.s.lim > y.s.lim ? 1 : 0);
+function notaAct(tip, val) {
+  if (tip === 'CU' && val) return `Prelungirea se cere cel târziu pe <b>${fmtSc(limitaPrelungire(val))}</b> (15 zile lucrătoare înainte de expirare). Apare pe Panou cu ${ACT_ZILE} de zile înainte.`;
+  if (tip === 'AC') return 'Scrie data până la care trebuie începute lucrările, iar după începere, data până la care trebuie terminate.';
+  return `Data scrisă în act. Apare pe Panou cu ${ACT_ZILE} de zile înainte de expirare.`;
+}
+function blocAct(t) {
+  const tip = tipAct(t);
+  return `<details id="blocAct" class="actb" ${eAviz(t) || t.actVal || t.actNr || t.actEmis ? 'open' : ''}><summary>Act emis și valabilitate</summary>
+    <div class="r2"><div><label>Fel act</label><select class="in" name="actTip">${Object.entries(ACT_TIP).map(([k, v]) => `<option value="${k}" ${k === tip ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div><label>Nr. act</label><input class="in" name="actNr" value="${esc(t.actNr || '')}" placeholder="ex. 125"></div></div>
+    <div class="r2"><div><label>Emis la</label>${dataIn('actEmis', t.actEmis || '')}</div><div><label>Valabil până la</label>${dataIn('actVal', t.actVal || '')}</div></div>
+    <div class="actl"><span>De la emitere:</span>${[6, 12, 24, 36].map(n => `<button type="button" class="btn sm ghost" data-act="actLuni" data-n="${n}">${n} luni</button>`).join('')}</div>
+    <p class="hint" id="actNota">${notaAct(tip, t.actVal)}</p>
+    <label class="actg"><input type="checkbox" name="actGata" ${t.actGata ? 'checked' : ''}> Nu mai urmări valabilitatea (ex. CU după ce s-a obținut AC)</label></details>`;
+}
+function actNotaNoua() {
+  const f = $('#frm'), v = parseData(f.elements.actVal.value);
+  $('#actNota').innerHTML = notaAct(f.elements.actTip.value, v || '');
+}
+function panouActe(ts) {
+  const l = acteDeAnuntat(ts), n = acteUrmarite(ts).length, MAX = 5, tot = (ui.pext || {}).acte;
+  return `<section class="card actc"><div class="ch"><i class="ch-i" aria-hidden="true">${ICON.cal}</i><h2>Acte care expiră</h2>${l.length ? `<span class="cnt">${l.length}</span>` : ''}<span class="mut">${n ? `${n} ${n === 1 ? 'act urmărit' : 'acte urmărite'}` : ''}</span><span class="sp"></span>${RO ? '' : '<button class="lnk" data-act="actNou">+ Act</button>'}</div>
+    ${l.length ? '<div class="lst">' + l.slice(0, tot ? l.length : MAX).map(({ t, s }) => { const p = proiectDupaId(t.proiect); return `<div class="prow acr" data-act="openT" data-id="${t.id}">
+      <div class="pn"><span class="tn">${esc(t.nume)}${t.actNr ? ' nr. ' + esc(t.actNr) : ''}</span><small>valabil până la ${fmtSc(t.actVal)} · ${esc(p ? [p.cod, p.nume].filter(Boolean).join(' · ') : 'fără proiect')}</small></div><span class="zl ${s.cls}">${s.txt}</span></div>`; }).join('') + '</div>' + (l.length > MAX ? `<button class="lnk pmore" data-act="pExt" data-k="acte">${tot ? 'Arată mai puține' : `+ încă ${l.length - MAX}`}</button>` : '')
+      : `<div class="empty">${n ? `Niciun act nu expiră în următoarele ${ACT_ZILE} de zile.` : 'Niciun act urmărit. Scrie „Valabil până la” în sarcina avizului sau adaugă un CU cu „+ Act”.'}</div>`}</section>`;
+}
 function sincFluxuri(d) {                  // stadiul există doar la sarcinile din flux; starea urmează stadiul
   for (const t of d.sarcini) {
     const f = fluxD(t, d);
@@ -746,8 +806,9 @@ VIEWS.panou = () => {
   const filtru = persoane.length ? `<label class="btn fbtn ${resp ? 'on' : ''}" title="Arată Panoul doar pentru sarcinile unui responsabil">${ICON.filtru}<span>${resp ? esc(resp) : 'Toți responsabilii'}</span><svg class="car" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <select data-chg="panouResp" aria-label="Filtrează Panoul după responsabil"><option value="">Toți responsabilii</option>${persoane.map(n => `<option ${n === resp ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>${resp ? `<button class="btn ghost sm fclr" data-act="panouResp" title="Renunță la filtru">✕</button>` : ''}` : '';
   const rezumat = k.intarz || k.s7 ? `${k.intarz ? `<b class="late">${k.intarz} ${k.intarz === 1 ? 'sarcină întârziată' : 'sarcini întârziate'}</b>` : 'Nicio sarcină întârziată'}${k.s7 ? ` și ${k.s7} cu termen în următoarele 7 zile` : ''}${resp ? ` pentru ${esc(resp)}` : ''}.` : `Nimic întârziat și niciun termen în următoarele 7 zile${resp ? ` pentru ${esc(resp)}` : ''}.`;
+  const nAct = acteDeAnuntat(ts).length, rezActe = nAct ? ` <b class="late">${nAct} ${nAct === 1 ? 'act expiră curând sau a expirat' : 'acte expiră curând sau au expirat'}.</b>` : '';
   return `<div class="panou">
-  <header class="ph"><div><div class="eyebrow">${fmtL(a)}${S.setari.firma ? ' · ' + esc(S.setari.firma) : ''}</div><h1>${cine ? `${salut}, ${esc(cine)}` : 'Panou de proiecte'}</h1><div class="sub">${rezumat}</div></div>
+  <header class="ph"><div><div class="eyebrow">${fmtL(a)}${S.setari.firma ? ' · ' + esc(S.setari.firma) : ''}</div><h1>${cine ? `${salut}, ${esc(cine)}` : 'Panou de proiecte'}</h1><div class="sub">${rezumat}${rezActe}</div></div>
     <div class="ph-a">${filtru}<button class="btn pri" data-act="nouT">${ICON.plus}Sarcină nouă</button></div></header>
   <section class="kpis k4">${kpis.join('')}</section>
   <div class="grid2 pgrid">
@@ -755,6 +816,7 @@ VIEWS.panou = () => {
     <section class="card"><div class="ch"><i class="ch-i" aria-hidden="true">${ICON.proiecte}</i><h2>Proiecte de urmărit</h2>${urm.length ? `<span class="cnt">${urm.length}</span>` : ''}<span class="sp"></span><button class="lnk" data-act="go" data-v="proiecte">Toate proiectele →</button></div>
       ${urm.length ? urm.map(randP).join('') : '<div class="empty">Niciun proiect depășit, în întârziere, urgent sau fixat.</div>'}</section>
   </div>
+  ${panouActe(ts)}
   ${panouFluxuri(ts)}
 </div>`;
 };
@@ -810,7 +872,8 @@ function detaliiProiect(p) {
   const av = sarciniProiect(p.id).filter(eAviz).map((x, i) => ({ x, i }))
     .sort((u, v) => (gata(u.x) - gata(v.x)) || ((u.x.termen || '9999') < (v.x.termen || '9999') ? -1 : (u.x.termen || '9999') > (v.x.termen || '9999') ? 1 : u.i - v.i)).map(o => o.x);
   const sp = sarciniProiect(p.id).filter(eSpec);
-  const termen = x => x.termen && x.stare !== 'Finalizat' ? `<span class="pt ${x.termen < a ? 'late' : ''}">${dataScurta(x.termen)}</span>` : '<span class="pt"></span>';
+  const termen = x => { const s = eAviz(x) && stareAct(x); return s && s.cls !== 'ok' ? `<span class="pt ${s.cls === 'rd' ? 'late' : ''}" title="${esc(s.txt)}">exp. ${dataScurta(x.actVal)}</span>` : termen0(x); };
+  const termen0 = x => x.termen && x.stare !== 'Finalizat' ? `<span class="pt ${x.termen < a ? 'late' : ''}">${dataScurta(x.termen)}</span>` : '<span class="pt"></span>';
   const rand = (x, chip) => `<div class="pd-r" data-act="openT" data-id="${x.id}"><span class="pd-n" title="${esc(x.nume)}">${x.prio === 'Urgent' || x.prio === 'Ridicată' ? `<i class="psym ${CL_PRIO[x.prio]}">${SIM_PRIO[x.prio]}</i>` : ''}${esc(x.nume)}</span>${chip}${termen(x)}</div>`;
   const col = (titlu, corp) => `<div class="pd-c"><div class="pd-h">${titlu}</div>${corp}</div>`;
   return `<div class="pd">
@@ -1594,6 +1657,12 @@ VIEWS.fisaT = () => {
       ${cel(fin ? 'Finalizată' : z != null && z < 0 ? 'Întârziere' : 'Zile rămase', fin ? (t.fin ? fmtSc(t.fin) : '') : z == null ? '' : z < 0 ? `${-z} ${-z === 1 ? 'zi' : 'zile'}` : z === 0 ? 'termen azi' : `${z} ${z === 1 ? 'zi' : 'zile'}`, !fin && z != null && z < 0 ? 'rd' : '')}
       ${cel('Ore estimate', t.ore !== '' && t.ore != null ? esc(t.ore) : '')}
     </div>
+    ${t.actVal || t.actNr || t.actEmis ? (() => { const s = stareAct(t); return `<div class="tf-grid tf-act">
+      ${cel(ACT_TIP[tipAct(t)], t.actNr ? 'nr. ' + esc(t.actNr) : '')}
+      ${cel('Emis la', t.actEmis ? fmtSc(t.actEmis) : '')}
+      ${cel('Valabil până la', t.actVal ? fmtSc(t.actVal) : '', s && s.cls === 'rd' ? 'rd' : '')}
+      ${cel('Valabilitate', t.actGata ? 'nu se mai urmărește' : s ? s.txt : '', s && s.cls === 'rd' ? 'rd' : '')}
+    </div>`; })() : ''}
     ${t.obs ? `<div class="tf-obs"><span>Observații</span>${esc(t.obs)}</div>` : ''}
   </div>`;
 };
@@ -2191,6 +2260,7 @@ function deschideSarcina(id, implicit) {
       <div id="blocStare" ${inFlux(t) ? 'hidden' : ''}><label>Stare</label><div class="stseg">${STARI.map(s => `<label><input type="radio" name="stare" value="${s}" ${s === t.stare ? 'checked' : ''}><span class="${CL_STARE[s]}">${s}</span></label>`).join('')}</div></div>
       ${FLUXURI.map(f => `<div id="bloc-${f.k}" class="blocflux" ${flux(t) === f ? '' : 'hidden'}><label>Stadiu ${f === FLUX.aviz ? 'aviz' : 'specialitate'}</label><div class="stseg av">${f.stadii.map(v => `<label><input type="radio" name="${f.k}" value="${v}" ${v === (f.stadii.includes(t[f.k]) ? t[f.k] : f.dinStare[t.stare]) ? 'checked' : ''}><span class="${f.cl[v]}">${stadiuTxt(v)}</span></label>`).join('')}</div>
         <p class="hint">${f === FLUX.aviz ? 'Starea sarcinii se pune singură: trimis = în așteptare; predat (beneficiarului), depus și obținut = încheiată, nu mai e deschisă; restul = în lucru. Progres: 0% neînceput, 30% în lucru, 60% trimis (aceste două se pot schimba), 90% pregătit și predat, 95% depus, 100% obținut.' : 'Starea sarcinii se pune singură: temă transmisă / în lucru / observații = în așteptare (la specialist), de verificat = în lucru (la tine), finalizat = finalizată.'}</p></div>`).join('')}
+      ${blocAct(t)}
       <div id="blocProc" class="procw"><label>Progres <b id="procVal"></b><small id="procMod"></small><button type="button" class="lnk" id="procAuto" data-act="procAuto" hidden>↺ înapoi la automat</button></label>
         <input type="range" class="prange" name="procR" min="0" max="100" step="5" value="${progresT(t)}">
         <div class="procticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100%</span></div>
@@ -2211,14 +2281,16 @@ function citesteForm() {
     if (el.type === 'checkbox') { o[el.name] = el.checked; continue; }
     o[el.name] = el.value.trim();
   }
-  for (const k of ['inceput', 'termen']) if (k in o) {
+  for (const k of ['inceput', 'termen', 'actEmis', 'actVal']) if (k in o) {
     const v = parseData(o[k]); const el = f.elements[k];
-    if (v === null) { el.classList.add('bad'); el.focus(); toast('Data „' + o[k] + '” nu e validă. Scrie-o ca zz.ll.aaaa.', 'err'); return null; }
+    if (v === null) { el.classList.add('bad'); el.focus(); if (el.closest('details')) el.closest('details').open = true; toast('Data „' + o[k] + '” nu e validă. Scrie-o ca zz.ll.aaaa.', 'err'); return null; }
     el.classList.remove('bad'); o[k] = v;
   }
   if (!o.nume) { f.elements.nume.classList.add('bad'); f.elements.nume.focus(); toast('Completează denumirea.', 'err'); return null; }
   if (o.inceput && o.termen && o.inceput > o.termen) { f.elements.termen.classList.add('bad'); toast('Termenul e înaintea datei de început.', 'err'); return null; }
   if (o.tel && normTel(o.tel) === null) { f.elements.tel.classList.add('bad'); f.elements.tel.focus(); toast('Numărul de telefon nu pare valid (ex. 0745 123 456).', 'err'); return null; }
+  if (o.actEmis && o.actVal && o.actEmis > o.actVal) { f.elements.actVal.classList.add('bad'); toast('Actul ar expira înainte de data emiterii.', 'err'); return null; }
+  if ('actVal' in o && !o.actNr && !o.actEmis && !o.actVal) { o.actTip = ''; o.actGata = ''; }   // fără date: nimic de păstrat
   delete o.procR;
   if ('proc' in o && o.proc !== '') { const n = Math.round(+o.proc); o.proc = isNaN(n) ? '' : Math.max(0, Math.min(100, n)); }
   if ('ore' in o && o.ore !== '') { const n = parseFloat(o.ore.replace(',', '.')); if (isNaN(n) || n < 0) { f.elements.ore.classList.add('bad'); toast('Orele estimate trebuie să fie un număr.', 'err'); return null; } o.ore = n; }
@@ -2251,10 +2323,11 @@ function salveazaDrawer() {
   } else {
     const fo = fluxD({ cat: o.cat }, S);
     for (const g of FLUXURI) if (g !== fo) delete o[g.k];
+    const faraGoale = t => { for (const k of ACT_CHEI) if (!t[k]) delete t[k]; };
     if (fo) o.stare = fo.stare[o[fo.k] || ''];
     modifica(S => {
-      if (d.nou) { const t = Object.assign({ id: uid('t') }, o); if (t.stare === 'Finalizat') t.fin = azi(); if (t.prio === 'Suspendat' && (proiectDupaId(t.proiect) || {}).prio === 'Suspendat') t.prioInainte = ''; S.sarcini.push(t); }
-      else { const t = S.sarcini.find(x => x.id === d.id); if (o.stare === 'Finalizat' && t.stare !== 'Finalizat') t.fin = azi(); if (o.stare !== 'Finalizat') delete t.fin; Object.assign(t, o); if (t.prio !== 'Suspendat') delete t.prioInainte; }
+      if (d.nou) { const t = Object.assign({ id: uid('t') }, o); if (t.stare === 'Finalizat') t.fin = azi(); if (t.prio === 'Suspendat' && (proiectDupaId(t.proiect) || {}).prio === 'Suspendat') t.prioInainte = ''; faraGoale(t); S.sarcini.push(t); }
+      else { const t = S.sarcini.find(x => x.id === d.id); if (o.stare === 'Finalizat' && t.stare !== 'Finalizat') t.fin = azi(); if (o.stare !== 'Finalizat') delete t.fin; Object.assign(t, o); faraGoale(t); if (t.prio !== 'Suspendat') delete t.prioInainte; }
     });
     toast(d.nou ? 'Sarcină adăugată' : 'Sarcină salvată');
     if (d.inapoi && proiectDupaId(d.inapoi)) { ui.drawer = null; return deschideProiect(d.inapoi); }
@@ -2305,7 +2378,7 @@ function stergeSarcina() {
 }
 function duplica() {
   const d = ui.drawer; const t = S.sarcini.find(x => x.id === d.id); if (!t) return;
-  const c = Object.assign({}, t, { nume: t.nume + ' (copie)', stare: 'Neînceput' }); delete c.id; delete c.fin; delete c.stareAnt; delete c.avizAnt; delete c.specAnt; if ('aviz' in c) c.aviz = ''; if ('spec' in c) c.spec = ''; c.proc = '';
+  const c = Object.assign({}, t, { nume: t.nume + ' (copie)', stare: 'Neînceput' }); delete c.id; delete c.fin; delete c.stareAnt; delete c.avizAnt; delete c.specAnt; for (const k of ACT_CHEI) delete c[k]; if ('aviz' in c) c.aviz = ''; if ('spec' in c) c.spec = ''; c.proc = '';
   ui.drawer = null; deschideSarcina(null, c); ui.drawer.dirty = true;
 }
 
@@ -2786,6 +2859,12 @@ const ACT = {
   openP: el => deschideProiect(el.dataset.id),
   openT: el => { if (ui.drawer && ui.drawer.dirty) return toast('Salvează sau anulează întâi modificările din formular.', 'err'); deschideSarcina(el.dataset.id); },
   nouP: () => deschideProiect(null),
+  actNou: () => deschideSarcina(null, Object.assign({ nume: ACT_TIP.CU, cat: S.setari.catAvize || '', stare: 'Finalizat', actTip: 'CU' }, S.setari.catAvize ? { aviz: 'obținut' } : {})),
+  actLuni: el => {
+    const f = $('#frm'), e = parseData(f.elements.actEmis.value);
+    if (!e) { f.elements.actEmis.focus(); return toast('Scrie întâi data emiterii.', 'err'); }
+    f.elements.actVal.value = fmt(plusLuni(e, +el.dataset.n)); f.elements.actVal.classList.remove('bad'); if (ui.drawer) ui.drawer.dirty = true; actNotaNoua();
+  },
   nouT: el => deschideSarcina(null, { proiect: el && el.dataset && el.dataset.p ? el.dataset.p : ui.fs.proiect && ui.fs.proiect !== '-' ? ui.fs.proiect : '' }),
   toggleFin: el => toggleFinalizat(el.dataset.id),
   fixeaza: el => modifica(S => { const x = S[el.dataset.tip === 'p' ? 'proiecte' : 'sarcini'].find(y => y.id === el.dataset.id); if (!x) return; if (x.fixat) delete x.fixat; else x.fixat = true; }),
@@ -2984,10 +3063,14 @@ document.addEventListener('change', async e => {
   if (el.name === 'cat' && el.closest('#drawer') && $('#blocStare')) {
     const f = fluxD({ cat: el.value }, S);
     $$('#drawer .blocflux').forEach(b => { b.hidden = b.id !== 'bloc-' + (f && f.k); });
-    $('#blocStare').hidden = !!f; actProc(); return;
+    $('#blocStare').hidden = !!f; if (f === FLUX.aviz) $('#blocAct').open = true; actProc(); return;
+  }
+  if (el.name === 'actTip' && el.closest('#drawer')) {
+    const n = $('#frm').elements.nume; if (!n.value.trim() || Object.values(ACT_TIP).includes(n.value.trim())) n.value = ACT_TIP[el.value];
+    return actNotaNoua();
   }
   if (el.classList.contains('datein') && (ui.drawer || el.closest('#modal'))) {
-    const v = parseData(el.value); el.classList.toggle('bad', v === null); if (v) el.value = fmt(v); return;
+    const v = parseData(el.value); el.classList.toggle('bad', v === null); if (v) el.value = fmt(v); if (el.name === 'actVal') actNotaNoua(); return;
   }
   if (!k) return;
   if (k === 'stadiu') {
