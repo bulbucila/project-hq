@@ -27,6 +27,12 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 - Litera din cale nu contează: restul căii se caută pe toate unitățile de rețea ale calculatorului, întâi întreg, apoi fără primele foldere (dacă unitatea e montată mai jos). Nu e nimic de configurat și nicio cale reală nu e în cod.
 - Limite, ca un link străin să nu facă rău: deschide doar ce există pe unitățile de rețea ale calculatorului, un fișier e doar arătat în folderul lui, iar un `\\server` din link nu e accesat direct.
 - Fișierul `.cmd` trebuie să rămână ASCII, cu rânduri CRLF (`.gitattributes`).
+## Piese scrise (Word)
+
+- **Piese scrise** din fișa proiectului face foaia de capăt, borderoul PAC și borderoul PTE ca fișiere Word, după modelele biroului. Numărul, denumirea, amplasamentul și beneficiarul vin din proiect și din Registru; ce se schimbă sau se adaugă acolo (adresa beneficiarului, planșele) stă în `p.piese`. Codul: `sursa/src/piese.js`.
+- Modelele sunt în `piese/*.docx`, cu semne `{{DENUMIRE}}`, `{{NR}}`, `{{PLANSA}}`… în locul datelor. Se pot modifica în Word, cât timp semnele rămân întregi. Depozitul e public: în modele nu se pun date ale clienților.
+- Imaginea de pe foaia de capăt rămâne doar în browserul calculatorului pe care a fost aleasă.
+
 ## Termene în calendar
 
 - Fișa unei sarcini deschise cu termen are butonul **Google Calendar**: deschide Google Calendar cu evenimentul completat (toată ziua, în ziua termenului), iar tu îl confirmi.

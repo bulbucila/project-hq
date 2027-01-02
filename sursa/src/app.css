@@ -1344,3 +1344,20 @@ body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage
   .ts2 tr.grp .gh{flex-wrap:wrap;gap:4px 8px} .ts2 tr.grp .gt{width:36px;height:36px} .ts2 tr.grp .gc{flex-basis:100%;padding-left:44px}
   .ts2 tr.grp .gn{flex:1;min-width:0} .ts2 tr.grp .gh>:is(.mut2,.sp){display:none}
 }
+
+/* piese scrise (fereastra cu foaia de capăt și borderourile) */
+.ps-foaie{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 32px;align-items:start}
+.ps-img{aspect-ratio:1399/787;border:1px solid var(--line);border-radius:12px;background:var(--bg2);display:grid;place-items:center;overflow:hidden;font-size:13px}
+.ps-img img{width:100%;height:100%;object-fit:cover;display:block}
+.ps-b{display:flex;gap:8px;margin-top:10px}
+.ps-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px} .ps-h h3{margin:0;font-size:15px}
+.in.ps-sursa{width:auto;max-width:240px;padding-top:5px;padding-bottom:5px;font-size:13px}
+.ps-tw{overflow-x:auto}
+.ps-t{width:100%;border-collapse:collapse;table-layout:fixed} .ps-t.pac{min-width:640px} .ps-t.pte{min-width:740px}
+.ps-t th{text-align:left;font-size:12px;font-weight:600;color:var(--mut);padding:6px 4px}
+.ps-t td{padding:2px 4px} .ps-t td.nr{color:var(--mut);font-variant-numeric:tabular-nums;text-align:right;padding-right:8px}
+.ps-t th:nth-child(1){width:44px} .ps-t th:nth-child(2){width:104px} .ps-t.pac th:nth-child(4){width:100px} .ps-t.pte th:nth-child(4),.ps-t.pte th:nth-child(5){width:100px} .ps-t th:last-child{width:106px}
+.ps-t .in{padding:6px 9px;font-size:13.5px} .ps-t tr.gr td{padding-top:12px} .ps-t tr.gr .in{font-weight:600}
+.ps-a{white-space:nowrap} .ps-a .rb{display:inline-grid;vertical-align:middle;margin-left:4px} .ps-a .rb:disabled{opacity:.35}
+.ps-nota{font-size:12.5px}
+@media (max-width:760px){ .ps-foaie{grid-template-columns:minmax(0,1fr)} .ps-nota{display:none} #drawer.dr-piese .dacts{overflow-x:auto} #drawer.dr-piese .dacts .seg{flex-wrap:nowrap;flex:none} }

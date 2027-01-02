@@ -1828,6 +1828,7 @@ VIEWS.fisaP = () => {
       : `<button class="btn" data-act="redeschideP" data-id="${p.id}" title="Scoate proiectul din „Finalizat”${p.fazaAnt ? ` și îl readuce în faza „${esc(p.fazaAnt)}”` : ''}; sarcinile rămân finalizate">Redeschide proiectul</button>`}
     <button class="btn" data-act="openP" data-id="${p.id}">Editează proiectul</button>
     ${butonAntem(p.id)}
+    ${RO ? '' : `<button class="btn" data-act="piese" data-id="${p.id}" title="Foaia de capăt și borderourile, în Word, din datele proiectului">Piese scrise</button>`}
     ${ONLINE && MOD === 'editor' ? `<button class="btn" data-act="msgNou" data-p="${p.id}" title="Mesaj către responsabilii proiectului; îl primesc ca notificare în aplicație">${ICON.mesaj}Mesaj</button>` : ''}
     <button class="btn wa" data-act="waP" data-id="${p.id}">${ICON.wa}WhatsApp</button>
     <button class="btn pri" data-act="raportP" data-id="${p.id}" title="Varianta albă, pentru tipărire">${ICON.raport}Raport PDF</button>
@@ -2220,7 +2221,7 @@ function deschideProiect(id) {
   const c = id ? calcP(p) : null;
   deschideDrawer(`
     <div class="dh"><i class="ch-i" aria-hidden="true">${ICON.proiecte}</i><div><div class="dk">${id ? 'Proiect' : 'Proiect nou'}</div><h2>${esc(p.nume || 'Proiect nou')}</h2></div><button class="x" data-act="inchide" title="Închide (Esc)">×</button></div>
-    ${id ? `<div class="dacts">${butonAntem(id, 'sm')}<button class="btn sm" data-act="raportP" data-id="${id}">${ICON.raport}Raport PDF</button><button class="btn sm wa" data-act="waP" data-id="${id}">${ICON.wa}Trimite pe WhatsApp</button>${ONLINE && MOD === 'editor' ? `<button class="btn sm" data-act="msgNou" data-p="${id}">${ICON.mesaj}Mesaj către responsabili</button>` : ''}</div>` : ''}
+    ${id ? `<div class="dacts">${butonAntem(id, 'sm')}<button class="btn sm" data-act="piese" data-id="${id}">Piese scrise</button><button class="btn sm" data-act="raportP" data-id="${id}">${ICON.raport}Raport PDF</button><button class="btn sm wa" data-act="waP" data-id="${id}">${ICON.wa}Trimite pe WhatsApp</button>${ONLINE && MOD === 'editor' ? `<button class="btn sm" data-act="msgNou" data-p="${id}">${ICON.mesaj}Mesaj către responsabili</button>` : ''}</div>` : ''}
     <div class="db-body"><div id="delnota">${id ? notaStergere('p', p) : ''}</div><form class="f" id="frm" autocomplete="off" onsubmit="return false">
       <div class="r2"><div><label>Cod</label><input class="in" name="cod" value="${esc(p.cod)}" placeholder="ex. HH 459"></div>
         <div><label>Localitate</label><input class="in" name="loc" value="${esc(p.loc)}"></div></div>
@@ -2383,6 +2384,7 @@ function citesteForm() {
 }
 function salveazaDrawer() {
   const d = ui.drawer; if (!d) return;
+  if (d.tip === 'piese') { psSalveaza(); return; }
   if (d.tip === 'intrare') {
     const f = $('#frm'), o = {};
     for (const el of f.elements) { if (el.name) o[el.name] = el.value.trim(); }
@@ -3187,6 +3189,7 @@ document.addEventListener('change', async e => {
   else if (k === 'sablonLuni') { const v = Math.max(1, Math.min(24, parseInt(el.value, 10) || 1)); setare('sablonLuni', v); }
   else if (k === 'waOpt') waOptiuni();
   else if (k === 'sabSel') sabNumara();
+  else if (k === 'psSursa') psCopiaza(el);
   else if (k === 'sabGrup') { $$(`#modal input[data-chg="sabSel"][data-g="${el.dataset.g}"]`).forEach(e => { e.checked = el.checked; }); sabNumara(); }
   else if (k === 'setareBool') setare(el.dataset.k, el.checked);
   else if (k === 'setareText') setare(el.dataset.k, el.value.trim());
