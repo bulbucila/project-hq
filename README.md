@@ -41,6 +41,12 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 
 - În formularul sarcinii, blocul **Act emis și valabilitate**: felul actului, numărul, „Emis la”, „Valabil până la” (câmpurile `actTip`, `actNr`, `actEmis`, `actVal`; `actGata` = nu se mai urmărește). La avize e deschis, la restul sarcinilor e pliat. Nu apare în copiile colaboratorilor.
 - **Panou → Acte care expiră** arată actele cu 60 de zile înainte de limită și pe cele expirate. „+ Act” adaugă direct un act deja obținut. La CU, limita e ultima zi în care se cere prelungirea: 15 zile lucrătoare înainte de expirare (Legea 169/2026, art. 257 alin. 16), cu sărbătorile legale. La proiectele finalizate se urmăresc doar autorizațiile de construire.
+## Dependențe între sarcini
+- În fereastra de editare a sarcinii, **Începe după alte sarcini**: se bifează sarcini din același proiect sau grupurile „Toate avizele” / „Toate specialitățile”, care prind și sarcinile adăugate mai târziu. „Termen la N zile” se numără (calendaristic) din ziua în care e gata ultima.
+- Cât așteaptă, sarcina nu are început și nici termen, deci nu apare ca întârziată și nici în „Ce așteptăm”. În Program are o bară întreruptă, estimată din termenele celor dinainte, și săgeți.
+- Un aviz e gata la „obținut” (nu la „predat” sau „depus”), o specialitate când e primită („de verificat”) sau, la alegere, finalizată. Dacă una se redeschide și sarcina e încă neîncepută, așteaptă din nou.
+- Date: `dupa` (id-uri, `*aviz`, `*spec`), `dupaZile`, `dupaSpec`, `pornit`; pe aviz `obtLa`, pe specialitate `primLa`. Regulile sunt în `legaDependente` (app.js), rulate la fiecare modificare și după îmbinarea salvărilor.
+
 ## Ce așteptăm (pe oameni)
 Pagina se deschide din Sarcini sau din cardul „Responsabili” de pe Panou. Arată sarcinile deschise grupate pe om, separat „Din afara biroului” și „Birou”, cu cele fără responsabil sus. Sarcinile suspendate sau de la proiecte închise nu apar.
 

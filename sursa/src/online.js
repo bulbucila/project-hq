@@ -357,6 +357,7 @@ function diferente(v, n) {
     if ((o.proiect || '') !== (t.proiect || '')) L.push({ t: `a mutat sarcina „${t.nume}” la ${t.proiect ? 'proiectul „' + numeP(t.proiect) + '”' : 'fără proiect'}`, tip: 't', id });
     if (val(o.proc) !== val(t.proc) && t.stare !== 'Finalizat') L.push({ t: `a schimbat progresul la sarcina ${cine}: ${t.proc === '' || t.proc == null ? 'automat' : t.proc + '%'}`, tip: 't', id });
     if ((o.actVal || '') !== (t.actVal || '')) L.push({ t: `a schimbat valabilitatea actului la sarcina ${cine}: ${fd(o.actVal)} → ${fd(t.actVal)}`, tip: 't', id });
+    if (JSON.stringify([o.dupa || [], o.dupaZile || '']) !== JSON.stringify([t.dupa || [], t.dupaZile || ''])) L.push({ t: (t.dupa || []).length ? `a pus sarcina ${cine} să înceapă după: ${numeDupa(t, n).join(', ') || 'alte sarcini'}${t.dupaZile !== '' && t.dupaZile != null ? `, cu termen la ${t.dupaZile} zile` : ''}` : `a scos legătura cu alte sarcini la ${cine}`, tip: 't', id });
     if ((o.obs || '') !== (t.obs || '')) L.push({ t: `a modificat observațiile la sarcina ${cine}`, tip: 't', id });
     if (!!o.fixat !== !!t.fixat) L.push({ t: `${t.fixat ? 'a fixat sus' : 'a desprins'} sarcina ${cine}`, tip: 't', id });
     if (!!o.stergere !== !!t.stergere) L.push({ t: linieStergere(o, t, `sarcinii ${cine}`), tip: 't', id });
@@ -514,7 +515,7 @@ function sarciniColab(c) {
   return S.sarcini.filter(t => t.resp && resp.includes(t.resp)).map(t => {
     const f = flux(t), p = proiectDupaId(t.proiect);
     return { id: t.id, nume: t.nume, cat: t.cat || '', proiect: p ? [p.cod, p.nume].filter(Boolean).join(' · ') : '', pid: p ? p.id : '', cod: p ? p.cod || '' : '', pnume: p ? p.nume || '' : '',
-      stare: t.stare, flux: f ? f.k : '', stadiu: f ? (t[f.k] || '') : '', proc: progresT(t), termen: t.termen || '', obs: t.obs || '', prio: t.prio || '', fin: t.fin || '' };
+      stare: t.stare, flux: f ? f.k : '', stadiu: f ? (t[f.k] || '') : '', proc: progresT(t), termen: t.termen || '', obs: t.obs || '', prio: t.prio || '', fin: t.fin || '', dupa: asteapta(t) ? dupaCe(t) : '' };
   });
 }
 function pregatesteCopii() {                           // editorii: la conectare scriu copiile pentru colaboratori
@@ -851,7 +852,7 @@ function vColab() {                                   // VIEWS.colab (VIEWS se d
         ${linie ? `<div class="sline">${linie}</div>` : ''}${t.obs ? `<div class="cb-o">${esc(t.obs)}</div>` : ''}</div>
         <div class="cb-p">${t.prio ? `<span class="pr ${CL_PRIO[t.prio] || ''}"><i>${SIM_PRIO[t.prio] || '•'}</i>${esc(t.prio)}</span>` : '<span class="mut2">—</span>'}</div>
         <div class="cb-s"><span class="chip ${clColab(t)}">${esc(stareColab(t))}</span>${t.stare !== 'Finalizat' ? `<div class="mbar" title="Progres ${t.proc}%"><i style="width:${t.proc}%"></i></div><small>${t.proc}%</small>` : ''}</div>
-        <div class="cb-d">${t.termen ? `<span class="${z != null && z < 0 ? 'late' : ''}">${dataScurta(t.termen)}</span>${zl}` : '<span class="mut2">fără termen</span>'}</div>
+        <div class="cb-d">${t.termen ? `<span class="${z != null && z < 0 ? 'late' : ''}">${dataScurta(t.termen)}</span>${zl}` : t.dupa ? `<span class="dep-a" title="Începe după ${esc(t.dupa)}">așteaptă</span><div class="zl">după ${esc(t.dupa)}</div>` : '<span class="mut2">fără termen</span>'}</div>
         <div class="cb-a">${eSarcinaAntem(t) && t.pid ? butonAntem(t.pid, 'sm') : ''}${p && p.status === 'nou' ? '' : `<button class="btn sm" data-act="colabPropune" data-id="${t.id}">Propune o modificare</button>`}${pin}</div></div>${nota}</div>`;
   };
   const perm = 'Notification' in window ? Notification.permission : 'nu';
