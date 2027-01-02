@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="versiune" content="f0b02c208925">
+<meta name="versiune" content="f0a727f8ebd6">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
@@ -2015,7 +2015,7 @@ function arataEroare() {
 }
 /* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
    cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
-const VERSIUNE = 'f0b02c208925';
+const VERSIUNE = 'f0a727f8ebd6';
 function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
 const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
 async function verificaVersiune() {
@@ -3391,7 +3391,7 @@ function stareAct(t) {
   if (!t.actVal || t.actGata) return null;
   const a = azi(), tip = tipAct(t), lim = tip === 'CU' ? limitaPrelungire(t.actVal) : t.actVal;
   const z = dif(a, lim), exp = t.actVal < a, zi = n => n + (n === 1 ? ' zi' : n % 100 > 0 && n % 100 < 20 ? ' zile' : ' de zile');
-  const txt = exp ? 'expirat de ' + zi(dif(t.actVal, a)) : z < 0 ? 'termenul de prelungire a trecut' : tip === 'CU' ? 'cere prelungirea până la ' + fmtSc(lim) : z === 0 ? 'expiră azi' : 'expiră în ' + zi(z);
+  const txt = exp ? 'expirat de ' + zi(dif(t.actVal, a)) : z < 0 ? (t.actVal === a ? 'valabil doar azi' : 'valabil încă ' + zi(dif(a, t.actVal))) + ', termenul de prelungire a trecut pe ' + fmt(lim) : tip === 'CU' ? 'cere prelungirea până la ' + fmtSc(lim) : z === 0 ? 'expiră azi' : 'expiră în ' + zi(z);
   return { tip, lim, z, exp, txt, cls: z <= 14 ? 'rd' : z <= ACT_ZILE ? 'am' : 'ok' };
 }
 /* actele care cer atenție; la proiectele finalizate contează doar AC, la cele suspendate toate */
