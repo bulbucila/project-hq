@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="versiune" content="7944087cd6fd">
+<meta name="versiune" content="681486551fe3">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
@@ -1806,6 +1806,16 @@ body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage
 @media (max-width:760px){ .prow.acr{grid-template-columns:minmax(0,1fr);gap:3px} .prow.acr .zl{text-align:left} }
 .tf-grid.tf-act{grid-template-columns:repeat(4,1fr);margin-top:14px} .tf .tf-grid.tf-act>div:nth-child(3):not(:last-child){border-right:var(--punct,1px solid var(--line))} @media (min-width:761px){ .tf .tf-grid.tf-act>div:nth-child(n):not(.x){border-bottom:0} } @media (max-width:760px){ .tf-grid.tf-act{grid-template-columns:1fr 1fr} }
 
+/* ---------- Ce așteptăm ---------- */
+.asg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.asc{margin-bottom:20px} .asg>.asc{margin:0}
+.asn{margin:-4px 0 8px;font-size:12.5px;color:var(--mut)}
+.prow.asr{grid-template-columns:minmax(0,1fr) auto} .prow.asr.al{grid-template-columns:minmax(0,1fr) auto 190px}
+.prow.asr small{white-space:normal} .prow.asr .zl{margin:0;text-align:right;white-space:nowrap} .prow.asr .zl small{display:block;color:var(--mut);font-weight:400}
+.lr .omg{flex:none;width:86px;padding-left:4px} .lr .omg.bir{color:var(--acc);font-weight:600}
+@media (max-width:1100px){.asg{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.prow.asr.al{grid-template-columns:minmax(0,1fr) auto}.prow.asr.al select{grid-column:1/-1}}
+
 </style>
 </head>
 <body>
@@ -1937,7 +1947,7 @@ function arataEroare() {
 }
 /* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
    cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
-const VERSIUNE = '7944087cd6fd';
+const VERSIUNE = '681486551fe3';
 function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
 const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
 async function verificaVersiune() {
@@ -3245,6 +3255,8 @@ function normalizeaza(d) {
     for (const k of ['nume','proiect','cat','prio','inceput','termen','ore','obs']) if (t[k] == null) t[k] = '';
     if (!STARI.includes(t.stare)) t.stare = 'Neînceput';
   }
+  const om = d.setari.oameni;                                 // telefonul și grupul celor care nu mai sunt nici în listă, nici la sarcini nu se păstrează
+  if (om) for (const n of Object.keys(om)) if (!(d.liste.responsabili || []).includes(n) && !d.sarcini.some(t => t.resp === n)) delete om[n];
   if (d.setari.catAvize === undefined) d.setari.catAvize = d.liste.categorii.find(c => /aviz/i.test(c)) || '';
   if (d.setari.catSpec === undefined) {                       // prima dată: categoria Specialități + specialitățile uzuale în șablon
     let c = d.liste.categorii.find(x => /speciali/i.test(x));
@@ -3721,7 +3733,7 @@ function renderNav() {
   const it = MOD === 'anon' ? [] : MOD === 'colab' ? [['colab', 'Sarcinile mele', colab.sarcini.filter(t => t.stare !== 'Finalizat').length], ...(proiecteAntem().length ? [['antem', 'Antemăsurători']] : [])]
     : HQ.MENIU.filter(([v]) => ONLINE || v !== 'antem').map(([v, t]) => [v, t, ...(nr[v] || [])]);
   const m = { cauta: poateCauta(), it }, eFisa = ui.view === 'fisaP' || ui.view === 'fisaT';
-  $('#navl').innerHTML = HQ.meniu(m, eFisa ? (ui.fisaDin || {}).v || (ui.view === 'fisaT' ? 'sarcini' : 'proiecte') : ui.view);
+  $('#navl').innerHTML = HQ.meniu(m, eFisa ? (ui.fisaDin || {}).v || (ui.view === 'fisaT' ? 'sarcini' : 'proiecte') : ui.view === 'astept' ? 'sarcini' : ui.view);
   if (ONLINE) HQ.tineMeniul(MOD === 'anon' ? null : m);          // același meniu în antemăsurători
   HQ.temaUI();
   $('#brand-sub').textContent = MOD === 'anon' || MOD === 'colab' ? 'HH Architects' : S.setari.firma || 'proiecte și sarcini';
@@ -3782,6 +3794,15 @@ function optiuni(lista, val, gol) {
   const l = val && !lista.includes(val) ? [...lista, val] : lista;
   return h + l.map(x => `<option ${x === val ? 'selected' : ''}>${esc(x)}</option>`).join('');
 }
+/* ---------- responsabilii: din birou sau din afară ----------
+   S.setari.oameni[nume] = { grup: 'birou' | 'extern', tel, scris }; fără grup ales: cine are cont în aplicație e din birou, restul din afară */
+const omul = n => (S.setari.oameni || {})[n] || {};
+const eBirou = n => omul(n).grup ? omul(n).grup === 'birou' : !!(ONLINE && contDupaResp(n));
+function scrieOm(S, n, v) { const o = S.setari.oameni = S.setari.oameni || {}; o[n] = Object.assign({}, o[n], v); }
+function grupeResp(L, o) {                                 // <optgroup> Birou / Din afară
+  const b = L.filter(eBirou), e = L.filter(n => !eBirou(n)), g = (et, l) => l.length ? `<optgroup label="${et}">${l.map(o).join('')}</optgroup>` : '';
+  return b.length && e.length ? g('Birou', b) + g('Din afara biroului', e) : L.map(o).join('');
+}
 function optiuniResp(val, numeT, gol) {
   const L = S.liste.responsabili, k = cheieText(numeT || '');
   const lucrat = k ? L.filter(r => S.sarcini.some(t => t.resp === r && cheieText(t.nume) === k)) : [];   // au mai avut specialitatea asta
@@ -3789,17 +3810,17 @@ function optiuniResp(val, numeT, gol) {
   const o = r => `<option value="${esc(r)}" ${r === val ? 'selected' : ''}>${esc(r)}</option>`;
   let h = `<option value="">${gol || '— nealocat —'}</option>`;
   if (val && !L.includes(val)) h += `<option value="${esc(val)}" selected>${esc(val)} (nu e în listă)</option>`;
-  h += lucrat.length ? `<optgroup label="Au mai lucrat la ${esc(numeT)}">${lucrat.map(o).join('')}</optgroup>${rest.length ? `<optgroup label="Ceilalți">${rest.map(o).join('')}</optgroup>` : ''}` : rest.map(o).join('');
+  h += lucrat.length ? `<optgroup label="Au mai lucrat la ${esc(numeT)}">${lucrat.map(o).join('')}</optgroup>${!rest.length ? '' : rest.some(eBirou) && !rest.every(eBirou) ? grupeResp(rest, o) : `<optgroup label="Ceilalți">${rest.map(o).join('')}</optgroup>`}` : grupeResp(rest, o);
   return h + '<option value="__nou">+ Adaugă un nume nou…</option>';
 }
 async function respNou() {
   setTimeout(() => { const i = $('#respNume'); if (i) i.focus(); }, 30);
-  const r = await intreaba('Responsabil nou', `<form class="f" onsubmit="return false"><label>Nume</label><input class="in" id="respNume" data-enter="ok" placeholder="ex. ing. Ionescu (rezistență)"></form><p class="note">Se adaugă și în lista „Responsabili specialități” din Liste și setări.</p>`, [['ok', 'Adaugă', 'pri'], ['nu', 'Renunță']]);
+  const r = await intreaba('Responsabil nou', `<form class="f" onsubmit="return false"><label>Nume</label><input class="in" id="respNume" data-enter="ok" placeholder="ex. ing. Ionescu (rezistență)"><label>Unde lucrează</label><select class="in" id="respGrup"><option value="extern">Din afara biroului</option><option value="birou">În birou</option></select></form><p class="note">Se adaugă și în lista „Responsabili specialități” din Liste și setări.</p>`, [['ok', 'Adaugă', 'pri'], ['nu', 'Renunță']]);
   const v = r === 'ok' && $('#respNume') ? $('#respNume').value.trim().replace(/\s+/g, ' ') : '';
   if (!v) return '';
-  const ex = S.liste.responsabili.find(x => cheieText(x) === cheieText(v));
+  const ex = S.liste.responsabili.find(x => cheieText(x) === cheieText(v)), grup = $('#respGrup').value;
   if (ex) return ex;
-  modifica(S => S.liste.responsabili.push(v));
+  modifica(S => { S.liste.responsabili.push(v); scrieOm(S, v, { grup }); });
   return v;
 }
 function optiuniProiecte(val) {
@@ -3966,12 +3987,13 @@ function panouFluxuri(ts) {
   const rand = nume.map(n => { const ts = dupaTermenStabil(desch.filter(t => t.resp === n)); return { n, ts, intarz: ts.filter(t => t.termen && t.termen < a).length, urm: ts.find(t => t.termen), med: ts.length ? Math.round(ts.reduce((x, t) => x + progresT(t), 0) / ts.length) : 0 }; });
   const cu = rand.filter(x => x.ts.length).sort((x, y) => y.intarz - x.intarz || (x.urm ? x.urm.termen : '9') .localeCompare(y.urm ? y.urm.termen : '9')), fara = rand.filter(x => !x.ts.length);
   const nealoc = S.setari.catSpec && ts === S.sarcini ? S.sarcini.filter(t => eSpec(t) && t.stare !== 'Finalizat' && !t.resp).length : 0;
-  carduri.push(`<section class="card"><div class="ch"><i class="ch-i" aria-hidden="true">${ICON.mesaj}</i><h2>Responsabili</h2><span class="mut">${cu.length ? `${cu.length} cu sarcini deschise` : ''}</span><span class="sp"></span><button class="lnk" data-act="go" data-v="liste">Lista →</button></div>
-    ${cu.length ? '<div class="lst">' + cu.slice(0, cate('rs', cu.length)).map(x => `<div class="prow" data-act="go" data-v="sarcini" data-f="deschise" data-q="${esc(x.n)}" title="Arată sarcinile deschise ale lui ${esc(x.n)}">
+  const randR = x => `<div class="prow" data-act="go" data-v="sarcini" data-f="deschise" data-q="${esc(x.n)}" title="Arată sarcinile deschise ale lui ${esc(x.n)}">
       <div class="pn"><span class="tn">${esc(x.n)}</span><small>${x.ts.length} ${x.ts.length === 1 ? 'sarcină deschisă' : 'sarcini deschise'}${x.urm ? ` · următorul termen ${fmtSc(x.urm.termen)} (${esc(x.urm.nume)}, ${esc(cod(x.urm))})` : ''}</small></div>
-      ${x.intarz ? `<span class="chip xs z-rd">${x.intarz} întârziat${x.intarz === 1 ? 'ă' : 'e'}</span>` : '<span></span>'}<span class="pp" title="progres mediu">${x.med}%</span></div>`).join('') + '</div>'
-      : `<div class="empty">${nume.length ? 'Niciun responsabil nu are sarcini deschise.' : 'Adaugă responsabilii în Liste și setări, apoi alege-i la sarcini.'}</div>`}
-    ${maiMulte('rs', cu.length)}${fara.length ? `<p class="pnote" title="${fara.map(x => esc(x.n)).join(', ')}">${fara.length} ${fara.length === 1 ? 'responsabil' : 'responsabili'} fără sarcini deschise</p>` : ''}
+      ${x.intarz ? `<span class="chip xs z-rd">${x.intarz} întârziat${x.intarz === 1 ? 'ă' : 'e'}</span>` : '<span></span>'}<span class="pp" title="progres mediu">${x.med}%</span></div>`;
+  const grupR = (k, et, l) => l.length ? `<div class="sg-h">${et}<em>${l.length}</em></div><div class="lst">${l.slice(0, cate(k, l.length)).map(randR).join('')}</div>${maiMulte(k, l.length)}` : '';
+  carduri.push(`<section class="card"><div class="ch"><i class="ch-i" aria-hidden="true">${ICON.mesaj}</i><h2>Responsabili</h2><span class="sp"></span><button class="lnk" data-act="go" data-v="astept">Ce așteptăm →</button></div>
+    ${cu.length ? grupR('rs', 'Din afara biroului', cu.filter(x => !eBirou(x.n))) + grupR('rb', 'Birou', cu.filter(x => eBirou(x.n))) : `<div class="empty">${nume.length ? 'Niciun responsabil nu are sarcini deschise.' : 'Adaugă responsabilii în Liste și setări, apoi alege-i la sarcini.'}</div>`}
+    ${fara.length ? `<p class="pnote" title="${fara.map(x => esc(x.n)).join(', ')}">${fara.length} ${fara.length === 1 ? 'responsabil' : 'responsabili'} fără sarcini deschise</p>` : ''}
     ${nealoc ? `<p class="pnote"><button class="lnk" data-act="go" data-v="sarcini" data-f="spec">${nealoc} ${nealoc === 1 ? 'specialitate deschisă nu are' : 'specialități deschise nu au'} responsabil →</button></p>` : ''}</section>`);
   return `<div class="grid3">${carduri.join('')}</div>`;
 }
@@ -4077,6 +4099,78 @@ function randSarcina(t, cuProiect) {
     <td class="obc"><div class="obs" ${t.obs ? `title="${esc(t.obs)}"` : ''}>${esc(t.obs)}</div></td>
     <td class="acr">${RO ? '' : `<button class="rb" data-act="openT" data-id="${t.id}" title="Editează sarcina">${ICON.edit}</button>`}${butonFix('t', t)}</td></tr>`;
 }
+/* =====================================================================
+   CE AȘTEPTĂM: sarcinile deschise, grupate pe omul de la care le așteptăm
+   ===================================================================== */
+const nZile = n => n + (n === 1 ? ' zi' : n % 100 > 0 && n % 100 < 20 ? ' zile' : ' de zile');
+const inLucruT = t => { const p = proiectDupaId(t.proiect); return deschisa(t) && t.prio !== 'Suspendat' && !(p && (p.prio === 'Suspendat' || ['Finalizat', 'Suspendat'].includes(p.faza))); };
+const deCand = t => { const d = t.inceput || (t.creatLa || '').slice(0, 10); return d ? dif(d, azi()) : null; };   // zile de la începutul sarcinii (sau de când a fost scrisă)
+const numeCod = id => { const p = proiectDupaId(id); return p ? [p.cod, p.nume].filter(Boolean).join(' · ') : 'Fără proiect'; };
+function oameniAsteptati() {
+  const a = azi(), m = new Map();
+  for (const t of dupaTermen(S.sarcini.filter(inLucruT))) { const r = t.resp || ''; if (!m.has(r)) m.set(r, []); m.get(r).push(t); }
+  return [...m].map(([n, ts]) => ({ n, ts, int: ts.filter(t => t.termen && t.termen < a).length, vechi: Math.max(0, ...ts.map(t => deCand(t) || 0)) }))
+    .sort((x, y) => y.int - x.int || (x.ts[0].termen || '9999').localeCompare(y.ts[0].termen || '9999') || y.vechi - x.vechi);
+}
+VIEWS.astept = () => {
+  const toti = oameniAsteptati(), fara = toti.find(x => !x.n), cu = toti.filter(x => x.n), ext = ui.pext || {}, MAX = 6;
+  const af = cu.filter(x => !eBirou(x.n)), bi = cu.filter(x => eBirou(x.n)), v = ui.ast === 'birou' ? 'birou' : 'extern', L = v === 'birou' ? bi : af;
+  const sus = S.sarcini.filter(t => deschisa(t) && !inLucruT(t)).length, euUid = ONLINE && nor.user ? nor.user.uid : '';
+  const rand = (t, al) => {
+    const z = zileRamase(t), d = deCand(t);
+    const sub = [esc(numeCod(t.proiect)), t.spec || t.aviz ? esc(stadiuTxt(t.spec || t.aviz)) : t.stare !== 'Neînceput' ? esc(t.stare.toLowerCase()) : '', d > 0 ? `<span title="${t.inceput ? 'De la data începerii din fișa sarcinii' : 'De când a fost scrisă sarcina'}">${t.inceput ? 'începută' : 'scrisă'} acum ${nZile(d)}</span>` : ''].filter(Boolean).join(' · ');
+    const zl = z == null ? '<div class="zl">fără termen</div>' : `<div class="zl ${z < 0 ? 'rd' : z <= 7 ? 'am' : ''}">${z < 0 ? 'întârziată ' + nZile(-z) : z === 0 ? 'azi' : 'în ' + nZile(z)}<small>${fmtSc(t.termen)}</small></div>`;
+    return `<div class="prow asr ${al ? 'al' : ''}" data-act="openT" data-id="${t.id}"><div class="pn"><span class="tn">${esc(t.nume)}</span><small>${sub}</small></div>${zl}${al && !RO ? `<select class="rsel gol" data-act="stop" data-chg="resp" data-id="${t.id}" title="Alege responsabilul">${optiuniResp('', t.nume, 'Alege…')}</select>` : ''}</div>`;
+  };
+  const lista = (k, ts, al) => `<div class="lst">${ts.slice(0, ext[k] ? ts.length : MAX).map(t => rand(t, al)).join('')}</div>${ts.length > MAX ? `<button class="lnk pmore" data-act="pExt" data-k="${esc(k)}">${ext[k] ? 'Arată mai puține' : `+ încă ${ts.length - MAX}`}</button>` : ''}`;
+  const nS = n => `${n} ${n === 1 ? 'sarcină' : n % 100 > 0 && n % 100 < 20 ? 'sarcini' : 'de sarcini'}`;
+  const card = x => {
+    const c = ONLINE ? contDupaResp(x.n) : null, eu = c && c.uid === euUid, scris = omul(x.n).scris;
+    return `<section class="card asc"><div class="ch"><h2>${esc(x.n)}${eu ? ' <span class="mut2">(tu)</span>' : ''}</h2>${x.int ? `<span class="chip xs z-rd">${x.int} întârziat${x.int === 1 ? 'ă' : 'e'}</span>` : ''}<span class="sp"></span>
+      ${RO || eu ? '' : `${c && MOD === 'editor' ? `<button class="btn sm" data-act="msgOm" data-n="${esc(x.n)}" title="Mesaj în aplicație">${ICON.mesaj}Mesaj</button>` : ''}<button class="btn sm wa" data-act="waOm" data-n="${esc(x.n)}">${ICON.wa}WhatsApp</button>`}</div>
+      <p class="asn">${nS(x.ts.length)}${scris ? ` · WhatsApp deschis ultima dată pe ${fmtSc(scris)}` : ''}</p>${lista('as:' + x.n, x.ts)}</section>`;
+  };
+  const segb = (k, t, l) => `<button class="${v === k ? 'on' : ''}" data-act="astept" data-v="${k}">${t}<em>${l.length}</em></button>`;
+  const nT = L.reduce((s, x) => s + x.ts.length, 0), nI = L.reduce((s, x) => s + x.int, 0);
+  return `<header class="ph"><div><h1>Ce așteptăm</h1><div class="sub">${v === 'birou' ? 'În birou' : 'Din afara biroului'}: ${nS(nT)} la ${L.length} ${L.length === 1 ? 'om' : 'oameni'}${nI ? ` · <span class="late">${nI} ${nI === 1 ? 'întârziată' : 'întârziate'}</span>` : ''}</div></div>
+    <button class="btn ghost" data-act="go" data-v="sarcini">Toate sarcinile</button></header>
+  <div class="tb"><div class="seg">${segb('extern', 'Din afara biroului', af)}${segb('birou', 'Birou', bi)}</div><span class="sp"></span>${RO ? '' : '<button class="lnk" data-act="go" data-v="liste">Cine e din birou →</button>'}</div>
+  ${fara ? `<section class="card asc"><div class="ch"><h2>Fără responsabil</h2><span class="mut">${nS(fara.ts.length)}</span></div>${lista('as:', fara.ts, true)}</section>` : ''}
+  ${L.length ? `<div class="asg">${L.map(card).join('')}</div>` : `<section class="card"><div class="empty">${v === 'birou' ? 'Nimeni din birou nu are sarcini deschise.' : 'Nu așteptăm nimic din afara biroului.'}</div></section>`}
+  ${sus ? `<p class="pnote">${nS(sus)} ${sus === 1 ? 'suspendată sau de la un proiect închis nu apare' : 'suspendate sau de la proiecte închise nu apar'} aici.</p>` : ''}`;
+};
+function textOm(n, o) {                                     // mesajul către un om: ce are de predat, pe proiecte
+  let ts = (oameniAsteptati().find(x => x.n === n) || { ts: [] }).ts;
+  if (o.int) ts = ts.filter(t => t.termen && t.termen < azi());
+  const L = [eBirou(n) ? 'Salut,' : 'Bună ziua,', '', eBirou(n) ? 'Ai de predat:' : ts.length === 1 ? 'Vă rog să-mi spuneți în ce stadiu este:' : 'Vă rog să-mi spuneți în ce stadiu sunt:'];
+  for (const id of [...new Set(ts.map(t => t.proiect || ''))]) {
+    L.push('', `*${proiectDupaId(id) ? numeProiect(id) : 'Alte sarcini'}*`);
+    for (const t of ts.filter(x => (x.proiect || '') === id)) {
+      const z = zileRamase(t);
+      L.push(`• ${t.nume}${t.termen ? `, termen ${fmt(t.termen)}${z < 0 ? ` (depășit cu ${nZile(-z)})` : ''}` : ''}`);
+      if (o.obs && t.obs) L.push(`   _${t.obs.replace(/\s+/g, ' ').trim()}_`);
+    }
+  }
+  L.push('', eBirou(n) ? 'Mulțumesc!' : 'Mulțumesc,');
+  const sem = [S.setari.autor, S.setari.firma].filter(Boolean).join(', ');
+  if (sem && !eBirou(n)) L.push(sem);
+  return L.join('\n');
+}
+function deschideWAOm(n) {
+  const x = oameniAsteptati().find(q => q.n === n); if (!x) return;
+  const prim = S.setari.waMod === 'web' ? 'web' : 'app';
+  wa = { om: n };
+  intreaba('Mesaj către ' + n, `
+    <p class="mut">Mesajul se deschide în WhatsApp gata scris; îl trimiți tu de acolo.</p>
+    <div class="f"><label>Telefon WhatsApp (se ține minte)</label><input class="in" id="watel" value="${esc(omul(n).tel || '')}" placeholder="ex. 0745 123 456 (gol = alegi contactul în WhatsApp)">
+      <div class="waopt">${x.int && x.int < x.ts.length ? '<label class="tgl"><input type="checkbox" id="waint" data-chg="waOpt">Doar cele întârziate</label>' : ''}
+        <label class="tgl"><input type="checkbox" id="waobs" data-chg="waOpt">Observațiile sarcinilor</label></div>
+      <label>Mesaj (îl poți modifica înainte de trimitere)</label><textarea class="in" id="watxt" rows="13">${esc(textOm(n, {}))}</textarea></div>
+    <div class="acts wa-acts"><button class="btn ${prim === 'app' ? 'pri' : ''}" data-act="waTrimite" data-m="app">${ICON.wa}Deschide în WhatsApp</button>
+      <button class="btn ${prim === 'web' ? 'pri' : ''}" data-act="waTrimite" data-m="web">WhatsApp Web</button>
+      <button class="btn" data-act="waCopiaza">Copiază textul</button><span class="sp"></span><button class="btn ghost" data-modal="nu">Închide</button></div>`, [], 'lat');
+}
+
 VIEWS.sarcini = () => {
   const a = azi(), q = ui.fs.q.trim().toLowerCase(), fp = ui.fs.proiect, f = ui.fs.stare, gr = !!ui.fs.grupat;
   const baza = S.sarcini.filter(t => !fp || (fp === '-' ? !t.proiect : t.proiect === fp));
@@ -4112,7 +4206,7 @@ VIEWS.sarcini = () => {
   }
   return `
   <header class="ph"><div><h1>Sarcini</h1><div class="sub">${cnt('deschise')} deschise · <span class="${cnt('intarziate') ? 'late' : ''}">${cnt('intarziate')} întârziate</span> · ${cnt('7zile')} în următoarele 7 zile</div></div>
-    <div style="display:flex;gap:8px"><button class="btn ghost" data-act="bulk">+ Mai multe deodată</button><button class="btn pri" data-act="nouT">${ICON.plus}Sarcină nouă</button></div></header>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-act="go" data-v="astept">Ce așteptăm</button><button class="btn ghost" data-act="bulk">+ Mai multe deodată</button><button class="btn pri" data-act="nouT">${ICON.plus}Sarcină nouă</button></div></header>
   <div class="tb">
     <label class="srch">${ICON.cauta}<input class="in" id="qs" placeholder="Caută sarcină, proiect, observații…" value="${esc(ui.fs.q)}"></label>
     <div class="seg">${segb('deschise', 'Deschise')}${segb('intarziate', 'Întârziate')}${segb('7zile', 'În 7 zile')}${segb('Finalizat', 'Finalizate')}${segb('toate', 'Toate', true)}</div>
@@ -4233,7 +4327,7 @@ VIEWS.program = () => {
     const opr = x => { const p = proiectDupaId(x.proiect); return x.prio === 'Suspendat' || p && (p.prio === 'Suspendat' || ['Finalizat', 'Suspendat'].includes(p.faza)); };
     const sapt = []; for (let d = lunDin(s0); d <= fin_; d = plus(d, 7)) sapt.push(d);
     const inc = ts => sapt.map(d => ts.filter(x => { if (opr(x)) return false; let [e, f] = interval(x); if (!e) return false; if (f < a) f = a; return e <= plus(d, 6) && f >= d; }));   // o sarcină depășită încarcă până azi
-    const lista = [...pe].map(([r, ts]) => ({ r, ts, inc: inc(ts) })).sort((x, y) => !x.r - !y.r || y.ts.length - x.ts.length || x.r.localeCompare(y.r, 'ro'));
+    const lista = [...pe].map(([r, ts]) => ({ r, ts, inc: inc(ts) })).sort((x, y) => !x.r - !y.r || eBirou(y.r) - eBirou(x.r) || y.ts.length - x.ts.length || x.r.localeCompare(y.r, 'ro'));
     const cuNume = lista.filter(x => x.r), medie = sapt.map((_, i) => cuNume.reduce((s, x) => s + x.inc[i].length, 0) / (cuNume.length || 1)), max = Math.max(1, ...lista.flatMap(x => x.inc.map(l => l.length)));
     for (const g of lista) {
       if (resp && g.r !== resp) continue;
@@ -4298,7 +4392,7 @@ VIEWS.program = () => {
   <div class="tb">
     <div class="seg"><button class="${z === 'sapt' ? 'on' : ''}" data-act="progZoom" data-v="sapt">Săptămâni</button><button class="${z === 'luni' ? 'on' : ''}" data-act="progZoom" data-v="luni">Luni</button></div>
     <button class="btn sm" data-act="progMuta" data-n="-1" title="Înapoi ${pas}">◄</button><button class="btn sm" data-act="progImplicit" title="Perioada implicită">Azi</button><button class="btn sm" data-act="progMuta" data-n="1" title="Înainte ${pas}">►</button>
-    <select class="in" data-chg="progResp" style="width:auto"><option value="">Toți responsabilii</option>${respuri.map(r => `<option ${r === resp ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>
+    <select class="in" data-chg="progResp" style="width:auto"><option value="">Toți responsabilii</option>${grupeResp(respuri, r => `<option ${r === resp ? 'selected' : ''}>${esc(r)}</option>`)}</select>
     <button class="btn sm ghost" data-act="progDesfTot" data-v="${Object.values(desf).some(Boolean) ? 0 : 1}">${Object.values(desf).some(Boolean) ? 'Restrânge tot' : 'Desfășoară tot'}</button>
     <span class="sp"></span>
     <button class="btn sm" data-act="exportIcs" title="Descarcă termenele deschise${resp ? ' ale lui ' + esc(resp) : ''} ca fișier de calendar (.ics), pentru Google Calendar sau Outlook">${ICON.cal}Export calendar</button>
@@ -4938,12 +5032,13 @@ function editorLista(cheie, titlu, folosire) {
   return `<section class="card"><h2>${titlu}</h2>${barLista(cheie)}
     <div class="lst" data-l="${cheie}">${l.map((x, i) => { const sp = cheie === 'faze' && FAZE_SPECIALE.includes(x); const n = folosire(x); return `<div class="lr ${selectata(cheie, i) ? 'sel' : ''}" data-i="${i}">
       ${capRand(cheie, i)}
-      <input class="in" value="${esc(x)}" data-chg="redenumeste" data-l="${cheie}" data-i="${i}" ${sp ? 'disabled title="Folosit de calculul situației — nu se redenumește"' : ''}>
+      <input class="in" value="${esc(x)}" title="${esc(x)}" data-chg="redenumeste" data-l="${cheie}" data-i="${i}" ${sp ? 'disabled title="Folosit de calculul situației — nu se redenumește"' : ''}>
+      ${cheie === 'responsabili' ? `<select class="rsel omg ${eBirou(x) ? 'bir' : ''}" data-chg="omGrup" data-n="${esc(x)}" title="Lucrează în birou sau e din afară"><option value="birou" ${eBirou(x) ? 'selected' : ''}>Birou</option><option value="extern" ${eBirou(x) ? '' : 'selected'}>Din afară</option></select>` : ''}
       <span class="cnt" title="folosit de ${n}">${n || ''}</span>
       <button class="ib del" data-act="listaSterge" data-l="${cheie}" data-i="${i}" ${sp ? 'disabled' : ''} title="Șterge">✕</button></div>`; }).join('')}</div>
     <div class="lr"><span class="lpad"></span><input class="in" placeholder="+ Adaugă și apasă Enter" data-add="${cheie}"></div>
     ${(() => { const n = valoriOrfane(cheie).length; return `<div class="acts"><button class="btn sm ${n ? 'pri' : ''}" data-act="actualizeaza" data-l="${cheie}">⟳ Actualizează ${cheie === 'faze' ? 'proiectele' : 'sarcinile'}${n ? ` · ${n} ${n === 1 ? 'valoare' : 'valori'} de potrivit` : ''}</button></div>`; })()}
-    ${cheie === 'responsabili' ? '<p class="note">Specialiștii cu care lucrezi; poți scrie și specialitatea lângă nume, ex. „ing. Ionescu (rezistență)”. Îi alegi în fișa sarcinii sau direct în coloana Responsabil din tabelul Sarcini. Cifra arată câte sarcini are fiecare; redenumirea de aici se aplică la toate sarcinile.</p>' : cheie === 'faze' ? '<p class="note">„Finalizat” și „Suspendat” sunt folosite de calculul situației proiectului, deci rămân fixe. Un proiect pus pe „Finalizat” își finalizează și sarcinile deschise; când se finalizează ultima sarcină a unui proiect, el trece singur pe „Finalizat” (cu progres 100%), iar dacă primește din nou o sarcină deschisă, revine la faza de dinainte. Când redenumești o fază aici, se schimbă automat la toate proiectele. Butonul de mai sus potrivește proiectele care au rămas cu faze scoase din listă și mută proiectele dintr-o fază în alta.</p>' : '<p class="note">Cifra din dreapta arată câte sarcini folosesc categoria. Când redenumești o categorie aici, se schimbă automat la toate sarcinile și în șablon. Butonul de mai sus potrivește sarcinile rămase cu categorii scoase din listă și mută sarcinile dintr-o categorie în alta.</p>'}
+    ${cheie === 'responsabili' ? '<p class="note">Specialiștii cu care lucrezi; poți scrie și specialitatea lângă nume, ex. „ing. Ionescu (rezistență)”. Îi alegi în fișa sarcinii sau direct în coloana Responsabil din tabelul Sarcini. Cifra arată câte sarcini are fiecare; redenumirea de aici se aplică la toate sarcinile. „Birou” / „Din afară” îi separă în liste, pe Panou și în pagina „Ce așteptăm”.</p>' : cheie === 'faze' ? '<p class="note">„Finalizat” și „Suspendat” sunt folosite de calculul situației proiectului, deci rămân fixe. Un proiect pus pe „Finalizat” își finalizează și sarcinile deschise; când se finalizează ultima sarcină a unui proiect, el trece singur pe „Finalizat” (cu progres 100%), iar dacă primește din nou o sarcină deschisă, revine la faza de dinainte. Când redenumești o fază aici, se schimbă automat la toate proiectele. Butonul de mai sus potrivește proiectele care au rămas cu faze scoase din listă și mută proiectele dintr-o fază în alta.</p>' : '<p class="note">Cifra din dreapta arată câte sarcini folosesc categoria. Când redenumești o categorie aici, se schimbă automat la toate sarcinile și în șablon. Butonul de mai sus potrivește sarcinile rămase cu categorii scoase din listă și mută sarcinile dintr-o categorie în alta.</p>'}
   </section>`;
 }
 /* ---------- reordonare: bife (Shift = interval), bară de mutare, tragere cu mânerul ⠿ ---------- */
@@ -5718,6 +5813,7 @@ function deschideWA(pid) {
 }
 function waOptiuni() {
   if (!wa) return;
+  if (wa.om) { $('#watxt').value = textOm(wa.om, { int: !!($('#waint') || {}).checked, obs: $('#waobs').checked }); return; }
   const p = proiectDupaId(wa.pid); if (!p) return;
   wa.fin = $('#wafin').checked; wa.obsT = $('#waobs').checked; wa.obsP = $('#waobsp').checked;
   $('#watxt').value = textWA(p, wa);
@@ -5732,9 +5828,10 @@ function waTrimite(el) {
     : tel ? `https://web.whatsapp.com/send?phone=${tel}&text=${t}` : `https://wa.me/?text=${t}`;
   if (mod === 'app') { const a = document.createElement('a'); a.href = url; document.body.appendChild(a); a.click(); a.remove(); }
   else window.open(url, '_blank', 'noopener');
-  const pid = wa.pid;
+  const pid = wa.pid, om = wa.om;
   inchideModal('trimis'); wa = null;
-  if (telRaw !== (p.tel || '') || S.setari.waMod !== mod) modifica(S => { const x = S.proiecte.find(q => q.id === pid); if (x) x.tel = telRaw; S.setari.waMod = mod; });
+  if (om) modifica(S => { scrieOm(S, om, { tel: telRaw, scris: azi() }); S.setari.waMod = mod; });
+  else if (telRaw !== (p.tel || '') || S.setari.waMod !== mod) modifica(S => { const x = S.proiecte.find(q => q.id === pid); if (x) x.tel = telRaw; S.setari.waMod = mod; });
   toast(mod === 'app' ? 'Am deschis WhatsApp. Dacă nu apare nimic, încearcă „WhatsApp Web”.' : 'Am deschis WhatsApp Web');
 }
 async function waCopiaza() {
@@ -6031,6 +6128,9 @@ const ACT = {
   antemTot: () => deschideAntem(''),
   waP: el => { if (ui.drawer && ui.drawer.dirty) return toast('Salvează întâi modificările proiectului.', 'err'); deschideWA(el.dataset.id); },
   waTrimite, waCopiaza,
+  waOm: el => deschideWAOm(el.dataset.n),
+  msgOm: el => { const c = contDupaResp(el.dataset.n); if (c) mesajNou({ dest: [c.uid] }); },
+  astept: el => { ui.ast = el.dataset.v; render(); $('#main').scrollTop = 0; },
   regTab: el => { ui.reg = el.dataset.v; ui.fr.st = ''; render(); $('#main').scrollTop = 0; },
   openR: el => { if (ui.drawer && ui.drawer.dirty) return toast('Salvează sau anulează întâi modificările din formular.', 'err'); if (!$('#modal').hidden) inchideModal(null); deschideIntrare(el.dataset.id); },
   nouR: () => deschideIntrare(null, ui.reg === 'VER' ? 'HH' : ui.reg),
@@ -6137,7 +6237,7 @@ document.addEventListener('click', e => {
   if (RO) { a = ({ openT: 'fisaT', openP: 'fisaP' })[a] || a; if (!ACT_VIZUALIZARE.includes(a)) return; }
   const f = ACT[a]; if (f) { if (a !== 'stop') e.preventDefault(); if (CU_ZOOM.includes(a)) cuZoom(a, el, () => f(el)); else f(el); }
 });
-const ACT_VIZUALIZARE = ['exportIcs', 'cautare', 'copiazaCale', 'deschideFolder', 'antemP', 'antemTot', 'go', 'panouResp', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'fa', 'faReset', 'pDesf', 'pDesfTot', 'pExt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
+const ACT_VIZUALIZARE = ['astept', 'exportIcs', 'cautare', 'copiazaCale', 'deschideFolder', 'antemP', 'antemTot', 'go', 'panouResp', 'fisaP', 'fisaT', 'fisaInapoi', 'fisaNav', 'fisaNavT', 'fs', 'fsReset', 'fp', 'fpReset', 'fa', 'faReset', 'pDesf', 'pDesfTot', 'pExt', 'regAnToggle', 'colabPropune', 'colabAnuleaza', 'colabFin', 'colabFixeaza', 'colabNotif', 'frReset', 'grupToggle', 'grupTot', 'regTab',
   'raportP', 'print', 'sort', 'stop', 'cal', 'inchide', 'progMuta', 'progImplicit', 'progZoom', 'progDesf', 'progDesfTot', 'progFd', 'progMod', 'cont', 'reincearca', 'noutati', 'nvPermisiune', 'mesaje', 'msgRaspunde', 'msgCitit', 'msgRetrage', 'msgPermisiune'];
 document.addEventListener('mousedown', e => {
   if (cal && !e.target.closest('#cal') && e.target !== cal.inp && !e.target.closest('.db')) inchideCal();
@@ -6212,6 +6312,7 @@ document.addEventListener('change', async e => {
   else if (k === 'sabGrup') { $$(`#modal input[data-chg="sabSel"][data-g="${el.dataset.g}"]`).forEach(e => { e.checked = el.checked; }); sabNumara(); }
   else if (k === 'setareBool') setare(el.dataset.k, el.checked);
   else if (k === 'setareText') setare(el.dataset.k, el.value.trim());
+  else if (k === 'omGrup') modifica(S => scrieOm(S, el.dataset.n, { grup: el.value }));
   else if (k === 'redenumeste') {
     const l = el.dataset.l, i = +el.dataset.i, vechi = S.liste[l][i], nou = el.value.trim();
     if (!nou || nou === vechi) { el.value = vechi; return; }
@@ -6220,7 +6321,7 @@ document.addEventListener('change', async e => {
     modifica(S => {
       S.liste[l][i] = nou;
       if (l === 'faze') S.proiecte.forEach(p => { if (p.faza === vechi) p.faza = nou; });
-      else if (l === 'responsabili') S.sarcini.forEach(t => { if (t.resp === vechi) t.resp = nou; });
+      else if (l === 'responsabili') { const g = eBirou(vechi) ? 'birou' : 'extern'; S.sarcini.forEach(t => { if (t.resp === vechi) t.resp = nou; }); scrieOm(S, nou, Object.assign({}, omul(vechi), { grup: g })); delete S.setari.oameni[vechi]; }
       else { S.sarcini.forEach(t => { if (t.cat === vechi) t.cat = nou; }); S.liste.sablon.forEach(x => { if (x.cat === vechi) x.cat = nou; }); FLUXURI.forEach(g => { if (S.setari[g.setare] === vechi) S.setari[g.setare] = nou; }); }
     });
   }
