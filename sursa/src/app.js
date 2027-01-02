@@ -199,7 +199,7 @@ function stareAct(t) {
   if (!t.actVal || t.actGata) return null;
   const a = azi(), tip = tipAct(t), lim = tip === 'CU' ? limitaPrelungire(t.actVal) : t.actVal;
   const z = dif(a, lim), exp = t.actVal < a, zi = n => n + (n === 1 ? ' zi' : n % 100 > 0 && n % 100 < 20 ? ' zile' : ' de zile');
-  const txt = exp ? 'expirat de ' + zi(dif(t.actVal, a)) : z < 0 ? 'termenul de prelungire a trecut' : tip === 'CU' ? 'cere prelungirea până la ' + fmtSc(lim) : z === 0 ? 'expiră azi' : 'expiră în ' + zi(z);
+  const txt = exp ? 'expirat de ' + zi(dif(t.actVal, a)) : z < 0 ? (t.actVal === a ? 'valabil doar azi' : 'valabil încă ' + zi(dif(a, t.actVal))) + ', termenul de prelungire a trecut pe ' + fmt(lim) : tip === 'CU' ? 'cere prelungirea până la ' + fmtSc(lim) : z === 0 ? 'expiră azi' : 'expiră în ' + zi(z);
   return { tip, lim, z, exp, txt, cls: z <= 14 ? 'rd' : z <= ACT_ZILE ? 'am' : 'ok' };
 }
 /* actele care cer atenție; la proiectele finalizate contează doar AC, la cele suspendate toate */
