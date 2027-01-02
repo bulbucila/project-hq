@@ -1361,3 +1361,13 @@ body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage
 .ps-a{white-space:nowrap} .ps-a .rb{display:inline-grid;vertical-align:middle;margin-left:4px} .ps-a .rb:disabled{opacity:.35}
 .ps-nota{font-size:12.5px}
 @media (max-width:760px){ .ps-foaie{grid-template-columns:minmax(0,1fr)} .ps-nota{display:none} #drawer.dr-piese .dacts{overflow-x:auto} #drawer.dr-piese .dacts .seg{flex-wrap:nowrap;flex:none} }
+
+/* dependențe între sarcini (ian. 2027) */
+.gb.gest{background:repeating-linear-gradient(90deg,var(--mut2) 0 7px,transparent 7px 11px);opacity:.75;border-radius:3px}
+.gsag{position:absolute;left:0;top:0;z-index:1;pointer-events:none;overflow:visible} .gsag path{fill:none;stroke:var(--mut);stroke-width:1.4;stroke-linejoin:round;opacity:.75} .gsag path.ok{stroke:var(--gr)}
+.dep-a{color:var(--mut);font-style:italic}
+#depCorp .sabsel{max-height:290px} .f #depCorp :is(.si,label.sgh){display:flex;align-items:center;gap:10px;margin:0;padding:5px 0;cursor:pointer} .f #depCorp label.si{padding-left:25px} .f #depCorp .sg:has(div.sgh) label.si{padding-left:0} #depCorp .sgh{text-transform:none;letter-spacing:0;font-size:13.5px} #depCorp .si span{flex:1;min-width:0;font-weight:500} #depCorp small{margin:0;font-weight:400;color:var(--mut)}
+.dep-z{display:flex;flex-wrap:wrap;gap:8px 22px;margin:10px 0 2px} .f .dep-z label{display:flex;align-items:center;gap:8px;margin:0;font-size:13.5px} .f .dep-z label[hidden]{display:none} .dep-z #depZile{width:64px;text-align:center} .dep-z select.in{width:auto}
+.dep-f h2 small{font-weight:400;font-size:12.5px;color:var(--mut);margin-left:6px;letter-spacing:0;text-transform:none}
+.dep-i{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--mut2);font-style:normal;font-size:11px;line-height:15px;text-align:center;} .dep-f .prow{grid-template-columns:auto minmax(0,1fr) auto;margin:0} .dep-f .zl{margin:0;text-align:right;white-space:nowrap} .dep-i.ok{background:var(--gr);border-color:var(--gr);color:#fff}
+@media print{ .gsag{display:none} }
