@@ -2,7 +2,7 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<meta name="versiune" content="bcb18178a623">
+<meta name="versiune" content="f0b02c208925">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Proiecte HH</title>
@@ -1868,6 +1868,22 @@ body.trage-b{user-select:none;-webkit-user-select:none} body.trage-mv,body.trage
 .dep-i{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--mut2);font-style:normal;font-size:11px;line-height:15px;text-align:center;} .dep-f .prow{grid-template-columns:auto minmax(0,1fr) auto;margin:0} .dep-f .zl{margin:0;text-align:right;white-space:nowrap} .dep-i.ok{background:var(--gr);border-color:var(--gr);color:#fff}
 @media print{ .gsag{display:none} }
 
+/* situația predărilor PAC / PTE în fișa proiectului (ian. 2027) */
+.pred{margin:16px 0 20px}
+.pred-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.pred-c,.pred-x{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:16px 18px;min-width:0}
+.pred-h{display:flex;align-items:center;gap:10px} .pred .pred-h h2{margin:0;padding:0;font-size:16px} .pred-h .sp{flex:1}
+.pred-v{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;margin:8px 0 8px;font-size:14px} .pred-v>.mut{font-size:13px} .pred-c.ok .pred-v b{color:var(--gr)} .pred-v.mut{margin-bottom:0}
+.pred-b{height:6px;border-radius:3px;background:var(--line);overflow:hidden} .pred-b i{display:block;height:100%;background:var(--gr);border-radius:3px}
+.pred-i{margin:8px 0 0;font-size:12.5px;color:var(--mut)} .pred :is(.pred-i.rd,.pred-i .rd){color:var(--rdtx)}
+.pred-l{margin-top:10px} .pred .prow{grid-template-columns:auto minmax(0,1fr) auto;margin:0 -8px;padding:8px}
+.pred .pn small{white-space:normal} .pred .prow .zl{margin:0;text-align:right;white-space:nowrap} .pred .prow .zl small{display:block;font-weight:400;color:var(--mut)} .pred .prow .zl.rd small{color:inherit}
+.pred-g{margin-top:8px} .pred-g summary{cursor:pointer;font-size:13px;color:var(--mut);padding:4px 0}
+.pred-x{margin-top:14px;font-size:13.5px} .pred-x>.mut{margin-left:8px;font-size:12.5px}
+.pred-r{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:8px 0 0} .pred-r small{color:var(--mut)} .pred-a{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.pred-n{font-size:12.5px;margin:10px 2px 0}
+@media (max-width:900px){ .pred-2{grid-template-columns:minmax(0,1fr)} .pred-a{margin-left:0} }
+
 </style>
 </head>
 <body>
@@ -1999,7 +2015,7 @@ function arataEroare() {
 }
 /* versiune nouă: pagina își verifică singură versiunea (meta „versiune”, pusă de build.py) și se reîncarcă
    cât nu e în față și nu are nimic nesalvat; altfel arată un banner — așa nu rămân deschise pagini vechi */
-const VERSIUNE = 'bcb18178a623';
+const VERSIUNE = 'f0b02c208925';
 function reincarcaFaraCache() { location.replace(location.pathname + '?v=' + Date.now()); }
 const poateReincarca = () => !nor.pending && !nor.scrie && !(ui.drawer && ui.drawer.dirty) && (!$('#modal') || $('#modal').hidden);
 async function verificaVersiune() {
@@ -2339,6 +2355,7 @@ function diferente(v, n) {
     for (const k in CT) if (val(o[k]) !== val(t[k])) L.push({ t: `a schimbat ${CT[k]} la sarcina ${cine}: ${k === 'inceput' || k === 'termen' ? fd(o[k]) + ' → ' + fd(t[k]) : val(o[k]) + ' → ' + val(t[k])}`, tip: 't', id });
     if ((o.proiect || '') !== (t.proiect || '')) L.push({ t: `a mutat sarcina „${t.nume}” la ${t.proiect ? 'proiectul „' + numeP(t.proiect) + '”' : 'fără proiect'}`, tip: 't', id });
     if (val(o.proc) !== val(t.proc) && t.stare !== 'Finalizat') L.push({ t: `a schimbat progresul la sarcina ${cine}: ${t.proc === '' || t.proc == null ? 'automat' : t.proc + '%'}`, tip: 't', id });
+    if ((o.pred || '') !== (t.pred || '')) L.push({ t: `a schimbat predarea de care ține sarcina ${cine}: ${PRED_OPT[t.pred] || 'automat'}`, tip: 't', id });
     if ((o.actVal || '') !== (t.actVal || '')) L.push({ t: `a schimbat valabilitatea actului la sarcina ${cine}: ${fd(o.actVal)} → ${fd(t.actVal)}`, tip: 't', id });
     if (JSON.stringify([o.dupa || [], o.dupaZile || '']) !== JSON.stringify([t.dupa || [], t.dupaZile || ''])) L.push({ t: (t.dupa || []).length ? `a pus sarcina ${cine} să înceapă după: ${numeDupa(t, n).join(', ') || 'alte sarcini'}${t.dupaZile !== '' && t.dupaZile != null ? `, cu termen la ${t.dupaZile} zile` : ''}` : `a scos legătura cu alte sarcini la ${cine}`, tip: 't', id });
     if ((o.obs || '') !== (t.obs || '')) L.push({ t: `a modificat observațiile la sarcina ${cine}`, tip: 't', id });
@@ -5174,6 +5191,7 @@ function raportProiectHTML(p, intern) {
       <div><span>Progres</span><b>${c.prog == null ? 'fără sarcini' : `${pct(c.prog)}${c.fin + c.desch ? ` <small>· ${c.fin} din ${c.fin + c.desch} sarcini finalizate</small>` : ''}`}</b></div>
       <div><span>Termen final</span><b>${termenFinal}</b></div><div><span>Următorul termen</span><b>${c.urm ? fmtSc(c.urm) : '—'}</b></div></div>
     ${p.obs ? `<div class="robs"><span>Observații</span>${esc(p.obs)}</div>` : ''}
+    ${intern ? predariHTML(p) : ''}
     ${av.length ? `<h2>Avize și autorizații (${av.filter(obtinut).length} din ${av.length} obținute)</h2>
     <table class="r"><thead><tr><th>Aviz</th><th class="c">Stadiu</th><th class="c">Termen</th><th class="c">Zile</th><th>Observații</th></tr></thead><tbody>
     ${av.map(t => { const z = gata(t) ? null : zileRamase(t); return `<tr data-t="${t.id}"><td class="b">${gata(t) ? '✓' : '○'} ${esc(t.nume)}</td><td class="c"><span class="rs rs-${FLUX.aviz.rs[t.aviz || '']}">${stadiuTxt(t.aviz)}</span></td>
@@ -5636,6 +5654,7 @@ function deschideSarcina(id, implicit) {
       <label>Proiect</label><select class="in" name="proiect">${optiuniProiecte(t.proiect)}</select>
       <div class="r2"><div><label>Categorie</label><select class="in" name="cat">${optiuni(S.liste.categorii, t.cat, '—')}</select></div>
         <div><label>Prioritate</label><select class="in" name="prio">${optiuni(PRIORITATI, t.prio, '—')}</select></div></div>
+      ${campPred(t)}
       <label>Responsabil</label><select class="in" name="resp" data-prev="${esc(t.resp || '')}">${optiuniResp(t.resp || '', t.nume)}</select>
       <div id="blocStare" ${inFlux(t) ? 'hidden' : ''}><label>Stare</label><div class="stseg">${STARI.map(s => `<label><input type="radio" name="stare" value="${s}" ${s === t.stare ? 'checked' : ''}><span class="${CL_STARE[s]}">${s}</span></label>`).join('')}</div></div>
       ${FLUXURI.map(f => `<div id="bloc-${f.k}" class="blocflux" ${flux(t) === f ? '' : 'hidden'}><label>Stadiu ${f === FLUX.aviz ? 'aviz' : 'specialitate'}</label><div class="stseg av">${f.stadii.map(v => `<label><input type="radio" name="${f.k}" value="${v}" ${v === (f.stadii.includes(t[f.k]) ? t[f.k] : f.dinStare[t.stare]) ? 'checked' : ''}><span class="${f.cl[v]}">${stadiuTxt(v)}</span></label>`).join('')}</div>
@@ -5753,7 +5772,7 @@ function salveazaDrawer() {
     const faraDep = t => { for (const k of ['dupa', 'dupaZile', 'dupaSpec', 'pornit']) delete t[k]; };
     const fo = fluxD({ cat: o.cat }, S);
     for (const g of FLUXURI) if (g !== fo) delete o[g.k];
-    const faraGoale = t => { for (const k of ACT_CHEI) if (!t[k]) delete t[k]; };
+    const faraGoale = t => { for (const k of ACT_CHEI) if (!t[k]) delete t[k]; if (!t.pred) delete t.pred; };
     if (fo) o.stare = fo.stare[o[fo.k] || ''];
     modifica(S => {
       if (d.nou) { const t = Object.assign({ id: uid('t') }, o); if (t.stare === 'Finalizat') t.fin = azi(); if (t.prio === 'Suspendat' && (proiectDupaId(t.proiect) || {}).prio === 'Suspendat') t.prioInainte = ''; faraGoale(t); S.sarcini.push(t); }
@@ -6894,6 +6913,76 @@ Object.assign(ACT, {
   psGoleste: async () => { const d = ui.drawer; if (await intreaba('Golești lista de planșe?', '<p>Rămâne un singur rând gol, în care poți lipi un tabel.</p>', [['da', 'Golește', 'danger'], ['nu', 'Renunță']]) !== 'da' || ui.drawer !== d) return; const r = psRand('A .1.1'); d.m[d.tab].planse = [r]; psSchimba(r.id); },
   psSterge: el => { const d = ui.drawer, id = el.closest('tr').dataset.id; d.m[d.tab].planse = d.m[d.tab].planse.filter(x => x.id !== id); psSchimba(); },
   psMuta: el => { const d = ui.drawer, L = d.m[d.tab].planse, tr = el.closest('tr').dataset.id, n = +el.dataset.n, i = L.findIndex(x => x.id === tr); if (!L[i + n]) return; [L[i], L[i + n]] = [L[i + n], L[i]]; psSchimba(); const b = $(`#psRanduri tr[data-id="${tr}"] [data-n="${n}"]`); if (b) b.focus(); }
+});
+
+/* ---------- SITUAȚIA PREDĂRILOR (PAC, PTE) ----------
+   În fișa proiectului: ce mai e de finalizat până la predarea PAC și până la predarea PTE.
+   t.pred = 'PAC' | 'PTE' | 'PAC+PTE' | '-' (nu ține de nicio predare), ales de om. Lipsește = automat, după denumire, categorie și felul sarcinii. */
+const PRED_OPT = { 'PAC': 'PAC', 'PTE': 'PTE', 'PAC+PTE': 'PAC și PTE', '-': 'niciuna' };
+const PRED_RE = [
+  ['PAC', /(^|[^\p{L}\d])(PAC|DTAC|D\.T\.A\.C|P\.A\.C)($|[^\p{L}\d])|documenta[țţt]i[ea]i?\s+tehnic[ăa]\s+pentru\s+autoriz/iu],
+  ['PTE', /(^|[^\p{L}\d])(PTE|PTH|DDE|P\.T\.E|P\.\s?TH)($|[^\p{L}\d])|proiect(ul)?\s+tehnic|detalii\s+de\s+execu/iu]
+];
+const predDinText = s => PRED_RE.filter(([, re]) => re.test(s || '')).map(([k]) => k).join('+');
+function predAuto(t, D = S) {                                    // '' = nu se poate deduce; apare la „De încadrat”
+  const n = predDinText(t.nume); if (n) return n;
+  const f = fluxD(t, D);
+  if ((f === FLUX.aviz || t.actTip) && tipAct(t) === 'AC') return '-';   // autorizația vine după predarea PAC
+  const c = predDinText(t.cat); if (c) return c;
+  if (f === FLUX.aviz) return 'PAC';
+  if (f === FLUX.spec) return /topo|geoteh/i.test(t.nume) ? 'PAC' : 'PAC+PTE';
+  if (/cantit[ăa][țţt]i|deviz/i.test(t.cat || '') || /liste?\s+de\s+cantit/i.test(t.nume || '')) return 'PTE';
+  return '';
+}
+const predT = t => PRED_OPT[t.pred] ? t.pred : predAuto(t);
+const tineDe = (t, k) => predT(t).split('+').includes(k);
+const gataPred = t => eAviz(t) ? t.aviz === 'obținut' : t.stare === 'Finalizat';   // un aviz predat sau depus nu e încă obținut
+function situatiePredare(pid, k) {
+  const L = sarciniProiect(pid).filter(t => tineDe(t, k)), rest = L.filter(t => !gataPred(t));
+  const cu = rest.map(t => ({ t, d: !deschisa(t) ? '' : asteapta(t) ? (estimare(t) || [])[1] || '' : t.termen || '' })).sort((x, y) => (x.d || '9999') < (y.d || '9999') ? -1 : (x.d || '9999') > (y.d || '9999') ? 1 : 0);
+  const a = azi();
+  return { L, rest: cu, gata: L.filter(gataPred), intarz: rest.filter(t => deschisa(t) && t.termen && t.termen < a).length, fara: cu.filter(x => !x.d && deschisa(x.t)).length, ultim: cu.reduce((m, x) => x.d > m ? x.d : m, ''),
+    expirate: L.filter(gataPred).filter(t => (stareAct(t) || {}).exp) };
+}
+const actPred = () => RO ? 'fisaT' : 'predT';   // direct editarea, peste fișă: după salvare rămâi la situație
+function cardPredare(p, k) {
+  const s = situatiePredare(p.id, k), n = s.L.length, g = s.gata.length, r = s.rest.length, a = azi();
+  const ic = ok => `<i class="dep-i ${ok ? 'ok' : ''}">${ok ? '✓' : ''}</i>`;
+  const comun = t => predT(t) === 'PAC+PTE' ? ` · și la ${k === 'PAC' ? 'PTE' : 'PAC'}` : '';
+  const rand = ({ t, d }) => { const ast = asteapta(t), z = !ast && deschisa(t) && t.termen ? dif(a, t.termen) : null;
+    return `<div class="prow" data-act="${actPred()}" data-id="${t.id}">${ic(false)}<div class="pn"><span class="tn">${esc(t.nume)}</span><small>${esc([t.resp || 'fără responsabil', t.cat].filter(Boolean).join(' · '))}${comun(t)}${ast ? ` · așteaptă: ${esc(dupaCe(t))}` : ''}</small></div>
+      <span class="zl ${z != null && z < 0 ? 'rd' : z != null && z <= 7 ? 'am' : ''}">${esc(stareInainte(t))}<small>${d ? (ast ? 'estimat ' : '') + fmtSc(d) + (z != null && z < 0 ? ` · ${nZile(-z)} întârziere` : '') : deschisa(t) ? 'fără termen' : 'de obținut'}</small></span></div>`; };
+  const info = [s.intarz ? `<b class="rd">${s.intarz} ${s.intarz === 1 ? 'întârziată' : 'întârziate'}</b>` : '', s.ultim && s.ultim >= a ? `ultimul termen: ${fmtSc(s.ultim)}` : '', s.fara ? `${s.fara} fără termen` : ''].filter(Boolean).join(' · ');
+  return `<section class="pred-c ${n && !r ? 'ok' : ''}" data-k="${k}"><div class="pred-h"><h2>Predare ${k}</h2><span class="sp"></span>${RO ? '' : `<button class="lnk" data-act="nouTPred" data-p="${p.id}" data-v="${k}">+ Sarcină</button>`}</div>
+    ${!n ? `<p class="pred-v mut">Nicio sarcină pentru ${k} deocamdată.</p>` : `<p class="pred-v"><span>${r ? `Mai ${r === 1 ? 'e <b>o sarcină</b>' : `sunt <b>${nSarc(r)}</b>`} de finalizat` : `<b>Gata de predat</b>: toate sarcinile sunt finalizate`}</span><span class="mut">${g} din ${n} gata</span></p>
+    <div class="pred-b"><i style="width:${Math.round(g / n * 100)}%"></i></div>
+    ${info ? `<p class="pred-i">${info}</p>` : ''}
+    ${s.expirate.map(t => `<p class="pred-i rd">Atenție: „${esc(t.nume)}” a expirat pe ${fmtSc(t.actVal)}.</p>`).join('')}
+    <div class="pred-l">${s.rest.map(rand).join('')}</div>
+    ${g ? `<details class="pred-g" data-k="${k}" ${(ui.predG || {})[k] ? 'open' : ''}><summary>Finalizate (${g})</summary>${s.gata.map(t => `<div class="prow" data-act="${actPred()}" data-id="${t.id}">${ic(true)}<div class="pn"><span class="tn">${esc(t.nume)}</span><small>${esc(t.resp || t.cat || '')}${comun(t)}</small></div><span class="zl">${esc(stareInainte(t))}</span></div>`).join('')}</details>` : ''}`}</section>`;
+}
+const nSarc = n => `${n} ${n === 1 ? 'sarcină' : n % 100 > 0 && n % 100 < 20 ? 'sarcini' : 'de sarcini'}`;
+function predariHTML(p) {
+  if (p.faza === 'Finalizat') return '';
+  const ts = sarciniProiect(p.id); if (!ts.length) return '';
+  const des = ts.filter(t => deschisa(t) && !predT(t)), nu = ts.filter(t => deschisa(t) && predT(t) === '-');
+  return `<div class="pred noprint"><div class="pred-2">${cardPredare(p, 'PAC')}${cardPredare(p, 'PTE')}</div>
+    ${des.length ? `<div class="pred-x"><b>De încadrat (${des.length})</b><span class="mut">Nu știu la ce predare țin sarcinile acestea, deci nu sunt numărate mai sus.</span>
+      ${des.map(t => `<div class="pred-r"><button class="lnk" data-act="${actPred()}" data-id="${t.id}">${esc(t.nume)}</button><small>${esc(t.cat || 'fără categorie')}</small>${RO ? '' : `<span class="pred-a">${Object.entries(PRED_OPT).map(([v, e]) => `<button class="btn sm" data-act="predPune" data-id="${t.id}" data-v="${v}">${e === 'niciuna' ? 'Niciuna' : e}</button>`).join('')}</span>`}</div>`).join('')}</div>` : ''}
+    ${nu.length ? `<p class="pred-n mut">Nu țin de nicio predare: ${nu.map(t => `<button class="lnk" data-act="${actPred()}" data-id="${t.id}">${esc(t.nume)}</button>`).join(', ')}</p>` : ''}</div>`;
+}
+/* formularul sarcinii */
+const predAutoTxt = t => { const v = predAuto(t); return 'Automat: ' + (v ? PRED_OPT[v] : 'de încadrat'); };
+const campPred = t => `<label>Contează la predarea</label><select class="in" name="pred"><option value="">${predAutoTxt(t)}</option>${Object.entries(PRED_OPT).map(([v, e]) => `<option value="${v}" ${t.pred === v ? 'selected' : ''}>${e}</option>`).join('')}</select>`;
+document.addEventListener('change', e => {
+  if (!['cat', 'nume', 'actTip'].includes(e.target.name) || !e.target.closest('#drawer')) return;
+  const f = $('#frm').elements; if (f.pred) f.pred.options[0].textContent = predAutoTxt({ nume: f.nume.value, cat: f.cat.value, actTip: f.actNr.value || f.actEmis.value || f.actVal.value ? f.actTip.value : '' });
+});
+document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('.pred-g')) { ui.predG = ui.predG || {}; ui.predG[e.target.dataset.k] = e.target.open; } }, true);
+Object.assign(ACT, {
+  predT: el => deschideSarcina(el.dataset.id),
+  nouTPred: el => deschideSarcina(null, { proiect: el.dataset.p, pred: el.dataset.v }),
+  predPune: el => { const { id, v } = el.dataset; modifica(S => { const t = S.sarcini.find(x => x.id === id); if (t) t.pred = v; }); }
 });
 
 </script>

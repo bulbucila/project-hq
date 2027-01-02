@@ -47,6 +47,12 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 - Un aviz e gata la „obținut” (nu la „predat” sau „depus”), o specialitate când e primită („de verificat”) sau, la alegere, finalizată. Dacă una se redeschide și sarcina e încă neîncepută, așteaptă din nou.
 - Date: `dupa` (id-uri, `*aviz`, `*spec`), `dupaZile`, `dupaSpec`, `pornit`; pe aviz `obtLa`, pe specialitate `primLa`. Regulile sunt în `legaDependente` (app.js), rulate la fiecare modificare și după îmbinarea salvărilor.
 
+## Situația predărilor (PAC, PTE)
+- Fișa proiectului arată separat ce mai e de finalizat până la predarea PAC și până la predarea PTE, cu responsabil, stadiu, termen și întârzieri. Nu apare la proiectele finalizate și nici în Raport PDF.
+- Încadrarea e automată (`predAuto` din `sursa/src/predari.js`), în ordinea: PAC / PTE în denumire, categoria, apoi avizele și studiile topo / geo la PAC, celelalte specialități la ambele, cantitățile și devizele la PTE. Autorizația de construire nu ține de nicio predare. Ce nu se poate deduce apare la „De încadrat”.
+- Alegerea de mână („Contează la predarea” din formularul sarcinii) stă în `pred`: `PAC`, `PTE`, `PAC+PTE` sau `-`. Fără `pred`, rămâne automat.
+- Un aviz e gata la „obținut”, nu la „predat” sau „depus”; restul sarcinilor, când sunt finalizate.
+
 ## Ce așteptăm (pe oameni)
 Pagina se deschide din Sarcini sau din cardul „Responsabili” de pe Panou. Arată sarcinile deschise grupate pe om, separat „Din afara biroului” și „Birou”, cu cele fără responsabil sus. Sarcinile suspendate sau de la proiecte închise nu apar.
 

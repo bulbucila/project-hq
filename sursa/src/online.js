@@ -356,6 +356,7 @@ function diferente(v, n) {
     for (const k in CT) if (val(o[k]) !== val(t[k])) L.push({ t: `a schimbat ${CT[k]} la sarcina ${cine}: ${k === 'inceput' || k === 'termen' ? fd(o[k]) + ' → ' + fd(t[k]) : val(o[k]) + ' → ' + val(t[k])}`, tip: 't', id });
     if ((o.proiect || '') !== (t.proiect || '')) L.push({ t: `a mutat sarcina „${t.nume}” la ${t.proiect ? 'proiectul „' + numeP(t.proiect) + '”' : 'fără proiect'}`, tip: 't', id });
     if (val(o.proc) !== val(t.proc) && t.stare !== 'Finalizat') L.push({ t: `a schimbat progresul la sarcina ${cine}: ${t.proc === '' || t.proc == null ? 'automat' : t.proc + '%'}`, tip: 't', id });
+    if ((o.pred || '') !== (t.pred || '')) L.push({ t: `a schimbat predarea de care ține sarcina ${cine}: ${PRED_OPT[t.pred] || 'automat'}`, tip: 't', id });
     if ((o.actVal || '') !== (t.actVal || '')) L.push({ t: `a schimbat valabilitatea actului la sarcina ${cine}: ${fd(o.actVal)} → ${fd(t.actVal)}`, tip: 't', id });
     if (JSON.stringify([o.dupa || [], o.dupaZile || '']) !== JSON.stringify([t.dupa || [], t.dupaZile || ''])) L.push({ t: (t.dupa || []).length ? `a pus sarcina ${cine} să înceapă după: ${numeDupa(t, n).join(', ') || 'alte sarcini'}${t.dupaZile !== '' && t.dupaZile != null ? `, cu termen la ${t.dupaZile} zile` : ''}` : `a scos legătura cu alte sarcini la ${cine}`, tip: 't', id });
     if ((o.obs || '') !== (t.obs || '')) L.push({ t: `a modificat observațiile la sarcina ${cine}`, tip: 't', id });
