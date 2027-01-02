@@ -29,9 +29,9 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 - Fișierul `.cmd` trebuie să rămână ASCII, cu rânduri CRLF (`.gitattributes`).
 ## Piese scrise (Word)
 
-- **Piese scrise** din fișa proiectului face foaia de capăt, borderoul PAC și borderoul PTE ca fișiere Word, după modelele biroului. Numărul, denumirea, amplasamentul și beneficiarul vin din proiect și din Registru; ce se schimbă sau se adaugă acolo (adresa beneficiarului, planșele) stă în `p.piese`. Codul: `sursa/src/piese.js`.
+- **Piese scrise** din fișa proiectului face foaia de capăt, borderoul PAC și borderoul PTE ca fișiere Word, după modelele biroului. Numărul, denumirea, amplasamentul și beneficiarul vin din proiect și din Registru; adresa beneficiarului, din câmpul `benefAdr` al proiectului sau, dacă e gol, al înregistrării din Registru; restul (planșele, ce se schimbă acolo) stă în `p.piese`. Codul: `sursa/src/piese.js`.
 - Modelele sunt în `piese/*.docx`, cu semne `{{DENUMIRE}}`, `{{NR}}`, `{{PLANSA}}`… în locul datelor. Se pot modifica în Word, cât timp semnele rămân întregi. Depozitul e public: în modele nu se pun date ale clienților.
-- Imaginea de pe foaia de capăt rămâne doar în browserul calculatorului pe care a fost aleasă.
+- Imaginea de pe foaia de capăt (fișierul și decupajul ales) rămâne doar în browserul calculatorului pe care a fost aleasă.
 
 ## Termene în calendar
 
