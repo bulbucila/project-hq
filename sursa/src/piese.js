@@ -206,7 +206,7 @@ function psFoaieXml(x, m) {
   let id = 100, r = '';
   for (let i = 1; i <= n; i++) {                              // câte o foaie pe exemplar, în același fișier
     let f = psPune(foaie1, { EXEMPLAR: `${i} din ${n}` });
-    if (i > 1) f = f.replace('<w:pPr>', '<w:pPr><w:pageBreakBefore/>').replace(/(<wp:docPr id=")\d+"/g, () => `$1${++id}"`).replace(/(o:spid="_x0000_s)(\d+)"/g, (t, q, k) => `${q}${+k + 100 * (i - 1)}"`);
+    if (i > 1) f = f.replace('<w:pPr>', '<w:pPr><w:pageBreakBefore/>').replace(/(<wp:docPr id=")\d+"/g, (t, q) => `${q}${++id}"`).replace(/(o:spid="_x0000_s)(\d+)"/g, (t, q, k) => `${q}${+k + 100 * (i - 1)}"`);
     r += f;
   }
   return x.slice(0, a) + r + x.slice(z);
@@ -225,6 +225,7 @@ async function psDocument(tab, m, img) {
     else if (/^word\/header\d\.xml$/.test(f.name)) f.data = psPune(dec.decode(f.data), { NR: m.nr.trim(), BENEFICIAR: m.benef.trim() });
     else if (tab === 'foaie' && img && f.name === 'word/media/image2.jpeg') f.data = new Uint8Array(await img.arrayBuffer());
   }
+  for (const f of F) if (typeof f.data === 'string' && new DOMParser().parseFromString(f.data, 'application/xml').getElementsByTagName('parsererror').length) throw new Error('documentul ieșit nu e valid (' + f.name + ')');   // Word refuză un fișier cu XML greșit
   return zip(F, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
 }
 async function psWord() {
