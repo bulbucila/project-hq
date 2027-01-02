@@ -5,7 +5,7 @@ shell = (src / "shell.html").read_text(encoding="utf-8")
 css = (src / "app.css").read_text(encoding="utf-8")
 import sys; sys.path.insert(0, str(root / "comun"))
 import comun   # fonturile, temele, meniul și butonul principal, aceleași ca în antemăsurători
-js = (src / "online.js").read_text(encoding="utf-8") + "\n" + (src / "app.js").read_text(encoding="utf-8") + "\n" + (src / "piese.js").read_text(encoding="utf-8")
+js = (src / "online.js").read_text(encoding="utf-8") + "\n" + (src / "app.js").read_text(encoding="utf-8") + "\n" + (src / "piese.js").read_text(encoding="utf-8") + "\n" + (src / "predari.js").read_text(encoding="utf-8")
 esc = lambda t: t.replace("</", "<\\/")
 SDK = "12.16.0"
 

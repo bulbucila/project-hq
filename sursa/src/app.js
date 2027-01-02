@@ -1999,6 +1999,7 @@ function raportProiectHTML(p, intern) {
       <div><span>Progres</span><b>${c.prog == null ? 'fără sarcini' : `${pct(c.prog)}${c.fin + c.desch ? ` <small>· ${c.fin} din ${c.fin + c.desch} sarcini finalizate</small>` : ''}`}</b></div>
       <div><span>Termen final</span><b>${termenFinal}</b></div><div><span>Următorul termen</span><b>${c.urm ? fmtSc(c.urm) : '—'}</b></div></div>
     ${p.obs ? `<div class="robs"><span>Observații</span>${esc(p.obs)}</div>` : ''}
+    ${intern ? predariHTML(p) : ''}
     ${av.length ? `<h2>Avize și autorizații (${av.filter(obtinut).length} din ${av.length} obținute)</h2>
     <table class="r"><thead><tr><th>Aviz</th><th class="c">Stadiu</th><th class="c">Termen</th><th class="c">Zile</th><th>Observații</th></tr></thead><tbody>
     ${av.map(t => { const z = gata(t) ? null : zileRamase(t); return `<tr data-t="${t.id}"><td class="b">${gata(t) ? '✓' : '○'} ${esc(t.nume)}</td><td class="c"><span class="rs rs-${FLUX.aviz.rs[t.aviz || '']}">${stadiuTxt(t.aviz)}</span></td>
@@ -2461,6 +2462,7 @@ function deschideSarcina(id, implicit) {
       <label>Proiect</label><select class="in" name="proiect">${optiuniProiecte(t.proiect)}</select>
       <div class="r2"><div><label>Categorie</label><select class="in" name="cat">${optiuni(S.liste.categorii, t.cat, '—')}</select></div>
         <div><label>Prioritate</label><select class="in" name="prio">${optiuni(PRIORITATI, t.prio, '—')}</select></div></div>
+      ${campPred(t)}
       <label>Responsabil</label><select class="in" name="resp" data-prev="${esc(t.resp || '')}">${optiuniResp(t.resp || '', t.nume)}</select>
       <div id="blocStare" ${inFlux(t) ? 'hidden' : ''}><label>Stare</label><div class="stseg">${STARI.map(s => `<label><input type="radio" name="stare" value="${s}" ${s === t.stare ? 'checked' : ''}><span class="${CL_STARE[s]}">${s}</span></label>`).join('')}</div></div>
       ${FLUXURI.map(f => `<div id="bloc-${f.k}" class="blocflux" ${flux(t) === f ? '' : 'hidden'}><label>Stadiu ${f === FLUX.aviz ? 'aviz' : 'specialitate'}</label><div class="stseg av">${f.stadii.map(v => `<label><input type="radio" name="${f.k}" value="${v}" ${v === (f.stadii.includes(t[f.k]) ? t[f.k] : f.dinStare[t.stare]) ? 'checked' : ''}><span class="${f.cl[v]}">${stadiuTxt(v)}</span></label>`).join('')}</div>
@@ -2578,7 +2580,7 @@ function salveazaDrawer() {
     const faraDep = t => { for (const k of ['dupa', 'dupaZile', 'dupaSpec', 'pornit']) delete t[k]; };
     const fo = fluxD({ cat: o.cat }, S);
     for (const g of FLUXURI) if (g !== fo) delete o[g.k];
-    const faraGoale = t => { for (const k of ACT_CHEI) if (!t[k]) delete t[k]; };
+    const faraGoale = t => { for (const k of ACT_CHEI) if (!t[k]) delete t[k]; if (!t.pred) delete t.pred; };
     if (fo) o.stare = fo.stare[o[fo.k] || ''];
     modifica(S => {
       if (d.nou) { const t = Object.assign({ id: uid('t') }, o); if (t.stare === 'Finalizat') t.fin = azi(); if (t.prio === 'Suspendat' && (proiectDupaId(t.proiect) || {}).prio === 'Suspendat') t.prioInainte = ''; faraGoale(t); S.sarcini.push(t); }
