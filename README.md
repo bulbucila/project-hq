@@ -35,6 +35,13 @@ Aplicația web (fostă Project HQ) pentru proiectele și sarcinile HH Architects
 
 - În formularul sarcinii, blocul **Act emis și valabilitate**: felul actului, numărul, „Emis la”, „Valabil până la” (câmpurile `actTip`, `actNr`, `actEmis`, `actVal`; `actGata` = nu se mai urmărește). La avize e deschis, la restul sarcinilor e pliat. Nu apare în copiile colaboratorilor.
 - **Panou → Acte care expiră** arată actele cu 60 de zile înainte de limită și pe cele expirate. „+ Act” adaugă direct un act deja obținut. La CU, limita e ultima zi în care se cere prelungirea: 15 zile lucrătoare înainte de expirare (Legea 169/2026, art. 257 alin. 16), cu sărbătorile legale. La proiectele finalizate se urmăresc doar autorizațiile de construire.
+## Ce așteptăm (pe oameni)
+Pagina se deschide din Sarcini sau din cardul „Responsabili” de pe Panou. Arată sarcinile deschise grupate pe om, separat „Din afara biroului” și „Birou”, cu cele fără responsabil sus. Sarcinile suspendate sau de la proiecte închise nu apar.
+
+- Grupul fiecărui om se alege în Liste și setări. Fără alegere, cine are cont în aplicație e din birou, restul din afară.
+- „WhatsApp” deschide un mesaj gata scris, cu toate sarcinile omului pe proiecte; îl trimiți tu din WhatsApp.
+- Datele stau în `setari.oameni[nume]`: `grup` (`birou` / `extern`), `tel`, `scris` (ultima zi în care s-a deschis WhatsApp). Se mută la redenumire și se curăță când numele nu mai e folosit.
+
 ## Fără internet
 
 - `sw.js` (în rădăcină) păstrează pagina și Firebase SDK pe calculator: pagina se ia întâi de pe internet, iar fără internet din copie. Firestore are copia locală pornită (`enablePersistence`), așa că aplicația pornește și fără internet, cu datele de la ultima conectare.
