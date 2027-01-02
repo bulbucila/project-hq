@@ -1676,6 +1676,7 @@ function deschideIntrare(id, reg) {
       <label>Denumire proiect</label><textarea class="in" name="denumire" rows="2">${esc(e.denumire)}</textarea>
       <div class="r2"><div><label>Beneficiar</label><input class="in" name="benef" value="${esc(e.benef)}"></div>
         <div><label>${ad ? 'Localitate' : 'Amplasament'}</label><input class="in" name="ampl" value="${esc(e.ampl)}"></div></div>
+      <label>Adresa beneficiarului</label><textarea class="in" name="benefAdr" rows="2" placeholder="str. …, nr. …,&#10;mun. Suceava, jud. Suceava">${esc(e.benefAdr || '')}</textarea>
       <div class="r2">${ad ? '' : `<div><label>Fază</label><input class="in" name="faza" value="${esc(e.faza)}" list="dlFaze"></div>`}
         <div><label>Observații / stare</label><input class="in" name="obs" value="${esc(e.obs)}" list="dlObs"></div></div>
       ${ad ? `<div class="r3"><div><label>Dovadă OAR</label><input class="in" name="oar" value="${esc(e.oar)}"></div><div><label>Nr. P.V.</label><input class="in" name="pv" value="${esc(e.pv)}"></div>
@@ -2348,6 +2349,8 @@ function deschideProiect(id) {
       <label>Proiect</label><input class="in" name="nume" value="${esc(p.nume)}" placeholder="ex. Locuință Popescu – Suceava">
       <div class="r2"><div><label>Beneficiar</label><input class="in" name="benef" value="${esc(p.benef)}"></div>
         <div><label>Telefon WhatsApp</label><input class="in" name="tel" value="${esc(p.tel)}" placeholder="ex. 0745 123 456"></div></div>
+      <label>Adresa beneficiarului</label><textarea class="in" name="benefAdr" rows="2" placeholder="str. …, nr. …,&#10;mun. Suceava, jud. Suceava">${esc(id ? adresaBenef(p) : '')}</textarea>
+      <p class="hint">Apare pe foaia de capăt. Dacă e scrisă în Registru, se preia de acolo.</p>
       <div class="r2"><div><label>Fază</label><select class="in" name="faza" title="„Finalizat” închide proiectul și toate sarcinile lui">${optiuni(S.liste.faze, p.faza, '—')}</select></div>
         <div><label>Prioritate</label><select class="in" name="prio">${optiuni(PRIORITATI, p.prio, '—')}</select></div></div>
       <p class="hint">Faza „Finalizat” închide proiectul și finalizează toate sarcinile lui.</p>
@@ -2556,7 +2559,7 @@ function salveazaDrawer() {
     const cd = parseData(o.ctrData); if (cd === null) { f.elements.ctrData.classList.add('bad'); return toast('Data contractului nu e validă.', 'err'); }
     const ei = d.nou ? { contract: '' } : intrareDupaId(d.id) || { contract: '' }, cv = contractParti(ei);
     o.contract = cv.nr === o.ctrNr && cv.data === cd ? ei.contract : contractText(o.ctrNr, cd);   // neschimbat: rămâne textul original
-    delete o.ctrNr; delete o.ctrData;
+    delete o.ctrNr; delete o.ctrData; if (!o.benefAdr && ei.benefAdr == null) delete o.benefAdr;
     if (salveazaIntrare(d, o)) inchideDrawer(true);
     return;
   }
@@ -2567,7 +2570,7 @@ function salveazaDrawer() {
     const nid = d.nou ? uid('p') : d.id;
     let nSusp = 0;
     if (!d.nou && o.faza === 'Finalizat') finalizareCeruta.add(d.id);           // salvat cu „Finalizat”: închide și sarcinile rămase deschise
-    modifica(S => { if (d.nou) S.proiecte.push(Object.assign({ id: nid }, o)); else { const p = S.proiecte.find(x => x.id === d.id), v = p.prio; Object.assign(p, o); nSusp = propagaSuspendare(S, p, v); } });
+    modifica(S => { if (d.nou) S.proiecte.push(Object.assign({ id: nid }, o)); else { const p = S.proiecte.find(x => x.id === d.id), v = p.prio, adr = o.benefAdr; delete o.benefAdr; Object.assign(p, o); puneAdresaBenef(p, adr); nSusp = propagaSuspendare(S, p, v); } });
     anuntaSuspendare(proiectDupaId(d.nou ? nid : d.id), nSusp);
     toast(d.nou ? 'Proiect adăugat' : 'Proiect salvat');
     if (d.nou && cuSablon) setTimeout(() => alegeDinSablon(nid), 0);

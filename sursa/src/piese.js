@@ -4,7 +4,8 @@
    Ce se completează aici stă în p.piese; un câmp egal cu valoarea din proiect / registru nu se salvează, ca să urmeze schimbările de acolo.
    ===================================================================== */
 const PS_FILE = { foaie: 'Foaie de capăt', pac: 'Borderou PAC', pte: 'Borderou PTE' };
-const PS_FAZE = ['P.A.C. – Proiect pentru autorizarea construirii', 'P.T.E. – Proiect Tehnic'];
+const PS_FAZE = ['P.T.E. – Proiect tehnic de execuție', 'P.A.C. – Proiect pentru Autorizarea Construirii', 'P.U.Z. – Plan Urbanistic Zonal', 'P.U.D. – Plan Urbanistic de Detaliu'];
+const psFaza = f => { const k = String(f || '').replace(/[\s.]/g, '').toUpperCase(); return PS_FAZE.find(x => k.startsWith(x.slice(0, 6).replace(/\./g, ''))); };   // „P.T.E. – Proiect Tehnic”, „PTE” → varianta din listă
 const PS_IMG = [1399, 787];                                  // dimensiunea imaginii din model (cadrul foii de capăt)
 const PS_SCRISE = {
   pac: ['Foaie de capăt', 'Borderou', 'Deviz general', 'Lista și semnăturile proiectanților', 'Memoriu tehnic general'],
@@ -22,22 +23,32 @@ const psGrupa = t => ({ id: uid('b'), g: 1, t: t || '' });
 const psPornire = tip => PS_PLANSE.flatMap(([g, l], i) => [psGrupa((tip === 'pte' ? (i + 1) + ' - ' : '') + g), ...l.map(([t, s], j) => psRand(`A .${i + 1}.${j + 1}`, t, '', s))]);
 const psScara = s => String(s || '').trim().replace(/^1\s*:\s*(\d+)$/, '1 : $1');
 
+/* adresa beneficiarului: a proiectului (benefAdr) sau, dacă nu are, cea din Registru */
+const intrareProiect = p => S.registre.intrari.filter(x => proiectLegat(x) === p).sort((a, b) => (a.data || '') < (b.data || '') ? 1 : -1)[0];   // cea mai recentă, ca la antemăsurători
+const adresaReg = p => (intrareProiect(p) || {}).benefAdr || '';
+const adresaBenef = p => p.benefAdr || (p.piese || {}).adr || adresaReg(p);   // piese.adr: scrisă înainte de câmpul din proiect
+function puneAdresaBenef(p, v) {                             // aceeași cu cea din Registru: nu se ține de două ori, ca să urmeze schimbările de acolo
+  if (v === adresaReg(p)) v = '';
+  if (v) p.benefAdr = v; else delete p.benefAdr;
+  if (p.piese && p.piese.adr != null) { p.piese = Object.assign({}, p.piese); delete p.piese.adr; }
+}
 /* valorile din proiect și din registru */
 function psImplicit(p) {
-  const e = S.registre.intrari.find(x => proiectLegat(x) === p), an = ((e && anDin(e)) || (p.inceput || '').slice(0, 4) || azi().slice(0, 4));
+  const e = intrareProiect(p), an = ((e && anDin(e)) || (p.inceput || '').slice(0, 4) || azi().slice(0, 4));
   const nr = String(p.cod || '').replace(/^(HH|IP|AD)\s*/i, '').trim();
-  return { nr: nr ? nr + ' / ' + an : '', den: (e && e.denumire) || p.nume, ampl: (e && e.ampl) || p.loc, benef: p.benef || (e && e.benef) || '', adr: '', intocmit: 'arh. Ciprian HISON', ex: '3',
-    faza: PS_FAZE[/p\.?\s*t\.?\s*(h|e)|tehnic/i.test(p.faza) ? 1 : 0] };
+  return { nr: nr ? nr + ' / ' + an : '', den: (e && e.denumire) || p.nume, ampl: (e && e.ampl) || p.loc, benef: p.benef || (e && e.benef) || '', adr: adresaBenef(p), intocmit: 'arh. Ciprian HISON', ex: '3',
+    faza: psFaza(p.faza) || PS_FAZE[/p\.?\s*t\.?\s*h|tehnic/i.test(p.faza) ? 0 : 1] };
 }
 const PS_CAMPURI = ['nr', 'den', 'ampl', 'benef', 'adr', 'intocmit', 'ex', 'faza'];
 function deschidePiese(id) {
   const p = proiectDupaId(id); if (RO || !p) return;
   const o = p.piese || {}, d = psImplicit(p), m = {};
   for (const k of PS_CAMPURI) m[k] = o[k] != null ? o[k] : d[k];
+  m.faza = psFaza(m.faza) || m.faza; m.adr = d.adr;
   for (const t of ['pac', 'pte']) m[t] = o[t] ? { scrise: o[t].scrise || '', planse: (o[t].planse || []).map(x => Object.assign({}, x)) } : { scrise: PS_SCRISE[t].join('\n'), planse: psPornire(t), nou: true };
   ui.drawer = { tip: 'piese', id, dirty: false, tab: 'foaie', m, img: null };
   psDeseneaza();
-  idbGet('piese-img:' + id).then(b => { if (b && ui.drawer && ui.drawer.tip === 'piese' && ui.drawer.id === id && !ui.drawer.img) { ui.drawer.img = b; psArataImg(); } }).catch(() => {});
+  idbGet('piese-img:' + id).then(b => { if (b && ui.drawer && ui.drawer.tip === 'piese' && ui.drawer.id === id && !ui.drawer.img) return psPuneImg(ui.drawer, b instanceof Blob ? { b } : b); }).catch(() => {});
 }
 function psDeseneaza() {
   const d = ui.drawer, m = d.m, p = proiectDupaId(d.id), dirty = d.dirty, tab = d.tab;
@@ -46,12 +57,13 @@ function psDeseneaza() {
       <div class="r2"><div>${camp('nr', 'Nr. proiect / an')}</div><div><label for="ps-ex">Exemplare</label><input class="in" id="ps-ex" name="ex" type="number" min="1" max="20" value="${esc(m.ex)}"></div></div>
       <label for="ps-den">Denumirea lucrării</label><textarea class="in" id="ps-den" name="den" rows="4">${esc(m.den)}</textarea><p class="hint">Pe foaie apare cu majuscule.</p>
       ${camp('ampl', 'Amplasament')}
-      ${camp('faza', 'Faza', 'list="psFaze"')}<datalist id="psFaze">${PS_FAZE.map(x => `<option value="${x}">`).join('')}</datalist>
+      <label for="ps-faza">Faza</label><select class="in" id="ps-faza" name="faza">${[...new Set([...PS_FAZE, m.faza].filter(Boolean))].map(x => `<option ${x === m.faza ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
       ${camp('benef', 'Beneficiar')}
-      <label for="ps-adr">Adresa beneficiarului</label><textarea class="in" id="ps-adr" name="adr" rows="2" placeholder="str. …, nr. …,&#10;mun. Suceava, jud. Suceava">${esc(m.adr)}</textarea></div>
+      <label for="ps-adr">Adresa beneficiarului</label><textarea class="in" id="ps-adr" name="adr" rows="2" placeholder="str. …, nr. …,&#10;mun. Suceava, jud. Suceava">${esc(m.adr)}</textarea><p class="hint">Se ia din datele proiectului sau din Registru; ce scrii aici se salvează în datele proiectului.</p></div>
     <div><label>Imaginea proiectului</label><div class="ps-img" id="psImg"></div>
-      <div class="ps-b"><button type="button" class="btn sm" data-act="psImg">Alege imaginea…</button><button type="button" class="btn sm ghost" data-act="psFaraImg">Scoate</button></div>
-      <p class="hint">Se decupează pe mijloc, la forma cadrului din model. Rămâne doar pe acest calculator. Fără imagine apare un cadru gri, pe care îl schimbi în Word: clic dreapta, „Schimbare imagine”.</p></div></div>`;
+      <label class="ps-zoom" id="psZoomW" hidden><span>Mărire</span><input type="range" id="psZoom" min="1" max="4" step="0.01" aria-label="Mărirea imaginii"></label>
+      <div class="ps-b"><button type="button" class="btn sm" data-act="psImg">Alege imaginea…</button><button type="button" class="btn sm ghost" data-act="psCentru" id="psCentru" hidden>Centrează</button><button type="button" class="btn sm ghost" data-act="psFaraImg">Scoate</button></div>
+      <p class="hint">Cadrul arată exact ce apare pe copertă: trage imaginea ca s-o muți și mărește-o din cursor sau cu rotița. Rămâne doar pe acest calculator. Fără imagine apare un cadru gri, pe care îl schimbi în Word: clic dreapta, „Schimbare imagine”.</p></div></div>`;
   const bord = () => `<div class="r3"><div>${camp('nr', 'Nr. proiect / an')}</div><div>${camp('benef', 'Beneficiar')}</div><div>${camp('intocmit', 'Întocmit')}</div></div>
       <label for="ps-scrise">Piese scrise, câte una pe rând</label><textarea class="in" id="ps-scrise" name="scrise" rows="${Math.min(12, m[tab].scrise.split('\n').length + 1)}">${esc(m[tab].scrise)}</textarea>
       <div class="ps-h"><h3>Piese desenate</h3><span class="mut" id="psN"></span><span class="sp"></span>${psSurse()}
@@ -84,10 +96,48 @@ function psDeseneaza() {
   });
   if (tab === 'foaie') psArataImg(); else psRanduri();
 }
+/* imaginea: { b: fișierul, w, h, x, y: centrul decupajului (0–1), z: mărirea peste umplerea cadrului } */
+function psTaietura(g) {                                      // partea vizibilă, ca fracții din imagine
+  const k = Math.max(PS_IMG[0] / g.w, PS_IMG[1] / g.h) * g.z, vw = PS_IMG[0] / (g.w * k), vh = PS_IMG[1] / (g.h * k);
+  g.x = Math.max(vw / 2, Math.min(1 - vw / 2, g.x)); g.y = Math.max(vh / 2, Math.min(1 - vh / 2, g.y));
+  return { vw, vh, l: g.x - vw / 2, t: g.y - vh / 2 };
+}
+async function psPuneImg(d, o) {
+  const b = await createImageBitmap(o.b), g = Object.assign({ x: .5, y: .5, z: 1 }, o, { w: b.width, h: b.height }); b.close();
+  d.img = g; if (ui.drawer === d) psArataImg(); return g;
+}
+const psTineImg = d => idbSet('piese-img:' + d.id, d.img && { b: d.img.b, x: d.img.x, y: d.img.y, z: d.img.z }).catch(() => {});
+function psAseaza() {
+  const g = ui.drawer.img, i = $('#psImg img'); if (!g || !i) return;
+  const t = psTaietura(g), pc = v => (v * 100).toFixed(3) + '%';
+  Object.assign(i.style, { width: pc(1 / t.vw), height: pc(1 / t.vh), left: pc(-t.l / t.vw), top: pc(-t.t / t.vh) }); $('#psZoom').value = g.z;
+}
 function psArataImg() {
-  const c = $('#psImg'), d = ui.drawer; if (!c) return;
-  if (!d.img) { c.innerHTML = '<span class="mut">nicio imagine aleasă</span>'; return; }
-  const u = URL.createObjectURL(d.img), i = new Image(); i.alt = 'Imaginea proiectului'; i.onload = i.onerror = () => URL.revokeObjectURL(u); i.src = u; c.replaceChildren(i);
+  const c = $('#psImg'), d = ui.drawer, g = d.img; if (!c) return;
+  $('#psZoomW').hidden = $('#psCentru').hidden = !g; c.classList.toggle('cu', !!g); c.onpointerdown = c.onwheel = c.onkeydown = null;
+  if (!g) { c.removeAttribute('tabindex'); c.innerHTML = '<span class="mut">nicio imagine aleasă</span>'; return; }
+  const u = URL.createObjectURL(g.b), i = new Image(); i.alt = 'Imaginea proiectului'; i.draggable = false; i.onload = i.onerror = () => URL.revokeObjectURL(u); i.src = u; c.replaceChildren(i);
+  c.tabIndex = 0; c.title = 'Trage ca să muți imaginea'; psAseaza();
+  const muta = (dx, dy) => { const t = psTaietura(g); g.x -= dx * t.vw; g.y -= dy * t.vh; psAseaza(); };   // dx, dy: fracții din cadru
+  const zoom = z => { g.z = Math.max(1, Math.min(4, z)); psAseaza(); };
+  c.onpointerdown = e => {
+    if (e.button) return; e.preventDefault(); c.focus({ preventScroll: true }); c.setPointerCapture(e.pointerId); let X = e.clientX, Y = e.clientY;
+    c.onpointermove = m => { muta((m.clientX - X) / c.clientWidth, (m.clientY - Y) / c.clientHeight); X = m.clientX; Y = m.clientY; };
+    c.onpointerup = c.onpointercancel = () => { c.onpointermove = c.onpointerup = c.onpointercancel = null; psTineImg(d); };
+  };
+  c.onwheel = e => { e.preventDefault(); zoom(g.z * Math.exp(-e.deltaY * (e.deltaMode ? .03 : .001))); clearTimeout(c.tine); c.tine = setTimeout(() => psTineImg(d), 400); };
+  c.onkeydown = e => {
+    const s = { ArrowLeft: [.02, 0], ArrowRight: [-.02, 0], ArrowUp: [0, .02], ArrowDown: [0, -.02] }[e.key];
+    if (s) muta(...s); else if (e.key === '+' || e.key === '=') zoom(g.z * 1.1); else if (e.key === '-') zoom(g.z / 1.1); else return;
+    e.preventDefault(); psTineImg(d);
+  };
+  const r = $('#psZoom'); r.oninput = e => { e.stopPropagation(); zoom(+r.value); }; r.onchange = () => psTineImg(d);   // nu e un câmp al proiectului
+}
+async function psDecupeaza(g) {                              // decupajul ales, la dimensiunea imaginii din model
+  const b = await createImageBitmap(g.b), t = psTaietura(g), [W, H] = PS_IMG, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = 'high';
+  x.drawImage(b, t.l * g.w, t.t * g.h, t.vw * g.w, t.vh * g.h, 0, 0, W, H); b.close();
+  return new Promise(r => c.toBlob(r, 'image/jpeg', .9));
 }
 
 /* ---------- planșele ---------- */
@@ -165,10 +215,10 @@ async function psCopiaza(el) {
 /* ---------- salvare ---------- */
 function psSalveaza(tacut) {
   const d = ui.drawer, p = proiectDupaId(d.id); if (!p) { toast('Proiectul nu mai există.', 'err'); return false; }
-  const im = psImplicit(p), o = {};
-  for (const k of PS_CAMPURI) { const v = String(d.m[k]).trim(); if (v !== String(im[k]).trim()) o[k] = v; }
+  const im = psImplicit(p), o = {}, adr = d.m.adr.trim();
+  for (const k of PS_CAMPURI) if (k !== 'adr') { const v = String(d.m[k]).trim(); if (v !== String(im[k]).trim()) o[k] = v; }
   for (const t of ['pac', 'pte']) if (!d.m[t].nou) o[t] = { scrise: d.m[t].scrise, planse: d.m[t].planse.map(x => Object.assign({}, x)) };
-  if (JSON.stringify(o) !== JSON.stringify(p.piese || {})) modifica(S => { const x = S.proiecte.find(y => y.id === d.id); if (Object.keys(o).length) x.piese = o; else delete x.piese; });
+  if (JSON.stringify(o) !== JSON.stringify(p.piese || {}) || adr !== im.adr.trim()) modifica(S => { const x = S.proiecte.find(y => y.id === d.id); puneAdresaBenef(x, adr); if (Object.keys(o).length) x.piese = o; else delete x.piese; });
   d.dirty = false; if (!tacut) toast('Piesele scrise au fost salvate'); return true;
 }
 
@@ -197,9 +247,25 @@ function psBloc(x, tag, semn, f) {
 }
 const psPune = (x, v) => x.replace(/\{\{([A-Z]+)\}\}/g, (t, k) => k in v ? xe(v[k]) : t);
 const psLinii = t => String(t).split('\n').map(x => x.trim()).filter(Boolean);
+/* caseta cu titlul: textul se micșorează doar cât să încapă în înălțimea din model, apoi caseta se strânge după text și rămâne la mijlocul locului ei */
+const PS_CASETA = { h: 188.15, lat: 478, emu: 12700 };       // puncte: înălțimea din model și lățimea rândului
+function psCaseta(den, ampl) {
+  const c = document.createElement('canvas').getContext('2d');
+  const inalt = (t, pt) => {                                  // înălțimea textului, cu Calibri aldin ca în model
+    c.font = `bold ${pt * 10}px Calibri, Carlito, Arial, sans-serif`; let n = t ? 1 : 0, l = '';
+    for (const w of t.split(' ')) { const u = l ? l + ' ' + w : w; if (l && c.measureText(u).width > PS_CASETA.lat * 10) { n++; l = w; } else l = u; }
+    return n * pt * 1.2207;
+  };
+  const tot = sz => 7.2 + inalt(den, sz / 2) + inalt(ampl, 14);
+  let sz = 34; while (sz > 18 && tot(sz) > PS_CASETA.h - 6) sz -= 2;
+  const h = Math.min(PS_CASETA.h, tot(sz) + 26);
+  return { sz, h, sus: (PS_CASETA.h - h) / 2 };
+}
 function psFoaieXml(x, m) {
-  const den = m.den.trim().replace(/\s+/g, ' ').toLocaleUpperCase('ro'), sz = den.length <= 260 ? 34 : den.length <= 340 ? 30 : den.length <= 460 ? 26 : 22;   // caseta are înălțime fixă
-  x = psBloc(x, 'p', '{{DENUMIRE}}', b => b.replace(/(<w:szC?s? w:val=")34"/g, `$1${sz}"`));
+  const den = m.den.trim().replace(/\s+/g, ' ').toLocaleUpperCase('ro'), { sz, h, sus } = psCaseta(den, m.ampl.trim().replace(/\s+/g, ' ')), cy = Math.round(h * PS_CASETA.emu);
+  x = psBloc(x, 'p', '{{DENUMIRE}}', b => b.replace(/(<w:szC?s? w:val=")34"/g, (t, q) => `${q}${sz}"`));
+  x = x.replace('<wp:align>top</wp:align>', `<wp:posOffset>${Math.round(sus * PS_CASETA.emu)}</wp:posOffset>`).replace(/cy="2389415"/g, `cy="${cy}"`)
+    .replace('margin-top:0;width:507.45pt;height:188.15pt', `margin-top:${sus.toFixed(2)}pt;width:507.45pt;height:${h.toFixed(2)}pt`).replace('mso-position-vertical:top', 'mso-position-vertical:absolute');
   const adr = psLinii(m.adr); x = psBloc(x, 'p', '{{ADRESA}}', b => adr.map(l => psPune(b, { ADRESA: l })).join(''));
   x = psPune(x, { DENUMIRE: den, AMPLASAMENT: m.ampl.trim(), NR: m.nr.trim(), FAZA: m.faza.trim(), BENEFICIAR: m.benef.trim() });
   const a = x.indexOf('<w:body>') + 8, z = x.lastIndexOf('<w:sectPr'), foaie1 = x.slice(a, z), n = Math.max(1, Math.min(20, parseInt(m.ex, 10) || 1));
@@ -236,7 +302,7 @@ async function psWord() {
   if (!psSalveaza(true)) return;
   try {
     const cod = (proiectDupaId(d.id).cod || '').replace(/\s+/g, ''), nume = [cod, tab === 'foaie' ? '00' : '01', PS_FILE[tab].replace('ă', 'a')].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]/g, '_') + '.docx';
-    descarca(await psDocument(tab, m, d.img), nume);
+    descarca(await psDocument(tab, m, tab === 'foaie' && d.img ? await psDecupeaza(d.img) : null), nume);
     toast(lips.length ? `Am descărcat „${nume}”. Lipsește: ${lips.join(', ')}.` : `Am descărcat „${nume}”`);
   } catch (e) { console.error(e); toast(navigator.onLine === false ? 'Fără internet, modelul Word nu se poate descărca.' : 'Nu am putut face documentul: ' + e.message, 'err'); }
 }
@@ -244,11 +310,7 @@ function psAlegeImg() {
   const d = ui.drawer, i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
   i.onchange = async () => {
     if (!i.files[0]) return;
-    try {
-      const b = await createImageBitmap(i.files[0]), [W, H] = PS_IMG, c = document.createElement('canvas'), k = Math.max(W / b.width, H / b.height); c.width = W; c.height = H;
-      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(b, (W - b.width * k) / 2, (H - b.height * k) / 2, b.width * k, b.height * k);
-      d.img = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)); idbSet('piese-img:' + d.id, d.img).catch(() => {});
-      if (ui.drawer === d) psArataImg();
+    try { await psPuneImg(d, { b: i.files[0] }); psTineImg(d);
     } catch (e) { toast('Imaginea nu s-a putut citi. Alege un fișier JPG sau PNG.', 'err'); }
   };
   i.click();
@@ -257,7 +319,8 @@ Object.assign(ACT, {
   piese: el => { if (ui.drawer && ui.drawer.dirty) return toast('Salvează întâi modificările.', 'err'); deschidePiese(el.dataset.id); },
   psTab: el => { ui.drawer.tab = el.dataset.v; psDeseneaza(); },
   psWord: () => psWord(), psImg: () => psAlegeImg(),
-  psFaraImg: () => { const d = ui.drawer; d.img = null; idbSet('piese-img:' + d.id, null).catch(() => {}); psArataImg(); },
+  psFaraImg: () => { const d = ui.drawer; d.img = null; psTineImg(d); psArataImg(); },
+  psCentru: () => { const d = ui.drawer; Object.assign(d.img, { x: .5, y: .5, z: 1 }); psAseaza(); psTineImg(d); },
   psAdauga: el => psAdauga(null, el.dataset.g),
   psNumere: () => { const d = ui.drawer; psNumeroteaza(d.m[d.tab].planse); psSchimba(); },
   psGoleste: async () => { const d = ui.drawer; if (await intreaba('Golești lista de planșe?', '<p>Rămâne un singur rând gol, în care poți lipi un tabel.</p>', [['da', 'Golește', 'danger'], ['nu', 'Renunță']]) !== 'da' || ui.drawer !== d) return; const r = psRand('A .1.1'); d.m[d.tab].planse = [r]; psSchimba(r.id); },
